@@ -20,6 +20,8 @@ import { makeT } from '@/lib/i18n';
 import { OG_LOCALE } from '@/lib/seoMeta';
 import { ADSENSE_CLIENT } from '@/lib/ads';
 
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+
 // next/font сам хостить шрифт: раніше сторінка чекала на окремий CSS із fonts.googleapis.com
 const inter = Inter({
   subsets: ['latin'],
@@ -39,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: 'summary_large_image' },
     // тег підтвердження сайту для AdSense; сама реклама — лише в блозі й гайдах (lib/ads.ts)
     ...(ADSENSE_CLIENT ? { other: { 'google-adsense-account': ADSENSE_CLIENT } } : {}),
+    // код із Bing Webmaster Tools (спосіб «HTML Meta Tag»): без змінної тег не виводимо
+    ...(BING_VERIFICATION && { verification: { other: { 'msvalidate.01': BING_VERIFICATION } } }),
   };
 }
 
