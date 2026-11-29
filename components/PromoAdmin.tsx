@@ -53,6 +53,20 @@ export default function PromoAdmin() {
     return res.ok;
   }
 
+  /** Зберегти кілька пакетів однієї групи: один тост і одне перезавантаження на все. */
+  async function savePackages(list: PkgInput[]) {
+    let error = '';
+    for (const body of list) {
+      const res = await fetch('/api/admin/promo', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'package', ...body }),
+      });
+      if (!res.ok) { error = (await res.json().catch(() => ({}))).error ?? 'Not allowed'; break; }
+    }
+    toast(error || (list.length > 1 ? 'Prices saved' : 'Price saved'));
+    await load();
+    return !error;
+  }
+
   const stats = useMemo(() => {
     const month = now - 30 * 86400000;
     // виручка — за вирахуванням повернень
@@ -173,7 +187,7 @@ export default function PromoAdmin() {
         <div className="promo__prices">
           {PROMO_KINDS.flatMap((k) => PROMO_PRODUCT_KEYS.filter((pr) => PROMO_PRODUCTS[pr].kinds.includes(k)).map((pr) => (
             <PriceGroup key={`${k}:${pr}`} kind={k} product={pr} packages={packages.filter((p) => p.kind === k && p.product === pr)}
-              onSave={(body) => post({ action: 'package', ...body }, 'Price saved')} />
+              onSave={savePackages} />
           )))}
         </div>
       </div>
@@ -183,44 +197,94 @@ export default function PromoAdmin() {
 
 type PkgInput = { id?: string; kind: PromoKind; product: PromoProduct; days: number; priceCents: number; active: boolean };
 
+const toCents = (v: string) => Math.round(Number(v) * 100);
+
+/**
+ * Група цін одного продукту. За замовчуванням — лише перегляд; кнопка Edit вмикає поля,
+ * Save зберігає всі зміни групи разом, Cancel скидає їх.
+ */
 function PriceGroup({ kind, product, packages, onSave }: {
-  kind: PromoKind; product: PromoProduct; packages: PromoPackage[]; onSave: (b: PkgInput) => Promise<boolean>;
+  kind: PromoKind; product: PromoProduct; packages: PromoPackage[]; onSave: (list: PkgInput[]) => Promise<boolean>;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState<Record<string, { price: string; active: boolean }>>({});
   const [days, setDays] = useState('');
   const [price, setPrice] = useState('');
-  return (
-    <div className="promo__group">
-      <b>{KIND_LABEL[kind]} · {PROMO_PRODUCTS[product].label}</b>
-      {packages.map((p) => <PriceRow key={`${p.id}:${p.priceCents}:${p.active}`} p={p} onSave={onSave} />)}
-      <form className="promo__row" onSubmit={async (e) => {
-        e.preventDefault();
-        if (await onSave({ kind, product, days: Number(days), priceCents: Math.round(Number(price) * 100), active: true })) {
-          setDays(''); setPrice('');
-        }
-      }}>
-        <input className="input" type="number" min={1} max={365} placeholder="Days" value={days} onChange={(e) => setDays(e.target.value)} aria-label={`New ${kind} package days`} />
-        <input className="input" type="number" min={0} step="0.01" placeholder="Price $" value={price} onChange={(e) => setPrice(e.target.value)} aria-label={`New ${kind} package price`} />
-        <button className="btn btn--sm btn--ghost btn--icon" title="Add package" aria-label={`Add ${kind} package`} disabled={!days || price === ''}>
-          <Icon name="plus" size={16} />
-        </button>
-      </form>
-    </div>
-  );
-}
+  const title = `${KIND_LABEL[kind]} · ${PROMO_PRODUCTS[product].label}`;
 
-function PriceRow({ p, onSave }: { p: PromoPackage; onSave: (b: PkgInput) => Promise<boolean> }) {
-  const [price, setPrice] = useState(String(p.priceCents / 100));
-  const changed = Math.round(Number(price) * 100) !== p.priceCents;
+  function start() {
+    setDraft(Object.fromEntries(packages.map((p) => [p.id, { price: String(p.priceCents / 100), active: p.active }])));
+    setDays(''); setPrice(''); setEditing(true);
+  }
+  const changes: PkgInput[] = packages.flatMap((p) => {
+    const d = draft[p.id];
+    if (!d || (toCents(d.price) === p.priceCents && d.active === p.active)) return [];
+    return [{ id: p.id, kind, product, days: p.days, priceCents: toCents(d.price), active: d.active }];
+  });
+  const adding = days !== '' || price !== '';
+  const addOk = !adding || (Number(days) >= 1 && Number(days) <= 365 && price !== '' && Number(price) >= 0);
+  const pricesOk = packages.every((p) => !draft[p.id] || (draft[p.id].price !== '' && Number(draft[p.id].price) >= 0));
+  const dirty = changes.length > 0 || adding;
+
+  async function save() {
+    const list = adding ? [...changes, { kind, product, days: Number(days), priceCents: toCents(price), active: true }] : changes;
+    if (!list.length) { setEditing(false); return; }
+    setSaving(true);
+    const ok = await onSave(list);
+    setSaving(false);
+    if (ok) setEditing(false);
+  }
+
   return (
-    <div className={`promo__row ${p.active ? '' : 'is-off'}`}>
-      <span className="promo__rowdays">{p.days} days</span>
-      <input className="input" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)}
-        aria-label={`${p.days} days price`} />
-      <button type="button" className="btn btn--sm btn--ghost btn--icon" title={changed ? 'Save price' : p.active ? 'Hide package' : 'Show package'}
-        aria-label={changed ? 'Save price' : p.active ? 'Hide package' : 'Show package'}
-        onClick={() => onSave({ id: p.id, kind: p.kind, product: p.product, days: p.days, priceCents: Math.round(Number(price) * 100), active: changed ? p.active : !p.active })}>
-        <Icon name={changed ? 'check' : p.active ? 'close' : 'plus'} size={16} />
-      </button>
+    <div className={`promo__group ${editing ? 'is-editing' : ''}`}>
+      <div className="promo__grouphead">
+        <b>{title}</b>
+        {!editing && (
+          <button type="button" className="btn btn--sm btn--ghost" onClick={start} aria-label={`Edit ${title} prices`}>
+            <Icon name="pencil" size={16} /> Edit
+          </button>
+        )}
+      </div>
+
+      {!editing && (packages.length ? packages.map((p) => (
+        <div key={p.id} className={`promo__view ${p.active ? '' : 'is-off'}`}>
+          <span className="promo__rowdays">{p.days} {p.days === 1 ? 'day' : 'days'}</span>
+          {!p.active && <span className="pill pill--off">Hidden</span>}
+          <b>{fmtMoney(p.priceCents)}</b>
+        </div>
+      )) : <p className="muted small">No packages yet.</p>)}
+
+      {editing && (
+        <form className="promo__edit" onSubmit={(e) => { e.preventDefault(); if (dirty && addOk && pricesOk) save(); }}>
+          {packages.map((p) => {
+            const d = draft[p.id] ?? { price: String(p.priceCents / 100), active: p.active };
+            const set = (v: Partial<typeof d>) => setDraft((x) => ({ ...x, [p.id]: { ...d, ...v } }));
+            return (
+              <div key={p.id} className={`promo__row ${d.active ? '' : 'is-off'}`}>
+                <span className="promo__rowdays">{p.days} {p.days === 1 ? 'day' : 'days'}</span>
+                <input className="input" type="number" min={0} step="0.01" value={d.price} onChange={(e) => set({ price: e.target.value })}
+                  aria-label={`${p.days} days price`} />
+                <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={() => set({ active: !d.active })}
+                  title={d.active ? 'Hide package' : 'Show package'} aria-label={d.active ? 'Hide package' : 'Show package'}>
+                  <Icon name={d.active ? 'close' : 'eye'} size={16} />
+                </button>
+              </div>
+            );
+          })}
+          <div className="promo__row promo__row--new">
+            <input className="input" type="number" min={1} max={365} placeholder="Days" value={days} onChange={(e) => setDays(e.target.value)} aria-label={`New ${kind} package days`} />
+            <input className="input" type="number" min={0} step="0.01" placeholder="Price $" value={price} onChange={(e) => setPrice(e.target.value)} aria-label={`New ${kind} package price`} />
+            <span className="btn btn--sm btn--icon promo__spacer" aria-hidden />
+          </div>
+          <div className="promo__acts">
+            <button type="submit" className="btn btn--sm btn--primary" disabled={!dirty || !addOk || !pricesOk || saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </button>
+            <button type="button" className="btn btn--sm btn--ghost" onClick={() => setEditing(false)} disabled={saving}>Cancel</button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

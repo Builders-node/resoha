@@ -1987,12 +1987,21 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .promo__table{overflow-x:auto}
 @media (min-width:861px){ .promo__table .table{min-width:720px} }
 .promo__prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.promo__group{display:grid;gap:8px;align-content:start}
+.promo__group{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.promo__group.is-editing{border-color:var(--ink)}
+.promo__grouphead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.promo__grouphead b{padding-top:6px}
+.promo__grouphead .btn{gap:6px}
+.promo__view{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.promo__view b{margin-left:auto;font-variant-numeric:tabular-nums}
+.promo__view.is-off{opacity:.5}
+.promo__edit{display:grid;gap:8px}
+.promo__spacer{visibility:hidden}
+.promo__acts{display:flex;gap:8px;margin-top:4px}
 .promo__row{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center}
 .promo__row .input{padding:8px 10px;min-width:0}
 .promo__row.is-off{opacity:.5}
 .promo__rowdays{font-size:13px}
-form.promo__row{grid-template-columns:70px 1fr auto}
 @media (max-width:560px){
   .promo__step{gap:10px}
   .promo__pkgs{grid-template-columns:1fr 1fr}
