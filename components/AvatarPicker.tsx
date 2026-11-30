@@ -8,8 +8,8 @@ import { uploadPhotos } from '@/lib/uploadPhotos';
 
 /** Завантаження аватара: той самий бакет, тека користувача, потім PATCH профілю. */
 export default function AvatarPicker({
-  src, name, onChanged,
-}: { src: string; name: string; onChanged: (url: string) => void }) {
+  src, name, onChanged, overlay,
+}: { src: string; name: string; onChanged: (url: string) => void; /** велике фото з кнопкою-камерою в куті (профіль) */ overlay?: boolean }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -29,14 +29,29 @@ export default function AvatarPicker({
     toast(t('Profile photo updated'));
   }
 
+  const file = (
+    <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden
+      onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ''; }} />
+  );
+
+  if (overlay) return (
+    <div className={`avatar-pick avatar-pick--big ${busy ? 'is-busy' : ''}`}>
+      <Avatar src={src} name={name} />
+      <button type="button" className="avatar-pick__cam" disabled={busy} onClick={() => input.current?.click()}
+        aria-label={src ? t('Change photo') : t('Add a photo')} title={src ? t('Change photo') : t('Add a photo')}>
+        <Icon name="camera" size={16} />
+      </button>
+      {file}
+    </div>
+  );
+
   return (
     <div className="avatar-pick">
       <Avatar src={src} name={name} />
       <button type="button" className="btn btn--sm btn--ghost" disabled={busy} onClick={() => input.current?.click()}>
         <Icon name="plus" size={15} /> {busy ? t('Uploading…') : src ? t('Change photo') : t('Add a photo')}
       </button>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ''; }} />
+      {file}
     </div>
   );
 }
