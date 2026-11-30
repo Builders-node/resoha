@@ -446,7 +446,7 @@ export const GUIDES: Guide[] = [
       { q: 'What is the cheapest area of Roatán?', a: 'Coxen Hole and the south shore have the lowest prices, typically about $100,000 to $300,000 according to The LatInvestor. The East End has the cheapest land.' },
     ],
     sources: [SOURCES.latMarket, SOURCES.buyingRoatan],
-    related: ['west-end-vs-west-bay', 'is-roatan-safe', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan', 'roatan-rental-income', 'can-foreigners-buy-property-in-roatan'],
+    related: ['west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'is-roatan-safe', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan', 'roatan-rental-income', 'can-foreigners-buy-property-in-roatan'],
   },
   {
     slug: 'is-roatan-safe',
@@ -735,7 +735,7 @@ export const GUIDES: Guide[] = [
     // у тексті немає розділу питань: сторінка не показує порожній FAQ і не дає розмітки FAQPage
     faq: [],
     sources: [SOURCES.creeRoatan, SOURCES.creeRecoSummary, SOURCES.maxcom],
-    related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'is-roatan-safe', 'roatan-closing-costs'],
+    related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'is-roatan-safe', 'roatan-closing-costs'],
   },
   {
     slug: 'west-end-vs-west-bay',
@@ -860,7 +860,94 @@ export const GUIDES: Guide[] = [
     // у тексті немає розділу питань і зовнішніх джерел: приклади цін — зі сторінок зон Hogarli
     faq: [],
     sources: [SOURCES.hogarliWestEnd, SOURCES.hogarliWestBay],
-    related: ['best-areas-to-live-in-roatan', 'cost-of-living-in-roatan', 'is-roatan-safe', 'how-to-buy-property-in-roatan'],
+    related: ['best-areas-to-live-in-roatan', 'sandy-bay-vs-french-harbour', 'cost-of-living-in-roatan', 'is-roatan-safe', 'how-to-buy-property-in-roatan'],
+  },
+  {
+    slug: 'sandy-bay-vs-french-harbour',
+    title: "Sandy Bay vs French Harbour: Choosing Where to Live",
+    seoTitle: "Sandy Bay vs French Harbour: Where to Live",
+    short: "Sandy Bay vs French Harbour",
+    description: "Compare Sandy Bay and French Harbour using area boundaries and a practical checklist for location, services, access and household costs.",
+    published: '2026-11-30',
+    updated: '2026-11-30',
+    // у пакеті: «remaining linked source pages» перевірено 30 листопада 2026
+    checked: '2026-11-30',
+    author: {
+      name: "Taras Chaus",
+      role: "CBDO at Hogarli",
+      bio: "**About the author:** Taras Chaus is CBDO at Hogarli.",
+    },
+    // фото навмисно немає: у пакеті немає перевірених знімків саме цих зон, тож замість чужого фото — обкладинка гайдів
+    answer: "**Sandy Bay vs French Harbour** is a decision about the home and routine that fit you, not an island-wide ranking. Compare the exact property, the places you need to reach and the costs still missing from the listing before choosing an area. Use the same shortlist questions for both locations: a neighborhood name alone does not tell you whether a particular home suits your working day, shopping needs or access requirements.",
+    sections: [
+      {
+        h: "1. Compare the same geographic scope",
+        body: [
+          "**Short answer:** Compare specific homes, not mismatched area labels. Hogarli's French Harbour page covers the town and a wider group of central-coast communities; a listing there is not necessarily in French Harbour itself.",
+          "Hogarli's [Sandy Bay page](/areas/sandy-bay) describes its north-shore setting between West End and Coxen Hole. Its [French Harbour and central-coast page](/areas/french-harbour) groups French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay and Crawfish Rock. Check the individual listing's location before comparing the two collections.",
+          "For concrete local reference points, [Anthony's Key's RIMS page](https://anthonyskey.com/rims/) identifies its marine-science facility in Sandy Bay. The [Roatan Yacht Club](https://www.roatanyachtclub.com/) identifies its marina, hotel and restaurant in French Harbor. These operator-listed locations help orient a search; they do not establish travel times, public access or service availability from a particular home.",
+          "Write down the places you expect to use each week: work, groceries, school if relevant, activities and healthcare. Note whether you need a particular provider or simply a nearby option. Use exact addresses rather than broad neighborhood labels when planning viewings.",
+          "A place appearing near a home on a map does not establish an easy walking route, public access or a convenient journey. Check the route and the entrance you would actually use.",
+        ],
+      },
+      {
+        h: "2. Compare homes with homes, and lots with lots",
+        body: [
+          "**Short answer:** Separate property types before comparing asking prices. A low advertised land price does not tell you what a finished home costs.",
+          "For each candidate, record the property type, bedrooms where applicable, asking currency and whether the price is for a sale or a rental period. Note what the listing says about furnishings, recurring charges and included services; ask about anything it leaves unclear.",
+          "Compare current listings of the same property type and transaction type. Review the individual listing for its location, condition, included features and any recurring charges before drawing conclusions.",
+          "Do not turn a handful of advertisements into an average or a claim that one area is cheaper. A studio, a house and an undeveloped lot answer different needs even when the area page displays them together.",
+        ],
+      },
+      {
+        h: "3. Inspect the access and surroundings of the actual home",
+        body: [
+          "**Short answer:** The final approach, entrance and immediate surroundings can matter as much as the area you select. Check them at the property, with permission and from safe positions.",
+          "Note stairs, slope, parking arrangements and the route from the road to the entrance. If you plan to walk, inspect the route you would use instead of assuming that a coastal location means everything is walkable.",
+          "Ask about shared access and maintenance arrangements. For a purchase, keep questions about legal rights and documents for your qualified adviser. Do not infer those rights from being shown a path or gate.",
+        ],
+      },
+      {
+        h: "4. Check services at the address, not just in the area",
+        body: [
+          "**Short answer:** A nearby service is useful context, not confirmation that a home has the connection or availability you need.",
+          "Ask the relevant provider or property manager about electricity, water, internet and any backup arrangements. If working online is essential, request information for the particular home and clarify what is included in the advertised rent or recurring charges.",
+          "Keep seller statements separate from provider answers and your own observations. Record when each answer was obtained. A named business nearby is not a personal recommendation or proof that it provides your required service.",
+        ],
+      },
+      {
+        h: "5. Build the same budget for both options",
+        body: [
+          "**Short answer:** Compare costs using the same categories and keep unknown amounts visible. Do not enter zero for an unconfirmed expense.",
+          {
+            table: {
+              head: ["Item", "Sandy Bay candidate", "French Harbour candidate"],
+              rows: [
+                ["Listing reference and date", "Record the exact offer", "Record the exact offer"],
+                ["Asking price or rent and currency", "Confirm period and scope", "Confirm period and scope"],
+                ["Recurring charges", "What is included?", "What is included?"],
+                ["Service connections or bills", "Provider or manager answer", "Provider or manager answer"],
+                ["Regular journeys", "Route and current quote, if needed", "Route and current quote, if needed"],
+                ["Open questions", "Evidence and owner", "Evidence and owner"],
+              ],
+            },
+          },
+          "Use the separate [Roatán cost-of-living guide](/guides/cost-of-living-in-roatan) to organize your household questions. The two-home comparison is not an area-wide cost survey and does not establish transaction fees or ownership eligibility.",
+        ],
+      },
+      {
+        h: "6. Shortlist first, then verify",
+        body: [
+          "**Short answer:** Keep the home that fits your needs and has the fewest important assumptions left unresolved, not simply the lowest headline price.",
+          "Before deciding, save the listing reference, dated viewing notes and the questions still waiting for an answer. Recheck availability and terms directly with the advertiser. Neither the area's name nor an online photograph confirms the condition or availability of a particular property.",
+          "Start with the current [Sandy Bay listings and area page](/areas/sandy-bay) and [French Harbour area collection](/areas/french-harbour). Keep the same property type and deal in mind, then select the homes or lots worth investigating further. If neither location fits, the [all-island area guide](/guides/best-areas-to-live-in-roatan) provides a broader starting point.",
+        ],
+      },
+    ],
+    // у тексті немає розділу питань: без порожнього FAQ і без розмітки FAQPage
+    faq: [],
+    sources: [SOURCES.hogarliSandyBay, SOURCES.hogarliFrenchHarbour, SOURCES.anthonysKeyRims, SOURCES.roatanYachtClub],
+    related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan'],
   },
 ];
 

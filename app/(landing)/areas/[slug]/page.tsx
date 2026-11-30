@@ -137,6 +137,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               {(a.slug === 'west-end' || a.slug === 'west-bay') && (
                 <>{' · '}<Link className="link-accent" href={lp('/guides/west-end-vs-west-bay')}>{t('West End vs West Bay')}</Link></>
               )}
+              {(a.slug === 'sandy-bay' || a.slug === 'french-harbour') && (
+                <>{' · '}<Link className="link-accent" href={lp('/guides/sandy-bay-vs-french-harbour')}>{t('Sandy Bay vs French Harbour')}</Link></>
+              )}
             </p>
           )}
         </aside>

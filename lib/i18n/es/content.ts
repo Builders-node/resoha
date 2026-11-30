@@ -1289,4 +1289,93 @@ export const ES_CONTENT: Record<string, string> = {
     "West End vs West Bay: dónde vivir",
   "Compare West End vs West Bay for living or buying: named property examples, access, community fees and a practical viewing checklist.":
     "Compare West End y West Bay para vivir o comprar: ejemplos de propiedades, acceso, cuotas y preguntas para visitar viviendas.",
+  /* ---------- Гайд: sandy-bay-vs-french-harbour ---------- */
+  "Sandy Bay vs French Harbour: Choosing Where to Live":
+    "Sandy Bay vs French Harbour: dónde vivir",
+  "Sandy Bay vs French Harbour: Where to Live":
+    "Sandy Bay vs French Harbour: dónde vivir",
+  "Compare Sandy Bay and French Harbour using area boundaries and a practical checklist for location, services, access and household costs.":
+    "Compare Sandy Bay y French Harbour con una lista práctica para revisar ubicación, servicios, acceso y presupuesto.",
+  "**Sandy Bay vs French Harbour** is a decision about the home and routine that fit you, not an island-wide ranking. Compare the exact property, the places you need to reach and the costs still missing from the listing before choosing an area. Use the same shortlist questions for both locations: a neighborhood name alone does not tell you whether a particular home suits your working day, shopping needs or access requirements.":
+    "Comparar **Sandy Bay vs French Harbour** consiste en encontrar una propiedad y una rutina que le funcionen, no en declarar una zona ganadora para toda la isla. Revise el inmueble concreto, los lugares a los que necesita llegar y los gastos que el anuncio todavía no aclara. Use las mismas preguntas para ambas zonas: el nombre de una comunidad no demuestra que una vivienda se adapte a su jornada de trabajo, sus compras o sus necesidades de acceso.",
+  "1. Compare the same geographic scope":
+    "1. Compare el mismo alcance geográfico",
+  "**Short answer:** Compare specific homes, not mismatched area labels. Hogarli's French Harbour page covers the town and a wider group of central-coast communities; a listing there is not necessarily in French Harbour itself.":
+    "**Respuesta breve:** Compare propiedades concretas, no etiquetas de zonas con alcances distintos. La página de French Harbour de Hogarli incluye el pueblo y otras comunidades de la costa central; un anuncio de esa colección no necesariamente está en French Harbour.",
+  "Hogarli's [Sandy Bay page](/areas/sandy-bay) describes its north-shore setting between West End and Coxen Hole. Its [French Harbour and central-coast page](/areas/french-harbour) groups French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay and Crawfish Rock. Check the individual listing's location before comparing the two collections.":
+    "La [página de Sandy Bay](/areas/sandy-bay) de Hogarli describe su ubicación en la costa norte entre West End y Coxen Hole. La [página de French Harbour y la costa central](/areas/french-harbour) agrupa French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay y Crawfish Rock. Revise la ubicación del anuncio antes de comparar ambas colecciones.",
+  "For concrete local reference points, [Anthony's Key's RIMS page](https://anthonyskey.com/rims/) identifies its marine-science facility in Sandy Bay. The [Roatan Yacht Club](https://www.roatanyachtclub.com/) identifies its marina, hotel and restaurant in French Harbor. These operator-listed locations help orient a search; they do not establish travel times, public access or service availability from a particular home.":
+    "Como referencias concretas, la [página de RIMS de Anthony's Key](https://anthonyskey.com/rims/) sitúa su instalación de ciencias marinas en Sandy Bay. El [Roatan Yacht Club](https://www.roatanyachtclub.com/) ubica su marina, hotel y restaurante en French Harbor. Estas ubicaciones publicadas por los operadores ayudan a orientar la búsqueda; no confirman tiempos de viaje, acceso público ni disponibilidad de servicios desde una vivienda específica.",
+  "Write down the places you expect to use each week: work, groceries, school if relevant, activities and healthcare. Note whether you need a particular provider or simply a nearby option. Use exact addresses rather than broad neighborhood labels when planning viewings.":
+    "Anote los lugares que espera utilizar cada semana: trabajo, compras, escuela si corresponde, actividades y atención médica. Distinga si necesita un proveedor específico o simplemente una opción cercana. Use direcciones concretas al planificar las visitas, no solo el nombre de la zona.",
+  "A place appearing near a home on a map does not establish an easy walking route, public access or a convenient journey. Check the route and the entrance you would actually use.":
+    "Que un lugar aparezca cerca en el mapa no confirma una ruta cómoda a pie, acceso público ni un trayecto conveniente. Compruebe el recorrido y la entrada que realmente usaría.",
+  "2. Compare homes with homes, and lots with lots":
+    "2. Compare viviendas con viviendas y lotes con lotes",
+  "**Short answer:** Separate property types before comparing asking prices. A low advertised land price does not tell you what a finished home costs.":
+    "**Respuesta breve:** Separe los tipos de propiedad antes de comparar precios anunciados. Un terreno de bajo precio no indica cuánto cuesta una vivienda terminada.",
+  "For each candidate, record the property type, bedrooms where applicable, asking currency and whether the price is for a sale or a rental period. Note what the listing says about furnishings, recurring charges and included services; ask about anything it leaves unclear.":
+    "Para cada opción, registre el tipo de inmueble, los dormitorios cuando corresponda, la moneda y si el precio es de venta o de renta por un período determinado. Revise qué dice el anuncio sobre muebles, cuotas y servicios incluidos; consulte lo que no quede claro.",
+  "Compare current listings of the same property type and transaction type. Review the individual listing for its location, condition, included features and any recurring charges before drawing conclusions.":
+    "Compare anuncios actuales del mismo tipo de propiedad y operación. Revise la ubicación, el estado, lo que incluye y las cuotas periódicas de cada inmueble antes de sacar conclusiones.",
+  "Do not turn a handful of advertisements into an average or a claim that one area is cheaper. A studio, a house and an undeveloped lot answer different needs even when the area page displays them together.":
+    "No convierta unos pocos anuncios en un promedio ni en una conclusión de que una zona es más barata. Un estudio, una casa y un lote sin construir responden a necesidades distintas, aunque aparezcan juntos en una página de zona.",
+  "3. Inspect the access and surroundings of the actual home":
+    "3. Revise el acceso y el entorno inmediato",
+  "**Short answer:** The final approach, entrance and immediate surroundings can matter as much as the area you select. Check them at the property, with permission and from safe positions.":
+    "**Respuesta breve:** La llegada, la entrada y los alrededores de la propiedad pueden pesar tanto como la zona elegida. Revíselos durante la visita, con permiso y desde lugares seguros.",
+  "Note stairs, slope, parking arrangements and the route from the road to the entrance. If you plan to walk, inspect the route you would use instead of assuming that a coastal location means everything is walkable.":
+    "Observe gradas, pendientes, estacionamiento y el recorrido desde la calle hasta la entrada. Si espera desplazarse a pie, revise el trayecto que usaría; una ubicación costera no demuestra que todo quede a distancia caminable.",
+  "Ask about shared access and maintenance arrangements. For a purchase, keep questions about legal rights and documents for your qualified adviser. Do not infer those rights from being shown a path or gate.":
+    "Pregunte por accesos compartidos y responsabilidades de mantenimiento. Si va a comprar, reserve las consultas sobre derechos y documentos para su asesor calificado. Que le muestren un camino o un portón no confirma esos derechos.",
+  "4. Check services at the address, not just in the area":
+    "4. Confirme los servicios para esa dirección",
+  "**Short answer:** A nearby service is useful context, not confirmation that a home has the connection or availability you need.":
+    "**Respuesta breve:** Un servicio cercano aporta contexto, pero no confirma que la vivienda tenga la conexión o disponibilidad que necesita.",
+  "Ask the relevant provider or property manager about electricity, water, internet and any backup arrangements. If working online is essential, request information for the particular home and clarify what is included in the advertised rent or recurring charges.":
+    "Consulte con el proveedor o administrador sobre electricidad, agua, internet y posibles sistemas de respaldo. Si trabajar en línea es esencial, solicite información de la vivienda específica y aclare qué incluye la renta anunciada o las cuotas periódicas.",
+  "Keep seller statements separate from provider answers and your own observations. Record when each answer was obtained. A named business nearby is not a personal recommendation or proof that it provides your required service.":
+    "Separe las afirmaciones del vendedor de las respuestas del proveedor y de sus propias observaciones. Registre cuándo recibió cada dato. Un negocio cercano no es una recomendación personal ni demuestra que ofrezca el servicio concreto que usted busca.",
+  "5. Build the same budget for both options":
+    "5. Arme el mismo presupuesto para ambas opciones",
+  "**Short answer:** Compare costs using the same categories and keep unknown amounts visible. Do not enter zero for an unconfirmed expense.":
+    "**Respuesta breve:** Compare las mismas categorías y deje visibles los montos desconocidos. Un gasto sin confirmar no equivale a cero.",
+  "Sandy Bay candidate":
+    "Opción en Sandy Bay",
+  "French Harbour candidate":
+    "Opción en French Harbour",
+  "Listing reference and date":
+    "Anuncio y fecha",
+  "Record the exact offer":
+    "Referencia exacta",
+  "Asking price or rent and currency":
+    "Precio o renta y moneda",
+  "Confirm period and scope":
+    "Confirmar período y alcance",
+  "Recurring charges":
+    "Cuotas periódicas",
+  "What is included?":
+    "¿Qué incluyen?",
+  "Service connections or bills":
+    "Conexiones o facturas",
+  "Provider or manager answer":
+    "Respuesta del proveedor o administrador",
+  "Regular journeys":
+    "Viajes habituales",
+  "Route and current quote, if needed":
+    "Ruta y cotización actual si hace falta",
+  "Open questions":
+    "Preguntas abiertas",
+  "Evidence and owner":
+    "Evidencia y responsable",
+  "Use the separate [Roatán cost-of-living guide](/guides/cost-of-living-in-roatan) to organize your household questions. The two-home comparison is not an area-wide cost survey and does not establish transaction fees or ownership eligibility.":
+    "Use la [guía de costo de vida en Roatán](/guides/cost-of-living-in-roatan) para organizar las preguntas de su presupuesto familiar. Comparar dos inmuebles no establece el costo de toda una zona ni determina gastos de la operación o requisitos de propiedad.",
+  "6. Shortlist first, then verify":
+    "6. Seleccione opciones y después verifique",
+  "**Short answer:** Keep the home that fits your needs and has the fewest important assumptions left unresolved, not simply the lowest headline price.":
+    "**Respuesta breve:** Priorice la propiedad que responda a sus necesidades y tenga menos supuestos importantes pendientes, no solo el precio más bajo del anuncio.",
+  "Before deciding, save the listing reference, dated viewing notes and the questions still waiting for an answer. Recheck availability and terms directly with the advertiser. Neither the area's name nor an online photograph confirms the condition or availability of a particular property.":
+    "Antes de decidir, guarde la referencia, sus notas fechadas y las preguntas que esperan respuesta. Confirme disponibilidad y condiciones directamente con el anunciante. Ni el nombre de la zona ni una fotografía en línea comprueban el estado o la disponibilidad de un inmueble.",
+  "Start with the current [Sandy Bay listings and area page](/areas/sandy-bay) and [French Harbour area collection](/areas/french-harbour). Keep the same property type and deal in mind, then select the homes or lots worth investigating further. If neither location fits, the [all-island area guide](/guides/best-areas-to-live-in-roatan) provides a broader starting point.":
+    "Empiece por los [anuncios y la página de Sandy Bay](/areas/sandy-bay) y la [colección de French Harbour](/areas/french-harbour), usando el mismo tipo de propiedad y operación. Después elija qué viviendas o lotes vale la pena investigar. Si ninguna ubicación encaja, la [guía de zonas de toda la isla](/guides/best-areas-to-live-in-roatan) ofrece un punto de partida más amplio.",
 };
