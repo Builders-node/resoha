@@ -139,7 +139,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
     const itemOf = (k: Kind, id: string) => items.find((x) => x.kind === k && x.id === id)!;
     return (
       <div className="panel">
-        <div className="fgroup__head"><h3>Developments</h3></div>
+        {/* назва розділу вже в заголовку сторінки — тут лише пояснення */}
         <p className="muted small" style={{ marginBottom: 12 }}>
           Every development and its buildings. Tap the star to put one on the home page; the order is set on the Featured tab.
         </p>
