@@ -2,10 +2,12 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import AccountSwitcher from './AccountSwitcher';
+import Turnstile, { captchaToken } from './Turnstile';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import type { AuthMode as Mode, AuthView } from '@/lib/auth-modal';
 import { useT } from './LangProvider';
+import { gaEvent } from '@/lib/gtag';
 
 /** Форми входу живуть у модалці (AuthModal): перемикання між ними — без переходу на іншу сторінку. */
 type InModal = {
@@ -69,7 +71,7 @@ export function LoginForm({ next, onSwitch, onDone }: InModal & { next: string; 
   return (
     <>
         <h2 className="auth__title">{t('Sign in')}</h2>
-        <p className="muted" style={{ margin: '8px 0 20px' }}>{t('Welcome back to Resoha Roatán.')}</p>
+        <p className="muted" style={{ margin: '8px 0 20px' }}>{t('Welcome back to Hogarli.')}</p>
 
         {/* акаунти, відкладені в цьому браузері, — вхід одним дотиком */}
         <AccountSwitcher showAdd={false} onDone={onDone} />
@@ -85,7 +87,7 @@ export function LoginForm({ next, onSwitch, onDone }: InModal & { next: string; 
           <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
         </form>
 
-        <p className="small muted" style={{ marginTop: 18, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <p className="small muted" style={{ marginTop: 20, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <span>{t('No account yet?')} <Switch to="signup" onSwitch={onSwitch}>{t('Create one')} <Icon name="arrowRight" size={15} /></Switch></span>
           <Switch to="forgot" onSwitch={onSwitch}>{t('Forgot password?')}</Switch>
         </p>
@@ -114,12 +116,15 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
       body: JSON.stringify({
         mode,
         email: fd.get('email'), password: fd.get('password'), agencyName: fd.get('agencyName'), inviteCode: fd.get('inviteCode'),
-        website: fd.get('website'), ts: shownAt.current,
+        website: fd.get('website'), ts: shownAt.current, captcha: captchaToken(fd),
       }),
     });
     const data = await res.json();
     setBusy(false);
     if (!res.ok) { setError(t(data.error ?? 'Could not create the account')); return; }
+    // акаунт створено, навіть якщо пошту ще треба підтвердити
+    gaEvent('sign_up', { method: 'email' });
+    if (mode !== 'buyer') gaEvent('agent_sign_up', { method: 'email', account: mode });
     if (data.pendingConfirmation) { setPending(data.email); return; }
     if (data.warning) toast(data.warning);
     else toast(t(mode === 'agency' ? 'Agency created' : 'Account created'));
@@ -133,12 +138,12 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
     return (
       <div style={{ textAlign: 'center' }}>
           <div className="empty__ico"><Icon name="inbox" size={40} /></div>
-          <h2 className="auth__title" style={{ fontSize: 24 }}>{t('Confirm your email')}</h2>
+          <h2 className="auth__title">{t('Confirm your email')}</h2>
           <p className="muted" style={{ margin: '10px 0 20px' }}>
             {t('Your account is created. Open the confirmation link sent to')} <b>{pending}</b> {t('and then sign in.')}
           </p>
           <p className="tiny muted" style={{ margin: '-8px 0 20px' }}>
-            {t('Nothing arrived? This site has no mail service connected yet — ask the Resoha admin to confirm the account by hand.')}
+            {t('Nothing arrived? Check the spam folder, or continue with Google instead.')}
           </p>
           <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
       </div>
@@ -166,6 +171,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
 
         <form onSubmit={submit} className="auth__form">
           <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <Turnstile />
           {mode === 'agency' && (
             <div className="field"><label>{t('Agency name')}</label>
               <input className="input" name="agencyName" required placeholder="Blue Harbour Estates" /></div>
@@ -200,7 +206,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
           </span>
         </form>
 
-        <p className="small muted" style={{ marginTop: 18 }}>
+        <p className="small muted" style={{ marginTop: 20 }}>
           {t('Already registered?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')} <Icon name="arrowRight" size={15} /></Switch>
         </p>
     </>
@@ -232,12 +238,12 @@ export function ForgotForm({ onSwitch }: InModal) {
         {sent ? (
           <>
             <div className="empty__ico"><Icon name="inbox" size={40} /></div>
-            <h2 className="auth__title" style={{ fontSize: 24 }}>{t('Check your email')}</h2>
+            <h2 className="auth__title">{t('Check your email')}</h2>
             <p className="muted" style={{ margin: '10px 0 20px' }}>
               {t('If that address has an account, a reset link is on its way. The link signs you in once and takes you straight to a new-password form.')}
             </p>
             <p className="tiny muted" style={{ margin: '-8px 0 20px' }}>
-              {t('Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Resoha admin to reset it for you.')}
+              {t('Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Hogarli admin to reset it for you.')}
             </p>
             <button type="button" className="btn btn--ghost btn--block" onClick={() => onSwitch('login')}>{t('Back to sign in')}</button>
           </>
@@ -253,7 +259,7 @@ export function ForgotForm({ onSwitch }: InModal) {
                 {busy ? t('Sending…') : t('Send reset link')}
               </button>
             </form>
-            <p className="small muted" style={{ marginTop: 18 }}>
+            <p className="small muted" style={{ marginTop: 20 }}>
               <Switch to="login" onSwitch={onSwitch}>{t('Back to sign in')}</Switch>
             </p>
           </>

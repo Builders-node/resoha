@@ -1,31 +1,24 @@
 import type { Deal, PropertyType } from './types';
 import { intlLocale, translate, type Lang } from './i18n';
+import { REGIONS } from './regions';
 
 export const TYPE_LABELS: Record<PropertyType, string> = {
   condo: 'Condo', house: 'House / Villa', land: 'Land', commercial: 'Commercial',
 };
 export const DEAL_LABELS: Record<Deal, string> = { sale: 'For sale', rent: 'For rent' };
 
+/** Telegram приймає і @username, і номер телефону. */
+export function telegramHref(v: string) {
+  const s = v.trim().replace(/^@/, '');
+  if (!s) return '';
+  return /^\+?[\d\s()-]+$/.test(s) ? `https://t.me/+${s.replace(/[^\d]/g, '')}` : `https://t.me/${s}`;
+}
+
 /**
- * Райони та їхні центри. Координати — з OpenStreetMap; форма ставить пін у центр
+ * Райони та їхні центри — з усіх регіонів (lib/regions.ts). Форма ставить пін у центр
  * обраного району, щоб ріелтору не доводилось знати широту з довготою напамʼять.
  */
-export const AREA_CENTRES: Record<string, [number, number]> = {
-  'West Bay': [16.2752, -86.5977],
-  'West End': [16.3010, -86.5964],
-  'Gibson Bight': [16.3190, -86.5808],
-  'Sandy Bay': [16.3208, -86.5602],
-  'Flowers Bay': [16.2950, -86.5699],
-  'Coxen Hole': [16.3230, -86.5374],
-  'French Harbour': [16.3494, -86.4411],
-  'Parrot Tree': [16.3641, -86.4131],
-  'Palmetto Bay': [16.3732, -86.4245],
-  'Pristine Bay': [16.366945, -86.471605],
-  'Crawfish Rock': [16.3800, -86.4590],
-  'Oak Ridge': [16.3958, -86.3400],
-  'Punta Gorda': [16.4106, -86.3349],
-  'Camp Bay': [16.4435, -86.2902],
-};
+export const AREA_CENTRES: Record<string, [number, number]> = Object.assign({}, ...REGIONS.map((r) => r.areas));
 
 export const NEIGHBORHOODS = Object.keys(AREA_CENTRES);
 
@@ -88,4 +81,12 @@ export function specLine(
   if (l.sqft) parts.push(fmtArea(l.sqft, ' / '));
   if (l.lotAcres) parts.push(t('{n} ac', { n: l.lotAcres }));
   return parts.join(' · ');
+}
+
+/** «Обычно отвечает…»: грубі сходинки читаються краще за точні години (0.4 год → «within an hour») */
+export function replyLabel(hours: number): { en: string; n?: number } {
+  if (hours <= 1) return { en: 'within an hour' };
+  if (hours <= 12) return { en: 'within {n} hours', n: Math.ceil(hours) };
+  if (hours <= 24) return { en: 'within a day' };
+  return { en: 'within {n} days', n: Math.ceil(hours / 24) };
 }

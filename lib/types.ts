@@ -1,6 +1,8 @@
 import type { WeekSchedule } from './visits';
+import type { AgencyRole } from './teamRoles';
 import type { ListingDetails } from './details';
 import type { NearbyPlace } from './nearby';
+import type { PhotoRooms } from './rooms';
 import type { BuildingStage, DocKind, RentalRule, SalesStatus, UnitStatus } from './units';
 
 export type Deal = 'sale' | 'rent';
@@ -44,6 +46,7 @@ export interface Profile {
   /* профіль ріелтора */
   agencyId: string | null;  // null — незалежний ріелтор
   isOwner: boolean;         // власник агенції
+  agencyRole?: AgencyRole | null; // роль в активній команді (0055)
   isAdmin: boolean;         // адміністратор платформи
   agency: string;           // назва агенції для показу ('Independent agent')
   experience: number;
@@ -108,6 +111,11 @@ export interface Listing {
   tags: string[];
   photos: string[];
   text: string;
+  /** Опис іспанською (body_es, міграція 0059); порожньо — іспаномовні бачать англійський */
+  textEs?: string;
+  /** Відео (YouTube / Vimeo) і 3D-тур (Matterport, Kuula…) — міграція 0069; порожньо — немає */
+  video: string;
+  tour: string;
   /* Звідки взяті факти. Порожньо — оголошення завів сам ріелтор. */
   sourceName: string;
   sourceRef: string;
@@ -127,7 +135,45 @@ export interface Listing {
   details: ListingDetails;
   /** Коли оголошення востаннє міняли; до міграції 0036 — дата публікації */
   updatedAt: string;
+  /** Фототур: кімната для кожного фото (lib/rooms.ts) */
+  photoRooms: PhotoRooms;
   floorplan: string;         // план квартири; спільний для однакових квартир ЖК
+  /** Модерація: чернетка → на перевірці → опубліковано / відхилено (міграція 0049) */
+  review: ListingReview;
+  reviewNote: string;
+  /** Схоже на вже наявне оголошення — модератор бачить посилання */
+  duplicateOf: string | null;
+  /** Коли перестане показуватись покупцям; null — без строку (квартири ЖК) */
+  expiresAt: string | null;
+  /** живі види платного просування: top, highlight, homepage, premium_agent… (міграція 0060) */
+  promo?: string[];
+  /** показано на платному місці «Sponsored» угорі пошуку */
+  sponsored?: boolean;
+}
+
+export type ListingReview = 'draft' | 'pending' | 'approved' | 'rejected';
+
+export type ReportReason = 'sold' | 'wrong_price' | 'wrong_info' | 'photos' | 'scam' | 'duplicate' | 'other';
+
+/** Скарга покупця на оголошення */
+export interface ListingReport {
+  id: string;
+  listingId: string;
+  listingTitle: string;
+  listingActive: boolean;
+  reason: ReportReason;
+  message: string;
+  email: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  createdAt: string;
+}
+
+/** Що й куди надсилати користувачу (міграція 0050) */
+export interface NotifySettings {
+  emailLeads: boolean;
+  emailAlerts: boolean;
+  telegramLinked: boolean;
+  telegramToken: string;
 }
 
 /** Одна точка в історії ціни */
@@ -138,6 +184,13 @@ export interface PricePoint {
 }
 
 /** ЖК (новобудова): окрема сторінка, а квартири в ньому — звичайні оголошення */
+export interface DevFinance {
+  downPct: number | null;      // перший внесок, %
+  months: number | null;       // строк розстрочки від забудовника, місяців
+  rate: number | null;         // річна ставка розстрочки, %; 0 — без відсотків
+  banks: string[];             // банки-партнери для іпотеки
+}
+
 export interface Development {
   id: string;
   slug: string;
@@ -162,6 +215,8 @@ export interface Development {
   hoa: number | null;          // $ на місяць
   rentals: RentalRule;
   payment: string;             // умови оплати, вільним текстом по рядках
+  /** Розстрочка в цифрах для калькулятора (міграція 0068): внесок %, місяців, ставка, банки-партнери */
+  finance: DevFinance;
   /* «Характеристики проєкту»: вільний текст, порожнє не показуємо */
   projectClass: string;
   walls: string;
@@ -177,6 +232,8 @@ export interface Development {
   office: string;              // адреса відділу продажів
   hours: string;               // години роботи відділу продажів вільним текстом: примітка до графіка
   schedule: WeekSchedule;      // графік по днях — з нього слоти запису на візит; [] — не задано
+  visitCapacity: number;       // скільки візитів в один слот (0055)
+  blackoutDates: string[];     // «YYYY-MM-DD», коли відділ продажів зачинений: свята
   agentId: string;
   agencyId: string | null;
   active: boolean;
@@ -212,7 +269,7 @@ export interface DevelopmentDocument {
   issued: string;          // дата видачі вільним текстом
   file: string;            // PDF або фото скану
   note: string;
-  verified: boolean;       // перевірено командою Resoha
+  verified: boolean;       // перевірено командою Hogarli
   sort: number;
 }
 
@@ -262,7 +319,9 @@ export interface Lead {
   email: string;
   message: string;
   createdAt: string;
-  status: 'new' | 'done';
+  /** Стадія воронки (lib/leadFunnel.ts); старе «done» мапиться в contacted */
+  status: LeadStatus;
+  lostReason: string;         // чому програно — лише для стадії lost
   channel: 'form' | 'whatsapp' | 'visit';   // форма на сторінці, перехід у WhatsApp чи запис на візит
   visitAt: string | null;     // запис на візит: коли покупець прийде у відділ продажів
   interests: string[];        // теми візиту
@@ -271,6 +330,10 @@ export interface Lead {
   developmentSlug: string;
   listingTitle: string;       // підтягується джойном для списків
   agentName: string;
+  source?: string;            // 'widget' — з віджета ЖК на сайті забудовника; '' — з Hogarli
+  remindAt?: string | null;   // «перезвонить»: коли нагадати ріелтору (міграція 0068)
+  listingPrice?: number;      // для готової відповіді в WhatsApp
+  listingDeal?: Deal;
 }
 
 export interface SavedSearch {
@@ -291,10 +354,11 @@ export interface Session {
   avatar: string;
   agencyId: string | null;
   isOwner: boolean;         // власник агенції
+  agencyRole?: AgencyRole | null;
   isAdmin: boolean;         // адміністратор платформи
 }
 
-export type SortKey = 'new' | 'price_asc' | 'price_desc' | 'sqft_desc' | 'popular';
+export type SortKey = 'new' | 'price_asc' | 'price_desc' | 'sqft_desc' | 'popular' | 'ppsf_asc' | 'reduced';
 
 export interface ListingQuery {
   deal?: Deal;
@@ -327,6 +391,21 @@ export interface ListingQuery {
   developmentId?: string;
   /** лише земля, готова до будівництва (land_facts.ready) */
   ready?: boolean;
+  /** характеристики з details (міграція 0036) */
+  furnished?: boolean;
+  pets?: boolean;
+  parking?: boolean;
+  ac?: boolean;
+  /** новобудова (квартира ЖК або стан «New build») чи вторинка */
+  build?: 'new' | 'resale';
+  /** ціну знижували (old_price) */
+  reduced?: boolean;
+  /** є відео або 3D-тур (міграція 0069) */
+  media?: boolean;
+  /** додано за останні N днів */
+  days?: number;
+  /** слова тексту після виправлення опечаток (search_terms) — заповнює сам db.ts */
+  terms?: string[];
 }
 
 /** Відгук про ріелтора. Рейтинг у профілі перераховує тригер у базі. */
@@ -351,5 +430,35 @@ export interface AdminLogEntry {
   targetId: string | null;
   targetName: string;
   reason: string;
+  createdAt: string;
+}
+
+/** Житлове оголошення для статистики цін: поточна ціна і ціна рік тому (null — тоді ще не було) */
+export interface StatRow {
+  deal: Deal;
+  type: PropertyType;
+  beds: number;
+  price: number;
+  sqft: number;
+  neighborhood: string;
+  priceThen: number | null;
+}
+
+/** Перемикачі сайту з адмінки (міграція 0052). */
+export type SiteSettings = { showPurchaseCosts: boolean; showFinancing: boolean };
+
+/** Воронка заявки (міграція 0053) */
+export type LeadStatus = 'new' | 'contacted' | 'viewing' | 'offer' | 'deal' | 'lost';
+
+/** Подія в історії заявки: зміна стадії, нотатка, перепризначення */
+export interface LeadEvent {
+  id: number;
+  leadId: string;
+  kind: 'status' | 'note' | 'assign';
+  actorId: string | null;
+  actorName: string;
+  from: string;
+  to: string;
+  body: string;
   createdAt: string;
 }

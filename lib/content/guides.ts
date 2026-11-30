@@ -5,15 +5,31 @@ import { SOURCES, type Source } from './sources';
  * саме цей абзац підхоплюють і сніпети Google, і відповіді ChatGPT/Perplexity.
  * Текст підтримує `[посилання](/шлях)` і `**жирний**` (components/Rich).
  */
+/** Фото в тексті: лише справжні знімки з видимим автором і ліцензією в підписі (caption). */
+export type Figure = {
+  /** шлях у public/, напр. /photos/guides/…webp */
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+};
+
 export type Block =
   | string
   | { list: string[]; ordered?: boolean }
   | { table: { head: string[]; rows: string[][] } }
-  | { note: string };
+  | { note: string }
+  | { image: Figure };
+
+/** Автор-людина. Без нього гайд підписано командою сайту. Фото й сторінку автора не вигадуємо. */
+export type Author = { name: string; role: string; bio: string };
 
 export type Guide = {
   slug: string;
   title: string;
+  /** коротший <title> для видачі, коли title (він же H1) довший за 65 знаків */
+  seoTitle?: string;
   /** коротка назва для карток і хлібних крихт */
   short: string;
   description: string;
@@ -21,9 +37,18 @@ export type Guide = {
   updated: string;
   /** пряма відповідь, 2–3 речення */
   answer: string;
-  keyFacts: string[];
+  keyFacts?: string[];
+  /** головне фото під підписом автора; вантажиться одразу, решта фото — ліниво */
+  hero?: Figure;
+  author?: Author;
+  /** коли востаннє перевіряли джерела, якщо це вказано в тексті */
+  checked?: string;
   sections: { h: string; body: Block[] }[];
+  /** заголовок розділу питань, якщо не стандартний */
+  faqTitle?: string;
   faq: { q: string; a: string }[];
+  /** false — без розмітки FAQPage: коли текст не має обіцяти FAQ-сніпети у видачі */
+  faqSchema?: false;
   sources: Source[];
   related: string[];
 };
@@ -34,6 +59,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'can-foreigners-buy-property-in-roatan',
     title: 'Can foreigners buy property in Roatán? The 3,000 m² rule explained',
+    seoTitle: 'Can foreigners buy property in Roatán? The 3,000 m² rule',
     short: 'Can foreigners buy property?',
     description: 'Yes, foreigners can own property on Roatán. Here is how the coastal-zone restriction, the 3,000 m² rule under Decree 90-90 and Honduran companies work in 2026.',
     published: '2026-10-03',
@@ -80,7 +106,7 @@ export const GUIDES: Guide[] = [
             'The full title history and any liens at the Instituto de la Propiedad. See [how to check a land title on Roatán](/guides/how-to-check-land-title-in-roatan).',
             'Zoning and building permits from ZOLITUR, the Bay Islands tourism free zone authority, if you plan to build.',
           ] },
-          'On Resoha, land listings carry a [land passport](/land-passport) that shows which of these facts have been confirmed and when.',
+          'On Hogarli, land listings carry a [land passport](/land-passport) that shows which of these facts have been confirmed and when.',
         ],
       },
       { h: 'Important', body: [{ note: DISCLAIMER }] },
@@ -125,8 +151,8 @@ export const GUIDES: Guide[] = [
       {
         h: '3. Shortlist listings and agents',
         body: [
-          'Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Resoha](/listings?deal=sale), every listing links back to the island agency that holds it, so you can see where the details came from.',
-          'Ask any agent how long they have worked on the island, which agency they belong to and for references from past buyers. Read reviews on their [Resoha profile](/agents).',
+          'Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Hogarli](/listings?deal=sale), every listing links back to the island agency that holds it, so you can see where the details came from.',
+          'Ask any agent how long they have worked on the island, which agency they belong to and for references from past buyers. Read reviews on their [Hogarli profile](/agents).',
         ],
       },
       {
@@ -253,7 +279,7 @@ export const GUIDES: Guide[] = [
       'Common scams on Roatán include forged powers of attorney, fake sellers and land with competing claims.',
       'Titles are registered at the Instituto de la Propiedad (IP), the national property institute.',
       '“Possession rights” (derechos posesorios) are not the same as registered title.',
-      'Resoha’s land passport shows which checks have been confirmed for each lot, and when.',
+      'Hogarli’s land passport shows which checks have been confirmed for each lot, and when.',
     ],
     sections: [
       {
@@ -284,9 +310,9 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'How Resoha helps',
+        h: 'How Hogarli helps',
         body: [
-          'Every land listing on Resoha carries a [land passport](/land-passport): title status, road access, electricity, water, survey, ZOLITUR permit, zone and slope, each marked as confirmed or not, with the date of the check. You can download it as a PDF and send it to your attorney.',
+          'Every land listing on Hogarli carries a [land passport](/land-passport): title status, road access, electricity, water, survey, ZOLITUR permit, zone and slope, each marked as confirmed or not, with the date of the check. You can download it as a PDF and send it to your attorney.',
           { note: 'The land passport records what has been confirmed and by whom. It does not replace a title search by your own attorney.' },
         ],
       },
@@ -303,11 +329,12 @@ export const GUIDES: Guide[] = [
   {
     slug: 'roatan-rental-income',
     title: 'Roatán rental income: Airbnb occupancy and realistic yields in 2026',
+    seoTitle: 'Roatán rental income: Airbnb occupancy and yields in 2026',
     short: 'Rental income and yields',
     description: 'Honest numbers for Roatán holiday rentals: 1,002 active listings, 43% occupancy, $209 average nightly rate and 5–8% net yields quoted by local agents, with a worked example.',
     published: '2026-10-03',
-    updated: '2026-10-03',
-    answer: 'Roatán holiday rentals average about 43% occupancy at roughly $209 a night, according to AirDNA, which means around $32,800 a year in gross revenue for a typical listing. Local agents quote net yields of about 5–8% a year after costs. The supply of rentals fell by about half over the past year, which has pushed occupancy up.',
+    updated: '2026-10-17',
+    answer: 'Roatán holiday rentals average about 43% occupancy at roughly $209 a night, according to AirDNA, and a typical listing earns about $15,500 a year in gross revenue. Local agents quote net yields of about 5–8% a year after costs, which only well-run units in the best locations reach. The supply of rentals fell by about half over the past year, which has pushed occupancy up.',
     keyFacts: [
       '1,002 active short-term rentals on Roatán, down 48.7% year on year (AirDNA).',
       'Average occupancy 43% and average nightly rate about $209 (AirDNA).',
@@ -323,6 +350,7 @@ export const GUIDES: Guide[] = [
             ['Change in listings, year on year', '−48.7%', 'AirDNA'],
             ['Average occupancy', '43%', 'AirDNA'],
             ['Average nightly rate', '≈ $209', 'AirDNA'],
+            ['Average yearly revenue per listing', '≈ $15,500', 'AirDNA'],
             ['Cruise passengers (2024)', '1.7 million', 'Revista E&N'],
           ] } },
         ],
@@ -330,8 +358,8 @@ export const GUIDES: Guide[] = [
       {
         h: 'Worked example',
         body: [
-          'A listing at the island average earns about $209 × 365 nights × 43% ≈ **$32,800 a year in gross revenue**. From that come platform fees, cleaning, a property manager (often 20–30% of revenue), utilities, HOA, insurance, maintenance and property tax.',
-          'On a $400,000 condo, a 5–8% net yield means about $20,000–$32,000 a year. Treat the top of that range as a well-run, well-located unit, not the norm.',
+          'AirDNA puts the average Roatán listing at about **$15,500 a year in gross revenue**. That is less than $209 × 365 nights × 43% (about $32,800), because most listings are not open for bookings all year. From the revenue come platform fees, cleaning, a property manager (often 20–30% of revenue), utilities, HOA, insurance, maintenance and property tax.',
+          'On a $400,000 condo, a 5–8% net yield would mean $20,000–$32,000 a year, more than the island’s average gross revenue. Returns like that need a well-run unit in West Bay or West End that is booked most of the year; for an average listing, plan on far less.',
         ],
       },
       {
@@ -349,22 +377,23 @@ export const GUIDES: Guide[] = [
         h: 'Before you buy for rental',
         body: [
           'Ask the seller or agent for real booking history, not projections. Check whether the building or community allows short-term rentals, and what share of revenue its rental programme takes. Remember that you will pay the island’s [closing costs](/guides/roatan-closing-costs) and a 10% capital gains tax when you sell.',
-          'Browse listings tagged [Rental income](/listings?deal=sale&tags=Rental%20income) on Resoha.',
+          'Run your own numbers in the [rental yield calculator](/rental-yield-calculator); every condo and house for sale on Hogarli has one with its price and HOA filled in. Browse listings tagged [Rental income](/listings?deal=sale&tags=Rental%20income).',
         ],
       },
       { h: 'Important', body: [{ note: 'Figures are third-party estimates for the whole island and change month to month. They are not a forecast for any particular property.' }] },
     ],
     faq: [
-      { q: 'Is Airbnb profitable in Roatán?', a: 'It can be. AirDNA reports 43% average occupancy at about $209 a night, roughly $32,800 a year in gross revenue for a typical listing. Local agents quote net yields of about 5–8% after costs.' },
+      { q: 'Is Airbnb profitable in Roatán?', a: 'It can be. AirDNA reports 43% average occupancy at about $209 a night and about $15,500 a year in gross revenue for a typical listing. Local agents quote net yields of about 5–8% after costs, but only the best-run units reach that.' },
       { q: 'What is the best area in Roatán for vacation rentals?', a: 'West Bay and West End have the strongest tourist demand and the highest nightly rates on the island.' },
       { q: 'When is high season in Roatán?', a: 'Roughly December to April, when North American visitors escape winter.' },
     ],
     sources: [SOURCES.airdna, SOURCES.cruise, SOURCES.flights, SOURCES.latMarket],
-    related: ['roatan-closing-costs', 'best-areas-to-live-in-roatan', 'how-to-buy-property-in-roatan'],
+    related: ['roatan-closing-costs', 'best-areas-to-live-in-roatan', 'how-to-buy-property-in-roatan', 'is-roatan-safe'],
   },
   {
     slug: 'best-areas-to-live-in-roatan',
     title: 'Best areas to live in Roatán: neighbourhoods and prices compared',
+    seoTitle: 'Best areas to live in Roatán: neighbourhoods compared',
     short: 'Best areas to live',
     description: 'West Bay, West End, Sandy Bay, Coxen Hole, French Harbour, Oak Ridge and the East End compared: who each area suits and what property costs there in 2026.',
     published: '2026-10-03',
@@ -417,7 +446,421 @@ export const GUIDES: Guide[] = [
       { q: 'What is the cheapest area of Roatán?', a: 'Coxen Hole and the south shore have the lowest prices, typically about $100,000 to $300,000 according to The LatInvestor. The East End has the cheapest land.' },
     ],
     sources: [SOURCES.latMarket, SOURCES.buyingRoatan],
-    related: ['how-to-buy-property-in-roatan', 'roatan-rental-income', 'can-foreigners-buy-property-in-roatan'],
+    related: ['west-end-vs-west-bay', 'is-roatan-safe', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan', 'roatan-rental-income', 'can-foreigners-buy-property-in-roatan'],
+  },
+  {
+    slug: 'is-roatan-safe',
+    title: "Is Roatán Safe? A Guide for Buyers and Expats",
+    seoTitle: "Is Roatán Safe? A Guide for Buyers & Expats",
+    short: "Is Roatán safe?",
+    description: "Is Roatán safe? Official advice on crime, walking at night, hospitals and hurricane preparation, plus practical property checks for buyers.",
+    published: '2026-11-03',
+    updated: '2026-11-03',
+    checked: '2026-11-02',
+    author: {
+      name: "Taras Chaus",
+      role: "CBDO at Hogarli",
+      bio: "**About the author:** Taras Chaus is CBDO at Hogarli and has lived on Roatán for four months as of November 2026.",
+    },
+    hero: {
+      src: "/photos/guides/west-bay-looking-north-pi3-124-2016.webp",
+      alt: "West Bay beach and coastline, looking north in 2016",
+      width: 1920,
+      height: 1080,
+      caption: "West Bay, 2016. Resized and converted to WebP. Photo: [Pi3.124 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Roatan_West_Bay_looking_north.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).",
+    },
+    answer: "Canada’s travel advice describes the Bay Islands as generally safe, while warning about petty crime, beach assaults and burglaries at rentals. For buyers and future residents, the practical priorities are secure housing, transport after dark, medical care and property checks.",
+    sections: [
+      {
+        h: "Roatán safety: three practical precautions",
+        body: [
+          "Canada’s government advises a high degree of caution in Honduras. Its [country advisory](https://travel.gc.ca/destinations/honduras) includes specific guidance for the Bay Islands.",
+          "The Canadian advisory supports three practical steps:",
+          { list: [
+              "Avoid isolated beaches and poorly lit areas after dark. It specifically names Coxen Hole, Los Fuertes and Suampo as places to avoid after dark.",
+              "Choose secure accommodation and lock doors and windows at night and when away.",
+              "Arrange insurance that covers hospital stays and medical evacuation.",
+            ] },
+          "Read the full advisory before travel for the latest guidance.",
+        ],
+      },
+      {
+        h: "Crime on Roatán: plan around the reported risks",
+        body: [
+          "Canada’s advisory describes petty crime, assaults on beaches mainly at night, and burglaries at vacation rentals. Use those risks to plan how you carry valuables, secure your accommodation and get home after an evening out.",
+          "Keep bags attended on the beach and valuables out of sight. At a viewing, test locks rather than assuming they work. Ask the host or property manager who responds if you lose a key or need help outside normal hours. If you will leave the home empty, agree who inspects it and how problems are reported.",
+        ],
+      },
+      {
+        h: "Where to stay in Roatán: check the home and the route",
+        body: [
+          "Treat security as a viewing checklist rather than a marketing label. Ask who controls access, how visitors enter, who handles maintenance and what happens when the property is empty. Check the route to shops and medical care, not just the view from the balcony.",
+          "Visit at different times if possible. A listing can show a building, but it cannot tell you whether its surroundings and transport arrangements suit your routine. Our [area comparison](/guides/best-areas-to-live-in-roatan) can help you choose which neighborhoods to visit.",
+          {
+            image: {
+              src: "/photos/guides/beta-district-entrance-taras-chaus.webp",
+              alt: "Daytime view of the Beta District entrance, with a vehicle barrier, gatehouse and tropical vegetation",
+              width: 1350,
+              height: 1800,
+              caption: "Beta District entrance. Photo: Taras Chaus.",
+            },
+          },
+          "Compare the actual home rather than choosing an area only because an advert calls it safe. Useful questions include:",
+          {
+            table: {
+              head: ["Check", "Ask at the viewing"],
+              rows: [
+                ["**Access**", "Who can enter, and how are visitors handled?"],
+                ["**Building**", "Do exterior lights, locks and windows work? Who repairs them?"],
+                ["**Evenings**", "Where can a taxi drop you? What is the route to the door?"],
+                ["**Management**", "Who responds when you are away?"],
+              ],
+            },
+          },
+          "Explore [West Bay](/areas/west-bay), [West End](/areas/west-end) and [Sandy Bay](/areas/sandy-bay) as part of your shortlist, then assess each property and its surroundings in person.",
+        ],
+      },
+      {
+        h: "Is it safe to walk in Roatán at night?",
+        body: [
+          "Canada advises avoiding Coxen Hole, Los Fuertes and Suampo after dark, as well as isolated beaches and poorly lit places. Favor populated, well-lit routes and arrange transport when the alternative is an isolated walk.",
+          "Its transport guidance for Honduras recommends reliable taxis recommended by a hotel and prearranged airport pickups. Ask your accommodation provider how to arrange transport, and plan the journey home before you leave. Do not rely on an unfamiliar beach route as a shortcut after dark.",
+        ],
+      },
+      {
+        h: "Hospitals in Roatán and emergency contacts",
+        body: [
+          "Canada warns that emergency medical facilities in the Bay Islands are limited and major treatment may require evacuation.",
+          "Two private providers publish the following details:",
+          {
+            table: {
+              head: ["Provider", "Location", "Contact advertised by provider"],
+              rows: [
+                [
+                  "[CEMESA Roatán](https://cemesaroatan.com/)",
+                  "Brick Bay",
+                  "24/7 emergency service: **+504 9446-0097**; PBX **+504 2454-7014**",
+                ],
+                [
+                  "[Hospital Wood Medical Center](https://www.hospitalwoodmedicalcenter.com/)",
+                  "Coxen Hole",
+                  "Emergency contact: **+504 9828-8166**",
+                ],
+              ],
+            },
+          },
+          "Confirm services, payment arrangements and insurance coverage with the provider. **For an emergency, call 911.**",
+        ],
+      },
+      {
+        h: "Is buying property in Roatán safe?",
+        body: [
+          "A reassuring neighborhood does not establish clear ownership. Before committing funds, use an independent Honduran lawyer to assess the documents and proposed transaction. Ask questions about ownership, boundaries, access and any restrictions that matter to your plans.",
+          "Start with our [land-title guide](/guides/how-to-check-land-title-in-roatan) and [property-scam guide](/blog/how-to-spot-property-scams-in-honduras). Both explain questions to raise with your lawyer.",
+        ],
+      },
+      {
+        h: "Hurricane season and water safety",
+        body: [
+          "The [National Hurricane Center](https://www.nhc.noaa.gov/climo/) dates the Atlantic hurricane season, including the Caribbean basin, from **June 1 to November 30**. At a property viewing, ask about drainage, storm preparation, shutters and the building’s emergency plan. Check the actual insurance wording for the home.",
+          "Canada’s travel advice warns about currents and inconsistent lifeguard coverage. Choose established water-activity operators, follow local instructions and avoid swimming alone or outside designated areas.",
+        ],
+      },
+      {
+        h: "Living in Roatán: your first-month checklist",
+        body: [
+          { list: [
+              "Save **911**, hospital contacts and your accommodation manager’s number.",
+              "Arrange arrival and evening transport.",
+              "Test locks and agree who handles maintenance or security problems.",
+              "Confirm medical and evacuation coverage.",
+              "Learn the building’s storm procedures and the route to medical care.",
+              "Compare areas in person before making a long-term property commitment.",
+            ] },
+          "Compare [properties for sale](/listings?deal=sale) or [rentals](/listings?deal=rent) while deciding which area suits you.",
+        ],
+      },
+    ],
+    faqTitle: "Questions buyers ask",
+    faq: [
+      { q: "What is the safest area to live in Roatán?", a: "The sources used here do not establish a neighborhood safety ranking. Compare access, lighting, management and the routes you will use, rather than relying on a label in a listing." },
+      { q: "Is Roatán safer than mainland Honduras?", a: "Canada describes the Bay Islands as generally safe and distinguishes them from higher-risk parts of Honduras. Follow its specific precautions rather than treating every mainland location or every island neighborhood as the same." },
+      { q: "What should I ask about a guarded entrance?", a: "Find out who controls visitor access, when staff are present and how residents report incidents." },
+      { q: "Should I know my nearest hospital before moving?", a: "Yes. Save its contact details, confirm its services and check your insurance arrangements." },
+    ],
+    // FAQ на сторінці лишається, але без FAQPage: текст не обіцяє FAQ-сніпетів у видачі
+    faqSchema: false,
+    sources: [SOURCES.canadaHonduras, SOURCES.nhcSeason, SOURCES.cemesa, SOURCES.woodMedical],
+    related: ['best-areas-to-live-in-roatan', 'cost-of-living-in-roatan', 'how-to-check-land-title-in-roatan', 'how-to-buy-property-in-roatan'],
+  },
+  {
+    slug: 'cost-of-living-in-roatan',
+    title: "Cost of Living in Roatán: Build a Budget Around Your Home",
+    seoTitle: "Cost of Living in Roatán: Budget Guide",
+    short: "Cost of living in Roatán",
+    description: "Plan the cost of living in Roatán with dated rental examples, a monthly budget checklist and questions about utilities, groceries and transport.",
+    published: '2026-11-09',
+    updated: '2026-11-09',
+    // у тексті: «Rental examples checked November 5, 2026»
+    checked: '2026-11-05',
+    author: {
+      name: "Taras Chaus",
+      role: "CBDO at Hogarli",
+      bio: "**About the author:** Taras Chaus is CBDO at Hogarli.",
+    },
+    hero: {
+      src: "/photos/guides/west-end-coastal-buildings-2016-10-26.webp",
+      alt: "Coastal buildings and shoreline in West End, Roatán",
+      width: 1600,
+      height: 996,
+      // дужки в адресі Commons закодовано: Rich обриває посилання на першій «)»
+      caption: "West End shoreline, October 26, 2016. Historical area photograph, not one of the advertised rentals. [West End Isla Roatan](https://commons.wikimedia.org/wiki/File:West_End_Isla_Roatan_%2832004256653%29.jpg) · Prayitno / Thank you for (12 millions +) view · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Resized and converted to WebP.",
+    },
+    answer: "The **cost of living in Roatán** starts with your home, but the advertised rent is only one part of the budget. Before choosing a place, put rent, electricity, water, internet, groceries and transport on the same monthly worksheet. Then separate recurring bills from the cash you need to move in.",
+    sections: [
+      {
+        h: "What does rent cost in Roatán?",
+        body: [
+          "Below are three named rental examples advertised on Hogarli, followed by the questions that turn a listing price into a household budget. They are examples to investigate, not an average cost for the island.",
+          "Hogarli's area pages displayed these long-term rental asking prices on November 5, 2026:",
+          {
+            table: {
+              // «**Area**», а не «Area»: голе слово вже перекладено в каталозі як площа («Área»)
+              head: ["Advertised home", "**Area**", "Monthly asking rent"],
+              rows: [
+                ["One-bedroom loft 6 at Alba Plaza", "Gibson Bight, shown on the West End area page", "US$550"],
+                ["Studio at Mar Vista", "Above West Bay", "US$700"],
+                ["Two-bedroom upper unit at Tortuga Bahia", "West Bay", "US$900"],
+              ],
+            },
+          },
+          "Sources: [West End area page](/areas/west-end) and [West Bay area page](/areas/west-bay). This is a selection of three advertised homes, not a representative survey. Confirm availability, lease length, deposit and included services with the listing agent.",
+          "Compare like with like. A studio and a two-bedroom home answer different needs. Before comparing the amounts, check whether each offer includes furniture, water, internet, parking or any community charges. Record anything paid separately rather than assuming the rent covers it.",
+          "Use the [rental listings](/listings?deal=rent) to build your shortlist, checking the location of each home. The listing search also includes other parts of Honduras.",
+        ],
+      },
+      {
+        h: "A monthly budget for living in Roatán",
+        body: [
+          "Use one currency throughout your worksheet. Where a bill is in lempiras and your rent is quoted in US dollars, record the conversion rate and any payment charge actually available to you.",
+          {
+            table: {
+              head: ["Budget line", "Evidence to collect"],
+              rows: [
+                ["**Rent**", "Written amount, currency, term and included services"],
+                ["**Electricity**", "Recent bills for the actual home and its occupancy"],
+                ["**Water**", "Who supplies it, what is included, and any separate delivery charge"],
+                ["**Internet and mobile**", "Address-specific quote, taxes, equipment and installation"],
+                ["**Groceries and household supplies**", "A basket you would buy regularly, with sizes and prices"],
+                ["**Transport**", "Quotes for your real routes, or actual vehicle running costs"],
+                ["**Health cover and care**", "Quotes suited to your household and coverage needs"],
+                ["**Other recurring costs**", "Cleaning, laundry, subscriptions and agreed community fees"],
+              ],
+            },
+          },
+          "**Monthly total = rent + separately paid services + everyday spending.** Do not count a service twice if it is already included in rent.",
+          "Keep a separate line for a contingency amount you choose. It should be an explicit part of your plan, not money left over by accident.",
+        ],
+      },
+      {
+        h: "Electricity: ask for the home's bills",
+        body: [
+          "A budget based on another household's bill can be misleading. Ask for several recent electricity bills and the dates they cover. Find out how many people were living there, whether the home was occupied throughout the period and how air conditioning was used.",
+          "At the viewing, ask:",
+          { list: [
+              "Is the home individually metered?",
+              "Who issues the bill, and how is a shared bill divided?",
+              "Are there outstanding charges or a separate service deposit?",
+              "Which appliances and cooling equipment will you actually use?",
+            ] },
+          "Use the applicable supplier's current billing terms rather than importing a mainland tariff or treating an old quoted price per kilowatt-hour as current.",
+          "For September–November 2026, Honduras's electricity regulator, [CREE, publishes these RECO residential tariff components](https://www.cree.gob.hn/tarifas-vigentes-roatan/):",
+          {
+            table: {
+              head: ["Monthly consumption category", "Fixed charge", "Energy charge"],
+              rows: [
+                ["Up to 150 kWh", "HNL26.9294", "HNL6.1103/kWh"],
+                ["More than 150 kWh", "HNL39.4514", "HNL8.9515/kWh"],
+              ],
+            },
+          },
+          "These are tariff components, not complete household bills. Confirm the applicable category calculation, taxes and other charges with the supplier. Do not read the two categories as an instruction to split a bill into blocks. The regulator also publishes a [quarterly RECO tariff summary](https://www.cree.gob.hn/resumen-informe-trimestral-de-tarifas-reco/).",
+        ],
+      },
+      {
+        h: "Internet and water: confirm the exact address",
+        body: [
+          "Local provider [MAXCOM](https://www.maxcom.hn/) advertises a 350 Mbps residential plan at **HNL1,250 per month**, checked November 5. Its price display includes the wording “IVA / por mes”; confirm whether tax is included and obtain the full installation and equipment quote before budgeting.",
+          "For internet, request a quote for the home itself, not just a plan advertised for a wider area. Ask about installation, equipment, taxes, commitment period and what happens when you move out. If you work remotely, test the connection where you will work and ask how any backup option is paid for.",
+          "For water, ask who provides it and whether rent includes the full charge. If the property uses tanks, pumps or delivered water, establish who pays for delivery, electricity and maintenance. Put only the charges you actually expect to pay into your worksheet.",
+        ],
+      },
+      {
+        h: "Groceries and transport: price your own routine",
+        body: [
+          "Build a small shopping basket around what your household normally uses: food, drinking water, cleaning products and toiletries. Compare equivalent pack sizes and keep the date and currency. A restaurant menu or holiday shopping bill is not a substitute for your normal household basket.",
+          "For transport, list the journeys you will repeat: groceries, work, school, appointments and evening trips. Get quotes for those routes and times. If you plan to drive, include fuel, insurance, servicing and any parking charges, rather than treating the purchase of a vehicle as the whole cost.",
+          "This is where area choice becomes a practical budget decision. Compare [West End](/areas/west-end), [West Bay](/areas/west-bay) and [Sandy Bay](/areas/sandy-bay) against the places you will visit regularly, not just the view from the home.",
+        ],
+      },
+      {
+        h: "Moving-in costs are separate from monthly living costs",
+        body: [
+          "Before paying, ask for a written list of the first payment, deposit, utility setup, internet installation and any agreed furniture or household purchases. Show the deposit as cash needed to move in, separately from recurring spending; its return depends on the agreed terms and the condition of the home.",
+          "Our [rent-before-buying guide](/blog/renting-in-honduras-before-you-buy) covers lease and viewing questions. If you plan to buy, keep purchase costs in a separate calculation using the [closing-cost guide](/guides/roatan-closing-costs). Do not mix a purchase deposit with a monthly household budget.",
+        ],
+      },
+      {
+        h: "Retiring in Roatán or working remotely",
+        body: [
+          "Build the budget around the people who will live in the home. A retiree should check the cost and scope of suitable health coverage and access to care. A remote worker should verify connectivity and any backup arrangements. Families should obtain actual school and transport quotes if those apply.",
+          "For emergency-care planning and published provider contacts, see the [Roatán safety guide](/guides/is-roatan-safe). Those contacts do not replace an individual insurance quote.",
+        ],
+      },
+      {
+        h: "Before you commit to a home",
+        body: [
+          { list: [
+              "Confirm the rent, currency and term in writing.",
+              "Get a list of included and separately charged services.",
+              "Review bills for the actual property.",
+              "Price your regular shopping and journeys.",
+              "Separate move-in cash from recurring monthly spending.",
+              "Compare the completed budget with another shortlisted home.",
+            ] },
+          "The useful question is not simply “Is Roatán cheap?” It is whether a particular home and routine fit the budget you can sustain. Start with real offers, replace assumptions with quotes, and keep the calculation dated.",
+        ],
+      },
+    ],
+    // у тексті немає розділу питань: сторінка не показує порожній FAQ і не дає розмітки FAQPage
+    faq: [],
+    sources: [SOURCES.creeRoatan, SOURCES.creeRecoSummary, SOURCES.maxcom],
+    related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'is-roatan-safe', 'roatan-closing-costs'],
+  },
+  {
+    slug: 'west-end-vs-west-bay',
+    title: "West End vs West Bay: Where Should You Live or Buy?",
+    seoTitle: "West End vs West Bay: Where to Live",
+    short: "West End vs West Bay",
+    description: "Compare West End vs West Bay for living or buying: named property examples, access, community fees and a practical viewing checklist.",
+    published: '2026-11-13',
+    updated: '2026-11-13',
+    // у тексті: «Listing examples checked November 12, 2026»
+    checked: '2026-11-12',
+    author: {
+      name: "Taras Chaus",
+      role: "CBDO at Hogarli",
+      bio: "**About the author:** Taras Chaus is CBDO at Hogarli.",
+    },
+    // дужки в адресі Commons закодовано: Rich обриває посилання на першій «)»
+    hero: {
+      src: "/photos/guides/west-end-waterfront-2016-10-26.webp",
+      alt: "West End waterfront with piers and small boats, Roatán",
+      width: 1600,
+      height: 797,
+      caption: "West End waterfront, October 26, 2016. Historical area view. [West End ~ Isla Roatan](https://commons.wikimedia.org/wiki/File:West_End_~_Isla_Roatan_%2831392663941%29.jpg) · Prayitno / Thank you for (12 millions +) view · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Resized and converted to WebP.",
+    },
+    answer: "**West End vs West Bay** is a choice between two different home bases, not a contest with one winner. West End puts a village of restaurants and dive businesses around Half Moon Bay at the centre of the search. West Bay puts the beach, resort setting and nearby condo buildings at the centre. The better choice depends on the actual home, your daily routes and its recurring costs.",
+    sections: [
+      {
+        h: "The differences that matter for a home",
+        body: [
+          "Start with the area character, then compare individual properties. A home marketed under an area name may be outside the part you intend to walk around.",
+          {
+            table: {
+              head: ["Priority", "West End: what to investigate", "West Bay: what to investigate"],
+              rows: [
+                ["Setting", "Village streets and Half Moon Bay", "Beachfront, resort setting and hillside homes"],
+                ["Daily routine", "Walking route to the services you use", "Route from the particular building to shops and transport"],
+                ["Housing", "Houses and condos in or around the village", "Beach-area condos, managed buildings and houses"],
+                ["Access", "Parking, hills and the last part of the route home", "Hillside access, parking and any shared access arrangements"],
+                ["Recurring costs", "Actual bills and any community charges", "Actual bills, community fees and included services"],
+              ],
+            },
+          },
+          "Hogarli's [West End](/areas/west-end) and [West Bay](/areas/west-bay) pages provide the area descriptions and current inventory behind this comparison. Use them to choose viewings, not to assume every home in an area has the same features.",
+        ],
+      },
+      {
+        h: "Is West End or West Bay cheaper?",
+        body: [
+          "The advertised price alone does not establish that one area is always cheaper. Here are four named examples displayed on Hogarli's area pages on November 12, 2026, in US dollars:",
+          {
+            table: {
+              head: ["Area and advertised property", "Type and size", "Asking price"],
+              rows: [
+                ["West End: Banana House at Sunset Villas", "3-bedroom house, 265 m²", "US$499,000 for sale"],
+                ["West Bay: top-floor condo 141 at Acqua di Mare", "2-bedroom condo, 123 m²", "US$510,000 for sale"],
+                ["West End: condo 12K at Sunset Villas", "2 bedrooms, 2 bathrooms", "US$900/month for rent"],
+                ["West Bay: upper unit at Tortuga Bahia", "2 bedrooms, 1 bathroom", "US$900/month for rent"],
+              ],
+            },
+          },
+          "Sources: [West End inventory](/areas/west-end) and [West Bay inventory](/areas/west-bay). This is a selection of four offers, not a representative market sample or completed-sale record. Confirm availability, lease terms, property details and included services with the listing agency.",
+          "The sale examples differ in building type, size and facilities, so they do not measure an area premium. The rental examples have the same asking rent but different bathrooms and potentially different inclusions. Compare the home you would actually choose, including the costs outside its headline price.",
+          "Use our [cost-of-living budget guide](/guides/cost-of-living-in-roatan) to compare utilities, transport and other monthly costs alongside rent.",
+        ],
+      },
+      {
+        h: "Living in West End: check the village-to-home route",
+        body: [
+          "If the village setting appeals to you, walk from the specific home to the places you expect to use. A property near West End is not necessarily on a level, convenient route into the village. Check hills, road surface, lighting, parking and where a taxi can drop you.",
+          "Ask about normal activity near the home and visit at the times that matter to your routine, where practical. Do not assume an area label tells you how quiet a particular bedroom will be.",
+          "Be precise about location. Hogarli's West End page also includes listings labelled Gibson Bight; a broader search grouping is not the same thing as being in the village.",
+        ],
+      },
+      {
+        h: "Living in West Bay: check the building as well as the beach",
+        body: [
+          {
+            image: {
+              src: "/photos/guides/west-bay-beach-2009-05-23.webp",
+              alt: "Palm-frond canopy, sand and turquoise sea at West Bay Beach, Roatán",
+              width: 1400,
+              height: 1200,
+              caption: "West Bay Beach, May 23, 2009. Historical beach view. [West Bay Beach - Roatan, Honduras](https://commons.wikimedia.org/wiki/File:West_Bay_Beach_-Roatan_-Honduras-23May2009-c.jpg) · Adalberto Hernandez Vega · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Cropped, resized and converted to WebP.",
+            },
+          },
+          "For a condo, ask for the current community fee, what it includes and what you pay separately. Review the arrangements for maintenance, shared facilities, insurance and property management. Do not assume every building offers the same services.",
+          "For either a condo or a house, check the real route between the property, the beach and your transport. A beach-area address does not by itself establish beachfront ownership or a particular access right. Have your independent adviser check any access arrangements relevant to the purchase.",
+          "If you plan to rent the home out, obtain the actual building rules, management terms and property-specific operating records. A location description is not evidence of occupancy or future rental income.",
+        ],
+      },
+      {
+        h: "Walkability, transport and evenings",
+        body: [
+          "Make a short list of the trips you will repeat: groceries, work, appointments, school if relevant, and evenings out. Test those routes from each shortlisted home and ask for transport options and prices.",
+          "Do not base a daily commute on an assumed water-taxi timetable or a travel time from a holiday visit. Confirm current operating arrangements and an alternative for the journeys you need.",
+          "For after-dark precautions and published emergency contacts, use our [Roatán safety guide](/guides/is-roatan-safe). This comparison does not rank either neighbourhood as safer.",
+        ],
+      },
+      {
+        h: "A viewing checklist for both areas",
+        body: [
+          { list: [
+              "Confirm the exact location, not only the listing's area label.",
+              "Walk or drive the approach and check parking and drop-off arrangements.",
+              "Ask for recent utility bills and the list of included services.",
+              "Obtain current community fees and maintenance responsibilities.",
+              "Test the internet connection if you will work from home.",
+              "Confirm rental restrictions if letting the property is part of your plan.",
+              "Compare the complete costs of two real homes before choosing an area.",
+            ] },
+          "Use the [rent-before-buying guide](/blog/renting-in-honduras-before-you-buy) if you want to test a location first, and the [buying guide](/guides/how-to-buy-property-in-roatan) for the purchase process.",
+        ],
+      },
+      {
+        h: "Which should you shortlist?",
+        body: [
+          "Start with **West End** if your main question is whether village life fits your daily routine. Start with **West Bay** if you want to compare beach-area homes and condo-building services. In either case, choose the particular home only after checking its access, terms and ongoing costs.",
+          "If neither fits, widen the search using the [island-wide area guide](/guides/best-areas-to-live-in-roatan). Browse [homes for sale](/listings?deal=sale) or [rentals](/listings?deal=rent), checking each property's location; the general search also includes mainland Honduras.",
+        ],
+      },
+    ],
+    // у тексті немає розділу питань і зовнішніх джерел: приклади цін — зі сторінок зон Hogarli
+    faq: [],
+    sources: [SOURCES.hogarliWestEnd, SOURCES.hogarliWestBay],
+    related: ['best-areas-to-live-in-roatan', 'cost-of-living-in-roatan', 'is-roatan-safe', 'how-to-buy-property-in-roatan'],
   },
 ];
 

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import {
-  KIND_LABEL, PROMO_KINDS, attachSession, cancelCampaign, createCampaign, fmtMoney,
+  PROMO_KINDS, PROMO_PRODUCTS, attachSession, campaignDaily, campaignEffects, campaignTitle, cancelCampaign, createCampaign, fmtMoney,
   listCampaigns, listPackages, promoTargets, sweepPromotions, type PromoKind,
 } from '@/lib/promo';
 import { createCheckout, stripeEnabled, stripeTestMode } from '@/lib/stripe';
@@ -13,8 +13,11 @@ export async function GET() {
   try {
     await sweepPromotions();
     const [packages, campaigns, targets] = await Promise.all([listPackages(), listCampaigns(), promoTargets(user)]);
+    // «до/після» — лише для кампаній, що вже стартували
+    const started = campaigns.filter((c) => c.startsAt && c.startsAt < new Date().toISOString()).map((c) => c.id);
+    const [effects, daily] = await Promise.all([campaignEffects(started), campaignDaily(started)]);
     return NextResponse.json({
-      packages, campaigns, targets,
+      packages, campaigns, targets, effects, daily,
       payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
     });
   } catch (e) {
@@ -49,8 +52,8 @@ export async function POST(req: Request) {
   try {
     const session = await createCheckout({
       campaignId: campaign.id,
-      name: `Featured ${KIND_LABEL[kind].toLowerCase()} · ${campaign.days} days`,
-      description: `${campaign.targetName} — first in search and on the home page with a Featured badge (${fmtMoney(campaign.priceCents, campaign.currency)})`,
+      name: campaignTitle(campaign),
+      description: `${campaign.targetName} — ${PROMO_PRODUCTS[campaign.product].blurb} (${fmtMoney(campaign.priceCents, campaign.currency)})`,
       amountCents: campaign.priceCents,
       currency: campaign.currency,
       email: user.email || undefined,

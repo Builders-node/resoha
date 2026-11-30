@@ -1,12 +1,19 @@
+import { mapPlace, type MapPlace } from './mapPlaces';
 import { after } from 'next/server';
+import { serverRpc } from './serverRpc';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseServer } from './supabase/server';
 import { QUALITY_CHECKS, type QualityKey } from './quality';
 import { cleanDetails } from './details';
 import { cleanNearby } from './nearby';
+import { cleanPhotoRooms } from './rooms';
 import { OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
 import { cleanSchedule } from './visits';
-import type { AdminLogEntry, Agency, Agent, Building, Deal, Developer, Development, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, PricePoint, Review, SavedSearch } from './types';
+import { islandFor } from './regions';
+import type { ImportedListing } from './listingImport';
+import type { ExistingUnit } from './priceList';
+import type { AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
  * Дані живуть у Supabase. Права перевіряє RLS, тому всі запити йдуть
@@ -35,6 +42,11 @@ const safeUrl = (v: unknown) => {
   const s = typeof v === 'string' ? v.trim() : '';
   return /^https?:\/\//i.test(s) ? s : '';
 };
+/** План квартири: зовнішнє посилання або файл із public/ сайту («/plans/duna-tower/201.png») */
+const safePlan = (v: unknown) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  return /^\/(?!\/)[\w./-]+$/.test(s) && !s.includes('..') ? s : safeUrl(s);
+};
 
 export const mapAgency = (r: Row): Agency => ({
   id: r.id, name: r.name, brand: r.brand, phone: r.phone, email: r.email ?? '', about: r.about,
@@ -47,7 +59,7 @@ export const mapAgent = (r: Row): Agent => ({
   phone: r.phone, whatsapp: r.whatsapp,
   // до міграції 0034 колонок немає — тоді порожньо
   viber: r.viber ?? '', telegram: r.telegram ?? '', createdAt: r.created_at, active: r.active,
-  agencyId: r.agency_id, isOwner: r.is_owner, isAdmin: r.is_admin ?? false,
+  agencyId: r.agency_id, isOwner: r.is_owner, agencyRole: r.agency_role ?? null, isAdmin: r.is_admin ?? false,
   agency: r.agency?.name ?? (r.agency_id ? '' : 'Independent agent'),
   experience: r.experience, rating: Number(r.rating), reviews: r.reviews,
   verified: r.verified, languages: r.languages ?? [], about: r.about,
@@ -70,6 +82,9 @@ const mapListing = (r: Row): Listing => ({
   lat: r.lat, lng: r.lng, agentId: r.agent_id, agencyId: r.agency_id,
   featured: r.featured, featuredRank: r.featured_rank ?? 0, active: r.active, views: r.views,
   createdAt: r.created_at, tags: r.tags ?? [], photos: r.photos ?? [], text: r.body ?? '',
+  textEs: r.body_es ?? '',   // до міграції 0059 колонки немає
+  // відео й 3D-тур (міграція 0069); до неї колонок немає
+  video: r.video ?? '', tour: r.tour ?? '',
   sourceName: r.source_name ?? '', sourceRef: r.source_ref ?? '', sourceUrl: r.source_url ?? '',
   land: mapLand(r.land_facts),
   // до міграції 0028 колонки немає — тоді просто порожньо
@@ -84,7 +99,17 @@ const mapListing = (r: Row): Listing => ({
   details: cleanDetails(r.details),
   updatedAt: r.updated_at ?? r.created_at,
   floorplan: r.floorplan ?? '',
+  // до міграції 0048 колонки немає — фототуру нема, лишається звичайна галерея
+  photoRooms: cleanPhotoRooms(r.photo_rooms, r.photos ?? []),
+  // до міграції 0049 модерації й строку немає — усе опубліковано й безстрокове
+  review: REVIEWS.includes(r.review) ? r.review : 'approved',
+  reviewNote: r.review_note ?? '',
+  duplicateOf: r.duplicate_of ?? null,
+  expiresAt: r.expires_at ?? null,
+  // до міграції 0060 колонки немає — платних позначок, крім featured, нема
+  promo: Array.isArray(r.promo_flags) ? r.promo_flags : [],
 });
+const REVIEWS: ListingReview[] = ['draft', 'pending', 'approved', 'rejected'];
 
 /** Паспорт ділянки їде разом з оголошенням; !inner — коли фільтруємо за готовністю. */
 const LAND_EMBED = '*, checker:profiles!land_facts_checked_by_fkey(name)';
@@ -94,12 +119,17 @@ const listingCols = (q: ListingQuery, base = '*') =>
 const mapLead = (r: Row): Lead => ({
   id: r.id, listingId: r.listing_id, agentId: r.agent_id, agencyId: r.agency_id,
   userId: r.user_id ?? null, name: r.name, phone: r.phone, email: r.email ?? '',
-  message: r.message, createdAt: r.created_at, status: r.status,
+  message: r.message, createdAt: r.created_at,
+  // до міграції 0053 у базі new/done — done показуємо як «Contacted»
+  status: r.status === 'done' ? 'contacted' : r.status, lostReason: r.lost_reason ?? '',
   channel: r.channel === 'whatsapp' || r.channel === 'visit' ? r.channel : 'form',
   // до міграції 0047 колонок немає
   visitAt: r.visit_at ?? null, interests: r.interests ?? [], contactVia: r.contact_via ?? '',
   listingTitle: r.listing?.title ?? '', agentName: r.agent?.name ?? '',
   developmentName: r.listing?.development?.name ?? '', developmentSlug: r.listing?.development?.slug ?? '',
+  source: r.source ?? '',   // до міграції 0056 колонки немає
+  remindAt: r.remind_at ?? null,
+  listingPrice: Number(r.listing?.price ?? 0), listingDeal: r.listing?.deal === 'rent' ? 'rent' : 'sale',
 });
 
 /**
@@ -125,6 +155,16 @@ export async function getAgent(id: string): Promise<Agent | null> {
     ? await client.from('profiles').select(AGENT_PUBLIC_COLS).eq('id', id).maybeSingle()
     : full;
   return data ? mapAgent(data) : null;
+}
+
+/**
+ * Медіана часу відповіді на заявки, годин (міграція 0068): від 3 оброблених заявок за пів року.
+ * До міграції функції немає — тоді просто порожньо.
+ */
+export async function agentReplyHours(agentId?: string): Promise<Map<string, number>> {
+  const { data, error } = await (await db()).rpc('agent_reply_stats', agentId ? { p_agent: agentId } : {});
+  if (error) return new Map();
+  return new Map(((data ?? []) as { agent_id: string; hours: number }[]).map((r) => [r.agent_id, Number(r.hours)]));
 }
 
 export async function listAgents(): Promise<Agent[]> {
@@ -190,6 +230,9 @@ export async function agencyBoard() {
 /** Спільні фільтри для вибірки та для лічильників — щоб критерії не розʼїхались. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyFilters(sel: any, q: ListingQuery) {
+  // Кожна умова «одне з» — окрема група. PostgREST не поєднує кілька параметрів or=
+  // через І, тож наприкінці збираємо їх в один: or=(and(or(…),or(…))).
+  const anyOf: string[] = [];
   if (!q.includeInactive) sel = sel.eq('active', true);
   // продані й здані квартири лишаються на сторінці ЖК, але не в пошуку
   if (q.developmentId) sel = sel.eq('development_id', q.developmentId);
@@ -221,49 +264,106 @@ function applyFilters(sel: any, q: ListingQuery) {
   if (q.ready) sel = sel.eq('land_facts.ready', true);
   if (q.beds?.length) {
     // 4 у фільтрі означає «4+»
-    sel = sel.or(q.beds.map((b) => (b >= 4 ? 'beds.gte.4' : `beds.eq.${b}`)).join(','));
+    anyOf.push(q.beds.map((b) => (b >= 4 ? 'beds.gte.4' : `beds.eq.${b}`)).join(','));
   }
-  if (q.q) {
-    // значення в or() беремо в лапки — інакше пробіли ламають розбір фільтра на боці PostgREST
-    const s = `"%${q.q.replace(/["\\]/g, '')}%"`;
-    sel = sel.or(`title.ilike.${s},address.ilike.${s},neighborhood.ilike.${s},body.ilike.${s}`);
+  // характеристики живуть у details (міграція 0036)
+  if (q.furnished) sel = sel.in('details->>furnished', ['furnished', 'partly']);
+  if (q.pets) sel = sel.in('details->>pets', ['yes', 'ask']);
+  if (q.parking) sel = sel.in('details->>parking', ['garage', 'covered', 'open', 'street']);
+  if (q.ac) sel = sel.in('details->>ac', ['central', 'split', 'some']);
+  if (q.build === 'new') anyOf.push('development_id.not.is.null,details->>condition.eq.new');
+  if (q.build === 'resale') {
+    sel = sel.is('development_id', null);
+    anyOf.push('details->>condition.is.null,details->>condition.neq.new');
   }
+  if (q.reduced) sel = sel.gt('old_price', 0);
+  // є відео або 3D-тур (згенерована колонка, міграція 0069)
+  if (q.media) sel = sel.eq('has_media', true);
+  if (q.days) sel = sel.gte('created_at', new Date(Date.now() - q.days * 864e5).toISOString());
+  // кожне слово має знайтись хоч десь; значення в or() беремо в лапки — інакше пробіли ламають розбір у PostgREST
+  for (const w of q.terms ?? splitWords(q.q)) {
+    const s = `"%${w}%"`;
+    anyOf.push(`title.ilike.${s},address.ilike.${s},neighborhood.ilike.${s},island.ilike.${s},body.ilike.${s}`);
+  }
+  if (anyOf.length === 1) sel = sel.or(anyOf[0]);
+  else if (anyOf.length > 1) sel = sel.or(`and(${anyOf.map((g) => `or(${g})`).join(',')})`);
   return sel;
 }
 
+const splitWords = (q?: string) =>
+  (q ?? '').toLowerCase().replace(/["\\%_(),]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
+
 /**
- * Featured — це реклама: на публічних сторінках відмічене адміном завжди йде першим
- * (у порядку з вкладки Featured), а вже потім обране сортування. Кабінет і адмінка
- * (includeInactive) бачать чистий порядок — там людина керує своїм, а не дивиться вітрину.
+ * Текст запиту → слова з виправленими опечатками (search_terms, міграція 0051).
+ * До міграції функції немає — шукаємо слова як є.
+ */
+async function withTerms(q: ListingQuery): Promise<ListingQuery> {
+  const words = splitWords(q.q);
+  if (!words.length || q.terms) return q;
+  const { data, error } = await (await db()).rpc('search_terms', { p_q: words.join(' ') });
+  return { ...q, terms: !error && Array.isArray(data) && data.length ? splitWords((data as string[]).join(' ')) : words };
+}
+
+/**
+ * Featured — це реклама: у добірках (queryListings) відмічене йде першим (у порядку з
+ * вкладки Featured), а вже потім обране сортування. Пошук (searchListings) тримає
+ * сортування людини, а платне ставить окремо — не більше двох місць «Sponsored» угорі.
+ * Кабінет і адмінка (includeInactive) бачать чистий порядок.
+ * fresh — «нові» за fresh_at (публікація або платний bump, міграція 0060), а не created_at.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applySort(sel: any, sort: ListingQuery['sort'], promote = true) {
+function applySort(sel: any, sort: ListingQuery['sort'], promote = true, fresh = false) {
   if (promote) sel = sel.order('featured', { ascending: false }).order('featured_rank', { ascending: true });
   switch (sort) {
     case 'price_asc': return sel.order('price', { ascending: true });
     case 'price_desc': return sel.order('price', { ascending: false });
     case 'sqft_desc': return sel.order('sqft', { ascending: false });
     case 'popular': return sel.order('views', { ascending: false });
-    default: return sel.order('created_at', { ascending: false });
+    // обчислювані колонки з міграції 0051; без площі чи без знижки — в кінець
+    case 'ppsf_asc': return sel.order('price_per_sqft', { ascending: true, nullsFirst: false });
+    case 'reduced': return sel.order('price_cut_pct', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+    default: return sel.order(fresh ? 'fresh_at' : 'created_at', { ascending: false });
   }
 }
 
 export const PAGE_SIZE = 24;
 
-/** Сторінка результатів + скільки всього збігів (для «показати ще» і лічильника). */
-export async function searchListings(q: ListingQuery = {}, page = 0, pageSize = PAGE_SIZE) {
+/**
+ * Сторінка результатів + скільки всього збігів (для «показати ще» і лічильника).
+ * Платні місця «Sponsored» (sponsoredSlots) — на першій сторінці над рештою; з органічної
+ * видачі їх прибрано на всіх сторінках, тож дублів немає, а total — усі збіги.
+ */
+export async function searchListings(query: ListingQuery = {}, page = 0, pageSize = PAGE_SIZE) {
+  const q = await withTerms(query);
   const from = page * pageSize;
-  let sel = applyFilters((await db()).from('listings').select(listingCols(q), { count: 'exact' }), q);
-  sel = applySort(sel, q.sort, !q.includeInactive).range(from, from + pageSize - 1);
+  const sponsored = await sponsoredSlots(q);
+  const skip = sponsored.map((l) => l.id);
+  const run = async (sort: ListingQuery['sort'], fresh: boolean) => {
+    let sel = applyFilters((await db()).from('listings').select(listingCols(q), { count: 'exact' }), q);
+    if (skip.length) sel = sel.not('id', 'in', `(${skip.join(',')})`);
+    return applySort(sel, sort, false, fresh).range(from, from + pageSize - 1);
+  };
 
-  const { data, error, count } = await sel;
+  let { data, error, count } = await run(q.sort, true);
+  // до міграції 0060 колонки fresh_at немає — «нові» за датою публікації
+  if (error && /fresh_at/.test(error.message ?? '')) ({ data, error, count } = await run(q.sort, false));
+  // до міграції 0051 колонок для «за ft²» і «подешевшали» немає — тоді звичайний порядок
+  if (error && NEW_SORTS.includes(q.sort ?? '') && (error.code === '42703' || /price_per_sqft|price_cut_pct/.test(error.message))) {
+    ({ data, error, count } = await run(undefined, false));
+  }
+  // сторінка за межами видачі (?page=99 зі старого посилання) — порожня сторінка, а не 500
+  if (error && error.code === 'PGRST103') return { items: page === 0 ? sponsored : [], total: sponsored.length, hasMore: false };
   if (error) throw error;
-  const items = (data ?? []).map(mapListing);
-  return { items, total: count ?? items.length, hasMore: from + items.length < (count ?? 0) };
+  const organic = (data ?? []).map(mapListing);
+  const items = page === 0 ? [...sponsored, ...organic] : organic;
+  return { items, total: (count ?? organic.length) + sponsored.length, hasMore: from + organic.length < (count ?? 0) };
 }
 
 /** Координати всіх збігів — щоб карта показувала повну картину, а список вантажився сторінками. */
-export async function queryPins(q: ListingQuery = {}) {
+const NEW_SORTS = ['ppsf_asc', 'reduced'];
+
+export async function queryPins(query: ListingQuery = {}) {
+  const q = await withTerms(query);
   const pins = q.ready ? 'id, lat, lng, price, deal, land_facts!inner(ready)' : 'id, lat, lng, price, deal';
   const sel = applyFilters((await db()).from('listings').select(pins), q);
   const { data, error } = await sel.limit(2000);
@@ -272,7 +372,8 @@ export async function queryPins(q: ListingQuery = {}) {
   return (data ?? []).map((r: any) => ({ id: r.id, lat: r.lat, lng: r.lng, price: Number(r.price), deal: r.deal }));
 }
 
-export async function queryListings(q: ListingQuery = {}): Promise<Listing[]> {
+export async function queryListings(query: ListingQuery = {}): Promise<Listing[]> {
+  const q = await withTerms(query);
   let sel = applyFilters((await db()).from('listings').select(listingCols(q)), q);
   sel = applySort(sel, q.sort, !q.includeInactive);
 
@@ -286,17 +387,32 @@ export async function getListing(id: string): Promise<Listing | null> {
   return data ? mapListing(data) : null;
 }
 
-/** До міграції 0036 колонки details немає: PostgREST відповідає PGRST204 — тоді зберігаємо без неї. */
+/**
+ * До міграцій 0036, 0048 і 0049 колонок details, photo_rooms, review і expires_at немає:
+ * PostgREST відповідає PGRST204 — тоді зберігаємо без них.
+ */
+const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'review', 'expires_at', 'body_es', 'video', 'tour'];
 const missingDetails = (e: { code?: string; message?: string } | null) =>
-  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details/.test(e.message ?? ''));
+  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|review|expires_at|body_es|video|tour/.test(e.message ?? ''));
+const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete row[c]; };
+/**
+ * До міграцій 0059 і 0069 немає лише body_es чи video/tour — тоді прибираємо тільки ту колонку,
+ * про яку скаржиться база, щоб не губити решту полів.
+ */
+const onlyBodyEsMissing = (e: { code?: string; message?: string } | null, row: Row) => {
+  if (!missingDetails(e)) return false;
+  const col = ['body_es', 'video', 'tour'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
+  return Boolean(col && delete row[col]);
+};
 
-export async function createListing(input: Partial<Listing> & { agentId: string; agencyId: string | null }) {
+export async function createListing(input: Partial<Listing> & { agentId: string; agencyId: string | null; externalId?: string }) {
   const client = await db();
   const row: Row = {
     deal: input.deal ?? 'sale',
     type: input.type ?? 'condo',
     title: input.title,
-    island: input.island ?? 'Roatán',
+    // місто/острів виводимо з району: так форма й імпорт не можуть їх розсинхронізувати
+    island: islandFor(input.neighborhood, input.island),
     neighborhood: input.neighborhood ?? 'West Bay',
     address: input.address ?? '',
     price: Number(input.price) || 0,
@@ -316,26 +432,40 @@ export async function createListing(input: Partial<Listing> & { agentId: string;
     tags: input.tags ?? [],
     photos: input.photos ?? [],
     body: input.text ?? '',
+    ...(input.textEs ? { body_es: String(input.textEs).slice(0, 8000) } : {}),
+    ...(safeUrl(input.video) ? { video: safeUrl(input.video).slice(0, 500) } : {}),
+    ...(safeUrl(input.tour) ? { tour: safeUrl(input.tour).slice(0, 500) } : {}),
     source_name: input.sourceName ?? '',
     source_ref: input.sourceRef ?? '',
     source_url: safeUrl(input.sourceUrl),
     ...(input.nearby?.length ? { nearby: cleanNearby(input.nearby) } : {}),
     ...(Object.keys(cleanDetails(input.details)).length ? { details: cleanDetails(input.details) } : {}),
+    ...(Object.keys(cleanPhotoRooms(input.photoRooms, input.photos ?? [])).length
+      ? { photo_rooms: cleanPhotoRooms(input.photoRooms, input.photos ?? []) } : {}),
     development_id: input.developmentId || null,
     ...(input.buildingId ? { building_id: input.buildingId } : {}),
-    ...(input.floorplan ? { floorplan: safeUrl(input.floorplan) } : {}),
+    ...(input.floorplan ? { floorplan: safePlan(input.floorplan) } : {}),
     unit_no: String(input.unitNo ?? '').trim().slice(0, 20),
     floor: intOrNull(input.floor),
     status: cleanStatus(input.status),
+    // чернетку видно лише автору; інакше статус модерації ставить тригер listings_review
+    ...(input.review === 'draft' ? { review: 'draft' } : {}),
+    // код обʼєкта в системі агенції — лише з імпорту (міграція 0054)
+    ...(input.externalId ? { external_id: input.externalId.slice(0, 120) } : {}),
   };
   let res = await client.from('listings').insert(row).select(listingCols({})).single();
+  for (let i = 0; i < 3 && onlyBodyEsMissing(res.error, row); i++) {
+    res = await client.from('listings').insert(row).select(listingCols({})).single();
+  }
   if (missingDetails(res.error)) {
-    delete row.details;
+    dropOptional(row);
     res = await client.from('listings').insert(row).select(listingCols({})).single();
   }
   const { data, error } = res;
   if (error) throw error;
-  return mapListing(data);
+  const created = mapListing(data);
+  pingListings([created.id]);
+  return created;
 }
 
 const LAND_COLUMNS: Record<string, string> = {
@@ -361,11 +491,13 @@ const LISTING_COLUMNS: Record<string, string> = {
   address: 'address', price: 'price', hoa: 'hoa', beds: 'beds', baths: 'baths', sqft: 'sqft',
   lotAcres: 'lot_acres', year: 'year', oceanfront: 'oceanfront', titled: 'titled',
   ownerFinancing: 'owner_financing', lat: 'lat', lng: 'lng', tags: 'tags', photos: 'photos',
-  text: 'body', active: 'active',
+  text: 'body', textEs: 'body_es', active: 'active',
   sourceName: 'source_name', sourceRef: 'source_ref', sourceUrl: 'source_url',
-  nearby: 'nearby', details: 'details',
+  nearby: 'nearby', details: 'details', photoRooms: 'photo_rooms',
   developmentId: 'development_id', buildingId: 'building_id', unitNo: 'unit_no', floor: 'floor', status: 'status',
-  floorplan: 'floorplan',
+  floorplan: 'floorplan', video: 'video', tour: 'tour',
+  // «на перевірку» / «в чернетку» і продовження строку; що з цього дозволено, вирішує тригер
+  review: 'review', expiresAt: 'expires_at',
 };
 const NUMERIC = new Set(['price', 'hoa', 'beds', 'baths', 'sqft', 'lotAcres', 'year', 'lat', 'lng']);
 const BOOLEAN = new Set(['oceanfront', 'titled', 'ownerFinancing', 'active']);
@@ -375,28 +507,41 @@ export async function updateListing(id: string, patch: Partial<Listing>) {
   for (const [key, column] of Object.entries(LISTING_COLUMNS)) {
     const value = (patch as Row)[key];
     if (value === undefined) continue;
-    row[column] = key === 'sourceUrl' || key === 'floorplan' ? safeUrl(value)
+    row[column] = key === 'sourceUrl' ? safeUrl(value)
+      : key === 'video' || key === 'tour' ? safeUrl(value).slice(0, 500)
+      : key === 'floorplan' ? safePlan(value)
       : key === 'nearby' ? cleanNearby(value)
       : key === 'details' ? cleanDetails(value)
+      : key === 'photoRooms' ? cleanPhotoRooms(value, Array.isArray(patch.photos) ? patch.photos : undefined)
       : key === 'developmentId' || key === 'buildingId' ? value || null
       : key === 'unitNo' ? String(value).trim().slice(0, 20)
+      : key === 'textEs' ? String(value ?? '').slice(0, 8000)
       : key === 'floor' ? intOrNull(value)
       : key === 'status' ? cleanStatus(value)
+      : key === 'review' ? (value === 'draft' ? 'draft' : 'pending')
+      : key === 'expiresAt' ? (Number.isNaN(Date.parse(String(value))) ? undefined : new Date(String(value)).toISOString())
       : NUMERIC.has(key) ? Number(value) || 0
         : BOOLEAN.has(key) ? Boolean(value) : value;
   }
+  if (typeof patch.neighborhood === 'string') row.island = islandFor(patch.neighborhood, patch.island);
   if (!Object.keys(row).length) return getListing(id);
 
   const client = await db();
   let res = await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle();
-  if (missingDetails(res.error) && 'details' in row) {
-    delete row.details;
+  for (let i = 0; i < 3 && onlyBodyEsMissing(res.error, row); i++) {
+    res = Object.keys(row).length
+      ? await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle()
+      : await client.from('listings').select(listingCols({})).eq('id', id).maybeSingle();
+  }
+  if (missingDetails(res.error) && OPTIONAL_COLUMNS.some((c) => c in row)) {
+    dropOptional(row);
     res = Object.keys(row).length
       ? await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle()
       : await client.from('listings').select(listingCols({})).eq('id', id).maybeSingle();
   }
   const { data, error } = res;
   if (error) throw error;
+  if (data) pingListings([id]);
   return data ? mapListing(data) : null;
 }
 
@@ -412,11 +557,12 @@ export async function deleteListing(id: string) {
   const { error, count } = await (await db())
     .from('listings').delete({ count: 'exact' }).eq('id', id);
   if (error) throw error;
+  if (count) pingListings([id]);
   return (count ?? 0) > 0;
 }
 
 export async function bumpViews(id: string) {
-  await (await db()).rpc('bump_views', { p_listing: id });
+  await serverRpc(await db(), 'bump_views', { p_listing: id });
 }
 
 /**
@@ -427,12 +573,28 @@ export async function bumpViews(id: string) {
 export async function bumpViewsAfterResponse(id: string) {
   const client = await db();
   after(async () => {
-    const { error } = await client.rpc('bump_views', { p_listing: id });
+    const { error } = await serverRpc(client, 'bump_views', { p_listing: id });
     if (error) console.error('bump_views failed:', error.message);
   });
 }
 
 /* ---------- developments (ЖК) ---------- */
+const numIn = (v: unknown, min: number, max: number) => {
+  const n = Number(v);
+  return v === '' || v === null || v === undefined || !Number.isFinite(n) ? null : Math.min(max, Math.max(min, n));
+};
+/** Розстрочка: числа в межах, банки — список до 8 назв. До міграції 0068 колонки немає — порожньо. */
+export function cleanFinance(v: unknown): DevFinance {
+  const o = (v && typeof v === 'object' ? v : {}) as Row;
+  const banks = Array.isArray(o.banks) ? o.banks : String(o.banks ?? '').split(',');
+  return {
+    downPct: numIn(o.downPct, 0, 100),
+    months: numIn(o.months, 1, 240) === null ? null : Math.round(numIn(o.months, 1, 240)!),
+    rate: numIn(o.rate, 0, 40),
+    banks: banks.map((b: unknown) => String(b).trim().slice(0, 60)).filter(Boolean).slice(0, 8),
+  };
+}
+
 const mapDevelopment = (r: Row): Development => ({
   id: r.id, slug: r.slug, name: r.name, developer: r.developer ?? '', developerId: r.developer_id ?? null,
   completion: r.completion ?? '',
@@ -440,10 +602,13 @@ const mapDevelopment = (r: Row): Development => ({
   address: r.address ?? '', lat: r.lat, lng: r.lng, photos: r.photos ?? [], text: r.body ?? '',
   floors: r.floors ?? null, construction: r.construction ?? '', parking: r.parking ?? '', amenities: r.amenities ?? [],
   hoa: r.hoa ?? null, rentals: cleanRentals(r.rentals), payment: r.payment ?? '',
+  finance: cleanFinance(r.finance),
   projectClass: r.project_class ?? '', walls: r.walls ?? '', insulation: r.insulation ?? '', climate: r.climate ?? '',
   ceiling: r.ceiling ?? '', finish: r.finish ?? '', territory: r.territory ?? '', backupPower: r.backup_power ?? '',
   water: r.water ?? '', video: r.video ?? '', tour: r.tour ?? '', office: r.office ?? '', hours: r.hours ?? '',
   schedule: cleanSchedule(r.schedule),
+  // до міграції 0055 колонок немає
+  visitCapacity: r.visit_capacity ?? 1, blackoutDates: r.blackout_dates ?? [],
   agentId: r.agent_id, agencyId: r.agency_id, active: r.active, createdAt: r.created_at,
   // до міграції 0044 колонок немає
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
@@ -482,6 +647,7 @@ const DEVELOPMENT_SPECS = [
 function developmentRow(input: Record<string, unknown>): Row {
   const row: Row = {};
   for (const k of DEVELOPMENT_TEXT) if (typeof input[k] === 'string') row[k] = (input[k] as string).trim().slice(0, 120);
+  if (typeof row.neighborhood === 'string') row.island = islandFor(row.neighborhood, row.island as string | undefined);
   if (input.text !== undefined) row.body = String(input.text).slice(0, 8000);
   if (input.website !== undefined) {
     const w = String(input.website).trim();
@@ -500,6 +666,7 @@ function developmentRow(input: Record<string, unknown>): Row {
   for (const [k, col] of DEVELOPMENT_SPECS) if (typeof input[k] === 'string') row[col] = (input[k] as string).trim().slice(0, 120);
   if (input.rentals !== undefined) row.rentals = cleanRentals(input.rentals);
   if (input.payment !== undefined) row.payment = String(input.payment).trim().slice(0, 2000);
+  if (input.finance !== undefined) row.finance = cleanFinance(input.finance);
   if (input.amenities !== undefined) row.amenities = splitList(input.amenities);
   if (input.floors !== undefined) row.floors = intOrNull(input.floors);
   if (input.hoa !== undefined) row.hoa = intOrNull(input.hoa);
@@ -522,6 +689,7 @@ export async function createDevelopment(input: Record<string, unknown> & { agent
   const { data, error } = await client.from('developments')
     .insert({ ...row, slug, agent_id: input.agentId }).select('*').single();
   if (error) throw error;
+  pingDevelopment(data.slug);
   return mapDevelopment(data);
 }
 
@@ -531,17 +699,28 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
   const client = await db();
   let { data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle();
   // до міграції 0047 колонки графіка немає — зберігаємо решту
+  if (error && 'finance' in row && /finance/.test(error.message ?? '')) {
+    // до міграції 0068 розстрочки в цифрах немає — решту зберігаємо, а про це кажемо явно
+    delete row.finance;
+    if (!Object.keys(row).length) throw new Error('Payment plan numbers need a database update (migration 0068)');
+    ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
+  }
   if (error && 'schedule' in row && /schedule/.test(error.message ?? '')) {
     delete row.schedule;
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
   if (error) throw error;
+  if (data) pingDevelopment(data.slug);
   return data ? mapDevelopment(data) : null;
 }
 
 export async function deleteDevelopment(id: string) {
-  const { error, count } = await (await db()).from('developments').delete({ count: 'exact' }).eq('id', id);
+  const client = await db();
+  // адресу знаємо лише до видалення — щоб сказати пошуковикам, що сторінки більше немає
+  const { data: gone } = await client.from('developments').select('slug').eq('id', id).maybeSingle();
+  const { error, count } = await client.from('developments').delete({ count: 'exact' }).eq('id', id);
   if (error) throw error;
+  if (count) pingDevelopment(gone?.slug);
   return (count ?? 0) > 0;
 }
 
@@ -596,6 +775,7 @@ export async function createDeveloper(input: Record<string, unknown> & { ownerId
   const { data, error } = await client.from('developers')
     .insert({ ...row, slug, owner_id: input.ownerId }).select('*').single();
   if (error) throw error;
+  pingDeveloper(data.slug);
   return mapDeveloper(data);
 }
 
@@ -606,12 +786,16 @@ export async function updateDeveloper(id: string, input: Record<string, unknown>
   if (!Object.keys(row).length) return getDeveloper(id);
   const { data, error } = await (await db()).from('developers').update(row).eq('id', id).select('*').maybeSingle();
   if (error) throw error;
+  if (data) pingDeveloper(data.slug);
   return data ? mapDeveloper(data) : null;
 }
 
 export async function deleteDeveloper(id: string) {
-  const { error, count } = await (await db()).from('developers').delete({ count: 'exact' }).eq('id', id);
+  const client = await db();
+  const { data: gone } = await client.from('developers').select('slug').eq('id', id).maybeSingle();
+  const { error, count } = await client.from('developers').delete({ count: 'exact' }).eq('id', id);
   if (error) throw error;
+  if (count) pingDeveloper(gone?.slug);
   return (count ?? 0) > 0;
 }
 
@@ -842,7 +1026,7 @@ export async function listLeads(): Promise<Lead[]> {
   // RLS сама віддає потрібний зріз: ріелтору — його заявки, власнику — по всій агенції,
   // покупцеві — ті, що він надіслав. Тягнемо назву обʼєкта й імʼя ріелтора одним запитом.
   const { data } = await (await db()).from('leads')
-    .select('*, listing:listings(title, development:developments(name, slug)), agent:profiles!leads_agent_id_fkey(name)')
+    .select('*, listing:listings(title, price, deal, development:developments(name, slug)), agent:profiles!leads_agent_id_fkey(name)')
     .order('created_at', { ascending: false });
   return (data ?? []).map(mapLead);
 }
@@ -853,6 +1037,8 @@ export async function createLead(input: {
   visitAt?: string; interests?: string[]; contactVia?: string;
   /** Візит текстом — для бази без міграції 0047, де дату й теми нікуди більше покласти */
   visitSummary?: string;
+  /** 'widget' — заявка з віджета ЖК на чужому сайті (міграція 0056) */
+  source?: string;
 }): Promise<boolean> {
   const client = await db();
   const { data: listing } = await client.from('listings')
@@ -868,7 +1054,12 @@ export async function createLead(input: {
   };
   const visit = input.channel === 'visit'
     ? { visit_at: input.visitAt, interests: input.interests ?? [], contact_via: input.contactVia ?? '' } : {};
-  let { error } = await client.from('leads').insert({ ...row, ...visit });
+  let { error } = await client.from('leads').insert({ ...row, ...visit, ...(input.source ? { source: input.source } : {}) });
+  // до міграції 0056 колонки source немає — позначку джерела ставимо першим рядком повідомлення
+  if (error && input.source && (error.code === 'PGRST204' || error.code === '42703' || /source/.test(error.message ?? ''))) {
+    const message = `[${input.source === 'widget' ? 'Website widget' : input.source}]\n${input.message}`.slice(0, 2000);
+    ({ error } = await client.from('leads').insert({ ...row, ...visit, message }));
+  }
   // до міграції 0047 немає ні каналу «visit», ні його колонок — тоді звичайна заявка
   // з датою візиту й темами в тексті повідомлення
   if (error && input.channel === 'visit' && /visit_at|interests|contact_via|channel_check/.test(error.message ?? '')) {
@@ -881,7 +1072,7 @@ export async function createLead(input: {
 
 /** Лічильник запитів у базі: true — ще в межах ліміту. Див. lib/guard.ts. */
 export async function rateLimitHit(key: string, max: number, windowSeconds: number): Promise<boolean> {
-  const { data, error } = await (await db()).rpc('rate_limit_hit', {
+  const { data, error } = await serverRpc(await db(), 'rate_limit_hit', {
     p_key: key, p_max: max, p_window_seconds: windowSeconds,
   });
   if (error) throw error;
@@ -917,7 +1108,7 @@ export async function adminOverview() {
     return n ?? 0;
   };
 
-  const [listings, hidden, agencies, reviews, leads, newLeads] = await Promise.all([
+  const [listings, hidden, agencies, reviews, leads, newLeads, pending, reports, verifications] = await Promise.all([
     count('listings'),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     count('listings', ((q: any) => q.eq('active', false)) as never),
@@ -926,6 +1117,14 @@ export async function adminOverview() {
     count('leads'),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     count('leads', ((q: any) => q.eq('status', 'new')) as never),
+    // до міграції 0049 колонки й таблиці немає — запит падає, лічильник лишається нулем
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    count('listings', ((q: any) => q.eq('review', 'pending')) as never),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    count('listing_reports', ((q: any) => q.eq('status', 'open')) as never),
+    // заявки на перевірку за документами (0075); до міграції — нуль
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    count('verification_requests', ((q: any) => q.eq('status', 'pending')) as never),
   ]);
 
   const { data: people } = await client.from('profiles').select('role, verified, is_admin, active');
@@ -950,7 +1149,7 @@ export async function adminOverview() {
   ) as Record<QualityKey, number>;
 
   return {
-    listings, hidden, agencies, reviews, leads, newLeads, views, quality,
+    listings, hidden, agencies, reviews, leads, newLeads, views, quality, pending, reports, verifications,
     agents: rows.filter((r) => r.role === 'agent').length,
     buyers: rows.filter((r) => r.role === 'user').length,
     unverifiedAgents: rows.filter((r) => r.role === 'agent' && !r.verified).length,
@@ -1032,6 +1231,7 @@ export async function adminSetListingFlags(id: string, patch: { featured?: boole
     ? await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle()
     : await client.from('listings').select(listingCols({})).eq('id', id).maybeSingle();
   if (error) throw error;
+  if (data && patch.active !== undefined) pingListings([id]);
   return data ? mapListing(data) : null;
 }
 
@@ -1099,8 +1299,8 @@ export async function listFeaturedBuildings(): Promise<(Building & { development
 /* ---------- журнал дій адміністратора ---------- */
 type AdminLogInput = {
   action: string;
-  targetKind: 'listing' | 'profile' | 'agency' | 'review' | 'development' | 'building' | 'campaign';
-  targetId: string;
+  targetKind: 'listing' | 'profile' | 'agency' | 'review' | 'development' | 'building' | 'campaign' | 'report' | 'site' | 'developer';
+  targetId: string | null;
   targetName?: string;
   reason?: string;
 };
@@ -1148,6 +1348,7 @@ export async function adminDeleteListing(id: string) {
 
   const { error, count } = await client.from('listings').delete({ count: 'exact' }).eq('id', id);
   if (error) throw error;
+  if (count) pingListings([id]);
   return (count ?? 0) > 0;
 }
 
@@ -1257,7 +1458,7 @@ export async function agentStats(agentId: string, agencyId: string | null, scope
 /* ---------- facets ---------- */
 export async function facets(q: { deal?: Deal; type?: string } = {}) {
   let sel = (await db()).from('listings')
-    .select('price, sqft, lot_acres, tags, neighborhood, oceanfront, titled, owner_financing, hoa')
+    .select('price, sqft, lot_acres, tags, neighborhood, island, oceanfront, titled, owner_financing, hoa')
     .eq('active', true);
   if (q.deal) sel = sel.eq('deal', q.deal);
   if (q.type) sel = sel.eq('type', q.type);
@@ -1278,7 +1479,13 @@ export async function facets(q: { deal?: Deal; type?: string } = {}) {
   const tagCounts: Record<string, number> = {};
   rows.forEach((r) => (r.tags ?? []).forEach((t: string) => { tagCounts[t] = (tagCounts[t] ?? 0) + 1; }));
   const areaCounts: Record<string, number> = {};
-  rows.forEach((r) => { areaCounts[r.neighborhood] = (areaCounts[r.neighborhood] ?? 0) + 1; });
+  const areaIsland: Record<string, string> = {};
+  const islandCounts: Record<string, number> = {};
+  rows.forEach((r) => {
+    areaCounts[r.neighborhood] = (areaCounts[r.neighborhood] ?? 0) + 1;
+    areaIsland[r.neighborhood] ??= islandFor(r.neighborhood, r.island);
+    islandCounts[areaIsland[r.neighborhood]] = (islandCounts[areaIsland[r.neighborhood]] ?? 0) + 1;
+  });
 
   return {
     total: rows.length,
@@ -1286,7 +1493,8 @@ export async function facets(q: { deal?: Deal; type?: string } = {}) {
     sqft: { min: Math.min(...sqfts, 0), max: Math.max(...sqfts, 0) },
     lot: { min: lots.length ? Math.min(...lots) : 0, max: lots.length ? Math.max(...lots) : 0 },
     tags: Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
-    areas: Object.entries(areaCounts).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
+    areas: Object.entries(areaCounts).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count, island: areaIsland[name] })),
+    islands: Object.entries(islandCounts).map(([name, count]) => ({ name, count })),
     oceanfront: rows.filter((r) => r.oceanfront).length,
     titled: rows.filter((r) => r.titled).length,
     ownerFinancing: rows.filter((r) => r.owner_financing).length,
@@ -1367,4 +1575,251 @@ export async function adminAnalyticsRaw(days: number) {
       .eq('active', true).gt('sqft', 0).gt('price', 0).range(a, b), 5000),
   ]);
   return { listings, events, leads, devs, people, agencies, searches, market };
+}
+
+/* ---------- статистика цін (lib/priceStats.ts) ---------- */
+/**
+ * Відкриті житлові оголошення і їхні ціни станом на `asOf` — сирі дані для блоків
+ * «Статистика цін». Історія — з listing_prices; до міграції 0036 її немає, тоді
+ * минулих цін просто нема і відсотки за рік не показуються.
+ */
+export async function priceStatsRows(asOf: string): Promise<StatRow[]> {
+  const client = await db();
+  const sel = applyFilters(client.from('listings')
+    .select('id, deal, type, beds, price, sqft, neighborhood, created_at'), {}).in('type', ['condo', 'house']);
+  const { data, error } = await sel.limit(2000);
+  if (error) throw error;
+  const rows = (data ?? []) as Row[];
+  const old = rows.filter((r) => r.created_at <= asOf).map((r) => r.id);
+
+  // остання ціна кожного оголошення на дату asOf (рядки йдуть від найновішого)
+  const then = new Map<string, number>();
+  if (old.length) {
+    const { data: pts } = await client.from('listing_prices').select('listing_id, price, deal, changed_at')
+      .in('listing_id', old).lte('changed_at', asOf).order('changed_at', { ascending: false }).limit(5000);
+    const deal = new Map(rows.map((r) => [r.id, r.deal]));
+    (pts ?? []).forEach((p: Row) => {
+      if (!then.has(p.listing_id) && p.deal === deal.get(p.listing_id)) then.set(p.listing_id, Number(p.price));
+    });
+  }
+  return rows.map((r) => ({
+    deal: r.deal, type: r.type, beds: Number(r.beds) || 0, price: Number(r.price), sqft: Number(r.sqft) || 0,
+    neighborhood: r.neighborhood, priceThen: then.get(r.id) ?? null,
+  }));
+}
+
+/* ---------- сповіщення (міграція 0050) ---------- */
+/**
+ * Нові обʼєкти за збереженим пошуком після `since`. Клієнт передають ззовні: черга працює
+ * без кукі (supabaseAnon), а RLS і так віддає лише опубліковане. Нове — це «вперше показане
+ * покупцям» (published_at), бо оголошення могло довго чекати модерації; до 0049 — created_at.
+ */
+export async function newListingsSince(client: DB, query: ListingQuery, since: string, limit = 5) {
+  const run = (col: string) => applySort(
+    applyFilters(client.from('listings').select(listingCols(query), { count: 'exact' }), query).gt(col, since),
+    'new', false,
+  ).limit(limit);
+  let { data, error, count } = await run('published_at');
+  if (error && /published_at/.test(error.message ?? '')) ({ data, error, count } = await run('created_at'));
+  if (error) throw error;
+  const items: Listing[] = ((data ?? []) as Row[]).map(mapListing);
+  return { items, count: count ?? 0 };
+}
+
+export async function getNotifySettings(userId: string): Promise<NotifySettings | null> {
+  const { data, error } = await (await db()).from('notify_settings')
+    .select('email_leads, email_alerts, telegram_chat_id, telegram_token').eq('user_id', userId).maybeSingle();
+  if (error || !data) return null;
+  return {
+    emailLeads: data.email_leads, emailAlerts: data.email_alerts,
+    telegramLinked: data.telegram_chat_id !== null, telegramToken: data.telegram_token,
+  };
+}
+
+export async function updateNotifySettings(userId: string, patch: { emailLeads?: boolean; emailAlerts?: boolean; unlinkTelegram?: boolean }) {
+  const row: Row = {};
+  if (typeof patch.emailLeads === 'boolean') row.email_leads = patch.emailLeads;
+  if (typeof patch.emailAlerts === 'boolean') row.email_alerts = patch.emailAlerts;
+  if (patch.unlinkTelegram) row.telegram_chat_id = null;
+  if (!Object.keys(row).length) return;
+  const { error } = await (await db()).from('notify_settings').update(row).eq('user_id', userId);
+  if (error) throw error;
+}
+
+/* ---------- модерація і скарги (міграція 0049) ---------- */
+/** Черга модерації: усе, що чекає перевірки, від найстарішого. */
+export async function adminModerationQueue(): Promise<Listing[]> {
+  const { data, error } = await (await db()).from('listings').select(listingCols({}))
+    .eq('review', 'pending').order('created_at', { ascending: true }).limit(200);
+  if (error) return [];
+  return (data ?? []).map(mapListing);
+}
+
+/** Рішення модератора. Записує адмін від свого імені — тригер пропускає адміна як є. */
+export async function adminReviewListing(id: string, decision: 'approved' | 'rejected', note: string) {
+  const { data, error } = await (await db()).from('listings')
+    .update({ review: decision, review_note: note.slice(0, 500) }).eq('id', id).select('id, title').maybeSingle();
+  if (error) throw error;
+  if (data && decision === 'approved') pingListings([id]);
+  return data as { id: string; title: string } | null;
+}
+
+export const REPORT_REASONS: ReportReason[] = ['sold', 'wrong_price', 'wrong_info', 'photos', 'scam', 'duplicate', 'other'];
+
+export async function createReport(input: { listingId: string; reason: ReportReason; message: string; email: string; userId: string | null }) {
+  // без .select(): гість має право написати скаргу, але не читати її
+  const { error } = await (await db()).from('listing_reports').insert({
+    listing_id: input.listingId, reason: input.reason, message: input.message, email: input.email, user_id: input.userId,
+  });
+  if (error) throw error;
+}
+
+export async function adminListReports(): Promise<ListingReport[]> {
+  const { data, error } = await (await db()).from('listing_reports')
+    .select('*, listing:listings(title, active)').order('created_at', { ascending: false }).limit(300);
+  if (error) return [];
+  return (data ?? []).map((r: Row) => ({
+    id: r.id, listingId: r.listing_id, listingTitle: r.listing?.title ?? '', listingActive: r.listing?.active ?? false,
+    reason: r.reason, message: r.message ?? '', email: r.email ?? '', status: r.status, createdAt: r.created_at,
+  }));
+}
+
+export async function adminSetReport(id: string, status: 'open' | 'resolved' | 'dismissed') {
+  const { data, error } = await (await db()).from('listing_reports').update({ status }).eq('id', id)
+    .select('id, listing_id').maybeSingle();
+  if (error) throw error;
+  return data as { id: string; listing_id: string } | null;
+}
+
+/* ---------- налаштування сайту (міграція 0052) ---------- */
+const SITE_DEFAULTS: SiteSettings = { showPurchaseCosts: true, showFinancing: true };
+
+/** До міграції 0052 таблиці немає — тоді все ввімкнено, як було. */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const { data, error } = await (await db()).from('site_settings')
+    .select('show_purchase_costs, show_financing').eq('id', 1).maybeSingle();
+  if (error || !data) return SITE_DEFAULTS;
+  return { showPurchaseCosts: data.show_purchase_costs, showFinancing: data.show_financing };
+}
+
+export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<SiteSettings> {
+  const row: Row = { updated_at: new Date().toISOString() };
+  if (typeof patch.showPurchaseCosts === 'boolean') row.show_purchase_costs = patch.showPurchaseCosts;
+  if (typeof patch.showFinancing === 'boolean') row.show_financing = patch.showFinancing;
+  const { data, error } = await (await db()).from('site_settings').update(row).eq('id', 1)
+    .select('show_purchase_costs, show_financing').maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Settings are not set up yet');
+  return { showPurchaseCosts: data.show_purchase_costs, showFinancing: data.show_financing };
+}
+
+/* ---------- імпорт оголошень і прайс забудовника (міграція 0054) ---------- */
+
+/** Оголошення ріелтора з кодом зовнішньої системи. null — міграції 0054 ще немає. */
+export async function getImportedListings(agentId: string, externalIds?: string[]): Promise<ImportedListing[] | null> {
+  let sel = (await db()).from('listings')
+    .select('id, external_id, active, review, title, deal, type, price, beds, baths, sqft, lot_acres, year, hoa, neighborhood, address, lat, lng, body, photos, oceanfront, tags, source_url')
+    .eq('agent_id', agentId).neq('external_id', '');
+  sel = externalIds ? sel.in('external_id', externalIds) : sel.limit(5000);
+  const { data, error } = await sel;
+  if (error) {
+    if (error.code === '42703' || error.code === 'PGRST204' || /external_id/.test(error.message)) return null;
+    throw error;
+  }
+  return (data ?? []).map((r: Row): ImportedListing => ({
+    id: r.id, externalId: r.external_id, active: r.active, review: r.review ?? 'approved',
+    title: r.title, deal: r.deal, type: r.type, price: Number(r.price), beds: r.beds, baths: Number(r.baths),
+    sqft: r.sqft, lotAcres: Number(r.lot_acres), year: r.year, hoa: Number(r.hoa), neighborhood: r.neighborhood,
+    address: r.address ?? '', lat: r.lat, lng: r.lng, text: r.body ?? '', photos: r.photos ?? [],
+    oceanfront: r.oceanfront, tags: r.tags ?? [], sourceUrl: r.source_url ?? '',
+  }));
+}
+
+/** Квартири ЖК для порівняння з прайсом */
+export async function getDevelopmentUnits(developmentId: string): Promise<ExistingUnit[]> {
+  const { data, error } = await (await db()).from('listings')
+    .select('id, unit_no, building_id, beds, floor, sqft, price, status, title')
+    .eq('development_id', developmentId).limit(5000);
+  if (error) throw error;
+  return (data ?? []).map((r: Row) => ({
+    id: r.id, unitNo: r.unit_no ?? '', buildingId: r.building_id ?? null, beds: r.beds, floor: r.floor ?? null,
+    sqft: r.sqft, price: Number(r.price), status: cleanStatus(r.status), title: r.title,
+  }));
+}
+
+/**
+ * Прайс однією транзакцією (RPC apply_price_list). null — функції ще немає (міграція 0054),
+ * тоді маршрут зберігає по одній квартирі, як раніше.
+ */
+export async function applyPriceListRpc(input: {
+  developmentId: string; buildingId: string | null; deal: Deal; added: unknown[]; changed: unknown[];
+}): Promise<{ created: number; updated: number } | null> {
+  const { data, error } = await (await db()).rpc('apply_price_list', {
+    p_development: input.developmentId, p_building: input.buildingId, p_deal: input.deal,
+    p_new: input.added, p_changes: input.changed,
+  });
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') return null;
+    throw error;
+  }
+  return data as { created: number; updated: number };
+}
+
+/* ---------- платні місця в пошуку (міграція 0060) ---------- */
+
+/** Скільки місць «Sponsored» угорі видачі. */
+export const SPONSORED_SLOTS = 2;
+
+/** FNV-1a: стабільне «випадкове» число з рядка — для ротації платних місць. */
+function fnv(s: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/**
+ * Платні оголошення, що відповідають тим самим фільтрам: «Top of search» або Featured.
+ * Не більше SPONSORED_SLOTS; Top має перевагу, серед рівних — ротація, що міняється щогодини
+ * (стабільна між сторінками, але кожен покупець не бачить вічно тих самих).
+ * Портфель агента/агенції, ЖК, обране і кабінет — без реклами.
+ * До міграції 0060 платне — це featured.
+ */
+async function sponsoredSlots(q: ListingQuery): Promise<Listing[]> {
+  if (q.includeInactive || q.ids?.length || q.agentId || q.agencyId || q.developmentId) return [];
+  const client = await db();
+  const base = () => applyFilters(client.from('listings').select(listingCols(q)), q);
+  let { data, error } = await base().overlaps('promo_flags', ['top', 'featured']).limit(60);
+  if (error && (error.code === '42703' || /promo_flags/.test(error.message ?? ''))) {
+    ({ data, error } = await base().eq('featured', true).limit(60));
+  }
+  if (error) {
+    console.error('sponsored slots failed:', error.message);
+    return [];
+  }
+  const hour = Math.floor(Date.now() / 3.6e6);
+  const top = (l: Listing) => (l.promo?.includes('top') ? 0 : 1);
+  return ((data ?? []) as Row[]).map(mapListing)
+    .sort((a, b) => top(a) - top(b) || fnv(`${a.id}:${hour}`) - fnv(`${b.id}:${hour}`))
+    .slice(0, SPONSORED_SLOTS)
+    .map((l) => ({ ...l, sponsored: true }));
+}
+
+/* ---------- спільний шар місць на карті (міграція 0070) ---------- */
+
+/** Активні місця для карти й «що поруч». До міграції таблиці немає — шар просто порожній. */
+export async function listMapPlaces(opts: { all?: boolean } = {}): Promise<MapPlace[]> {
+  let q = (await db()).from('map_places').select('id, kind, name, name_es, lat, lng, note, active').order('kind').order('name').limit(2000);
+  if (!opts.all) q = q.eq('active', true);
+  const { data, error } = await q;
+  if (error) return [];
+  return (data ?? []).map(mapPlace);
+}
+
+export async function saveMapPlace(id: string | null, row: Record<string, unknown>) {
+  const client = await db();
+  const res = id
+    ? await client.from('map_places').update(row).eq('id', id).select('*').maybeSingle()
+    : await client.from('map_places').insert(row).select('*').single();
+  if (res.error) throw res.error;
+  return res.data ? mapPlace(res.data) : null;
 }

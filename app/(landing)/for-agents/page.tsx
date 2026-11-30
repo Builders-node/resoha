@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
+import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
-import { getT } from '@/lib/i18n/server';
+import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: `List your Roatán properties for free | ${SITE_NAME} for agents`,
-  description: 'Island agencies and agents list on Resoha for free. We load your listings for you, enquiries go straight to your WhatsApp, and your agency gets its own page.',
-  alternates: { canonical: '/for-agents' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return localized('/for-agents', {
+    title: `${t('List your Roatán properties for free')} | ${SITE_NAME} ${t('for agents')}`,
+    description: t('Island agencies and agents list on Hogarli for free. We load your listings for you, enquiries go straight to your WhatsApp, and your agency gets its own page.'),
+  });
+}
 
 const OFFER = [
   { icon: 'plus', title: 'Free for founding partners', text: 'No listing fees and no commission for the first 12 months for agencies that join early.' },
@@ -22,13 +25,14 @@ const OFFER = [
 ];
 
 const FAQ = [
-  { q: 'What does it cost to list on Resoha?', a: 'Nothing for founding partners: no listing fees and no commission for the first 12 months. Resoha does not take a share of your sales commission.' },
-  { q: 'Do buyers contact me or Resoha?', a: 'You. Every enquiry goes to the listing agent, by WhatsApp, phone or email, and appears in your agent dashboard.' },
+  { q: 'What does it cost to list on Hogarli?', a: 'Nothing for founding partners: no listing fees and no commission for the first 12 months. Hogarli does not take a share of your sales commission.' },
+  { q: 'Do buyers contact me or Hogarli?', a: 'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.' },
   { q: 'Can my whole team join?', a: 'Yes. The agency owner creates the agency and shares an invite code; each agent then publishes and manages their own listings, and the owner sees the whole agency’s enquiries.' },
   { q: 'Will my listings be duplicated or out of date?', a: 'Each listing keeps a link to its source and the agent who holds it. You can edit, pause or remove listings at any time from your dashboard.' },
 ];
 
 export default async function ForAgentsPage() {
+  const lp = await getLp();
   const t = await getT();
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }];
   return (
@@ -39,7 +43,7 @@ export default async function ForAgentsPage() {
         <span className="hero__eyebrow">{t('For agencies and agents on Roatán')}</span>
         <h1>{t('Put your listings where Roatán buyers search')}</h1>
         <p className="hero__sub">
-          {t('Buyers start in Google and AI assistants, and they want the whole island in one place. Resoha gives them that, and sends every enquiry straight to the agent who holds the property.')}
+          {t('Buyers start in Google and AI assistants, and they want the whole island in one place. Hogarli gives them that, and sends every enquiry straight to the agent who holds the property.')}
         </p>
         <div className="hero__cta">
           <Link className="btn btn--orange btn--lg" href="/signup?as=agent">{t('Create a free agent account')} <Icon name="arrowRight" size={18} /></Link>
@@ -64,10 +68,10 @@ export default async function ForAgentsPage() {
         <div className="cta">
           <div>
             <h2>{t('Sell land faster with a land passport')}</h2>
-            <p className="muted" style={{ fontSize: 16, margin: '12px 0 18px' }}>
+            <p className="muted" style={{ fontSize: 16, margin: '12px 0 20px' }}>
               {t('Answer the eight questions every land buyer asks (title, road, power, water, survey, permit, zone, slope) once, on the listing. Complete lots get a readiness badge, their own filter and a PDF report buyers forward to their lawyers.')}
             </p>
-            <Link className="btn btn--primary" href="/land-passport">{t('How the land passport works')}</Link>
+            <Link className="btn btn--primary" href={lp('/land-passport')}>{t('How the land passport works')}</Link>
           </div>
           <div className="panel">
             <h3>{t('Getting started')}</h3>

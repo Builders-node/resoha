@@ -5,7 +5,11 @@ import Icon from './Icon';
 import { StatusPill, ctr, targetHref } from './PromotePanel';
 import { toast } from './Toaster';
 import { fmtDate, fmtNumber } from '@/lib/format';
-import { KIND_LABEL, PROMO_KINDS, fmtMoney, isLive, type PromoCampaign, type PromoKind, type PromoPackage } from '@/lib/promoShared';
+import {
+  KIND_LABEL, PROMO_KINDS, PROMO_PRODUCTS, PROMO_PRODUCT_KEYS, fmtMoney, isLive,
+  type PromoCampaign, type PromoEffect, type PromoKind, type PromoPackage, type PromoProduct,
+} from '@/lib/promoShared';
+import { EffectCell } from './PromoExtras';
 
 type Filter = 'all' | 'pending' | 'live' | 'ended' | 'cancelled';
 const FILTERS: { v: Filter; label: string }[] = [
@@ -22,6 +26,7 @@ const PAYMENTS: Record<string, string> = {
 export default function PromoAdmin() {
   const [campaigns, setCampaigns] = useState<PromoCampaign[]>([]);
   const [packages, setPackages] = useState<PromoPackage[]>([]);
+  const [effects, setEffects] = useState<Record<string, PromoEffect>>({});
   const [payments, setPayments] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
@@ -34,7 +39,7 @@ export default function PromoAdmin() {
     const d = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) { setError(d.unavailable ? 'Run migration 0046 to turn on promotions.' : d.error ?? 'Could not load'); return; }
-    setCampaigns(d.campaigns ?? []); setPackages(d.packages ?? []); setPayments(d.payments ?? '');
+    setCampaigns(d.campaigns ?? []); setPackages(d.packages ?? []); setPayments(d.payments ?? ''); setEffects(d.effects ?? {});
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -48,12 +53,28 @@ export default function PromoAdmin() {
     return res.ok;
   }
 
+  /** Зберегти кілька пакетів однієї групи: один тост і одне перезавантаження на все. */
+  async function savePackages(list: PkgInput[]) {
+    let error = '';
+    for (const body of list) {
+      const res = await fetch('/api/admin/promo', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'package', ...body }),
+      });
+      if (!res.ok) { error = (await res.json().catch(() => ({}))).error ?? 'Not allowed'; break; }
+    }
+    toast(error || (list.length > 1 ? 'Prices saved' : 'Price saved'));
+    await load();
+    return !error;
+  }
+
   const stats = useMemo(() => {
     const month = now - 30 * 86400000;
-    const paid = campaigns.filter((c) => c.status === 'active' || c.status === 'ended');
+    // виручка — за вирахуванням повернень
+    const paid = campaigns.filter((c) => c.paidAt);
+    const net = (c: PromoCampaign) => c.priceCents - (c.refundedAt ? c.refundCents || c.priceCents : 0);
     return {
-      revenue: paid.reduce((s, c) => s + c.priceCents, 0),
-      month: paid.filter((c) => c.paidAt && new Date(c.paidAt).getTime() >= month).reduce((s, c) => s + c.priceCents, 0),
+      revenue: paid.reduce((s, c) => s + net(c), 0),
+      month: paid.filter((c) => c.paidAt && new Date(c.paidAt).getTime() >= month).reduce((s, c) => s + net(c), 0),
       live: campaigns.filter((c) => isLive(c)).length,
       pending: campaigns.filter((c) => c.status === 'pending').length,
     };
@@ -94,25 +115,31 @@ export default function PromoAdmin() {
         ) : (
           <div className="promo__table">
             <table className="table">
-              <thead><tr><th>Item</th><th>Owner</th><th>Period</th><th>Status</th><th>Impr.</th><th>Visits</th><th>CTR</th><th>Price</th><th></th></tr></thead>
+              <thead><tr><th>Item</th><th>Owner</th><th>Period</th><th>Status</th><th>Impr.</th><th>Visits</th><th>CTR</th><th>Before → during</th><th>Price</th><th></th></tr></thead>
               <tbody>
                 {shown.map((c) => {
                   const href = targetHref(c.kind, c.targetId);
                   return (
                     <tr key={c.id}>
                       <td>
-                        <div className="tiny muted">{KIND_LABEL[c.kind]} · {c.days} days</div>
+                        <div className="tiny muted">
+                          {PROMO_PRODUCTS[c.product].label} · {KIND_LABEL[c.kind]}{PROMO_PRODUCTS[c.product].once ? '' : ` · ${c.days} days`}
+                        </div>
                         {href ? <Link href={href}>{c.targetName || '—'}</Link> : c.targetName || '—'}
                       </td>
                       <td className="small" data-label="Owner">{c.ownerName ?? '—'}</td>
                       <td className="small" data-label="Period">
                         {c.startsAt && c.endsAt ? `${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}` : `requested ${fmtDate(c.createdAt)}`}
                       </td>
-                      <td data-label="Status"><StatusPill c={c} />{c.payMethod && <div className="tiny muted">{c.payMethod === 'stripe' ? 'Stripe' : 'Manual'}</div>}</td>
+                      <td data-label="Status"><StatusPill c={c} />{c.payMethod && <div className="tiny muted">{c.payMethod === 'stripe' ? 'Stripe' : c.payMethod === 'plan' ? 'Plan' : 'Manual'}</div>}</td>
                       <td data-label="Impressions">{fmtNumber(c.impressions)}</td>
                       <td data-label="Visits">{fmtNumber(c.clicks)}</td>
                       <td data-label="CTR">{ctr(c)}</td>
-                      <td data-label="Price">{fmtMoney(c.priceCents, c.currency)}</td>
+                      <td data-label="Before → during"><EffectCell e={effects[c.id]} /></td>
+                      <td data-label="Price">
+                        {fmtMoney(c.priceCents, c.currency)}
+                        {c.refundedAt && <div className="tiny promo-refunded">−{fmtMoney(c.refundCents || c.priceCents, c.currency)}</div>}
+                      </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
                         {c.status === 'pending' && (
                           <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Mark paid and start"
@@ -122,11 +149,21 @@ export default function PromoAdmin() {
                             <Icon name="check" size={16} />
                           </button>
                         )}
+                        {c.paidAt && !c.refundedAt && c.payMethod !== 'plan' && (c.status === 'active' || c.status === 'ended') && (
+                          <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Refund and stop"
+                            aria-label={`Refund: ${c.targetName}`}
+                            onClick={() => confirm(c.payMethod === 'stripe'
+                              ? `Refund ${fmtMoney(c.priceCents, c.currency)} to the card through Stripe and stop “${c.targetName}”?`
+                              : `Mark ${fmtMoney(c.priceCents, c.currency)} as refunded and stop “${c.targetName}”? Return the money the way it was paid.`)
+                              && post({ action: 'refund', id: c.id }, 'Refunded — the campaign is stopped')}>
+                            <Icon name="wallet" size={16} />
+                          </button>
+                        )}
                         {(c.status === 'pending' || c.status === 'active') && (
                           <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Cancel campaign"
                             aria-label={`Cancel: ${c.targetName}`}
                             onClick={() => confirm(c.status === 'active'
-                              ? `Stop “${c.targetName}” now? Refund the payment in Stripe separately if needed.`
+                              ? `Stop “${c.targetName}” now without a refund?`
                               : `Cancel the request for “${c.targetName}”?`)
                               && post({ action: 'cancel', id: c.id }, 'Campaign cancelled')}>
                             <Icon name="trash" size={16} />
@@ -142,60 +179,112 @@ export default function PromoAdmin() {
         )}
       </div>
 
-      <div className="panel" style={{ marginTop: 18 }}>
+      <div className="panel" style={{ marginTop: 20 }}>
         <h3 style={{ marginBottom: 4 }}>Prices</h3>
         <p className="muted small" style={{ marginBottom: 14 }}>
           What agents see on the Promote tab. Changes apply to new purchases only.
         </p>
         <div className="promo__prices">
-          {PROMO_KINDS.map((k) => (
-            <PriceGroup key={k} kind={k} packages={packages.filter((p) => p.kind === k)}
-              onSave={(body) => post({ action: 'package', ...body }, 'Price saved')} />
-          ))}
+          {PROMO_KINDS.flatMap((k) => PROMO_PRODUCT_KEYS.filter((pr) => PROMO_PRODUCTS[pr].kinds.includes(k)).map((pr) => (
+            <PriceGroup key={`${k}:${pr}`} kind={k} product={pr} packages={packages.filter((p) => p.kind === k && p.product === pr)}
+              onSave={savePackages} />
+          )))}
         </div>
       </div>
     </>
   );
 }
 
-type PkgInput = { id?: string; kind: PromoKind; days: number; priceCents: number; active: boolean };
+type PkgInput = { id?: string; kind: PromoKind; product: PromoProduct; days: number; priceCents: number; active: boolean };
 
-function PriceGroup({ kind, packages, onSave }: { kind: PromoKind; packages: PromoPackage[]; onSave: (b: PkgInput) => Promise<boolean> }) {
+const toCents = (v: string) => Math.round(Number(v) * 100);
+
+/**
+ * Група цін одного продукту. За замовчуванням — лише перегляд; кнопка Edit вмикає поля,
+ * Save зберігає всі зміни групи разом, Cancel скидає їх.
+ */
+function PriceGroup({ kind, product, packages, onSave }: {
+  kind: PromoKind; product: PromoProduct; packages: PromoPackage[]; onSave: (list: PkgInput[]) => Promise<boolean>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState<Record<string, { price: string; active: boolean }>>({});
   const [days, setDays] = useState('');
   const [price, setPrice] = useState('');
-  return (
-    <div className="promo__group">
-      <b>{KIND_LABEL[kind]}</b>
-      {packages.map((p) => <PriceRow key={`${p.id}:${p.priceCents}:${p.active}`} p={p} onSave={onSave} />)}
-      <form className="promo__row" onSubmit={async (e) => {
-        e.preventDefault();
-        if (await onSave({ kind, days: Number(days), priceCents: Math.round(Number(price) * 100), active: true })) {
-          setDays(''); setPrice('');
-        }
-      }}>
-        <input className="input" type="number" min={1} max={365} placeholder="Days" value={days} onChange={(e) => setDays(e.target.value)} aria-label={`New ${kind} package days`} />
-        <input className="input" type="number" min={0} step="0.01" placeholder="Price $" value={price} onChange={(e) => setPrice(e.target.value)} aria-label={`New ${kind} package price`} />
-        <button className="btn btn--sm btn--ghost btn--icon" title="Add package" aria-label={`Add ${kind} package`} disabled={!days || price === ''}>
-          <Icon name="plus" size={16} />
-        </button>
-      </form>
-    </div>
-  );
-}
+  const title = `${KIND_LABEL[kind]} · ${PROMO_PRODUCTS[product].label}`;
 
-function PriceRow({ p, onSave }: { p: PromoPackage; onSave: (b: PkgInput) => Promise<boolean> }) {
-  const [price, setPrice] = useState(String(p.priceCents / 100));
-  const changed = Math.round(Number(price) * 100) !== p.priceCents;
+  function start() {
+    setDraft(Object.fromEntries(packages.map((p) => [p.id, { price: String(p.priceCents / 100), active: p.active }])));
+    setDays(''); setPrice(''); setEditing(true);
+  }
+  const changes: PkgInput[] = packages.flatMap((p) => {
+    const d = draft[p.id];
+    if (!d || (toCents(d.price) === p.priceCents && d.active === p.active)) return [];
+    return [{ id: p.id, kind, product, days: p.days, priceCents: toCents(d.price), active: d.active }];
+  });
+  const adding = days !== '' || price !== '';
+  const addOk = !adding || (Number(days) >= 1 && Number(days) <= 365 && price !== '' && Number(price) >= 0);
+  const pricesOk = packages.every((p) => !draft[p.id] || (draft[p.id].price !== '' && Number(draft[p.id].price) >= 0));
+  const dirty = changes.length > 0 || adding;
+
+  async function save() {
+    const list = adding ? [...changes, { kind, product, days: Number(days), priceCents: toCents(price), active: true }] : changes;
+    if (!list.length) { setEditing(false); return; }
+    setSaving(true);
+    const ok = await onSave(list);
+    setSaving(false);
+    if (ok) setEditing(false);
+  }
+
   return (
-    <div className={`promo__row ${p.active ? '' : 'is-off'}`}>
-      <span className="promo__rowdays">{p.days} days</span>
-      <input className="input" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)}
-        aria-label={`${p.days} days price`} />
-      <button type="button" className="btn btn--sm btn--ghost btn--icon" title={changed ? 'Save price' : p.active ? 'Hide package' : 'Show package'}
-        aria-label={changed ? 'Save price' : p.active ? 'Hide package' : 'Show package'}
-        onClick={() => onSave({ id: p.id, kind: p.kind, days: p.days, priceCents: Math.round(Number(price) * 100), active: changed ? p.active : !p.active })}>
-        <Icon name={changed ? 'check' : p.active ? 'close' : 'plus'} size={16} />
-      </button>
+    <div className={`promo__group ${editing ? 'is-editing' : ''}`}>
+      <div className="promo__grouphead">
+        <b>{title}</b>
+        {!editing && (
+          <button type="button" className="btn btn--sm btn--ghost" onClick={start} aria-label={`Edit ${title} prices`}>
+            <Icon name="pencil" size={16} /> Edit
+          </button>
+        )}
+      </div>
+
+      {!editing && (packages.length ? packages.map((p) => (
+        <div key={p.id} className={`promo__view ${p.active ? '' : 'is-off'}`}>
+          <span className="promo__rowdays">{p.days} {p.days === 1 ? 'day' : 'days'}</span>
+          {!p.active && <span className="pill pill--off">Hidden</span>}
+          <b>{fmtMoney(p.priceCents)}</b>
+        </div>
+      )) : <p className="muted small">No packages yet.</p>)}
+
+      {editing && (
+        <form className="promo__edit" onSubmit={(e) => { e.preventDefault(); if (dirty && addOk && pricesOk) save(); }}>
+          {packages.map((p) => {
+            const d = draft[p.id] ?? { price: String(p.priceCents / 100), active: p.active };
+            const set = (v: Partial<typeof d>) => setDraft((x) => ({ ...x, [p.id]: { ...d, ...v } }));
+            return (
+              <div key={p.id} className={`promo__row ${d.active ? '' : 'is-off'}`}>
+                <span className="promo__rowdays">{p.days} {p.days === 1 ? 'day' : 'days'}</span>
+                <input className="input" type="number" min={0} step="0.01" value={d.price} onChange={(e) => set({ price: e.target.value })}
+                  aria-label={`${p.days} days price`} />
+                <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={() => set({ active: !d.active })}
+                  title={d.active ? 'Hide package' : 'Show package'} aria-label={d.active ? 'Hide package' : 'Show package'}>
+                  <Icon name={d.active ? 'close' : 'eye'} size={16} />
+                </button>
+              </div>
+            );
+          })}
+          <div className="promo__row promo__row--new">
+            <input className="input" type="number" min={1} max={365} placeholder="Days" value={days} onChange={(e) => setDays(e.target.value)} aria-label={`New ${kind} package days`} />
+            <input className="input" type="number" min={0} step="0.01" placeholder="Price $" value={price} onChange={(e) => setPrice(e.target.value)} aria-label={`New ${kind} package price`} />
+            <span className="btn btn--sm btn--icon promo__spacer" aria-hidden />
+          </div>
+          <div className="promo__acts">
+            <button type="submit" className="btn btn--sm btn--primary" disabled={!dirty || !addOk || !pricesOk || saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </button>
+            <button type="button" className="btn btn--sm btn--ghost" onClick={() => setEditing(false)} disabled={saving}>Cancel</button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

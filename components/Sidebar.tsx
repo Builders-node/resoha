@@ -9,7 +9,46 @@ import Avatar from './Avatar';
 import AuthLink from './AuthLink';
 import AccountSwitcher from './AccountSwitcher';
 import LangSwitch from './LangSwitch';
+import CurrencySwitch from './CurrencySwitch';
 import { useT } from './LangProvider';
+import { useLp } from './useLp';
+import { stripLang } from '@/lib/i18n/paths';
+import { goCabinetTab, lastCabinet, type CabinetState } from '@/lib/cabinetBus';
+import type { Tab } from '@/lib/agentTabs';
+
+/** Нижня панель кабінету на телефоні: те, з чим ріелтор працює щодня. Решта — у листі «More». */
+const CAB_BAR: { tab: Tab; ico: string; cap: string }[] = [
+  { tab: 'leads', ico: 'inbox', cap: 'Leads' },
+  { tab: 'listings', ico: 'home', cap: 'Listings' },
+  { tab: 'new', ico: 'plus', cap: 'Add' },
+  { tab: 'visits', ico: 'calendar', cap: 'Visits' },
+];
+// забудовнику: проєкти замість «оголошень», компанія замість «developer company»
+const CAB_BAR_DEV: { tab: Tab; ico: string; cap: string }[] = [
+  { tab: 'leads', ico: 'inbox', cap: 'Leads' },
+  { tab: 'developments', ico: 'building', cap: 'Projects' },
+  { tab: 'listings', ico: 'home', cap: 'Units' },
+  { tab: 'visits', ico: 'calendar', cap: 'Visits' },
+];
+const CAB_MORE_DEV: { tab: Tab; ico: string; cap: string }[] = [
+  { tab: 'new', ico: 'plus', cap: 'Add listing' },
+  { tab: 'analytics', ico: 'chart', cap: 'Analytics' },
+  { tab: 'import', ico: 'download', cap: 'Import' },
+  { tab: 'developer', ico: 'briefcase', cap: 'Company' },
+  { tab: 'team', ico: 'users', cap: 'Team' },
+  { tab: 'plan', ico: 'wallet', cap: 'Plan' },
+  { tab: 'profile', ico: 'user', cap: 'Profile' },
+];
+const CAB_MORE: { tab: Tab; ico: string; cap: string }[] = [
+  { tab: 'analytics', ico: 'chart', cap: 'Analytics' },
+  { tab: 'developments', ico: 'building', cap: 'Developments' },
+  { tab: 'import', ico: 'download', cap: 'Import' },
+  { tab: 'promote', ico: 'sparkle', cap: 'Promote' },
+  { tab: 'team', ico: 'users', cap: 'Team' },
+  { tab: 'plan', ico: 'wallet', cap: 'Plan' },
+  { tab: 'developer', ico: 'briefcase', cap: 'Developer company' },
+  { tab: 'profile', ico: 'user', cap: 'Profile' },
+];
 
 type Match = (path: string, deal: string, type: string) => boolean;
 
@@ -21,19 +60,35 @@ const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; match: 
   // deskOnly — пункт лишається у вертикальній рейці, а на телефоні їде в лист «Other»
   { href: '/listings?type=land', ico: 'land', cap: 'Land', deskOnly: true, match: (p, _deal, type) => p === '/listings' && type === 'land' },
   { href: '/developments', ico: 'building', cap: 'New builds', deskOnly: true, match: (p) => p.startsWith('/developments') },
-  { href: '/account', ico: 'heart', cap: 'Saved', deskOnly: true, match: (p) => p === '/account' },
+  // /saved показує збережене гостем у браузері, а залогіненого веде у вкладку кабінету
+  { href: '/saved', ico: 'heart', cap: 'Saved', deskOnly: true, match: (p) => p === '/account' || p === '/saved' },
   { href: '/agents', ico: 'building', cap: 'Agents', deskOnly: true, match: (p) => p.startsWith('/agents') },
 ];
 
 export default function Sidebar({ session }: { session: Session | null }) {
   const router = useRouter();
-  const pathname = usePathname();
+  // на /es/... активний пункт рахуємо за шляхом без префікса мови
+  const pathname = stripLang(usePathname()).path;
+  const lp = useLp();
   const [more, setMore] = useState(false);   // лист «Other» на телефоні
   const [menu, setMenu] = useState(false);   // меню «Me» на десктопі: акаунти й вихід
   const t = useT();
   const params = useSearchParams();
   const deal = params.get('deal') ?? '';
   const type = params.get('type') ?? '';
+  const inCabinet = session?.role === 'agent' && pathname === '/agent';
+  const [cab, setCab] = useState<CabinetState | null>(null);
+
+  useEffect(() => {
+    if (!inCabinet) return;
+    const on = (e: Event) => setCab((e as CustomEvent<CabinetState>).detail);
+    window.addEventListener('cabinet:state', on);
+    // кабінет міг оголосити вкладку раніше, ніж ми підписались
+    const id = requestAnimationFrame(() => setCab(lastCabinet()));
+    return () => { window.removeEventListener('cabinet:state', on); cancelAnimationFrame(id); };
+  }, [inCabinet]);
+
+  const goTab = (tab: Tab) => { setMore(false); goCabinetTab(tab); };
 
   // після переходу лист має закриватись сам
   useEffect(() => { setMore(false); setMenu(false); }, [pathname]);
@@ -49,9 +104,9 @@ export default function Sidebar({ session }: { session: Session | null }) {
   return (
     <>
       <aside className="sidebar">
-        <Link className="sidebar__logo" href="/">
-          <span className="sidebar__mark"><Logo size={40} /></span>
-          <span className="sidebar__word">Resoha</span>
+        <Link className="sidebar__logo" href={lp('/')}>
+          <span className="sidebar__mark"><Logo size={38} /></span>
+          <span className="sidebar__word">Hogarli</span>
         </Link>
 
         {session?.isAdmin && (
@@ -62,11 +117,22 @@ export default function Sidebar({ session }: { session: Session | null }) {
         )}
 
         {NAV.map((n) => (
-          <Link key={n.cap} href={n.href}
-            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly ? 'desk-only' : ''}`}>
+          <Link key={n.cap} href={lp(n.href)}
+            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly || inCabinet ? 'desk-only' : ''}`}>
             <span className="sidebar__ico"><Icon name={n.ico} size={22} /></span>
             <span className="sidebar__cap">{t(n.cap)}</span>
           </Link>
+        ))}
+
+        {inCabinet && (cab?.developer ? CAB_BAR_DEV : CAB_BAR).map((c) => (
+          <button key={c.tab} type="button" onClick={() => goTab(c.tab)}
+            className={`sidelink mob-only ${c.tab === 'new' ? 'sidelink--add' : ''} ${cab?.tab === c.tab ? 'is-active' : ''}`}>
+            <span className="sidebar__ico">
+              <Icon name={c.ico} size={c.tab === 'new' ? 24 : 22} />
+              {c.tab === 'leads' && (cab?.newLeads ?? 0) > 0 && <span className="sidebar__dot">{cab!.newLeads}</span>}
+            </span>
+            <span className="sidebar__cap">{t(c.cap)}</span>
+          </button>
         ))}
 
         <div className="sidebar__foot">
@@ -84,7 +150,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
           )}
           <button className="sidelink mob-only" onClick={() => setMore(true)}>
             <span className="sidebar__ico"><Icon name="more" size={22} /></span>
-            <span className="sidebar__cap">{t('Other')}</span>
+            <span className="sidebar__cap">{t(inCabinet ? 'More' : 'Other')}</span>
           </button>
         </div>
       </aside>
@@ -126,20 +192,34 @@ export default function Sidebar({ session }: { session: Session | null }) {
             )}
             {session && <AccountSwitcher onDone={() => setMore(false)} />}
 
-            <Link className="sheet__item" href="/account">
+            {inCabinet && (cab?.developer ? CAB_MORE_DEV : CAB_MORE).map((c) => (
+              <button key={c.tab} type="button" className={`sheet__item ${cab?.tab === c.tab ? 'is-active' : ''}`} onClick={() => goTab(c.tab)}>
+                <Icon name={c.ico} size={19} /> {t(c.cap)}
+              </button>
+            ))}
+            {inCabinet && (
+              <Link className="sheet__item" href={lp('/listings?deal=sale')}>
+                <Icon name="search" size={19} /> {t('Browse the site')}
+              </Link>
+            )}
+
+            {!inCabinet && <>
+            <Link className="sheet__item" href="/saved">
               <Icon name="heart" size={19} /> {t('Saved listings')}
             </Link>
 
-            <Link className="sheet__item" href="/agents">
+            <Link className="sheet__item" href={lp('/agents')}>
               <Icon name="building" size={19} /> {t('Agents & agencies')}
             </Link>
 
-            <Link className="sheet__item" href="/developments">
+            <Link className="sheet__item" href={lp('/developments')}>
               <Icon name="building" size={19} /> {t('New developments')}
             </Link>
-            <Link className="sheet__item" href="/listings?type=land">
+            <Link className="sheet__item" href={lp('/listings?type=land')}>
               <Icon name="land" size={19} /> {t('Land & lots')}
             </Link>
+
+            </>}
 
             {session?.isAdmin && (
               <Link className="sheet__item" href="/admin">
@@ -159,7 +239,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
             )}
 
             {/* футер на телефоні схований — правові сторінки мають бути досяжні звідси */}
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}><LangSwitch /></div>
+            <div className="prefs" style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}><LangSwitch /><CurrencySwitch /></div>
             <p className="tiny muted" style={{ textAlign: 'center', margin: '6px 0 10px' }}>
               <Link href="/privacy">{t('Privacy')}</Link> · <Link href="/terms">{t('Terms')}</Link>
             </p>

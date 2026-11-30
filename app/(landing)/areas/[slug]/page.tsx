@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { TITLE_LIMIT, localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Crumbs from '@/components/Crumbs';
@@ -8,14 +9,16 @@ import JsonLd from '@/components/JsonLd';
 import ListingCard from '@/components/ListingCard';
 import Rich from '@/components/Rich';
 import SourceList from '@/components/SourceList';
-import { AREAS, areaBySlug } from '@/lib/content/areas';
+import { AREAS, areaBySlug, areaRegion } from '@/lib/content/areas';
+import { regionByName } from '@/lib/regions';
 import { MARKET_UPDATED } from '@/lib/content/market';
 import { queryListings } from '@/lib/db';
-import { AREA_CENTRES, fmtDate, fmtUsd, nListings } from '@/lib/format';
+import { AREA_CENTRES, fmtDate, nListings } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
-import { getLang } from '@/lib/i18n/server';
+import { getLang, getLp, getT } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { getMoney } from '@/lib/currencyServer';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => AREAS.map((a) => ({ slug: a.slug }));
@@ -23,66 +26,80 @@ export const generateStaticParams = () => AREAS.map((a) => ({ slug: a.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = areaBySlug((await params).slug);
   if (!a) return {};
-  const title = `${a.name}, Roatán: homes, condos & land for sale`;
-  const description = `${a.summary}${a.priceRange ? ` Typical prices: ${a.priceRange}.` : ''}`.slice(0, 300);
-  return {
+  const t = await getT();
+  const region = areaRegion(a);
+  const long = a.name === region
+    ? t('{area}: homes, condos & land for sale', { area: t(a.name) })
+    : t('{area}, {region}: homes, condos & land for sale', { area: t(a.name), region });
+  // «French Harbour & the central coast, Roatán: …» не влазить у сніпет — коротший варіант
+  const title = long.length <= TITLE_LIMIT ? long : t('{area}, {region}: property for sale', { area: t(a.name), region });
+  const description = `${t(a.summary)}${a.priceRange ? ` ${t('Typical prices: {range}.', { range: a.priceRange })}` : ''}`;
+  return localized(`/areas/${a.slug}`, {
     title: `${title} | ${SITE_NAME}`,
     description,
-    alternates: { canonical: `/areas/${a.slug}` },
     openGraph: { title, description, url: `/areas/${a.slug}`, type: 'website' },
-  };
+  });
 }
 
 export default async function AreaPage({ params }: { params: Promise<{ slug: string }> }) {
+  const lp = await getLp();
   const a = areaBySlug((await params).slug);
   if (!a) notFound();
   const lang = await getLang();
   const t = makeT(lang);
+  const money = await getMoney();
   const name = t(a.name);
 
   const listings = await queryListings({ neighborhoods: a.neighborhoods });
   const sale = listings.filter((l) => l.deal === 'sale');
   const from = sale.length ? Math.min(...sale.map((l) => l.price)) : null;
-  const centre = AREA_CENTRES[a.neighborhoods[0]];
+  const region = areaRegion(a);
+  const isCity = a.name === region;
+  const department = regionByName(region)?.department ?? 'Islas de la Bahía';
+  const centre = isCity ? regionByName(region)?.centre : AREA_CENTRES[a.neighborhoods[0]];
   const filterHref = `/listings?neighborhoods=${encodeURIComponent(a.neighborhoods.join(','))}`;
 
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas', path: '/areas' }, { name: a.name, path: `/areas/${a.slug}` }];
   const place = {
     '@type': 'Place',
     '@id': `${SITE_URL}/areas/${a.slug}#place`,
-    name: `${a.name}, Roatán`,
+    name: isCity ? a.name : `${a.name}, ${region}`,
     description: a.summary,
-    containedInPlace: { '@type': 'Place', name: 'Roatán, Islas de la Bahía, Honduras' },
+    containedInPlace: { '@type': 'Place', name: isCity ? `${department}, Honduras` : `${region}, ${department}, Honduras` },
     ...(centre ? { geo: { '@type': 'GeoCoordinates', latitude: centre[0], longitude: centre[1] } } : {}),
   };
   const list = {
     '@type': 'ItemList',
-    name: `Property listed in ${a.name}, Roatán`,
+    name: `Property listed in ${isCity ? a.name : `${a.name}, ${region}`}`,
     numberOfItems: listings.length,
     itemListElement: listings.slice(0, 12).map((l, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/listings/${l.id}`, name: l.title })),
   };
-  const others = AREAS.filter((x) => x.slug !== a.slug);
+  // спершу райони того самого міста чи острова, потім інші міста
+  const others = AREAS.filter((x) => x.slug !== a.slug)
+    .sort((x, y) => Number(areaRegion(y) === region) - Number(areaRegion(x) === region));
 
   return (
     <div className="wrap page">
       <JsonLd data={graph(place, list, faqLd(a.faq), breadcrumbLd(crumbs))} />
 
-      <h1>{t('{area}, Roatán: property and area guide', { area: name })}</h1>
+      <h1>{isCity
+        ? t('{area}: property and city guide', { area: name })
+        : t('{area}, {region}: property and area guide', { area: name, region })}</h1>
       <section className="answer" aria-label={t('Summary')}>
         <span className="answer__k">{t('In short')}</span>
-        <p>{a.summary}</p>
+        <p>{t(a.summary)}</p>
       </section>
 
       <div className="stats area-stats">
         <div className="stat">
           <span className="muted small">{t('Typical prices')}</span>
-          <b>{a.priceRange ?? t('Too few sales')}</b>
+          <b>{a.priceRange ?? t(a.priceNote ?? 'Too few sales')}</b>
           {a.priceSource && <span className="tiny muted">{t('Source:')} {a.priceSource.name}</span>}
         </div>
         <div className="stat">
-          <span className="muted small">{t('On Resoha now')}</span>
+          <span className="muted small">{t('On Hogarli now')}</span>
           <b>{nListings(listings.length, lang)}</b>
-          <span className="tiny muted">{from !== null ? t('For sale from {price}', { price: fmtUsd(from) }) : t('Live count from our catalogue')}</span>
+          <span className="tiny muted">{from !== null ? t('For sale from {price}', { price: money.amount(from) }) : t('Live count from our catalogue')}</span>
         </div>
         <div className="stat stat--wide">
           <span className="muted small">{t('Best for')}</span>
@@ -93,28 +110,35 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       <div className="page__cols">
         <div className="prose prose--flush">
           <h2>{t('About {area}', { area: name })}</h2>
-          {a.intro.map((p) => <p key={p}><Rich text={p} /></p>)}
+          {a.intro.map((p) => <p key={p}><Rich text={t(p)} /></p>)}
 
           <h2>{t('Why buyers choose {area}', { area: name })}</h2>
-          <ul>{a.highlights.map((h) => <li key={h}><Rich text={h} /></li>)}</ul>
+          <ul>{a.highlights.map((h) => <li key={h}><Rich text={t(h)} /></li>)}</ul>
 
           <h2>{t('What to check before buying')}</h2>
-          <ul>{a.considerations.map((h) => <li key={h}><Rich text={h} /></li>)}</ul>
+          <ul>{a.considerations.map((h) => <li key={h}><Rich text={t(h)} /></li>)}</ul>
         </div>
 
         <aside className="panel page__aside">
           <h3>{t('Search {area}', { area: name })}</h3>
           <p className="small muted" style={{ margin: '6px 0 14px' }}>
-            {t('Every listing on Resoha links back to the island agency that holds it.')}
+            {t('Every listing on Hogarli links back to the agency that holds it.')}
           </p>
           <div className="page__aside-btns">
             <Link className="btn btn--orange btn--block" href={`${filterHref}&deal=sale`}>{t('Homes for sale')}</Link>
             <Link className="btn btn--ghost btn--block" href={`${filterHref}&deal=rent`}>{t('Rentals')}</Link>
             <Link className="btn btn--ghost btn--block" href={`${filterHref}&type=land`}>{t('Land & lots')}</Link>
           </div>
-          <p className="tiny muted" style={{ marginTop: 14 }}>
-            {t('Read next:')} <Link className="link-accent" href="/guides/best-areas-to-live-in-roatan">{t('all areas compared')}</Link>
-          </p>
+          {region === 'Roatán' && (
+            <p className="tiny muted" style={{ marginTop: 14 }}>
+              {t('Read next:')} <Link className="link-accent" href={lp('/guides/best-areas-to-live-in-roatan')}>{t('all areas compared')}</Link>
+              {' · '}<Link className="link-accent" href={lp('/guides/is-roatan-safe')}>{t('is Roatán safe?')}</Link>
+              {' · '}<Link className="link-accent" href={lp('/guides/cost-of-living-in-roatan')}>{t('cost of living')}</Link>
+              {(a.slug === 'west-end' || a.slug === 'west-bay') && (
+                <>{' · '}<Link className="link-accent" href={lp('/guides/west-end-vs-west-bay')}>{t('West End vs West Bay')}</Link></>
+              )}
+            </p>
+          )}
         </aside>
       </div>
 
@@ -129,8 +153,8 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           </div>
         ) : (
           <div className="panel empty">
-            <p>{t('No listings in {area} yet. We are adding island agencies every week.', { area: name })}</p>
-            <Link className="btn btn--primary" href="/listings?deal=sale">{t('Browse the whole island')}</Link>
+            <p>{t('No listings in {area} yet. We are adding agencies every week.', { area: name })}</p>
+            <Link className="btn btn--primary" href={lp(`/listings?deal=sale&island=${encodeURIComponent(region)}`)}>{t('Browse all of {region}', { region })}</Link>
           </div>
         )}
       </section>
@@ -148,9 +172,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       </section>
 
       <section className="section">
-        <h2 style={{ fontSize: 22, marginBottom: 14 }}>{t('Other areas of Roatán')}</h2>
+        <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 16 }}>{t('Other areas and cities')}</h2>
         <div className="chip-row">
-          {others.map((o) => <Link key={o.slug} className="chip-btn" href={`/areas/${o.slug}`}>{t(o.name)}</Link>)}
+          {others.map((o) => <Link key={o.slug} className="chip-btn" href={lp(`/areas/${o.slug}`)}>{t(o.name)}</Link>)}
         </div>
       </section>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />

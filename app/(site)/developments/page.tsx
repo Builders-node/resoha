@@ -1,50 +1,35 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import Icon from '@/components/Icon';
-import Photo from '@/components/Photo';
+import { localized } from '@/lib/seoMeta';
+import { getT } from '@/lib/i18n/server';
+import DevelopmentsExplorer, { type DevItem } from '@/components/DevelopmentsExplorer';
 import { listDevelopments, queryListings } from '@/lib/db';
-import { fmtUsd } from '@/lib/format';
 import { SITE_NAME } from '@/lib/site';
 import { trackPromo } from '@/lib/promo';
 import { fromPrice, salesLabel } from '@/lib/units';
+import { getMoney } from '@/lib/currencyServer';
 
-export const metadata: Metadata = {
-  title: `New developments in Roatán | ${SITE_NAME}`,
-  description: 'Condo towers and new-build projects on Roatán with unit-by-unit prices from the developer.',
-  alternates: { canonical: '/developments' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return localized('/developments', {
+    title: `${t('New developments in Honduras')} | ${SITE_NAME}`,
+    description: t('Condo towers and new-build projects in Roatán, San Pedro Sula and Tegucigalpa, straight from the developer.'),
+  });
+}
 
 export default async function DevelopmentsPage() {
   const devs = await listDevelopments(); // відмічені адміном — першими (див. listDevelopments)
   // ціна «від» і кількість квартир — по одній вибірці на ЖК; їх небагато
-  const units = await Promise.all(devs.map((d) => queryListings({ developmentId: d.id })));
+  const [units, money] = await Promise.all([Promise.all(devs.map((d) => queryListings({ developmentId: d.id }))), getMoney()]);
   await trackPromo('development', devs, 'impression');
 
-  return (
-    <div className="wrap" style={{ padding: '30px 32px 60px' }}>
-      <h1 style={{ fontSize: 30, marginBottom: 6 }}>New developments</h1>
-      <p className="muted" style={{ marginBottom: 22 }}>
-        Buildings on Roatán with every unit and price in one place. <Link className="link-accent" href="/developers">Browse developers</Link>
-      </p>
-      {!devs.length && <p className="muted">No developments listed yet.</p>}
-      <div className="dev-grid">
-        {devs.map((d, i) => {
-          const list = units[i];
-          const from = fromPrice(list.filter((u) => u.deal === 'sale'));
-          return (
-            <Link key={d.id} href={`/developments/${d.slug}`} className="ov ov--wide">
-              <Photo src={d.photos[0]} alt={d.name} />
-              <div className="card__badges">{d.featured && <span className="badge badge--featured"><Icon name="star" size={12} /> Featured</span>}<span className="badge badge--brand">{salesLabel(d.sales)}</span></div>
-              <div className="ov__b">
-                {d.developer && <div className="ov__agency">{d.developer}</div>}
-                <div className="ov__title">{d.name}</div>
-                <div className="ov__meta">{d.neighborhood} · {list.length} units{d.completion && ` · ${d.completion}`}</div>
-                {from !== null && <div className="ov__price">From {fmtUsd(from)}</div>}
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const items: DevItem[] = devs.map((d, i) => {
+    const from = fromPrice(units[i].filter((u) => u.deal === 'sale'));
+    return {
+      id: d.id, slug: d.slug, name: d.name, developer: d.developer, neighborhood: d.neighborhood, city: d.island,
+      completion: d.completion, photo: d.photos[0], featured: d.featured, sales: salesLabel(d.sales), salesKey: d.sales,
+      units: units[i].length, from: from === null ? null : money.amount(from), fromValue: from, lat: d.lat, lng: d.lng,
+    };
+  });
+
+  return <DevelopmentsExplorer items={items} />;
 }

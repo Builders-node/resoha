@@ -1,43 +1,55 @@
 import type { Metadata } from 'next';
+import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
-import Photo from '@/components/Photo';
+import DevelopersExplorer, { type DevCard } from '@/components/DevelopersExplorer';
 import { listDevelopers, listDevelopments } from '@/lib/db';
 import { SITE_NAME } from '@/lib/site';
+import { getLp, getT } from '@/lib/i18n/server';
+import type { Development } from '@/lib/types';
 
-export const metadata: Metadata = {
-  title: `Developers in Roatán | ${SITE_NAME}`,
-  description: 'Property developers building on Roatán and their projects.',
-  alternates: { canonical: '/developers' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return localized('/developers', {
+    title: `${t('Developers in Honduras')} | ${SITE_NAME}`,
+    description: t('Property developers and builders in Roatán, San Pedro Sula and Tegucigalpa, and their projects.'),
+  });
+}
 
 export default async function DevelopersPage() {
-  const [devs, projects] = await Promise.all([listDevelopers(), listDevelopments()]);
-  const count = (id: string) => projects.filter((p) => p.developerId === id).length;
+  const lp = await getLp();
+  const [devs, projects, t] = await Promise.all([listDevelopers(), listDevelopments(), getT()]);
+
+  const byDev = new Map<string, Development[]>();
+  projects.forEach((p) => p.developerId && byDev.set(p.developerId, [...(byDev.get(p.developerId) ?? []), p]));
+  const cards: DevCard[] = devs.map((d) => {
+    const list = byDev.get(d.id) ?? [];
+    return {
+      id: d.id, slug: d.slug, name: d.name, logo: d.logo, verified: d.verified, founded: d.founded,
+      projects: list.map((p) => ({ name: p.name, city: p.island })),
+      cover: list.find((p) => p.photos[0])?.photos[0] ?? '',
+    };
+  });
+  const building = cards.filter((d) => d.projects.length).length;
 
   return (
-    <div className="wrap" style={{ padding: '30px 32px 60px' }}>
-      <h1 style={{ fontSize: 30, marginBottom: 6 }}>Developers</h1>
-      <p className="muted" style={{ marginBottom: 22 }}>
-        Companies building on Roatán. <Link className="link-accent" href="/developer">Add your company</Link>
-      </p>
-      {!devs.length && <p className="muted">No developers listed yet.</p>}
-      <div className="dev-list">
-        {devs.map((d) => (
-          <Link key={d.id} href={`/developers/${d.slug}`} className="dev-list__row">
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <Photo className="thumb" src={d.logo} label="" />
-              <div>
-                <b className="with-ico">{d.name}{d.verified && <Icon name="verified" size={15} className="ico ico--ok" />}</b>
-                <div className="small muted">
-                  {count(d.id) === 1 ? '1 development' : `${count(d.id)} developments`}
-                  {d.founded && ` · since ${d.founded}`}
-                </div>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+    <div className="wrap">
+      <header className="page-top devs-head">
+        <div>
+          <h1 style={{ fontSize: 'var(--fs-h1)' }}>{t('Developers')}</h1>
+          <p className="muted" style={{ marginTop: 8 }}>
+            {t('Companies building in Honduras.')}
+            {devs.length > 0 && <> {t('{n} companies, {m} with projects on Hogarli.', { n: devs.length, m: building })}</>}
+          </p>
+        </div>
+        <Link className="btn btn--primary" href="/developer"><Icon name="plus" size={18} /> {t('Add your company')}</Link>
+      </header>
+
+      {!devs.length
+        ? <section className="section"><div className="panel empty"><b>{t('No developers listed yet.')}</b></div></section>
+        : <DevelopersExplorer devs={cards} />}
+
+      <div className="crumbs crumbs--foot small muted"><Link href={lp('/')}>{t('Home')}</Link> · {t('Developers')}</div>
     </div>
   );
 }

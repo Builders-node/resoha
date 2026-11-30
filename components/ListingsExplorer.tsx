@@ -1,18 +1,30 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { catalogTitle } from '@/lib/catalogTitle';
+import FilterChips from './FilterChips';
 import FiltersModal from './FiltersModal';
+import GuestSearchAlert from './GuestSearchAlert';
 import Icon from './Icon';
 import ListingCard from './ListingCard';
+import { RoomPriceStats } from './PriceStats';
+import RecentlyViewed from './RecentlyViewed';
+import { REGIONS, islandFor, regionByName } from '@/lib/regions';
+import { CONTACT_EMAIL, CONTACT_WHATSAPP } from '@/lib/site';
 import type { Pin } from './MapView';
 import { toast } from './Toaster';
 import {
-  type Bbox, EMPTY_FILTERS, type Filters, countActive, formatBbox, fromParams, parseBbox, toQuery,
+  SORTS, type Bbox, EMPTY_FILTERS, type Filters, countActive, formatBbox, fromParams, parseBbox, toQuery,
 } from '@/lib/filters';
-import { fmtNumber, fmtUsd, nListings } from '@/lib/format';
+import { nListings } from '@/lib/format';
+import type { RoomStat } from '@/lib/priceStats';
 import type { Listing } from '@/lib/types';
 import { useLang, useT } from './LangProvider';
+import { useMoney } from './CurrencyProvider';
+import { useLp } from './useLp';
+import CatalogPager, { catalogHref } from './CatalogPager';
+import Link from 'next/link';
 
 function MapLoading() {
   const t = useT();
@@ -24,26 +36,78 @@ const MapView = dynamic(() => import('./MapView'), {
   loading: () => <MapLoading />,
 });
 
+/** ?page=N (1-based) → індекс сторінки; криве чи відсутнє — перша */
+const pageIndex = (v: string | null) => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 1 ? n - 1 : 0;
+};
+
+/** «Шукати, коли рухаю карту» — вибір відвідувача живе між візитами */
+const AUTO_KEY = 'resoha:map-auto-search';
+// скільки карта має постояти після зуму чи зсуву, перш ніж список перешукає видиму область
+const MOVE_DELAY = 800;
+/** Після скількох карток показати статистику цін за спальнями */
+const STATS_AFTER = 8;
+const noSubscribe = () => () => {};
+
+/** Сусідні райони для порожньої видачі: найближчі за координатами до вибраних, у тому ж місті */
+function nearbyAreas(picked: string[], limit = 5): string[] {
+  const region = REGIONS.find((r) => picked.some((n) => n in r.areas));
+  if (!region) return [];
+  const centres = picked.map((n) => region.areas[n]).filter(Boolean);
+  const dist = ([a, b]: [number, number]) => Math.min(...centres.map(([c, d]) => (a - c) ** 2 + (b - d) ** 2));
+  return Object.entries(region.areas)
+    .filter(([n]) => !picked.includes(n))
+    .sort((x, y) => dist(x[1]) - dist(y[1]))
+    .slice(0, limit)
+    .map(([n]) => n);
+}
+const readAutoOff = () => {
+  try { return localStorage.getItem(AUTO_KEY) === '0'; } catch { return false; /* приватне вікно */ }
+};
+
 export default function ListingsExplorer({
-  initialItems, initialPins, initialTotal, initialHasMore, initialFilters, favIds, authed,
+  initialItems, initialPins, initialTotal, initialHasMore, initialFilters, favIds, authed, roomStats = [],
+  initialPage = 0, pageSize = 24,
 }: {
   initialItems: Listing[]; initialPins: Pin[]; initialTotal: number; initialHasMore: boolean;
-  initialFilters: Filters; favIds: string[]; authed: boolean;
+  initialFilters: Filters; favIds: string[]; authed: boolean; roomStats?: RoomStat[];
+  /** з якої сторінки (0-based) почався список — ?page=N в адресі */
+  initialPage?: number; pageSize?: number;
 }) {
   const t = useT();
   const lang = useLang();
+  const money = useMoney();
+  const lp = useLp();
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [items, setItems] = useState<Listing[]>(initialItems);
   const [pins, setPins] = useState<Pin[]>(initialPins);
   const [total, setTotal] = useState(initialTotal);
-  const [page, setPage] = useState(0);
+  // first — сторінка, з якої почався список, page — остання завантажена (обидві 0-based)
+  const [first, setFirst] = useState(initialPage);
+  const [page, setPage] = useState(initialPage);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
+  // підписка гостя на пошук: назва й запит, з якими відкрито вікно
+  const [guestAlert, setGuestAlert] = useState<{ title: string; query: string } | null>(null);
   // межі, куди користувач посунув карту після останнього пошуку — тоді й зʼявляється «Search this area»
   const [movedTo, setMovedTo] = useState<Bbox | null>(null);
+  /*
+   * Як на Airbnb: посунули чи наблизили карту — список сам перебудовується під те,
+   * що видно. Вимкнули галочку — повертається кнопка «Search this area».
+   */
+  // сервер завжди віддає «увімкнено», браузер підхоплює збережене без розбіжності гідрації
+  const [autoOff, setAutoOff] = useState<boolean | null>(null);
+  const storedOff = useSyncExternalStore(noSubscribe, readAutoOff, () => false);
+  const autoSearch = !(autoOff ?? storedOff);
+  const toggleAuto = () => {
+    const off = autoSearch;
+    setAutoOff(off);
+    try { localStorage.setItem(AUTO_KEY, off ? '0' : '1'); } catch { /* приватне вікно */ }
+  };
   // на вузьких екранах показуємо щось одне: список або карту
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
 
@@ -54,19 +118,6 @@ export default function ListingsExplorer({
     document.body.dataset.mapView = '1';
     return () => { delete document.body.dataset.mapView; };
   }, [mobileView]);
-  const filtersRef = useRef<HTMLDivElement>(null);
-
-  /* висота панелі → в CSS, щоб карта займала рівно решту вікна */
-  useEffect(() => {
-    const el = filtersRef.current;
-    if (!el) return;
-    const apply = () => document.documentElement.style.setProperty('--filters-h', `${el.offsetHeight}px`);
-    const ro = new ResizeObserver(apply);
-    ro.observe(el);
-    apply();
-    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--filters-h'); };
-  }, []);
-
   const qs = useMemo(() => toQuery(filters), [filters]);
   const area = useMemo(() => parseBbox(filters.bbox) ?? null, [filters.bbox]);
 
@@ -81,22 +132,25 @@ export default function ListingsExplorer({
    * бачить і наш власний replaceState) і на чужу зміну приймаємо те, що для
    * цієї адреси віддав сервер.
    */
-  const urlQs = toQuery(fromParams(Object.fromEntries(useSearchParams().entries())));
+  const sp = useSearchParams();
+  // сторінка теж частина адреси: перехід за посиланням ?page=N — така сама чужа навігація
+  const urlQs = `${toQuery(fromParams(Object.fromEntries(sp.entries())))}|${pageIndex(sp.get('page'))}`;
   // остання адреса, яку записали ми самі — щоб не приймати свій же фільтр за навігацію
-  const ownQs = useRef(toQuery(initialFilters));
+  const ownQs = useRef(`${toQuery(initialFilters)}|${initialPage}`);
 
   useEffect(() => {
     if (urlQs === ownQs.current) return;
 
     const incoming = toQuery(initialFilters);
-    ownQs.current = incoming;
+    ownQs.current = `${incoming}|${initialPage}`;
     fetchedQs.current = incoming;
     setFilters(initialFilters);
     setItems(initialItems);
     setPins(initialPins);
     setTotal(initialTotal);
     setHasMore(initialHasMore);
-    setPage(0);
+    setFirst(initialPage);
+    setPage(initialPage);
     setActiveId(null);
     setMovedTo(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,6 +162,7 @@ export default function ListingsExplorer({
 
     let cancelled = false;
     setLoading(true);
+    setFirst(0);
     setPage(0);
     // нова вибірка переставить карту сама — стара пропозиція шукати тут уже ні до чого
     setMovedTo(null);
@@ -126,10 +181,10 @@ export default function ListingsExplorer({
       })
       .finally(() => { if (!cancelled) setLoading(false); });
 
-    ownQs.current = qs;
-    window.history.replaceState(null, '', `/listings${qs ? `?${qs}` : ''}`);
+    ownQs.current = `${qs}|0`;
+    window.history.replaceState(null, '', lp(catalogHref(qs, 1)));
     return () => { cancelled = true; };
-  }, [qs]);
+  }, [qs, lp]);
 
   async function loadMore() {
     setLoadingMore(true);
@@ -139,9 +194,29 @@ export default function ListingsExplorer({
     setPage(next);
     setHasMore(d.hasMore);
     setLoadingMore(false);
+    // адреса показує, докуди догорнули: оновлення сторінки чи «назад» не скидають на початок
+    ownQs.current = `${qs}|${next}`;
+    window.history.replaceState(null, '', lp(catalogHref(qs, next + 1)));
   }
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
+
+  /*
+   * Текстовий пошук: поле живе окремим станом, а у фільтри (і в запит) текст іде після
+   * паузи ~300 мс — раніше кожна літера була окремим походом в API. Скидання фільтрів,
+   * модалка й навігація міняють filters.q ззовні — тоді поле підхоплює нове значення.
+   */
+  const [qDraft, setQDraft] = useState(filters.q);
+  const [seenQ, setSeenQ] = useState(filters.q);
+  if (filters.q !== seenQ) { setSeenQ(filters.q); setQDraft(filters.q); }
+  const qTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(qTimer.current), []);
+  const typeQ = (v: string) => {
+    setQDraft(v);
+    clearTimeout(qTimer.current);
+    qTimer.current = setTimeout(() => set({ q: v }), 300);
+  };
+  const flushQ = () => { clearTimeout(qTimer.current); if (qDraft !== filters.q) set({ q: qDraft }); };
 
   const onSelect = useCallback((id: string) => {
     setActiveId(id);
@@ -149,14 +224,15 @@ export default function ListingsExplorer({
   }, []);
 
   async function saveSearch() {
-    if (!authed) return toast(t('Sign in to save searches'));
     const title = [
       filters.deal === 'rent' ? t('Rentals') : t('For sale'),
       filters.oceanfront && t('oceanfront'),
       filters.beds.length && t('{n} bd', { n: filters.beds.join('/') }),
-      filters.neighborhoods[0],
-      filters.priceMax && t('under {price}', { price: fmtUsd(Number(filters.priceMax)) }),
+      filters.neighborhoods[0] || filters.island,
+      filters.priceMax && t('under {price}', { price: money.amount(Number(filters.priceMax)) }),
     ].filter(Boolean).join(', ');
+    // гість підписується лише email-ом, з листом-підтвердженням (0058)
+    if (!authed) return setGuestAlert({ title: title || t('All listings'), query: qs });
     const res = await fetch('/api/saved-searches', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: title || t('All listings'), query: qs }),
@@ -170,116 +246,194 @@ export default function ListingsExplorer({
     setMovedTo(null);
   };
 
+  // кілька кліків «+», прокруток колеса чи ривків поспіль — один запит, коли карта
+  // постояла спокійно MOVE_DELAY; новий рух скасовує запит, що ще не пішов
+  const moveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(moveTimer.current), []);
+  const autoRef = useRef(autoSearch);
+  useEffect(() => { autoRef.current = autoSearch; }, [autoSearch]);
+  const onMoved = useCallback((b: Bbox) => {
+    clearTimeout(moveTimer.current);
+    if (!autoRef.current) { setMovedTo(b); return; }
+    moveTimer.current = setTimeout(() => {
+      setFilters((f) => ({ ...f, bbox: formatBbox(b) }));
+      setMovedTo(null);
+    }, MOVE_DELAY);
+  }, []);
+  const onMoveStart = useCallback(() => clearTimeout(moveTimer.current), []);
+
   const active = countActive(filters);
 
   return (
     <>
-      <div className="filters" ref={filtersRef}>
-        <div className="wrap filters__in">
-          <input className="input filters__q" type="search" placeholder={t('Search: area, resort, street…')}
-            value={filters.q} onChange={(e) => set({ q: e.target.value })} />
-
-          <select className="input filters__type" value={filters.type} onChange={(e) => set({ type: e.target.value })}>
-            <option value="">{t('Any type')}</option>
-            <option value="condo">{t('Condos')}</option>
-            <option value="house">{t('Houses & villas')}</option>
-            <option value="land">{t('Land')}</option>
-            <option value="commercial">{t('Commercial')}</option>
-          </select>
-
-          {/* Oceanfront і Reset живуть ще й у модалці фільтрів, тож на телефоні
-              ховаємо їх, щоб панель влазила у ширину без бокової прокрутки. */}
-          <button className={`btn btn--sm filters__ocean ${filters.oceanfront ? 'btn--primary' : 'btn--ghost'}`}
-            onClick={() => set({ oceanfront: !filters.oceanfront })}><Icon name="wave" size={17} /> {t('Oceanfront')}</button>
-
-          {/* лише в режимі Land: титул + дорога + світло + вода на місці */}
-          {filters.type === 'land' && (
-            <button className={`btn btn--sm filters__ocean ${filters.ready ? 'btn--primary' : 'btn--ghost'}`}
-              onClick={() => set({ ready: !filters.ready })}><Icon name="check" size={17} /> {t('Ready to build')}</button>
-          )}
-
-          <button className="btn btn--sm btn--orange filters__more" onClick={() => setModal(true)}>
-            <Icon name="sliders" size={17} /> {t('Filters')} {active > 0 && <span className="f-badge">{active}</span>}
-          </button>
-
-          <button className="btn btn--sm filters__save" onClick={saveSearch} aria-label={t('Save search')}>
-            <Icon name="bookmark" size={17} /> <span className="btn__t">{t('Save search')}</span>
-          </button>
-
-          {filters.bbox && (
-            <button className="btn btn--sm btn--primary filters__area" onClick={() => set({ bbox: '' })}
-              aria-label={t('Clear map area')}>
-              <Icon name="map" size={17} /> <span className="btn__t">{t('Map area')}</span> <Icon name="close" size={15} />
-            </button>
-          )}
-
-          {active > 0 && (
-            <button className="btn btn--sm btn--ghost filters__reset"
-              onClick={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })}>{t('Reset all')}</button>
-          )}
-
-          <span className="filters__count">{loading ? t('Searching…') : nListings(total, lang)}</span>
-        </div>
-      </div>
-
+      {/* Як на ЛУН: уся панель (пошук, фільтри, заголовок, картки) — в одній колонці,
+          карта — на всю висоту поруч, тож панель фільтрів більше не налазить на карту. */}
       <div className={`split split--${mobileView}`}>
         <div className="split__list">
-          <div className="list-head">
-            <h1>
-              {loading
-                ? t('Searching…')
-                : filters.deal === 'rent'
-                  ? t('{n} for rent on Roatán', { n: fmtNumber(total) })
-                  : filters.deal === 'sale'
-                    ? t('{n} for sale on Roatán', { n: fmtNumber(total) })
-                    : t('{listings} on Roatán', { listings: nListings(total, lang) })}
-            </h1>
-            <span className="muted small">{t('Bay Islands, Honduras')}</span>
+          <div className="filters">
+            <div className="filters__in">
+              <input className="input filters__q" type="search" placeholder={t('Search: area, resort, street…')}
+                value={qDraft} onChange={(e) => typeQ(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') flushQ(); }} />
+
+              <select className="input filters__type filters__city" value={filters.island} aria-label={t('City')}
+                onChange={(e) => set({ island: e.target.value, bbox: '', neighborhoods: filters.neighborhoods.filter((n) => !e.target.value || islandFor(n) === e.target.value) })}>
+                <option value="">{t('All cities')}</option>
+                {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
+              </select>
+
+              <select className="input filters__type" value={filters.type} onChange={(e) => set({ type: e.target.value })}>
+                <option value="">{t('Any type')}</option>
+                <option value="condo">{t('Condos')}</option>
+                <option value="house">{t('Houses & villas')}</option>
+                <option value="land">{t('Land')}</option>
+                <option value="commercial">{t('Commercial')}</option>
+              </select>
+
+              {/* Oceanfront і Reset живуть ще й у модалці фільтрів, тож на телефоні
+                  ховаємо їх, щоб панель влазила у ширину без бокової прокрутки. */}
+              <button className={`btn btn--sm filters__ocean ${filters.oceanfront ? 'btn--primary' : 'btn--ghost'}`}
+                onClick={() => set({ oceanfront: !filters.oceanfront })}><Icon name="wave" size={17} /> {t('Oceanfront')}</button>
+
+              {/* лише в режимі Land: титул + дорога + світло + вода на місці */}
+              {filters.type === 'land' && (
+                <button className={`btn btn--sm filters__ocean ${filters.ready ? 'btn--primary' : 'btn--ghost'}`}
+                  onClick={() => set({ ready: !filters.ready })}><Icon name="check" size={17} /> {t('Ready to build')}</button>
+              )}
+
+              <button className="btn btn--sm btn--orange filters__more" onClick={() => setModal(true)}>
+                <Icon name="sliders" size={17} /> {t('Filters')} {active > 0 && <span className="f-badge">{active}</span>}
+              </button>
+
+              <button className="btn btn--sm filters__save" onClick={saveSearch} aria-label={t('Save search')}>
+                <Icon name="bookmark" size={17} /> <span className="btn__t">{t('Save search')}</span>
+              </button>
+
+              {filters.bbox && (
+                <button className="btn btn--sm btn--primary filters__area" onClick={() => set({ bbox: '' })}
+                  aria-label={t('Clear map area')}>
+                  <Icon name="map" size={17} /> <span className="btn__t">{t('Map area')}</span> <Icon name="close" size={15} />
+                </button>
+              )}
+
+              {active > 0 && (
+                <button className="btn btn--sm btn--ghost filters__reset"
+                  onClick={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })}>{t('Reset all')}</button>
+              )}
+
+              <span className="filters__count">{loading ? t('Searching…') : nListings(total, lang)}</span>
+            </div>
           </div>
+
+          <FilterChips filters={filters} onChange={set} onReset={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })} />
+          <div className="list-head">
+            {/* H1 = заголовок добірки з фільтрів, той самий, що в <title>: «Condos for sale in West Bay» */}
+            <h1>{catalogTitle(filters, lang)}</h1>
+            <label className="list-sort">
+              <span className="muted small">{t('Sort')}</span>
+              <select className="input" value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
+                {SORTS.map((s) => <option key={s.v} value={s.v}>{t(s.label)}</option>)}
+              </select>
+            </label>
+          </div>
+
+          {first > 0 && !loading && (
+            <p className="cpager__back small">
+              {t('Page {n} of the results.', { n: first + 1 })}{' '}
+              <Link className="link-accent" href={lp(catalogHref(qs, first))} rel="prev">{t('Show earlier listings')}</Link>
+            </p>
+          )}
 
           {total === 0 && !loading ? (
             <div className="empty">
               <div className="empty__ico"><Icon name="island" size={40} /></div>
               {filters.bbox
-                ? t('Nothing in this part of the map. Zoom out or move the map, then search again.')
+                ? t('Nothing in this part of the map. Zoom out or move the map.')
                 : active > 0
                 ? t('Nothing matches these filters. Drop one of them and try again.')
                 : filters.deal === 'rent'
-                  ? t('Nothing on Roatán for rent in this section yet.')
-                  : t('Nothing on Roatán for sale in this section yet.')}
+                  ? t('Nothing for rent in {place} in this section yet.', { place: filters.island || 'Honduras' })
+                  : t('Nothing for sale in {place} in this section yet.', { place: filters.island || 'Honduras' })}
+              {/* пуста видача — найкращий момент попросити email: людина вже сказала, що шукає */}
+              <div className="empty__acts">
+                <button className="btn btn--primary" onClick={saveSearch}>
+                  <Icon name="bell" size={17} /> {t('Email me when something matches')}
+                </button>
+                {active > 0 && (
+                  <button className="btn btn--ghost" onClick={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal, island: filters.island })}>
+                    {t('Clear filters')}
+                  </button>
+                )}
+                {filters.island && (
+                  <button className="btn btn--ghost" onClick={() => set({ island: '', neighborhoods: [], bbox: '' })}>
+                    {t('Search all cities')}
+                  </button>
+                )}
+                {(CONTACT_WHATSAPP || CONTACT_EMAIL) && (
+                  <a className="btn btn--ghost" target="_blank" rel="noreferrer"
+                    href={CONTACT_WHATSAPP
+                      ? `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(t('Hi! I am looking for a property and found nothing on the site. What I need:'))}`
+                      : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('Help me find a property'))}`}>
+                    <Icon name="chat" size={17} /> {t('Tell us what you need — we will look for you')}
+                  </a>
+                )}
+              </div>
+              {filters.neighborhoods.length > 0 && nearbyAreas(filters.neighborhoods).length > 0 && (
+                <div className="empty__near">
+                  <span className="small muted">{t('Try nearby areas:')}</span>
+                  <div className="chip-row">
+                    {nearbyAreas(filters.neighborhoods).map((n) => (
+                      <button key={n} type="button" className="chip-btn" onClick={() => set({ neighborhoods: [n], bbox: '' })}>{n}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid--list">
-              {items.map((l) => (
-                <div key={l.id} id={`card-${l.id}`}>
-                  <ListingCard
-                    listing={l}
-                    isFav={favIds.includes(l.id)}
-                    highlighted={activeId === l.id}
-                    onMouseEnter={() => setActiveId(l.id)}
-                    onMouseLeave={() => setActiveId(null)}
-                  />
-                </div>
+              {items.map((l, i) => (
+                <Fragment key={l.id}>
+                  <div id={`card-${l.id}`}>
+                    <ListingCard
+                      listing={l}
+                      eager={i === 0}
+                      isFav={favIds.includes(l.id)}
+                      highlighted={activeId === l.id}
+                      onMouseEnter={() => setActiveId(l.id)}
+                      onMouseLeave={() => setActiveId(null)}
+                    />
+                  </div>
+                  {/* статистика цін — після перших карток: на телефоні вона відсувала перше оголошення за екран */}
+                  {i === Math.min(STATS_AFTER, items.length) - 1 && (filters.deal === 'sale' || filters.deal === 'rent') && (
+                    <div className="grid__full">
+                      <RoomPriceStats deal={filters.deal} stats={roomStats} onPick={(beds) => set({ beds })} />
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           )}
 
-          {hasMore && (
-            <div style={{ display: 'grid', placeItems: 'center', padding: '22px 0 6px' }}>
-              <button className="btn btn--ghost btn--lg" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore ? t('Loading…') : t('Show more — {n} left', { n: total - items.length })}
-              </button>
-            </div>
+          {!loading && total > 0 && (
+            <CatalogPager qs={qs} first={first + 1} last={page + 1} pages={Math.ceil(total / pageSize)}
+              left={Math.max(0, total - items.length)} more={hasMore} loading={loadingMore} onMore={loadMore} />
           )}
+
+          <RecentlyViewed favIds={favIds} variant="list" />
         </div>
 
         <div className="split__map">
-          <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId}
-            area={area} onMoved={setMovedTo} />
-          {movedTo && (
+          <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer
+            area={area} onMoved={onMoved} onMoveStart={onMoveStart} center={regionByName(filters.island)?.centre} />
+          {movedTo && !autoSearch ? (
             <button className="btn btn--sm map-area-btn" onClick={searchArea} disabled={loading}>
               <Icon name="search" size={16} /> {t('Search this area')}
             </button>
+          ) : (
+            <label className="btn btn--sm map-area-btn map-auto">
+              <input type="checkbox" checked={autoSearch} onChange={toggleAuto} />
+              {t('Search as I move the map')}
+            </label>
           )}
         </div>
       </div>
@@ -299,6 +453,7 @@ export default function ListingsExplorer({
         onClose={() => setModal(false)}
         onApply={(f) => setFilters(f)}
       />
+      {guestAlert && <GuestSearchAlert {...guestAlert} onClose={() => setGuestAlert(null)} />}
     </>
   );
 }

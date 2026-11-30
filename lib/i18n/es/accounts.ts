@@ -5,7 +5,7 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'or': 'o',
   'Could not sign in': 'No se pudo iniciar sesión',
   'Signed in as {name}': 'Sesión iniciada como {name}',
-  'Welcome back to Resoha Roatán.': 'Bienvenido de nuevo a Resoha Roatán.',
+  'Welcome back to Hogarli.': 'Bienvenido de nuevo a Hogarli.',
   'Email': 'Correo electrónico',
   'Password': 'Contraseña',
   'Signing in…': 'Iniciando sesión…',
@@ -27,8 +27,8 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Your account is created. Open the confirmation link sent to':
     'Su cuenta ya está creada. Abra el enlace de confirmación enviado a',
   'and then sign in.': 'y luego inicie sesión.',
-  'Nothing arrived? This site has no mail service connected yet — ask the Resoha admin to confirm the account by hand.':
-    '¿No le llegó nada? Este sitio aún no tiene un servicio de correo conectado: pida al administrador de Resoha que confirme la cuenta manualmente.',
+  'Nothing arrived? Check the spam folder, or continue with Google instead.':
+    '¿No le llegó nada? Revise la carpeta de spam o continúe con Google.',
   'Go to sign in': 'Ir a iniciar sesión',
   'With Google you get a realtor account first — open the agency from the':
     'Con Google primero obtiene una cuenta de agente: abra la agencia desde la pestaña',
@@ -48,8 +48,8 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Check your email': 'Revise su correo',
   'If that address has an account, a reset link is on its way. The link signs you in once and takes you straight to a new-password form.':
     'Si esa dirección tiene una cuenta, le enviamos un enlace para restablecerla. El enlace inicia sesión una sola vez y lo lleva directo al formulario de nueva contraseña.',
-  'Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Resoha admin to reset it for you.':
-    '¿No le llegó nada en unos minutos? Este sitio aún no tiene un servicio de correo conectado: pida al administrador de Resoha que la restablezca.',
+  'Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Hogarli admin to reset it for you.':
+    '¿No le llegó nada en unos minutos? Este sitio aún no tiene un servicio de correo conectado: pida al administrador de Hogarli que la restablezca.',
   'Back to sign in': 'Volver a iniciar sesión',
   'Reset your password': 'Restablecer su contraseña',
   "We'll email you a link to set a new one.": 'Le enviaremos un enlace por correo para crear una nueva.',
@@ -108,7 +108,7 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Something went wrong. Please try again.': 'Algo salió mal. Inténtelo de nuevo.',
   'Could not switch the account. Please try again.': 'No se pudo cambiar la cuenta. Inténtelo de nuevo.',
   'Sign-in required': 'Debe iniciar sesión',
-  'List properties on Resoha': 'Publique propiedades en Resoha',
+  'List properties on Hogarli': 'Publique propiedades en Hogarli',
   'Turn this account into a realtor account to publish listings and answer enquiries. Your saved listings and searches stay where they are.':
     'Convierta esta cuenta en una cuenta de agente para publicar propiedades y responder consultas. Sus propiedades y búsquedas guardadas se mantienen.',
   'Switching…': 'Cambiando…',
@@ -139,7 +139,7 @@ export const ES_ACCOUNTS: Record<string, string> = {
     'Solo los compradores que han contactado a este agente pueden reseñarlo',
 
   // агенції й агенти
-  'No agencies on Resoha yet.': 'Aún no hay agencias en Resoha.',
+  'No agencies on Hogarli yet.': 'Aún no hay agencias en Hogarli.',
   'Island agencies get their own page here — listings, team and contacts — as soon as they sign up.':
     'Las agencias de la isla tienen aquí su propia página (propiedades, equipo y contactos) en cuanto se registran.',
   'Open an agency': 'Abrir una agencia',
@@ -149,9 +149,9 @@ export const ES_ACCOUNTS: Record<string, string> = {
   '{n} listings': '{n} propiedades',
   'agent': 'agente',
   'agents': 'agentes',
-  'Agents & agencies on Roatán': 'Agentes y agencias en Roatán',
-  'Everyone publishing on Resoha. Open a card to see what they have listed and how to reach them.':
-    'Todos los que publican en Resoha. Abra una tarjeta para ver lo que tienen publicado y cómo contactarlos.',
+  'Real-estate agents and agencies in Honduras': 'Agentes y agencias inmobiliarias en Honduras',
+  'Everyone publishing on Hogarli. Open a card to see what they have listed and how to reach them.':
+    'Todos los que publican en Hogarli. Abra una tarjeta para ver lo que tienen publicado y cómo contactarlos.',
   'Agencies': 'Agencias',
   'Join as an agent': 'Unirse como agente',
   'Realtors': 'Agentes inmobiliarios',
@@ -165,17 +165,20 @@ export const ES_ACCOUNTS: Record<string, string> = {
     'No hay teléfono registrado: use el formulario de consulta de una propiedad',
   'Speaks {langs}': 'Habla {langs}',
   'Listings': 'Propiedades',
-  'Years on island': 'Años en la isla',
+  'Years of experience': 'Años de experiencia',
   'Rating': 'Calificación',
   'Areas': 'Zonas',
   'Areas covered': 'Zonas que cubre',
   'From': 'Desde',
   'Views': 'Visitas',
   'Open in search': 'Abrir en la búsqueda',
+  'On Hogarli since': 'En Hogarli desde',
+  'Verified': 'Verificado',
+  'All types': 'Todos los tipos',
   'Nothing listed right now': 'No hay propiedades publicadas por ahora',
-  'Roatán real-estate agency on Resoha.': 'Agencia inmobiliaria de Roatán en Resoha.',
+  'Roatán real-estate agency on Hogarli.': 'Agencia inmobiliaria de Roatán en Hogarli.',
   'The team': 'El equipo',
-  '{n} yrs on island': '{n} años en la isla',
+  '{n} yrs of experience': '{n} años de experiencia',
 
   // аватар
   'Could not save the photo': 'No se pudo guardar la foto',
@@ -191,12 +194,14 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Profile': 'Perfil',
   'Browse listings': 'Ver propiedades',
   'Loading…': 'Cargando…',
-  'No saved properties yet.': 'Aún no tiene propiedades guardadas.',
-  'Start browsing': 'Empezar a buscar',
+  'No saved properties yet': 'Aún no tiene propiedades guardadas',
+  'Tap the heart on any listing to keep it here — handy for comparing prices and coming back later.':
+    'Toque el corazón en cualquier propiedad para guardarla aquí: así podrá comparar precios y volver más tarde.',
   'Each one keeps its filters and shows how many properties match right now.':
     'Cada una conserva sus filtros y muestra cuántas propiedades coinciden ahora mismo.',
-  'No saved searches. Use “Save search” on the results page.':
-    'No hay búsquedas guardadas. Use “Guardar búsqueda” en la página de resultados.',
+  'No saved searches yet': 'Aún no tiene búsquedas guardadas',
+  'Set your filters on the results page and press “Save search” — we will email you when new properties match.':
+    'Configure los filtros en la página de resultados y pulse «Guardar búsqueda»: le avisaremos por email cuando haya propiedades nuevas.',
   '{n} match': '{n} resultado',
   '{n} matches': '{n} resultados',
   '+{n} new': '+{n} nuevas',
@@ -206,8 +211,8 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Delete': 'Eliminar',
   'Everything you sent from a property page. “Handled” means the agent has worked it.':
     'Todo lo que envió desde la página de una propiedad. “Atendida” significa que el agente ya la gestionó.',
-  'No enquiries yet. Open a listing and ask the agent for a viewing.':
-    'Aún no tiene consultas. Abra una propiedad y pida una visita al agente.',
+  'Open a listing and ask the agent for a viewing — your messages will appear here.':
+    'Abra una propiedad y pida una visita al agente: sus mensajes aparecerán aquí.',
   'Listing': 'Propiedad',
   'Sent on WhatsApp': 'Enviada por WhatsApp',
   'Awaiting reply': 'Esperando respuesta',
@@ -220,8 +225,8 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Could not save': 'No se pudo guardar',
   'Name': 'Nombre',
   'Phone / WhatsApp': 'Teléfono / WhatsApp',
-  'Email is managed by your login — change it from Supabase Auth.':
-    'El correo depende de su inicio de sesión: cámbielo desde Supabase Auth.',
+  'This is the email you sign in with.':
+    'Es el correo con el que inicia sesión.',
   'Save': 'Guardar',
   'Saved homes and searches': 'Propiedades y búsquedas guardadas',
 };

@@ -4,7 +4,7 @@ import { OPERATOR, SITE_NAME } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: `Privacy policy — ${SITE_NAME}`,
-  description: 'What Resoha Roatán collects, why, who sees it and how to have it removed.',
+  description: 'What Hogarli Roatán collects, why, who sees it and how to have it removed.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      lead={`${SITE_NAME} is a property marketplace for Roatán and the Bay Islands, operated by ${OPERATOR} (“Resoha”, “we”). This policy explains what we collect, why, who can see it and how to have it removed. It is written in plain language on purpose.`}
+      lead={`${SITE_NAME} is a property marketplace for Honduras (Roatán and the Bay Islands, San Pedro Sula and Tegucigalpa), operated by ${OPERATOR} (“Hogarli”, “we”). This policy explains what we collect, why, who can see it and how to have it removed. It is written in plain language on purpose.`}
     >
       <section>
         <h2>1. What we collect</h2>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           (IP address, browser, pages requested) for a short time to keep the site running and to stop abuse.</p>
         <p><b>If you send an enquiry on a listing</b>, we store the name, phone number, email and message you type,
           together with the listing and the agent it was sent to. If you tap “Message on WhatsApp”, we record that a
-          visitor opened WhatsApp from that listing; the conversation itself happens in WhatsApp, not on Resoha.</p>
+          visitor opened WhatsApp from that listing; the conversation itself happens in WhatsApp, not on Hogarli.</p>
         <p><b>If you create an account</b>, we store your name, email address and password (stored only as a hash),
           and for realtors also your phone, WhatsApp number, agency, photo and the text you write about yourself.
           Buyer accounts also store saved listings and saved searches.</p>
@@ -42,7 +42,8 @@ export default function PrivacyPage() {
           <li>To show realtor and agency profiles publicly, so buyers know who they are dealing with.</li>
           <li>To keep the platform honest: rate limits, spam checks and a moderation log of admin actions.</li>
         </ul>
-        <p>We do not sell personal data, do not run advertising, and do not send marketing email.</p>
+        <p>We do not sell personal data and do not send marketing email. Articles in the blog and guides may show
+          ads from Google (see section 4); listings, developments and dashboards do not.</p>
       </section>
 
       <section>
@@ -53,8 +54,9 @@ export default function PrivacyPage() {
           <li><b>The public</b> sees realtor and agency profiles, listings and reviews. Buyer accounts are never public.</li>
           <li><b>Platform admins</b> can see accounts, listings and enquiries in order to moderate the site.
             Every admin action is logged.</li>
-          <li><b>Service providers</b> that store or move the data for us: Supabase (database, sign-in, photo storage)
-            and Vercel (hosting). Maps are drawn with OpenStreetMap tiles, which means your browser requests map
+          <li><b>Service providers</b> that store or move the data for us: Supabase (database, sign-in, photo storage),
+            Vercel (hosting), Google Analytics and Microsoft Clarity (visit statistics) and Google AdSense (ads in
+            articles). Maps are drawn with OpenStreetMap tiles, which means your browser requests map
             images from OpenStreetMap servers. Google handles the sign-in if you choose it. WhatsApp handles the
             conversation if you choose it.</li>
         </ul>
@@ -62,8 +64,16 @@ export default function PrivacyPage() {
 
       <section>
         <h2>4. Cookies</h2>
-        <p>We use one kind of cookie: the sign-in session, so you stay logged in. There are no advertising or
-          tracking cookies. Signing out removes the session cookie.</p>
+        <p><b>Sign-in.</b> A session cookie keeps you logged in. Signing out removes it.</p>
+        <p><b>Statistics.</b> Google Analytics and Microsoft Clarity count visits and show us which pages people
+          use, so we can improve the site. They set their own cookies and do not tell us who you are.</p>
+        <p><b>Advertising.</b> Blog articles and guides may show ads served by Google AdSense. Google and its partners
+          use cookies to show ads based on your visits to this and other websites. You can turn off personalised
+          ads in <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>.
+          How Google uses this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank"
+          rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>. Where the law requires it
+          (for example in the European Economic Area, the UK and Switzerland), Google asks for your consent before
+          using advertising cookies.</p>
       </section>
 
       <section>
@@ -85,7 +95,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>7. Children</h2>
-        <p>Resoha is for adults buying, renting and selling property. We do not knowingly collect data from anyone
+        <p>Hogarli is for adults buying, renting and selling property. We do not knowingly collect data from anyone
           under 18.</p>
       </section>
 

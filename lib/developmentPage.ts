@@ -1,11 +1,14 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
+import { localized, metaDescription } from './seoMeta';
 import { notFound } from 'next/navigation';
 import { getAgent, getDevelopment, listBuildings, listDocuments, listNews, listProgress, queryListings } from './db';
 import { currentUser } from './session';
 import { fromPrice } from './units';
 import type { Listing } from './types';
 import { SITE_NAME } from './site';
+import { regionByName, regionOfArea } from './regions';
+import { getLang, getLp, getT } from './i18n/server';
 
 /**
  * Усе, що потрібно кожній сторінці ЖК (огляд і вкладки): сам ЖК, автор, квартири, доми,
@@ -28,7 +31,8 @@ export const developmentContext = cache(async (slug: string) => {
   // Автор може бути прихованим (заблокований акаунт) — тоді й ЖК не показуємо
   if (!agent) notFound();
 
-  const base = `/developments/${dev.slug}`;
+  // на /es/... і вкладки, і внутрішні посилання ЖК лишаються в іспанській версії
+  const base = (await getLp())(`/developments/${dev.slug}`);
   // вкладки, як у LUN; порожні не показуємо
   const tabs = [
     { href: base, key: 'overview', label: 'Overview' },
@@ -61,15 +65,19 @@ export type DevContext = Awaited<ReturnType<typeof developmentContext>>;
 export async function developmentMetadata(slug: string, tab?: { path: string; label: string; about: string }): Promise<Metadata> {
   const d = await loadDevelopment(slug);
   if (!d) return { title: `Development not found — ${SITE_NAME}` };
-  const title = tab ? `${d.name}: ${tab.label.toLowerCase()} — ${d.neighborhood}, Roatán`
-    : `${d.name} — new development in ${d.neighborhood}, Roatán`;
-  const description = (tab ? tab.about
-    : d.text || `${d.name}: apartments for sale and rent in ${d.neighborhood}, Roatán.`).slice(0, 200);
+  const [t, lang] = await Promise.all([getT(), getLang()]);
+  // місто ЖК з колонки island, а якщо там порожньо — з району (не «Roatán» за замовчуванням)
+  const city = regionByName(d.island)?.name ?? regionOfArea(d.neighborhood)?.name ?? d.island;
+  const title = tab ? `${d.name}: ${t(tab.label).toLowerCase()} — ${d.neighborhood}, ${city}`
+    : t('{name} — new development in {area}, {city}', { name: d.name, area: d.neighborhood, city });
+  // опис ЖК у базі англійський — на /es беремо перекладений шаблон, а не англійський текст
+  const fallback = t('{name}: apartments for sale and rent in {area}, {city}.', { name: d.name, area: d.neighborhood, city });
+  const description = metaDescription(tab ? `${d.name}: ${t(tab.about)}`
+    : (lang === 'en' ? d.text : '') || fallback);
   const url = `/developments/${d.slug}${tab ? `/${tab.path}` : ''}`;
-  return {
+  return localized(url, {
     title: `${title} | ${SITE_NAME}`,
     description,
-    alternates: { canonical: url },
     openGraph: { title, description, url, type: 'website', siteName: SITE_NAME, images: d.photos.slice(0, 1) },
-  };
+  });
 }

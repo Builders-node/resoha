@@ -1,35 +1,57 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
+import { localized } from '@/lib/seoMeta';
+import type { Listing } from '@/lib/types';
 import Link from 'next/link';
+import { lifecycle } from '@/lib/lifecycle';
 import { notFound } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import AgentContact from '@/components/AgentContact';
 import FavButton from '@/components/FavButton';
+import CompareButton from '@/components/CompareButton';
 import BackButton from '@/components/BackButton';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import ListingCard from '@/components/ListingCard';
 import Gallery from '@/components/Gallery';
+import PhotoTour from '@/components/PhotoTour';
 import DevelopmentDocs from '@/components/DevelopmentDocs';
 import PriceHistory from '@/components/PriceHistory';
+import PurchaseCalculator from '@/components/PurchaseCalculator';
+import RentalYieldCalculator from '@/components/RentalYieldCalculator';
+import DevelopmentMedia from '@/components/DevelopmentMedia';
+import { RecordView } from '@/components/RecentlyViewed';
 import { trackAfterResponse } from '@/lib/track';
 import { trackPromo } from '@/lib/promo';
-import { getAgency, getAgent, getDevelopment, getFavorites, getListing, getPriceHistory, listBuildings, listDocuments, listUnitDocuments, queryListings } from '@/lib/db';
+import { getAgency, getAgent, getDevelopment, getFavorites, getListing, getPriceHistory, getSiteSettings, listBuildings, listMapPlaces, listDocuments, listUnitDocuments, queryListings } from '@/lib/db';
 import { FeatureGrid, PhotoStrip, developmentFeatures, type Feature } from '@/components/DevelopmentFeatures';
-import { DEAL_LABELS, TYPE_LABELS, fmtArea, fmtDate, fmtNumber, fmtPerArea, fmtPrice, fmtUsd, specLine, sqftToM2 } from '@/lib/format';
+import { DEAL_LABELS, TYPE_LABELS, fmtDate, fmtNumber, fmtPrice, sqftToM2 } from '@/lib/format';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { FOREIGN_LIMIT_SQM, LAND_FIELDS, isChecked, landLabel, landNumbers, landState, readiness } from '@/lib/land';
 import { fmtDate as fmtDay } from '@/lib/format';
 import { currentUser } from '@/lib/session';
 import { breadcrumbLd, graph, listingLd } from '@/lib/seo';
-import { areaForNeighborhood } from '@/lib/content/areas';
+import { listingCrumbs, listingExploreLinks, listingMetaDescription, listingMetaTitle, listingSummary } from '@/lib/listingSeo';
 import { categoryLabel, nearbyDistance } from '@/lib/nearby';
+import { fmtKm, kindIcon, kindLabel, nearestByKind, placeName } from '@/lib/mapPlaces';
 import { OPEN_STATUSES, stageLabel, statusLabel } from '@/lib/units';
-import { DETAIL_FIELDS, detailLabel, floorLine } from '@/lib/details';
-import { getLang } from '@/lib/i18n/server';
+import { DETAIL_FIELDS, IN_UNIT, detailLabel, floorLine } from '@/lib/details';
+import { photoTour } from '@/lib/rooms';
+import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT, type T } from '@/lib/i18n';
+import ListingGone from '@/components/ListingGone';
+import ListingTools from '@/components/ListingTools';
+import { getGoneListing, similarActive, type GoneListing } from '@/lib/gone';
+import { getMoney } from '@/lib/currencyServer';
+import ListingDescription from '@/components/ListingDescription';
+import OriginalListingLink from '@/components/OriginalListingLink';
+import { rankSimilar } from '@/lib/similar';
+import { departmentLabel } from '@/lib/regions';
 
 const MapView = dynamic(() => import('@/components/MapView'));
+
+/** Рядок у «Details»: іконка, значення і, якщо без нього незрозуміло, підпис */
+type Fact = [icon: string, value: string, hint?: string];
 
 // метадані й сама сторінка питають те саме оголошення — один запит на двох
 const loadListing = cache(getListing);
@@ -38,35 +60,81 @@ const loadListing = cache(getListing);
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const l = await loadListing(id);
-  if (!l) return { title: `Listing not found — ${SITE_NAME}` };
+  if (!l) {
+    // знятий з показу: сторінка «більше недоступний» не індексується, але посилання з неї ведуть далі
+    const g = await getGoneListing(id);
+    return g
+      ? { title: `${g.title} — no longer available | ${SITE_NAME}`, robots: { index: false, follow: true } }
+      : { title: `Listing not found — ${SITE_NAME}` };
+  }
 
-  const title = `${l.title} — ${fmtPrice(l.price, l.deal)}`;
-  const description = `${specLine(l)} · ${l.neighborhood}, Roatán. ${l.text}`.slice(0, 200);
-  return {
+  // заголовок і опис — мовою адреси (/es) і з фактів: тип, угода, район, місто, ціна
+  const lang = await getLang();
+  const title = listingMetaTitle(l, lang);
+  const description = listingMetaDescription(l, lang);
+  return localized(`/listings/${l.id}`, {
     title: `${title} | ${SITE_NAME}`,
     description,
-    alternates: { canonical: `/listings/${l.id}` },
     openGraph: { title, description, url: `/listings/${l.id}`, type: 'website', siteName: SITE_NAME },
-  };
+    other: {
+      // ціна для превʼю у Facebook/Pinterest і для краулерів, які не читають JSON-LD
+      'product:price:amount': String(l.price),
+      'product:price:currency': 'USD',
+    },
+    // нічого не ховаємо від сніпетів: велике фото й повний опис у видачі
+    robots: soldStandalone(l)
+      ? { index: false, follow: true }
+      : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  }, lang);
+}
+
+/** Продане чи здане окреме оголошення (квартири ЖК лишаються в шахматці ЖК зі статусом) */
+const soldStandalone = (l: Pick<Listing, 'status' | 'developmentId'>) =>
+  !l.developmentId && (l.status === 'sold' || l.status === 'rented');
+
+/** Сторінка «обʼєкт більше недоступний» із схожими живими обʼєктами в тому ж районі */
+async function GonePage({ id, gone }: { id: string; gone: GoneListing }) {
+  const [similar, lang, me] = await Promise.all([similarActive(gone, id), getLang(), currentUser()]);
+  const favIds = me ? await getFavorites(me.id) : [];
+  return <ListingGone gone={gone} similar={similar} favIds={favIds} t={makeT(lang)} lang={lang} />;
 }
 
 export default async function PropertyPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ utm_source?: string }>;
 }) {
+  const lp = await getLp();
   const { id } = await params;
   const listing = await loadListing(id);
-  if (!listing) notFound();
+  if (!listing) {
+    // RLS ховає від гостей прострочене, приховане й неперевірене — але таке оголошення існувало
+    const gone = await getGoneListing(id);
+    if (!gone) notFound();
+    return <GonePage id={id} gone={gone} />;
+  }
+  if (soldStandalone(listing)) {
+    // продане бачать як звичайну сторінку лише автор, власник агенції й адмін
+    const viewer = await currentUser();
+    const manages = viewer && (viewer.id === listing.agentId || viewer.isAdmin
+      || (viewer.isOwner && viewer.agencyId !== null && viewer.agencyId === listing.agencyId));
+    if (!manages) {
+      return <GonePage id={id} gone={{
+        title: listing.title, neighborhood: listing.neighborhood, island: listing.island,
+        type: listing.type, deal: listing.deal, price: listing.price, sold: true,
+      }} />;
+    }
+  }
 
   // перегляд для аналітики (і лічильника views) — запис, і він не має тримати рендер: виконуємо після відповіді
   await trackAfterResponse({ listingId: id }, 'view', { utm: (await searchParams).utm_source });
   await trackPromo('listing', [listing], 'click');
 
   // усе інше не залежить одне від одного, тож ходимо в базу паралельно
-  const [agent, agency, me, similarAll, landPeers, prices, devAll, dev, devBuildings, lang, unitDocs, devDocs] = await Promise.all([
+  const [agent, agency, me, similarAll, landPeers, prices, devAll, dev, devBuildings, lang, unitDocs, devDocs, site, mapPlaces] = await Promise.all([
     getAgent(listing.agentId),
     getAgency(listing.agencyId),
     currentUser(),
-    queryListings({ deal: listing.deal, neighborhoods: [listing.neighborhood] }),
+    // «схожі»: уся угода по острову — ранжуємо за ціною, типом, спальнями й відстанню (lib/similar.ts)
+    queryListings({ deal: listing.deal }).catch(() => []),
     // уся земля на продаж — для медіани $/акр у паспорті
     listing.type === 'land' ? queryListings({ deal: 'sale', type: 'land' }) : Promise.resolve([]),
     getPriceHistory(listing.id),
@@ -79,8 +147,13 @@ export default async function PropertyPage({ params, searchParams }: {
     // документи: спершу цієї квартири (план юніта), потім спільні для ЖК (декларація тощо)
     listing.developmentId ? listUnitDocuments(listing.id) : Promise.resolve([]),
     listing.developmentId ? listDocuments(listing.developmentId) : Promise.resolve([]),
+    getSiteSettings(),
+    // спільний шар місць (0070): найближчий пляж, лікарня, аеропорт…
+    listMapPlaces(),
   ]);
   const t = makeT(lang);
+  const nearest = nearestByKind(mapPlaces, listing);
+  const money = await getMoney();
   const docs = [...unitDocs, ...devDocs];
   const building = devBuildings.find((b) => b.id === listing.buildingId) ?? null;
   const buildingFacts: Feature[] = dev ? ([
@@ -107,43 +180,62 @@ export default async function PropertyPage({ params, searchParams }: {
       || Math.abs((a.floor ?? 0) - (listing.floor ?? 0)) - Math.abs((b.floor ?? 0) - (listing.floor ?? 0)))
     .slice(0, 8);
   const siblingIds = new Set(siblings.map((l) => l.id));
-  const similar = similarAll.filter((l) => l.id !== listing.id && !siblingIds.has(l.id)).slice(0, 4);
+  // платний «Premium agent» (міграція 0060): поруч лише інші обʼєкти цього ж ріелтора, без конкурентів
+  const premium = !!listing.promo?.includes('premium_agent');
+  const similar = premium
+    ? (await queryListings({ agentId: listing.agentId })).filter((l) => l.id !== listing.id && !siblingIds.has(l.id)).slice(0, 4)
+    : rankSimilar(listing, similarAll, siblingIds, 4);
 
-  // таблиця характеристик: лише заповнені рядки
+  // «Details», як у LUN: іконка й коротке значення, три колонки; порожнє не показуємо
   const floorText = floorLine(listing.floor, listing.details.floorsTotal, lang);
-  const detailRows: [string, string][] = isLandType(listing.type) ? [] : ([
-    [t('Property type'), t(TYPE_LABELS[listing.type])],
-    [t('Deal'), t(DEAL_LABELS[listing.deal])],
-    [t('Bedrooms'), listing.beds > 0 ? String(listing.beds) : t('Studio')],
-    [t('Bathrooms'), listing.baths ? String(listing.baths) : ''],
-    [t('Interior'), listing.sqft > 0 ? fmtArea(listing.sqft) : ''],
-    [t('Lot'), listing.lotAcres > 0 ? t('{n} ac', { n: listing.lotAcres }) : ''],
-    [t('Unit'), listing.unitNo],
-    [t('Floor'), floorText],
-    [t('Year built'), listing.year ? String(listing.year) : ''],
+  const m2 = listing.sqft > 0 ? sqftToM2(listing.sqft) : 0;
+  const facts: Fact[] = isLandType(listing.type) ? [] : ([
+    ['bed', listing.beds > 0 ? t(listing.beds === 1 ? '1 bedroom' : '{n} bedrooms', { n: listing.beds }) : t('Studio')],
+    ['bath', listing.baths ? t(listing.baths === 1 ? '1 bathroom' : '{n} bathrooms', { n: listing.baths }) : ''],
+    ['area', m2 ? `${fmtNumber(m2)} m² · ${fmtNumber(listing.sqft)} ft²` : ''],
+    ['stairs', listing.floor !== null ? t('floor {floor}', { floor: floorText }) : floorText],
+    ['door', listing.unitNo ? t('unit {n}', { n: listing.unitNo }) : ''],
+    ['fence', listing.lotAcres > 0 ? t('{n} ac lot', { n: listing.lotAcres }) : ''],
+    ['calendar', listing.year ? t('built {year}', { year: listing.year }) : ''],
     ...DETAIL_FIELDS.filter((f) => !f.rentOnly || listing.deal === 'rent')
-      .map((f): [string, string] => [t(f.label), t(detailLabel(f, listing.details[f.key]))]),
-    [t('HOA'), listing.hoa > 0 ? `${fmtUsd(listing.hoa)}${t('/mo')}` : ''],
-    [t('Owner financing'), listing.ownerFinancing ? t('Available') : ''],
-  ] as [string, string][]).filter(([, v]) => v);
+      .map((f): Fact => [f.icon, t(detailLabel(f, listing.details[f.key])), f.hint && t(f.hint)]),
+    ['wallet', listing.hoa > 0 ? `${money.amount(listing.hoa)}${t('/mo')}` : '', t('HOA')],
+    ['deed', listing.ownerFinancing ? t('Owner financing available') : ''],
+  ] as Fact[]).filter(([, v]) => v);
+  const inUnit = IN_UNIT.filter(([k]) => listing.details.inUnit?.includes(k));
   const updatedAgo = ago(listing.updatedAt, t);
 
-  const area = areaForNeighborhood(listing.neighborhood);
-  const areaPath = area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(listing.neighborhood)}`;
 
   const isLand = listing.type === 'land';
   const inDevelopment = listing.development !== null;
+  const lc = lifecycle(listing);
   // титул: якщо паспорт ділянки заповнено, він головніший за старий прапорець titled
   const titleOk = listing.land?.checkedAt ? listing.land.titleStatus === 'registered' : listing.titled;
+  const crumbs = listingCrumbs(listing, lang);
+  const explore = listingExploreLinks(listing, lang);
 
   return (
     <div className="wrap">
-      <JsonLd data={graph(listingLd(listing, agent.name), breadcrumbLd([
-        { name: 'Home', path: '/' },
-        { name: DEAL_LABELS[listing.deal], path: `/listings?deal=${listing.deal}` },
-        { name: listing.neighborhood, path: areaPath },
-        { name: listing.title, path: `/listings/${listing.id}` },
-      ]))} />
+      <RecordView id={listing.id} />
+      <JsonLd data={graph(listingLd(listing, {
+        agent, agency,
+        description: lang === 'es' && listing.textEs?.trim() ? listing.textEs : listing.text,
+        lang,
+      }), breadcrumbLd(crumbs))} />
+      {/* Не публічне (чернетка, перевірка, строк минув, приховане) відкривається лише автору й адміну */}
+      {!lc.public && (
+        <div className="lc-banner is-warn page-top" style={{ marginBottom: 0 }}>
+          <Icon name="eye" size={18} />
+          <div>
+            <b>{t('Buyers can’t see this listing.')}</b>{' '}
+            {lc.key === 'draft' ? t('It’s a draft.')
+              : lc.key === 'pending' ? t('It’s waiting for a moderator’s check.')
+                : lc.key === 'rejected' ? t('The moderator sent it back: {note}', { note: listing.reviewNote || '—' })
+                  : lc.key === 'expired' ? t('Its 90 days are over. Renew it in your dashboard.')
+                    : t('It’s unpublished.')}
+          </div>
+        </div>
+      )}
       <div className="gallery-wrap page-top">
         <BackButton fallback={`/listings?deal=${listing.deal}`} />
         <Gallery photos={listing.photos} title={listing.title} />
@@ -153,34 +245,40 @@ export default async function PropertyPage({ params, searchParams }: {
         <div>
           <div className="prop__head">
             <div>
-              <h1 style={{ fontSize: 28 }}>{listing.title}</h1>
+              <h1>{listing.title}</h1>
               <p className="muted" style={{ margin: '8px 0 0' }}>
-                {listing.address && <>{listing.address} · </>}{listing.neighborhood}, {listing.island}, {t('Bay Islands')}
+                {listing.address && <>{listing.address} · </>}{listing.neighborhood}, {listing.island}, {t(departmentLabel(listing.island))}
               </p>
               {listing.development && (
-                <Link href={`/developments/${listing.development.slug}`} className="in-dev">
+                <Link href={lp(`/developments/${listing.development.slug}`)} className="in-dev">
                   <Icon name="building" size={16} /> {t('Unit in')} <b>{listing.development.name}</b> · {t('see all units')}
                 </Link>
               )}
             </div>
-            <div className="prop__fav"><FavButton listingId={listing.id} initial={favIds.includes(listing.id)} /></div>
+            <div className="prop__acts">
+              <CompareButton listingId={listing.id} variant="page" />
+              <div className="prop__fav"><FavButton listingId={listing.id} initial={favIds.includes(listing.id)} /></div>
+            </div>
           </div>
 
           <div className="prop__price">
-            {fmtPrice(listing.price, listing.deal, lang)}
+            {money.price(listing.price, listing.deal, lang)}
+            {/* в іншій валюті показуємо й долари: це ціна, яку виставив ріелтор */}
+            {money.converted && <span className="prop__usd">{fmtPrice(listing.price, listing.deal, lang)}</span>}
             {listing.status !== 'available' && <span className={`unit-status unit-status--${listing.status}`}>{t(statusLabel(listing.status))}</span>}
             {listing.deal === 'sale' && listing.sqft > 0 && (
               <span className="muted small" style={{ fontWeight: 500 }}>
-                {' '}· {fmtPerArea(listing.price, listing.sqft)}
+                {' '}· {money.perArea(listing.price, listing.sqft)}
               </span>
             )}
             {listing.hoa > 0 && (
-              <span className="muted small" style={{ fontWeight: 500 }}> · {t('HOA')} {fmtUsd(listing.hoa)}{t('/mo')}</span>
+              <span className="muted small" style={{ fontWeight: 500 }}> · {t('HOA')} {money.amount(listing.hoa)}{t('/mo')}</span>
             )}
           </div>
           <p className="prop__updated" title={t('Updated {date}', { date: fmtDate(listing.updatedAt, lang) })}>
             <Icon name="calendar" size={14} /> {t('Updated {ago} · listed {date}', { ago: updatedAgo, date: fmtDate(listing.createdAt, lang) })}
           </p>
+          <ListingTools pdfHref={`/listings/${listing.id}/report`} land={isLand} />
 
           <div className="specs">
             {isLand ? (
@@ -251,32 +349,32 @@ export default async function PropertyPage({ params, searchParams }: {
                   {n.perAcre > 0 && (
                     <div className="land__stat">
                       <span className="land__k">{t('Price per acre')}</span>
-                      <b>{fmtUsd(Math.round(n.perAcre))}</b>
+                      <b>{money.amount(Math.round(n.perAcre))}</b>
                       <span className="small muted">
-                        {fmtUsd(Math.round(n.perSqm))}/m²
+                        {money.amount(Math.round(n.perSqm))}/m²
                         {n.benchmark && n.vsBenchmark !== null && (
                           <> · <span className={n.vsBenchmark > 10 ? 'land__up' : n.vsBenchmark < -10 ? 'land__down' : ''}>
                             {n.vsBenchmark === 0 ? t('at') : t(n.vsBenchmark > 0 ? '{n}% above' : '{n}% below', { n: Math.abs(n.vsBenchmark) })}
-                          </span>{' '}{t('the {where} median of {price}/ac', { where: n.benchmark.where, price: fmtUsd(Math.round(n.benchmark.perAcre)) })}
+                          </span>{' '}{t('the {where} median of {price}/ac', { where: n.benchmark.where, price: money.amount(Math.round(n.benchmark.perAcre)) })}
                           {' '}({t('{n} lots', { n: n.benchmark.count })})</>
                         )}
                       </span>
                     </div>
                   )}
-                  {n.closing && (
+                  {n.closing && site.showPurchaseCosts && (
                     <div className="land__stat">
                       <span className="land__k">{t('Cost to buy')}</span>
-                      <b>{fmtUsd(Math.round(n.closing.low))}–{fmtUsd(Math.round(n.closing.high))}</b>
+                      <b>{money.range(Math.round(n.closing.low), Math.round(n.closing.high))}</b>
                       <span className="small muted">
                         {t('Typical 4–5.5% closing costs: 1.5% transfer tax, attorney, notary, registration.')}{' '}
-                        <Link href="/guides/roatan-closing-costs">{t('How it adds up')}</Link>
+                        <a href="#costs">{t('How it adds up')}</a>
                       </span>
                     </div>
                   )}
                   {n.taxMax > 0 && (
                     <div className="land__stat">
                       <span className="land__k">{t('Property tax')}</span>
-                      <b>{t('up to {price}/yr', { price: fmtUsd(Math.round(n.taxMax)) })}</b>
+                      <b>{t('up to {price}/yr', { price: money.amount(Math.round(n.taxMax)) })}</b>
                       <span className="small muted">{t('0.25% of the cadastral value, which is usually below the asking price.')}</span>
                     </div>
                   )}
@@ -288,7 +386,7 @@ export default async function PropertyPage({ params, searchParams }: {
                         {n.foreign === 'personal'
                           ? t('Under the {n} m² limit for a foreigner’s home (Decree 90-90).', { n: fmtNumber(FOREIGN_LIMIT_SQM) })
                           : t('Over the {n} m² a foreigner can hold personally; larger lots are usually bought through a company.', { n: fmtNumber(FOREIGN_LIMIT_SQM) })}
-                        {' '}<Link href="/guides/can-foreigners-buy-property-in-roatan">{t('The 3,000 m² rule')}</Link>
+                        {' '}<Link href={lp('/guides/can-foreigners-buy-property-in-roatan')}>{t('The 3,000 m² rule')}</Link>
                       </span>
                     </div>
                   )}
@@ -320,7 +418,7 @@ export default async function PropertyPage({ params, searchParams }: {
                   })}
                 </div>
                 <div className="land__foot">
-                  <a className="btn btn--ghost" href={`/listings/${listing.id}/report`} target="_blank" rel="noreferrer">
+                  <a className="btn btn--ghost" href={lp(`/listings/${listing.id}/report`)} target="_blank" rel="noreferrer">
                     <Icon name="link" size={16} /> {t('Download land report (PDF)')}
                   </a>
                   <span className="tiny muted">
@@ -331,8 +429,25 @@ export default async function PropertyPage({ params, searchParams }: {
             );
           })()}
 
-          <h3 style={{ marginTop: 26 }}>{t('About this property')}</h3>
-          <p className="muted" style={{ marginTop: 8, fontSize: 15.5 }}>{listing.text}</p>
+          {facts.length > 0 && (
+            <section id="details">
+              <h3 className="prop__h">{t('Details')}</h3>
+              <ul className="pfacts">
+                {facts.map(([icon, value, hint]) => (
+                  <li key={`${icon}-${value}`}><Icon name={icon} size={22} /><span>{value}{hint && <small> · {hint}</small>}</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <h3 className="prop__h">{t('About this property')}</h3>
+          {/* довідка з полів: її цитують пошуковики й AI, і сторінка не порожня без опису */}
+          <p className="prop__summary">{listingSummary(listing, lang)}</p>
+          {(listing.text || listing.textEs) && (
+            <>
+              <ListingDescription text={listing.text} textEs={listing.textEs ?? ''} lang={lang} t={t} />
+            </>
+          )}
 
           {listing.sourceName && (
             <p className="src">
@@ -343,33 +458,57 @@ export default async function PropertyPage({ params, searchParams }: {
                 {listing.sourceUrl && (
                   <>
                     {' '}
-                    <a href={listing.sourceUrl} target="_blank" rel="noreferrer nofollow">{t('Open the original listing')}</a>
+                    <OriginalListingLink href={listing.sourceUrl} listingId={listing.id} agentId={listing.agentId} price={listing.price}>
+                      {t('Open the original listing')}
+                    </OriginalListingLink>
                   </>
                 )}
               </span>
             </p>
           )}
 
-          {detailRows.length > 0 && (
-            <section id="details">
-              <h3 style={{ marginTop: 26 }}>{t('Details')}</h3>
-              <dl className="details">
-                {detailRows.map(([k, v]) => (
-                  <div key={k} className="details__row"><dt>{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
+          {inUnit.length > 0 && (
+            <section id="in-unit">
+              <h3 className="prop__h">{t('In the apartment')}</h3>
+              <ul className="pfacts pfacts--4">
+                {inUnit.map(([k, label, icon]) => <li key={k}><Icon name={icon} size={22} /><span>{t(label)}</span></li>)}
+              </ul>
+            </section>
+          )}
+
+          {/* Фототур — коли ріелтор позначив кімнати на фото; інакше лишається галерея вгорі */}
+          <PhotoTour groups={photoTour(listing.photos, listing.photoRooms)} title={listing.title} />
+
+          {/* відео й 3D-тур ріелтора (0069); у квартири ЖК без своїх — відео й тур самого ЖК */}
+          {(listing.video || listing.tour || dev?.video || dev?.tour) && (
+            <section id="media">
+              <h3 className="prop__h">{t(listing.tour || (!listing.video && dev?.tour) ? 'Video and 3D tour' : 'Video')}</h3>
+              <DevelopmentMedia video={listing.video || (listing.tour ? '' : dev?.video ?? '')}
+                tour={listing.tour || (listing.video ? '' : dev?.tour ?? '')} name={listing.title} />
             </section>
           )}
 
           <section id="price-history">
-            <h3 style={{ marginTop: 26 }}>{t('Price history')}</h3>
+            <h3 className="prop__h">{t('Price history')}</h3>
             <PriceHistory points={prices} deal={listing.deal} price={listing.price} since={listing.createdAt} />
           </section>
+
+          {/* витрати на купівлю й розстрочка — для будь-якого продажу; у землі паспорт посилається сюди */}
+          {/* кожну половину адмін вимикає окремо (Admin → Overview → Listing page) */}
+          {listing.deal === 'sale' && listing.price > 0 && (site.showPurchaseCosts || site.showFinancing) && (
+            <PurchaseCalculator price={listing.price} hoa={listing.hoa} ownerFinancing={listing.ownerFinancing}
+              showCosts={site.showPurchaseCosts} showFinancing={site.showFinancing} island={listing.island} />
+          )}
+
+          {/* дохідність здачі: для житла на продаж — подобова оренда мінус HOA, керування й податки */}
+          {listing.deal === 'sale' && listing.price > 0 && (listing.type === 'condo' || listing.type === 'house') && (
+            <RentalYieldCalculator price={listing.price} hoa={listing.hoa} island={listing.island} house={listing.type === 'house'} />
+          )}
 
           {/* Місця поблизости — їх додає ріелтор у формі; точки з координатами є й на карті нижче */}
           {listing.nearby.length > 0 && (
             <section className="nearby" id="nearby">
-              <h3 style={{ marginTop: 26, marginBottom: 12 }}>{t("What's nearby")}</h3>
+              <h3 className="prop__h">{t("What's nearby")}</h3>
               <ul className="nearby__list">
                 {listing.nearby.map((p, i) => {
                   const dist = nearbyDistance(p, listing, lang);
@@ -390,36 +529,59 @@ export default async function PropertyPage({ params, searchParams }: {
             </section>
           )}
 
-          <h3 style={{ marginTop: 26, marginBottom: 12 }}>{t('Location')}</h3>
+          {/* найближчі місця зі спільного шару — без участі ріелтора */}
+          {nearest.length > 0 && (
+            <section className="nearby" id="nearest">
+              <h3 className="prop__h">{t('Distances')}</h3>
+              <ul className="nearby__list">
+                {nearest.map(({ place, km }) => (
+                  <li key={place.id} className="nearby__item">
+                    <span className="nearby__name">
+                      <b><span aria-hidden>{kindIcon(place.kind)}</span> {placeName(place, lang)}</b>
+                      <span className="small muted">{t(`Nearest ${kindLabel(place.kind).toLowerCase()}`)}</span>
+                    </span>
+                    <span className="nearby__dist">{fmtKm(km, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <h3 className="prop__h">{t('Location')}</h3>
           <div id="miniMap">
-            <MapView items={[listing]} center={[listing.lat, listing.lng]} detail places={listing.nearby} />
+            <MapView items={[listing]} center={[listing.lat, listing.lng]} detail places={listing.nearby} layer />
           </div>
 
           {dev && (
             <section className="about-dev" id="building">
-              <h3 style={{ marginTop: 30 }}>{t('About the building')}</h3>
+              <h3 className="prop__h">{t('About the building')}</h3>
               <p className="small" style={{ margin: '4px 0 12px', fontWeight: 600 }}>
                 {building?.name ?? dev.name}{(building?.address || dev.address) && ` · ${building?.address || dev.address}`}
               </p>
               <PhotoStrip photos={building?.photo ? [building.photo, ...dev.photos.filter((p) => p !== building.photo)] : dev.photos}
                 title={building?.name ?? dev.name} />
               <FeatureGrid items={buildingFacts} />
+              {dev.amenities.length > 0 && (
+                <ul className="pfacts pfacts--4 pfacts--building">
+                  {dev.amenities.map((a) => <li key={a}><Icon name="check" size={20} /><span>{t(a)}</span></li>)}
+                </ul>
+              )}
             </section>
           )}
 
           {dev && docs.length > 0 && (
             <section id="documents">
-              <h3 style={{ marginTop: 30, marginBottom: 12 }}>{t('Documents')}</h3>
+              <h3 className="prop__h">{t('Documents')}</h3>
               <DevelopmentDocs docs={docs} />
             </section>
           )}
 
           {dev && (
             <section className="about-dev" id="development">
-              <h3 style={{ marginTop: 30 }}>{t('About {name}', { name: dev.name })}</h3>
+              <h3 className="prop__h">{t('About {name}', { name: dev.name })}</h3>
               <PhotoStrip photos={dev.photos} title={dev.name} />
-              <FeatureGrid items={developmentFeatures(dev, devBuildings, devAll)} />
-              <Link href={`/developments/${dev.slug}`} className="btn btn--ghost" style={{ marginTop: 16 }}>
+              <FeatureGrid items={developmentFeatures(dev, devBuildings, devAll, money)} />
+              <Link href={lp(`/developments/${dev.slug}`)} className="btn btn--ghost" style={{ marginTop: 16 }}>
                 {t('Open {name}', { name: dev.name })} <Icon name="arrowRight" size={18} />
               </Link>
             </section>
@@ -433,7 +595,10 @@ export default async function PropertyPage({ params, searchParams }: {
         </div>
 
         <AgentContact agent={agent} agency={agency} listing={listing} listingUrl={`${SITE_URL}/listings/${listing.id}`}
-          isFav={favIds.includes(listing.id)}
+          isFav={favIds.includes(listing.id)} sticky
+          extra={premium ? (
+            <p className="premium-agent small"><Icon name="verified" size={16} /> {t('Premium agent on Hogarli')}</p>
+          ) : undefined}
           me={me && me.role === 'user' ? { name: me.name, phone: me.phone, email: me.email } : null} />
       </div>
 
@@ -441,7 +606,7 @@ export default async function PropertyPage({ params, searchParams }: {
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="section__head">
             <div><h2>{t('Other units in {name}', { name: listing.development.name })}</h2></div>
-            <Link className="btn btn--ghost" href={`/developments/${listing.development.slug}`}>{t('See all units')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--ghost" href={lp(`/developments/${listing.development.slug}`)}>{t('See all units')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
             {siblings.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
@@ -451,19 +616,32 @@ export default async function PropertyPage({ params, searchParams }: {
 
       {similar.length > 0 && (
         <section className="section" style={{ paddingTop: 0 }}>
-          <div className="section__head"><div><h2>{t('More in {place}', { place: listing.neighborhood })}</h2></div></div>
+          <div className="section__head"><div><h2>{premium
+            ? t('More from {name}', { name: agent.name })
+            : t('Similar listings near {place}', { place: listing.neighborhood })}</h2></div></div>
           <div className="grid grid--4">
             {similar.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
           </div>
         </section>
       )}
 
-      <div className="crumbs crumbs--foot small muted">
-        <Link href="/">{t('Home')}</Link> ·{' '}
-        <Link href={`/listings?deal=${listing.deal}`}>{t(DEAL_LABELS[listing.deal])}</Link> ·{' '}
-        <Link href={areaPath}>{listing.neighborhood}</Link>
-        {listing.development && <> · <Link href={`/developments/${listing.development.slug}`}>{listing.development.name}</Link></>}
-      </div>
+      {explore.length > 0 && (
+        <nav className="explore-links" aria-label={t('More property like this')}>
+          <h2 className="prop__h">{t('More property like this')}</h2>
+          <ul>
+            {explore.map((x) => <li key={x.path}><Link href={lp(x.path)}>{x.name}</Link></li>)}
+            {listing.development && (
+              <li><Link href={lp(`/developments/${listing.development.slug}`)}>{t('All units in {name}', { name: listing.development.name })}</Link></li>
+            )}
+          </ul>
+        </nav>
+      )}
+
+      <nav className="crumbs crumbs--foot small muted" aria-label={t('Breadcrumbs')}>
+        {crumbs.slice(0, -1).map((c, i) => (
+          <span key={c.path}>{i > 0 && ' · '}<Link href={lp(c.path)}>{c.name}</Link></span>
+        ))}
+      </nav>
     </div>
   );
 }

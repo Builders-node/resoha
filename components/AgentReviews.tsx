@@ -55,7 +55,7 @@ export default function AgentReviews({
     : 0;
 
   return (
-    <section className="section" style={{ paddingTop: 0 }}>
+    <section id="reviews" className="section" style={{ paddingTop: 0, scrollMarginTop: 80 }}>
       <div className="section__head">
         <h2>{t('Reviews')}</h2>
         {items.length > 0 && (
@@ -74,7 +74,7 @@ export default function AgentReviews({
       {items.map((r) => (
         <div key={r.id} className="lead">
           <div style={{ display: 'flex', gap: 12 }}>
-            {r.authorAvatar && <img src={r.authorAvatar} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />}
+            {r.authorAvatar && <img src={r.authorAvatar} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
             <div>
               <b>{r.authorName}</b> <Stars value={r.rating} />
               {r.body && <p className="muted small" style={{ margin: '6px 0 0' }}>{r.body}</p>}
@@ -85,7 +85,7 @@ export default function AgentReviews({
       ))}
 
       {isSelf ? null : canReview ? (
-        <form className="panel" style={{ marginTop: 18 }} onSubmit={submit}>
+        <form className="panel" style={{ marginTop: 20 }} onSubmit={submit}>
           <h3 style={{ marginBottom: 10 }}>{t('Worked with this agent?')}</h3>
           <div className="rate-row">
             {[1, 2, 3, 4, 5].map((n) => (

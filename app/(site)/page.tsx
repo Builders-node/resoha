@@ -1,56 +1,97 @@
 import type { Metadata } from 'next';
+import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import HomeTiles from '@/components/HomeTiles';
 import AgencyRow from '@/components/AgencyRow';
 import ListingCard from '@/components/ListingCard';
 import Photo from '@/components/Photo';
-import { agencyBoard, getFavorites, listDevelopments, listFeaturedBuildings, queryListings } from '@/lib/db';
-import { fmtNumber, fmtUsd, nListings } from '@/lib/format';
+import OptImg from '@/components/OptImg';
+import RecentlyViewed from '@/components/RecentlyViewed';
+import HomeBlog from '@/components/HomeBlog';
+import HomeSeoText from '@/components/HomeSeoText';
+import { agencyBoard, getFavorites, listDevelopments, listFeaturedBuildings, priceStatsRows, queryListings } from '@/lib/db';
+import { CityPriceStats } from '@/components/PriceStats';
+import { cityStats, statsPeriod, yearAgo } from '@/lib/priceStats';
+import { fmtNumber, nListings, photoUrl } from '@/lib/format';
+import type { Listing } from '@/lib/types';
 import { getSession } from '@/lib/session';
 import { trackPromo } from '@/lib/promo';
-import { areaForNeighborhood } from '@/lib/content/areas';
 import { fromPrice, salesLabel, stageLabel } from '@/lib/units';
-import { getLang } from '@/lib/i18n/server';
+import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
+import { getMoney } from '@/lib/currencyServer';
+import { cookies } from 'next/headers';
+import { CITY_COOKIE, islandFor, regionBySlug } from '@/lib/regions';
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
-
-/** Район із бази веде на сторінку-гайд району, якщо така є; інакше — на фільтр. */
-function areaHref(name: string) {
-  const area = areaForNeighborhood(name);
-  return area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(name)}`;
+export async function generateMetadata(): Promise<Metadata> {
+  return localized('/');
 }
 
-const SALE_TILES = [
-  { label: 'Condos', href: '/listings?deal=sale&type=condo', icon: 'building' },
-  { label: 'Houses & villas', href: '/listings?deal=sale&type=house', icon: 'home' },
-  { label: 'Land', href: '/listings?deal=sale&type=land', icon: 'land' },
-  { label: 'Commercial', href: '/listings?deal=sale&type=commercial', icon: 'briefcase' },
-];
-const RENT_TILES = [
-  { label: 'Condos', href: '/listings?deal=rent&type=condo', icon: 'building' },
-  { label: 'Houses', href: '/listings?deal=rent&type=house', icon: 'key' },
-];
+/** Картка району завжди веде в каталог з цим районом — однаково для всіх районів і мов. */
+function areaHref(name: string) {
+  return `/listings?neighborhoods=${encodeURIComponent(name)}`;
+}
 
-export default async function HomePage() {
+/** Кімнати, що показують сам район, а не інтерʼєр: їх беремо на обкладинку першими. */
+const OUTDOOR = new Set(['view', 'exterior', 'pool', 'garden', 'terrace', 'amenities']);
+
+/**
+ * Обкладинка плитки району — справжнє фото з оголошення в цьому районі.
+ * Найкраще — вид / фасад / басейн; далі — будь-яке перше фото. Оголошення, що вже стоять у
+ * «Featured» вище, беремо в останню чергу, щоб той самий кадр не повторювався двічі поспіль.
+ */
+function areaCover(listings: Listing[], shown: Set<string>) {
+  let best = '';
+  let bestScore = -1;
+  for (const l of listings) {
+    const photos = l.photos.map(photoUrl).filter(Boolean);
+    if (!photos.length) continue;
+    const outdoor = photos.find((u) => OUTDOOR.has(l.photoRooms?.[u] ?? ''));
+    const score = (outdoor ? 4 : 0) + (shown.has(l.id) ? 0 : 2) + (l.deal === 'sale' ? 1 : 0);
+    if (score > bestScore) { bestScore = score; best = outdoor ?? photos[0]; }
+  }
+  return best;
+}
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const lp = await getLp();
+  // місто з адреси (?city=slug, ?city=all), інакше — останній вибір з cookie
+  const sp = await searchParams;
+  const asked = Array.isArray(sp.city) ? sp.city[0] : sp.city;
+  const city = regionBySlug(asked ?? (await cookies()).get(CITY_COOKIE)?.value ?? '');
+  const inCity = (neighborhood: string, island?: string) => !city || islandFor(neighborhood, island) === city.name;
+  const cityQ = city ? `&island=${encodeURIComponent(city.name)}` : '';
   // раніше ці шість запитів ішли один за одним — сторінка чекала на суму всіх затримок
-  const [session, all, newest, board, devs, featuredBuildings, lang] = await Promise.all([
+  const [session, all, board, allDevs, allBuildings, lang, allStatRows] = await Promise.all([
     getSession(),
-    queryListings(),
-    queryListings({ sort: 'new' }),
+    // каталог вантажимо один раз: «нові» — той самий список, відсортований за датою
+    queryListings(city ? { island: city.name } : {}),
     agencyBoard(),
     listDevelopments(),
     listFeaturedBuildings(),
     getLang(),
+    // статистика не має валити головну: без неї просто не буде блоку
+    priceStatsRows(yearAgo()).catch(() => []),
   ]);
   const t = makeT(lang);
+  const money = await getMoney();
+  // усе наповнення головної — лише з обраного міста
+  const devs = allDevs.filter((d) => inCity(d.neighborhood, d.island));
+  const featuredBuildings = allBuildings.filter((b) => inCity(b.development.neighborhood));
+  const statRows = allStatRows.filter((r) => inCity(r.neighborhood));
+  const cityAgencies = new Set(all.map((l) => l.agencyId).filter(Boolean));
   const favIds = session ? await getFavorites(session.id) : [];
 
   // відмічені адміном ідуть першими, у порядку з вкладки Featured; решта — як прийшли (найновіші)
-  const featured = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)
+  // платне «Home page spot» (міграція 0060) — одразу за відміченими
+  const onHome = (l: (typeof all)[number]) => l.featured || !!l.promo?.includes('homepage');
+  const featured = [...all].sort((a, b) => Number(onHome(b)) - Number(onHome(a))
+    || Number(b.featured) - Number(a.featured)
     || (a.featured ? a.featuredRank - b.featuredRank : 0)).slice(0, 4);
   // на невеликому каталозі обидва блоки показували майже одні й ті самі картки
   const featuredIds = new Set(featured.map((l) => l.id));
+  const newest = [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const fresh = newest.filter((l) => !featuredIds.has(l.id)).slice(0, 4);
 
   // рахуємо і оренду теж, інакше район без продажу зникає з блоку;
@@ -63,7 +104,8 @@ export default async function HomePage() {
       from: l.deal === 'sale' ? Math.min(cur.from, l.price) : cur.from,
     });
   });
-  const areas = [...byArea.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 4);
+  const areas = [...byArea.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 4)
+    .map(([name, a]) => [name, { ...a, cover: areaCover(all.filter((l) => l.neighborhood === name), featuredIds) }] as const);
 
   // квартири ЖК — звичайні оголошення, тож кількість і ціну «від» беремо з уже завантаженого каталогу
   const devOrder = [...devs].sort((a, b) => Number(b.featured) - Number(a.featured)
@@ -73,7 +115,7 @@ export default async function HomePage() {
     return { d, count: units.length, from: fromPrice(units.filter((u) => u.deal === 'sale')) };
   });
 
-  const agencies = board.slice(0, 5);
+  const agencies = (city ? board.filter((b) => cityAgencies.has(b.agency.id)) : board).slice(0, 5);
 
   // покази платних кампаній: база рахує лише ті обʼєкти, що просуваються зараз
   await Promise.all([
@@ -87,51 +129,33 @@ export default async function HomePage() {
   return (
     <>
       <section className="wrap home-top">
-        <div className="tiles-block">
-          <h3>{t('For sale')}</h3>
-          <div className="tiles">
-            {SALE_TILES.map((tile) => (
-              <Link key={tile.label} className="tile" href={tile.href}>
-                <span className="tile__ico"><Icon name={tile.icon} size={26} /></span>
-                <span>{t(tile.label)}</span>
-              </Link>
-            ))}
-          </div>
-
-          <h3>{t('For rent')}</h3>
-          <div className="tiles">
-            {RENT_TILES.map((tile) => (
-              <Link key={tile.label} className="tile tile--wide" href={tile.href}>
-                <span className="tile__ico"><Icon name={tile.icon} size={26} /></span>
-                <span>{t(tile.label)}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <HomeTiles city={city?.name ?? ''} />
 
         <aside className="promo">
           {/* єдиний h1 головної: позиціювання з маркетингової стратегії */}
-          <h1>{t('Every property on Roatán, checked before you fly')}</h1>
+          <h1>{t('Property in Roatán, San Pedro Sula and Tegucigalpa, with the facts to check before you buy')}</h1>
           <p>
-            {t('Homes, condos, rentals and land from island agencies in one place. Every listing links back to the agency that holds it, and every lot carries a land passport: title, road, power and water, confirmed or not.')}
+            {t('Homes, condos, rentals and land from local agencies in one place. Every listing links back to the agency that holds it, and every lot carries a land passport: title, road, power and water, confirmed or not.')}
           </p>
           <div className="promo__btns">
-            <Link className="btn btn--orange btn--lg" href="/listings?deal=sale">{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
-            <Link className="btn btn--lg promo__ghost" href="/land-passport">{t('How the land passport works')}</Link>
+            <Link className="btn btn--orange btn--lg" href={lp(`/listings?deal=sale${cityQ}`)}>{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--lg promo__ghost" href={lp('/land-passport')}>{t('How the land passport works')}</Link>
           </div>
         </aside>
       </section>
 
+      {/* з localStorage: у нового відвідувача блоку немає */}
+      <RecentlyViewed favIds={favIds} />
+
       <section className="section">
         <div className="wrap">
           <div className="section__head">
-            <h2>{t('Featured on Roatán')}</h2>
-            <Link className="btn btn--primary" href="/listings?deal=sale">{t('See all {n}', { n: nListings(all.filter((l) => l.deal === 'sale').length, lang) })} <Icon name="arrowRight" size={18} /></Link>
-            <p>{t('Picked from what island agencies currently have on the market')}</p>
+            <h2>{t('Featured listings')}</h2>
+            <Link className="btn btn--primary" href={lp(`/listings?deal=sale${cityQ}`)}>{t('See all {n}', { n: nListings(all.filter((l) => l.deal === 'sale').length, lang) })} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
-            {featured.map((l) => (
-              <ListingCard key={l.id} listing={l} ratio="tall" isFav={favIds.includes(l.id)}
+            {featured.map((l, i) => (
+              <ListingCard key={l.id} listing={l} ratio="tall" isFav={favIds.includes(l.id)} eager={i === 0}
                 agentName={agencyNameById.get(l.agencyId ?? '')} />
             ))}
           </div>
@@ -142,18 +166,21 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Browse by area')}</h2>
-            <Link className="btn btn--primary" href="/areas">{t('All areas compared')} <Icon name="arrowRight" size={18} /></Link>
-            <p>{t("From West Bay's beach condos to the quiet East End")}</p>
+            <Link className="btn btn--primary" href={lp('/areas')}>{t('All areas compared')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
-            {areas.map(([name, a]) => (
-              <Link key={name} className="ov ov--area ov--plain"
-                href={areaHref(name)}>
-                <span className="ov__map" aria-hidden="true"><Icon name="pin" size={26} /></span>
+            {areas.map(([name, a], i) => (
+              <Link key={name} className={`ov ov--area${a.cover ? '' : ' ov--plain'}`}
+                href={lp(areaHref(name))}>
+                {/* фон без фото — навмисний «план району» (колір за місцем у ряду, щоб сусіди не зливались);
+                    справжнє фото, якщо є, лягає зверху, а якщо не відкриється, під ним лишається цей фон, а не дірка */}
+                <span className={`ov__plan ov__plan--${i % 4}`} aria-hidden="true" />
+                {a.cover && <OptImg src={a.cover} alt="" sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 440px" />}
+                {!a.cover && <span className="ov__map" aria-hidden="true"><Icon name="pin" size={22} /></span>}
                 <div className="ov__b">
-                  <div className="ov__title" style={{ fontSize: 19 }}>{name}</div>
+                  <div className="ov__title">{name}</div>
                   <div className="ov__meta">
-                    {nListings(a.count, lang)}{Number.isFinite(a.from) && ` · ${t('from {price}', { price: fmtUsd(a.from) })}`}
+                    {nListings(a.count, lang)}{Number.isFinite(a.from) && ` · ${t('from {price}', { price: money.amount(a.from) })}`}
                   </div>
                 </div>
               </Link>
@@ -167,7 +194,7 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Just listed')}</h2>
-            <Link className="btn btn--primary" href="/listings?deal=sale&sort=new">{t('All new listings')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--primary" href={lp('/listings?deal=sale&sort=new')}>{t('All new listings')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
             {fresh.map((l) => (
@@ -184,12 +211,11 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>{t('New developments')}</h2>
-            <Link className="btn btn--primary" href="/developments">{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
-            <p>{t('Condo towers and new builds with every unit and price from the developer')}</p>
+            <Link className="btn btn--primary" href={lp('/developments')}>{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
             {developments.map(({ d, count, from }) => (
-              <Link key={d.id} href={`/developments/${d.slug}`} className="ov ov--tall">
+              <Link key={d.id} href={lp(`/developments/${d.slug}`)} className="ov ov--tall">
                 <Photo src={d.photos[0]} alt={d.name} />
                 <div className="card__badges">
                   {d.featured && <span className="badge badge--featured"><Icon name="star" size={12} /> {t('Featured')}</span>}
@@ -199,7 +225,7 @@ export default async function HomePage() {
                   {d.developer && <div className="ov__agency">{d.developer}</div>}
                   <div className="ov__title">{d.name}</div>
                   <div className="ov__meta">{d.neighborhood} · {t('{n} units', { n: count })}{d.completion && ` · ${d.completion}`}</div>
-                  {from !== null && <div className="ov__price">{t('From {price}', { price: fmtUsd(from) })}</div>}
+                  {from !== null && <div className="ov__price">{t('From {price}', { price: money.amount(from) })}</div>}
                 </div>
               </Link>
             ))}
@@ -213,12 +239,11 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Featured buildings')}</h2>
-            <Link className="btn btn--primary" href="/developments">{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
-            <p>{t('Hand-picked buildings from developments selling on the island')}</p>
+            <Link className="btn btn--primary" href={lp('/developments')}>{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4">
             {featuredBuildings.slice(0, 8).map((b) => (
-              <Link key={b.id} href={`/developments/${b.development.slug}/layouts`} className="ov ov--tall">
+              <Link key={b.id} href={lp(`/developments/${b.development.slug}/layouts`)} className="ov ov--tall">
                 <Photo src={b.photo || b.development.photo} alt={`${b.name}, ${b.development.name}`} />
                 <div className="card__badges"><span className="badge badge--brand">{t(stageLabel(b.stage))}</span></div>
                 <div className="ov__b">
@@ -235,12 +260,15 @@ export default async function HomePage() {
       </section>
       )}
 
+      <CityPriceStats cities={cityStats(statRows)} period={statsPeriod()} />
+
+      <HomeBlog lang={lang} t={t} lp={lp} />
+
       <section className="section">
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Real-estate agencies')}</h2>
-            <Link className="btn btn--primary" href="/agents">{t('All agents & agencies')} <Icon name="arrowRight" size={18} /></Link>
-            <p>{t('Licensed agencies working the island — open one to see everything they have listed')}</p>
+            <Link className="btn btn--primary" href={lp('/agents')}>{t('All agents & agencies')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <AgencyRow rows={agencies} />
         </div>
@@ -249,12 +277,12 @@ export default async function HomePage() {
       <section className="section">
         <div className="wrap cta">
           <div>
-            <h2 style={{ fontSize: 30 }}>{t('Selling on the island?')}</h2>
-            <p className="muted" style={{ fontSize: 17, margin: '12px 0 22px' }}>
+            <h2 style={{ fontSize: 'var(--fs-h1)' }}>{t('Selling property in Honduras?')}</h2>
+            <p className="muted" style={{ fontSize: 18, margin: '12px 0 24px' }}>
               {t('Publish listings, take enquiries from buyers flying in, and track views from your own dashboard.')}
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link className="btn btn--primary btn--lg" href="/for-agents">{t('List for free')}</Link>
+              <Link className="btn btn--primary btn--lg" href={lp('/for-agents')}>{t('List for free')}</Link>
               <Link className="btn btn--ghost btn--lg" href="/agent">{t('Agent dashboard')}</Link>
             </div>
           </div>
@@ -270,6 +298,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeSeoText lang={lang} lp={lp} />
     </>
   );
 }

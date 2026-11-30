@@ -2,9 +2,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
 import RangeSlider from './RangeSlider';
-import { AMENITIES, EMPTY_FILTERS, type Filters, toQuery } from '@/lib/filters';
+import { AMENITIES, EMPTY_FILTERS, type Filters, SORTS, toQuery } from '@/lib/filters';
 import { fmtNumber, nListings, sqftToM2 } from '@/lib/format';
+import { REGIONS, islandFor } from '@/lib/regions';
 import { useLang, useT } from './LangProvider';
+import { useMoney } from './CurrencyProvider';
+import CurrencySwitch from './CurrencySwitch';
 
 type Facets = {
   total: number;
@@ -12,17 +15,11 @@ type Facets = {
   sqft: { min: number; max: number };
   lot: { min: number; max: number };
   tags: { name: string; count: number }[];
-  areas: { name: string; count: number }[];
+  areas: { name: string; count: number; island?: string }[];
+  islands?: { name: string; count: number }[];
   oceanfront: number; titled: number; ownerFinancing: number; noHoa: number;
 };
 
-const SORTS = [
-  { v: '', label: 'Default' },
-  { v: 'new', label: 'Newest first' },
-  { v: 'price_asc', label: 'Cheapest first' },
-  { v: 'price_desc', label: 'Most expensive' },
-  { v: 'sqft_desc', label: 'Largest' },
-];
 const TYPES = [
   { v: '', label: 'All' },
   { v: 'condo', label: 'Condos' },
@@ -42,7 +39,17 @@ const YEARS = [
   { v: '2010', label: '2010 and newer' },
   { v: '2000', label: '2000 and newer' },
 ];
-const HNL_RATE = 26.2;
+const BUILD = [
+  { v: '', label: 'Any' },
+  { v: 'new', label: 'New build' },
+  { v: 'resale', label: 'Resale' },
+];
+const ADDED = [
+  { v: '', label: 'Any time' },
+  { v: '1', label: 'Today' },
+  { v: '7', label: 'This week' },
+  { v: '30', label: 'This month' },
+];
 
 export default function FiltersModal({
   open, filters, onClose, onApply,
@@ -52,7 +59,8 @@ export default function FiltersModal({
   const [draft, setDraft] = useState<Filters>(filters);
   const [facets, setFacets] = useState<Facets | null>(null);
   const [count, setCount] = useState<number | null>(null);
-  const [cur, setCur] = useState<'USD' | 'HNL'>('USD');
+  // ціни у фільтрі — в обраній на сайті валюті; у запит ідуть долари
+  const money = useMoney();
 
   useEffect(() => { if (open) setDraft(filters); }, [open, filters]);
 
@@ -95,12 +103,11 @@ export default function FiltersModal({
   const lotLo = Number(draft.lotMin) || lot.min;
   const lotHi = Number(draft.lotMax) || lot.max;
 
-  const showPrice = (v: number) =>
-    cur === 'USD' ? `$${fmtNumber(Math.round(v))}` : `L ${fmtNumber(Math.round(v * HNL_RATE))}`;
+  const showPrice = (v: number) => `${money.symbol}${fmtNumber(Math.round(money.fromUsd(v)))}`;
   const parsePrice = (raw: string) => {
     const n = Number(raw.replace(/[^\d.]/g, ''));
     if (!n) return '';
-    return String(Math.round(cur === 'USD' ? n : n / HNL_RATE));
+    return String(Math.round(money.toUsd(n)));
   };
 
   return (
@@ -141,10 +148,8 @@ export default function FiltersModal({
               <div className="fgroup__head">
                 <h5>{t('Price')}</h5>
                 <div className="cur-toggle">
-                  <span style={{ color: cur === 'USD' ? 'var(--ink)' : undefined }}>USD</span>
-                  <button className={`switch ${cur === 'HNL' ? 'is-on' : ''}`}
-                    onClick={() => setCur(cur === 'USD' ? 'HNL' : 'USD')} aria-label={t('Currency')} />
-                  <span style={{ color: cur === 'HNL' ? 'var(--ink)' : undefined }}>HNL</span>
+                  {money.converted && <span className="tiny muted">{t('≈ daily rate')}</span>}
+                  <CurrencySwitch />
                 </div>
               </div>
               <div className="range-inputs">
@@ -184,6 +189,60 @@ export default function FiltersModal({
               </div>
             </div>
           </section>
+
+          {/* ——— Listing ——— */}
+          <section className="fsec">
+            <div className="fsec__head"><span className="fsec__ico"><Icon name="clock" size={19} /></span><h4>{t('Listing')}</h4></div>
+
+            <div className="fgroup">
+              <h5>{t('New build or resale')}</h5>
+              <div className="chip-row">
+                {BUILD.map((b) => (
+                  <button key={b.v || 'any'} className={`chip-btn ${draft.build === b.v ? 'is-on' : ''}`}
+                    onClick={() => set({ build: b.v })}>{t(b.label)}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="fgroup">
+              <h5>{t('Added')}</h5>
+              <div className="chip-row">
+                {ADDED.map((d) => (
+                  <button key={d.v || 'any'} className={`chip-btn ${draft.days === d.v ? 'is-on' : ''}`}
+                    onClick={() => set({ days: d.v })}>{t(d.label)}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="switch-row">
+              <span className="switch-row__label">{t('Price reduced')}</span>
+              <button className={`switch ${draft.reduced ? 'is-on' : ''}`}
+                onClick={() => set({ reduced: !draft.reduced })} aria-label={t('Price reduced')} />
+            </div>
+            <div className="switch-row">
+              <span className="switch-row__label">{t('Video or 3D tour')}</span>
+              <button className={`switch ${draft.media ? 'is-on' : ''}`}
+                onClick={() => set({ media: !draft.media })} aria-label={t('Video or 3D tour')} />
+            </div>
+          </section>
+
+          {/* ——— Living: для оренди ще меблі й тварини ——— */}
+          {draft.type !== 'land' && (
+            <section className="fsec">
+              <div className="fsec__head"><span className="fsec__ico"><Icon name="sofa" size={19} /></span><h4>{t('Living')}</h4></div>
+              {([
+                ...(draft.deal === 'rent' ? [['furnished', 'Furnished'], ['pets', 'Pets allowed']] as const : []),
+                ['parking', 'Parking'],
+                ['ac', 'Air conditioning'],
+              ] as const).map(([k, label]) => (
+                <div className="switch-row" key={k}>
+                  <span className="switch-row__label">{t(label)}</span>
+                  <button className={`switch ${draft[k] ? 'is-on' : ''}`}
+                    onClick={() => set({ [k]: !draft[k] })} aria-label={t(label)} />
+                </div>
+              ))}
+            </section>
+          )}
 
           {/* ——— Property ——— */}
           <section className="fsec">
@@ -288,7 +347,8 @@ export default function FiltersModal({
               <div className="chip-row">
                 {HOA.map((h) => (
                   <button key={h.v || 'any'} className={`chip-btn ${draft.hoaMax === h.v ? 'is-on' : ''}`}
-                    onClick={() => set({ hoaMax: h.v })}>{t(h.label)}</button>
+                    onClick={() => set({ hoaMax: h.v })}>
+                    {Number(h.v) > 0 ? t('under {price}', { price: money.amount(Number(h.v)) }) : t(h.label)}</button>
                 ))}
               </div>
             </div>
@@ -304,11 +364,24 @@ export default function FiltersModal({
             </div>
           </section>
 
-          {/* ——— Areas ——— */}
+          {/* ——— City and areas ——— */}
           <section className="fsec">
-            <div className="fsec__head"><span className="fsec__ico"><Icon name="pin" size={19} /></span><h4>{t('Areas of Roatán')}</h4></div>
+            <div className="fsec__head"><span className="fsec__ico"><Icon name="pin" size={19} /></span><h4>{t('City and area')}</h4></div>
+            <div className="chip-row" style={{ marginBottom: 12 }}>
+              <button className={`chip-btn ${!draft.island ? 'is-on' : ''}`} onClick={() => set({ island: '' })}>{t('All of Honduras')}</button>
+              {REGIONS.map((r) => (
+                <button key={r.slug} className={`chip-btn ${draft.island === r.name ? 'is-on' : ''}`}
+                  onClick={() => set({
+                    island: r.name,
+                    // районів іншого міста в новому місті не буває — прибираємо, щоб не отримати нуль результатів
+                    neighborhoods: draft.neighborhoods.filter((n) => islandFor(n) === r.name),
+                  })}>
+                  {r.name} <span className="muted" style={{ marginLeft: 4 }}>{facets?.islands?.find((i) => i.name === r.name)?.count ?? 0}</span>
+                </button>
+              ))}
+            </div>
             <div className="chip-row">
-              {(facets?.areas ?? []).map((a) => (
+              {(facets?.areas ?? []).filter((a) => !draft.island || (a.island ?? islandFor(a.name)) === draft.island).map((a) => (
                 <button key={a.name} className={`chip-btn ${draft.neighborhoods.includes(a.name) ? 'is-on' : ''}`}
                   onClick={() => set({ neighborhoods: toggleIn(draft.neighborhoods, a.name) })}>
                   {a.name} <span className="muted" style={{ marginLeft: 4 }}>{a.count}</span>

@@ -2,11 +2,44 @@ import { ES_SHELL } from './es/shell';
 import { ES_CATALOG } from './es/catalog';
 import { ES_ACCOUNTS } from './es/accounts';
 import { ES_LANDING } from './es/landing';
+import { ES_LIFECYCLE } from './es/lifecycle';
+import { ES_BUYER } from './es/buyer';
+import { ES_SEARCH } from './es/search';
+import { ES_EMBED } from './es/embed';
+import { ES_BOOKLET } from './es/booklet';
+import { ES_VIEWINGS } from './es/viewings';
+import { ES_DEVELOPMENTS } from './es/developments';
+import { ES_CONTENT } from './es/content';
+import { ES_ALERTS } from './es/alerts';
+import { ES_PROMO } from './es/promo';
+import { ES_SEO } from './es/seo';
+import { ES_BLOG } from './es/blog';
+import { ES_CABINET } from './es/cabinet';
+import { ES_VERIFICATION } from './es/verification';
+import { ES_BUYER_TOOLS } from './es/buyerTools';
+import { ES_BILLING } from './es/billing';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
+  // кабінет першим: якщо рядок уже перекладено деінде, лишається той переклад
+  ...ES_CABINET,
   ...ES_SHELL,
   ...ES_CATALOG,
   ...ES_ACCOUNTS,
   ...ES_LANDING,
+  ...ES_LIFECYCLE,
+  ...ES_BUYER,
+  ...ES_SEARCH,
+  ...ES_EMBED,
+  ...ES_BOOKLET,
+  ...ES_VIEWINGS,
+  ...ES_DEVELOPMENTS,
+  ...ES_CONTENT,
+  ...ES_ALERTS,
+  ...ES_PROMO,
+  ...ES_SEO,
+  ...ES_BLOG,
+  ...ES_VERIFICATION,
+  ...ES_BUYER_TOOLS,
+  ...ES_BILLING,
 };

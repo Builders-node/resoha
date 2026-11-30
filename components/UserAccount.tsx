@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AvatarPicker from './AvatarPicker';
+import NotifySettings from './NotifySettings';
 import Icon, { HeartIcon } from './Icon';
 import ListingCard from './ListingCard';
+import EmptyState from './EmptyState';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { intlLocale } from '@/lib/i18n';
@@ -14,31 +16,37 @@ import Avatar from './Avatar';
 import TabStrip from './TabStrip';
 import { useLang, useT } from './LangProvider';
 
-type Tab = 'fav' | 'searches' | 'enquiries' | 'profile';
+type Tab = 'fav' | 'searches' | 'developments' | 'enquiries' | 'profile';
+const TABS: Tab[] = ['fav', 'searches', 'developments', 'enquiries', 'profile'];
+type Followed = { id: string; slug: string; name: string; neighborhood: string; photo: string; since: string };
 
-export default function UserAccount({ session, user }: {
+export default function UserAccount({ session, user, initialTab }: {
   session: Session;
   user: { email: string; phone: string };
+  /** /account?tab=developments — з банера «Key updates» на сторінці ЖК */
+  initialTab?: string;
 }) {
   const t = useT();
   const lang = useLang();
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('fav');
+  const [tab, setTab] = useState<Tab>(TABS.includes(initialTab as Tab) ? initialTab as Tab : 'fav');
   const [favs, setFavs] = useState<Listing[]>([]);
   const [favIds, setFavIds] = useState<string[]>([]);
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [followed, setFollowed] = useState<Followed[]>([]);
   const [loading, setLoading] = useState(true);
   const [avatar, setAvatar] = useState(session.avatar);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    const [f, s, l] = await Promise.all([
+    const [f, s, l, d] = await Promise.all([
       fetch('/api/favorites').then((r) => r.json()),
       fetch('/api/saved-searches').then((r) => r.json()),
       fetch('/api/leads').then((r) => r.json()),
+      fetch('/api/developments/following').then((r) => r.json()).catch(() => ({})),
     ]);
-    setFavs(f.items ?? []); setFavIds(f.ids ?? []); setSearches(s.items ?? []);
+    setFavs(f.items ?? []); setFavIds(f.ids ?? []); setSearches(s.items ?? []); setFollowed(d.items ?? []);
     // ріелтору /api/leads віддає ще й вхідні заявки — тут лише ті, що людина надіслала сама
     setLeads((l.items ?? []).filter((x: Lead) => x.userId === session.id));
     setLoading(false);
@@ -52,6 +60,12 @@ export default function UserAccount({ session, user }: {
     load();
   }
 
+  async function unfollow(id: string) {
+    await fetch(`/api/developments/${id}/follow`, { method: 'DELETE' });
+    toast(t('Unsubscribed'));
+    setFollowed((xs) => xs.filter((x) => x.id !== id));
+  }
+
   return (
     <div className="wrap dash">
       <TabStrip>
@@ -59,6 +73,9 @@ export default function UserAccount({ session, user }: {
           <HeartIcon filled size={18} /> {t('Saved')} {favIds.length > 0 && <span className="pill pill--off">{favIds.length}</span>}
         </a>
         <a className={tab === 'searches' ? 'is-active' : ''} onClick={() => setTab('searches')}><Icon name="bell" size={18} /> {t('Saved searches')}</a>
+        <a className={tab === 'developments' ? 'is-active' : ''} onClick={() => setTab('developments')}>
+          <Icon name="building" size={18} /> {t('Developments')} {followed.length > 0 && <span className="pill pill--off">{followed.length}</span>}
+        </a>
         <a className={tab === 'enquiries' ? 'is-active' : ''} onClick={() => setTab('enquiries')}>
           <Icon name="chat" size={18} /> {t('My enquiries')} {leads.length > 0 && <span className="pill pill--off">{leads.length}</span>}
         </a>
@@ -86,10 +103,13 @@ export default function UserAccount({ session, user }: {
         {tab === 'fav' && (
           loading ? <div className="empty">{t('Loading…')}</div> :
           favs.length === 0 ? (
-            <div className="panel"><div className="empty"><div className="empty__ico"><HeartIcon size={40} /></div>
-              {t('No saved properties yet.')}<br />
-              <Link href="/listings" className="link-accent">{t('Start browsing')} <Icon name="arrowRight" size={16} /></Link>
-            </div></div>
+            <div className="panel">
+              <EmptyState icon={<HeartIcon size={30} />} title={t('No saved properties yet')}
+                text={t('Tap the heart on any listing to keep it here — handy for comparing prices and coming back later.')}>
+                <Link href="/listings" className="btn btn--primary"><Icon name="search" size={18} /> {t('Browse listings')}</Link>
+                <Link href="/developments" className="btn btn--ghost">{t('Browse developments')}</Link>
+              </EmptyState>
+            </div>
           ) : (
             <div className="grid grid--3">
               {favs.map((l) => <ListingCard key={l.id} listing={l} isFav />)}
@@ -104,7 +124,10 @@ export default function UserAccount({ session, user }: {
               {t('Each one keeps its filters and shows how many properties match right now.')}
             </p>
             {searches.length === 0 ? (
-              <div className="empty"><div className="empty__ico"><Icon name="bell" size={40} /></div>{t('No saved searches. Use “Save search” on the results page.')}</div>
+              <EmptyState icon={<Icon name="bell" size={30} />} title={t('No saved searches yet')}
+                text={t('Set your filters on the results page and press “Save search” — we will email you when new properties match.')}>
+                <Link href="/listings" className="btn btn--primary"><Icon name="search" size={18} /> {t('Browse listings')}</Link>
+              </EmptyState>
             ) : searches.map((s) => (
               <div key={s.id} className="lead">
                 <div>
@@ -129,6 +152,37 @@ export default function UserAccount({ session, user }: {
           </div>
         )}
 
+        {tab === 'developments' && (
+          <div className="panel">
+            <h3 style={{ marginBottom: 4 }}>{t('Development updates')}</h3>
+            <p className="muted small" style={{ marginBottom: 16 }}>
+              {t('Developments you follow. We email you promotions, construction photos, price and document updates.')}
+            </p>
+            {loading ? <div className="empty">{t('Loading…')}</div> : followed.length === 0 ? (
+              <EmptyState icon={<Icon name="building" size={30} />} title={t('No subscriptions yet')}
+                text={t('Press “Subscribe” at the bottom of a development page to get its news here and by email.')}>
+                <Link href="/developments" className="btn btn--primary"><Icon name="building" size={18} /> {t('Browse developments')}</Link>
+              </EmptyState>
+            ) : followed.map((d) => (
+              <div key={d.id} className="lead">
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}>
+                  {d.photo && <img src={d.photo} alt="" width={64} height={48} style={{ borderRadius: 8, objectFit: 'cover', flex: 'none' }} />}
+                  <div>
+                    <b>{d.name}</b>
+                    <div className="tiny muted" style={{ marginTop: 4 }}>
+                      {[d.neighborhood, t('Subscribed {date}', { date: fmtDate(d.since, lang) })].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Link className="btn btn--sm btn--ghost" href={`/developments/${d.slug}`}>{t('Open')}</Link>
+                  <button className="btn btn--sm btn--ghost" onClick={() => unfollow(d.id)}>{t('Unsubscribe')}</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {tab === 'enquiries' && (
           <div className="panel">
             <h3 style={{ marginBottom: 4 }}>{t('My enquiries')}</h3>
@@ -136,10 +190,10 @@ export default function UserAccount({ session, user }: {
               {t('Everything you sent from a property page. “Handled” means the agent has worked it.')}
             </p>
             {leads.length === 0 ? (
-              <div className="empty">
-                <div className="empty__ico"><Icon name="chat" size={40} /></div>
-                {t('No enquiries yet. Open a listing and ask the agent for a viewing.')}
-              </div>
+              <EmptyState icon={<Icon name="chat" size={30} />} title={t('No enquiries yet')}
+                text={t('Open a listing and ask the agent for a viewing — your messages will appear here.')}>
+                <Link href="/listings" className="btn btn--primary"><Icon name="search" size={18} /> {t('Browse listings')}</Link>
+              </EmptyState>
             ) : leads.map((l) => (
               <div key={l.id} className="lead">
                 <div>
@@ -168,8 +222,8 @@ export default function UserAccount({ session, user }: {
 
         {tab === 'profile' && (
           <div className="panel">
-            <h3 style={{ marginBottom: 18 }}>{t('My details')}</h3>
-            <div style={{ marginBottom: 18 }}>
+            <h3 style={{ marginBottom: 20 }}>{t('My details')}</h3>
+            <div style={{ marginBottom: 20 }}>
               <AvatarPicker src={avatar} name={session.name} onChanged={setAvatar} />
             </div>
             <form className="form-grid" onSubmit={async (e) => {
@@ -189,7 +243,7 @@ export default function UserAccount({ session, user }: {
               <div className="field"><label>{t('Phone / WhatsApp')}</label><input className="input" name="phone" defaultValue={user.phone} /></div>
               <div className="field full"><label>{t('Email')}</label>
                 <input className="input" defaultValue={user.email} disabled />
-                <span className="tiny muted">{t('Email is managed by your login — change it from Supabase Auth.')}</span>
+                <span className="tiny muted">{t('This is the email you sign in with.')}</span>
               </div>
               <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
@@ -204,6 +258,8 @@ export default function UserAccount({ session, user }: {
             </form>
           </div>
         )}
+
+        {tab === 'profile' && <NotifySettings agent={false} />}
       </div>
     </div>
   );
