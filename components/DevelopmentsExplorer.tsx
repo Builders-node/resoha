@@ -4,6 +4,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Icon from './Icon';
 import Photo from './Photo';
+import DevFiltersModal, { EMPTY_DEV_FILTERS, type DevFilters } from './DevFiltersModal';
 import type { Pin } from './MapView';
 import { useT } from './LangProvider';
 import { SALES_STATUSES } from '@/lib/units';
@@ -33,10 +34,10 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const lp = useLp();
   const t = useT();
   const money = useMoney();
-  const [year, setYear] = useState('');
   const [city, setCity] = useState('');
-  const [area, setArea] = useState('');
-  const [cap, setCap] = useState('');
+  // Completion / Area / Price — у модалці «Filters», як у каталозі
+  const [f, setF] = useState<DevFilters>(EMPTY_DEV_FILTERS);
+  const [modal, setModal] = useState(false);
   const [sales, setSales] = useState('');
   const [q, setQ] = useState('');
 
@@ -45,7 +46,7 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const areas = useMemo(() => [...new Set(all.filter((d) => !city || d.city === city)
     .map((d) => d.neighborhood).filter(Boolean))].sort(), [all, city]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const items = useMemo(() => all.filter((d) =>
+  const match = useCallback((d: DevItem, { year, area, cap }: DevFilters) =>
     words.every((w) => `${d.name} ${d.developer} ${d.neighborhood} ${d.city}`.toLowerCase().includes(w))
     && (!city || d.city === city)
     && (!year || (year === 'ready' ? (yearOf(d.completion) ?? 0) <= new Date().getFullYear() && Boolean(yearOf(d.completion)) : yearOf(d.completion) === Number(year)))
@@ -53,9 +54,11 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
     && (!cap || (d.fromValue !== null && d.fromValue <= Number(cap)))
     && (!sales || d.salesKey === sales),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [all, city, year, area, cap, sales, q]);
-  const filtered = Boolean(city || year || area || cap || sales || q);
-  const reset = () => { setCity(''); setYear(''); setArea(''); setCap(''); setSales(''); setQ(''); };
+  [city, sales, q]);
+  const items = useMemo(() => all.filter((d) => match(d, f)), [all, match, f]);
+  const inModal = [f.year, f.area, f.cap].filter(Boolean).length;
+  const filtered = Boolean(city || sales || q || inModal);
+  const reset = () => { setCity(''); setF(EMPTY_DEV_FILTERS); setSales(''); setQ(''); };
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
 
@@ -97,7 +100,7 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <label className="fbar__city">
                   <Icon name="pin" size={18} />
                   <select className="fbar__sel" value={city} aria-label={t('City')}
-                    onChange={(e) => { setCity(e.target.value); setArea(''); }}>
+                    onChange={(e) => { setCity(e.target.value); setF((v) => ({ ...v, area: '' })); }}>
                     <option value="">{t('All cities')}</option>
                     {cities.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -105,6 +108,11 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <input className="fbar__q" type="search" placeholder={t('Development, developer, area…')} aria-label={t('Search')}
                   value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
+              <button type="button" className={`fbtn ${inModal > 0 ? 'is-on' : ''}`} onClick={() => setModal(true)}
+                aria-label={t('Filters')}>
+                <Icon name="sliders" size={18} /> <span className="fbtn__t">{t('Filters')}</span>
+                {inModal > 0 && <span className="fbtn__n">{inModal}</span>}
+              </button>
             </div>
           </div>
 
@@ -114,24 +122,27 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <button key={k} type="button" className={`chip-btn qchip ${sales === k ? 'is-on' : ''}`} aria-pressed={sales === k}
                   onClick={() => setSales(sales === k ? '' : k)}>{t(label)}</button>
               ))}
-              <span className="qrow__sep" aria-hidden="true" />
-              <select className={`chip-btn qchip qsel ${year ? 'is-on' : ''}`} value={year} aria-label={t('Completion')}
-                onChange={(e) => setYear(e.target.value)}>
-                <option value="">{t('Completion')}</option>
-                <option value="ready">{t('Completed')}</option>
-                {years.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <select className={`chip-btn qchip qsel ${area ? 'is-on' : ''}`} value={area} aria-label={t('Area')}
-                onChange={(e) => setArea(e.target.value)}>
-                <option value="">{t('Area')}</option>
-                {areas.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-              <select className={`chip-btn qchip qsel ${cap ? 'is-on' : ''}`} value={cap} aria-label={t('Prices from')}
-                onChange={(e) => setCap(e.target.value)}>
-                <option value="">{t('Price')}</option>
-                {PRICE_CAPS.map((p) => <option key={p} value={p}>{t('under {price}', { price: money.amount(p) })}</option>)}
-              </select>
               {filtered && <button type="button" className="fchip fchip--reset" onClick={reset}>{t('Clear all')}</button>}
+            </div>
+          )}
+
+          {inModal > 0 && (
+            <div className="fchips">
+              {f.year && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, year: '' })}>
+                  {f.year === 'ready' ? t('Completed') : f.year} <Icon name="close" size={13} />
+                </button>
+              )}
+              {f.area && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, area: '' })}>
+                  {f.area} <Icon name="close" size={13} />
+                </button>
+              )}
+              {f.cap && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, cap: '' })}>
+                  {t('under {price}', { price: money.amount(Number(f.cap)) })} <Icon name="close" size={13} />
+                </button>
+              )}
             </div>
           )}
 
@@ -142,7 +153,7 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
           </p>
           {all.length > 0 && (
             <div className="list-meta">
-              <span className="list-meta__count">{t('{n} developments', { n: items.length })}</span>
+              <span className="list-meta__count">{t(items.length === 1 ? '{n} development' : '{n} developments', { n: items.length })}</span>
             </div>
           )}
           {!all.length && <p className="muted">{t('No developments listed yet.')}</p>}
@@ -189,6 +200,10 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
         {mobileView === 'list' ? t('Map') : t('List')}
         <Icon name={mobileView === 'list' ? 'map' : 'list'} size={18} />
       </button>
+
+      <DevFiltersModal open={modal} value={f} years={years} areas={areas} caps={PRICE_CAPS}
+        count={(draft) => all.filter((d) => match(d, draft)).length}
+        onApply={setF} onClose={() => setModal(false)} />
     </>
   );
 }
