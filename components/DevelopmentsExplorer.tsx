@@ -38,19 +38,24 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const [area, setArea] = useState('');
   const [cap, setCap] = useState('');
   const [sales, setSales] = useState('');
+  const [q, setQ] = useState('');
 
   const years = useMemo(() => [...new Set(all.map((d) => yearOf(d.completion)).filter(Boolean) as number[])].sort(), [all]);
   const cities = useMemo(() => [...new Set(all.map((d) => d.city).filter(Boolean))].sort(), [all]);
   const areas = useMemo(() => [...new Set(all.filter((d) => !city || d.city === city)
     .map((d) => d.neighborhood).filter(Boolean))].sort(), [all, city]);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const items = useMemo(() => all.filter((d) =>
-    (!city || d.city === city)
+    words.every((w) => `${d.name} ${d.developer} ${d.neighborhood} ${d.city}`.toLowerCase().includes(w))
+    && (!city || d.city === city)
     && (!year || (year === 'ready' ? (yearOf(d.completion) ?? 0) <= new Date().getFullYear() && Boolean(yearOf(d.completion)) : yearOf(d.completion) === Number(year)))
     && (!area || d.neighborhood === area)
     && (!cap || (d.fromValue !== null && d.fromValue <= Number(cap)))
     && (!sales || d.salesKey === sales),
-  ), [all, city, year, area, cap, sales]);
-  const filtered = Boolean(city || year || area || cap || sales);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [all, city, year, area, cap, sales, q]);
+  const filtered = Boolean(city || year || area || cap || sales || q);
+  const reset = () => { setCity(''); setYear(''); setArea(''); setCap(''); setSales(''); setQ(''); };
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
 
@@ -84,60 +89,69 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
     <>
       <div className={`split split--${mobileView}`}>
         <div className="split__list">
-          {/* заголовок і фільтри прилипають до верху списку, як панель фільтрів у каталозі */}
-          <div className="split__head">
-            <div className="list-head">
-              <h1>{t('New developments')}</h1>
-            </div>
-            <p className="muted" style={{ margin: '-6px 0 18px' }}>
-              {t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
-              <Link className="link-accent" href={lp('/developers')}>{t('Browse developers')}</Link>
-            </p>
-            {all.length > 0 && (
-              <div className="fsel-row">
-                {cities.length > 1 && (
-                  <label>{t('City')}
-                    <select className="input" value={city} onChange={(e) => { setCity(e.target.value); setArea(''); }}>
-                      <option value="">{t('All cities')}</option>
-                      {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </label>
-                )}
-                <label>{t('Completion')}
-                  <select className="input" value={year} onChange={(e) => setYear(e.target.value)}>
-                    <option value="">{t('Any year')}</option>
-                    <option value="ready">{t('Completed')}</option>
-                    {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          {/* Шапка як у каталозі: місто й пошук в одному полі, під ним — статус продажу чипами
+              і решта фільтрів такими ж чипами-селектами; далі заголовок і лічильник. */}
+          <div className="filters">
+            <div className="filters__in">
+              <div className="fbar" role="search">
+                <label className="fbar__city">
+                  <Icon name="pin" size={18} />
+                  <select className="fbar__sel" value={city} aria-label={t('City')}
+                    onChange={(e) => { setCity(e.target.value); setArea(''); }}>
+                    <option value="">{t('All cities')}</option>
+                    {cities.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </label>
-                <label>{t('Area')}
-                  <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
-                    <option value="">{t('All areas')}</option>
-                    {areas.map((a) => <option key={a} value={a}>{a}</option>)}
-                  </select>
-                </label>
-                <label>{t('Prices from')}
-                  <select className="input" value={cap} onChange={(e) => setCap(e.target.value)}>
-                    <option value="">{t('Any price')}</option>
-                    {PRICE_CAPS.map((p) => <option key={p} value={p}>{t('under {price}', { price: money.amount(p) })}</option>)}
-                  </select>
-                </label>
-                <label>{t('Sales')}
-                  <select className="input" value={sales} onChange={(e) => setSales(e.target.value)}>
-                    <option value="">{t('Any status')}</option>
-                    {SALES_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-                  </select>
-                </label>
+                <input className="fbar__q" type="search" placeholder={t('Development, developer, area…')} aria-label={t('Search')}
+                  value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
-            )}
+            </div>
           </div>
+
+          {all.length > 0 && (
+            <div className="qrow">
+              {SALES_STATUSES.map(([k, label]) => (
+                <button key={k} type="button" className={`chip-btn qchip ${sales === k ? 'is-on' : ''}`} aria-pressed={sales === k}
+                  onClick={() => setSales(sales === k ? '' : k)}>{t(label)}</button>
+              ))}
+              <span className="qrow__sep" aria-hidden="true" />
+              <select className={`chip-btn qchip qsel ${year ? 'is-on' : ''}`} value={year} aria-label={t('Completion')}
+                onChange={(e) => setYear(e.target.value)}>
+                <option value="">{t('Completion')}</option>
+                <option value="ready">{t('Completed')}</option>
+                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <select className={`chip-btn qchip qsel ${area ? 'is-on' : ''}`} value={area} aria-label={t('Area')}
+                onChange={(e) => setArea(e.target.value)}>
+                <option value="">{t('Area')}</option>
+                {areas.map((a) => <option key={a} value={a}>{a}</option>)}
+              </select>
+              <select className={`chip-btn qchip qsel ${cap ? 'is-on' : ''}`} value={cap} aria-label={t('Prices from')}
+                onChange={(e) => setCap(e.target.value)}>
+                <option value="">{t('Price')}</option>
+                {PRICE_CAPS.map((p) => <option key={p} value={p}>{t('under {price}', { price: money.amount(p) })}</option>)}
+              </select>
+              {filtered && <button type="button" className="fchip fchip--reset" onClick={reset}>{t('Clear all')}</button>}
+            </div>
+          )}
+
+          <h1 className="list-title">{t('New developments')}</h1>
+          <p className="list-sub">
+            {t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
+            <Link className="link-accent" href={lp('/developers')}>{t('Browse developers')}</Link>
+          </p>
+          {all.length > 0 && (
+            <div className="list-meta">
+              <span className="list-meta__count">{t('{n} developments', { n: items.length })}</span>
+            </div>
+          )}
           {!all.length && <p className="muted">{t('No developments listed yet.')}</p>}
           {all.length > 0 && !items.length && (
             <p className="muted">
               {t('No developments match these filters.')}{' '}
               {filtered && (
                 <button type="button" className="link-accent" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
-                  onClick={() => { setCity(''); setYear(''); setArea(''); setCap(''); setSales(''); }}>{t('Clear filters')}</button>
+                  onClick={reset}>{t('Clear filters')}</button>
               )}
             </p>
           )}
