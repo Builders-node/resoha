@@ -264,11 +264,6 @@ textarea.input{resize:vertical;min-height:96px}
 .qchip{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:10px 16px}
 .qrow__sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
 .split__list > .fchips{margin:-4px 0 16px}
-.qsel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;padding-right:34px;field-sizing:content;max-width:240px;text-overflow:ellipsis;
-  background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f0f10' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/12px no-repeat}
-.qsel:hover{background-color:var(--chip-hover)}
-.qsel.is-on{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/12px no-repeat;color:#fff}
-.qsel option{background:#fff;color:var(--ink)}
 .list-sub{margin:-4px 0 12px;color:var(--ink-2)}
 .qrow .fchip--reset{flex:none}
 
