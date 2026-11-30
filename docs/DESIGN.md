@@ -226,7 +226,11 @@
   «добавить» — пунктирная рамка 1.5px, hover оранжевый.
 - **Пусто:** `.empty` — по центру, иконка `--ink-3`, текст `--ink-2`, действия `.empty__acts`.
 - **Нет фото:** `.nophoto` — `--bg-soft`, иконка + короткая подпись.
-- **Загрузка:** скелетоны `.sk` (`--card`, `--line`, `--title`, `--pill` …), пульс 1.4s.
+- **Загрузка — один стиль на весь сайт:** серые скелетоны `.sk` с пульсом 1.4s, собранные из `components/Skeleton.tsx`
+  (`Sk`, `SkCards`, `SkRows`, `SkPanel`, `SkDashboard`, `AnalyticsSkeleton`, `SkInline`). Никаких спиннеров и голого
+  текста «Loading…» / «Cargando…»: страница — `loading.tsx` с каркасом, кабинет — `SkDashboard`, панель — `SkPanel`,
+  список или таблица — `SkRows`, счётчик в строке или кнопка «Show more» — `SkInline`, карта — `.map-skeleton`.
+  Текст в кнопке оставляем только для действия пользователя («Uploading…», «Saving…»).
 
 ---
 

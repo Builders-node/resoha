@@ -317,7 +317,6 @@ textarea.input{resize:vertical;min-height:96px}
 .map-pop__title{font-weight:700;font-size:13px;margin:2px 0 2px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .map-pop__meta{font-size:13px;opacity:.88}
-.map-skeleton{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2);font-weight:600}
 
 /* ===== Модалка фільтрів ===== */
 .modal{position:fixed;inset:0;z-index:2000;display:none;background:rgba(15,15,16,.45)}
@@ -993,6 +992,21 @@ textarea.input{resize:vertical;min-height:96px}
 .sk-stack{display:grid;gap:10px}
 .sk-row{display:flex;gap:10px;flex-wrap:wrap}
 .sk-head{padding:28px 0 14px;display:grid;gap:12px}
+/* у рядку тексту (лічильник «N waiting», кнопка «Show more») — коротка смужка замість «Loading…» */
+.sk--inline{display:inline-block;vertical-align:middle;width:64px;height:12px;border-radius:999px}
+.btn .sk--inline{background:var(--chip-hover)}
+/* кабінети: пункти меню, плитки цифр і рядки таблиць */
+.sk--nav{height:40px;border-radius:12px}
+:is(.sidenav,.profile-head) .sk{background:var(--chip-hover)}
+.sk-nav{display:grid;gap:6px}
+.sk--stat{min-height:74px;border-radius:var(--radius)}
+.sk--row{height:52px;border-radius:12px}
+/* карта ще вантажиться: той самий пульс, без тексту */
+.map-skeleton{position:absolute;inset:0;background:var(--bg-soft);animation:sk-pulse 1.4s ease-in-out infinite}
+@media (max-width:1080px){
+  .sk-nav{display:flex;overflow:hidden}
+  .sk--nav{flex:0 0 112px;height:36px}
+}
 @media (max-width:860px){
   .sk--map{display:none}
   .sk--gallery{height:210px}

@@ -9,6 +9,7 @@ import {
   STATUS_LABEL, limitLabel, perMonth, yearSavingPct,
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
 } from '@/lib/billingShared';
+import { SkInline, SkPanel } from './Skeleton';
 
 type Data = BillingOverview & { plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'manual' };
 
@@ -113,7 +114,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const saving = useMemo(() => Math.max(0, ...plans.map(yearSavingPct)), [plans]);
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
-  if (!data) return <div className="panel"><p className="muted">{t('Loading…')}</p></div>;
+  if (!data) return <SkPanel />;
 
   const { plan, subscription: sub, usage, credits, canManage } = data;
   const paidSub = sub && !sub.manual ? sub : null;
@@ -191,7 +192,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                   </div>
                   {creditOpen === i && (
                     <div className="plan-credit__pick">
-                      {targets == null ? <span className="small muted">{t('Loading…')}</span> : options.length === 0 ? (
+                      {targets == null ? <SkInline width={160} /> : options.length === 0 ? (
                         <span className="small muted">{t('Nothing published to promote yet.')}</span>
                       ) : (
                         <>

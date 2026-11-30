@@ -10,6 +10,7 @@ import type { Agent, Lead, LeadEvent, LeadStatus } from '@/lib/types';
 import { useT } from './LangProvider';
 import type { T } from '@/lib/i18n';
 import { QuickReply, RemindButton, RemindPill } from './LeadQuickActions';
+import { SkRows } from './Skeleton';
 
 const PER_PAGE = 30;
 const DAY = 24 * 60 * 60 * 1000;
@@ -432,7 +433,7 @@ function LeadDetail({ lead: l, canAssign, members, agentName, onChanged }: {
           <div className="small">{t(l.channel === 'whatsapp' ? 'Enquiry received via WhatsApp' : l.channel === 'visit' ? (l.developmentName ? 'Enquiry received (office visit booking)' : 'Enquiry received (viewing booking)') : 'Enquiry received')}</div>
           <div className="tiny muted">{fmtStamp(l.createdAt)}</div>
         </li>
-        {events === null && <li className="tiny muted">{t('Loading history…')}</li>}
+        {events === null && <li><SkRows n={2} title={false} /></li>}
       </ol>
     </div>
   );

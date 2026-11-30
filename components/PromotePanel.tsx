@@ -12,6 +12,7 @@ import {
 import { DailyBars, EffectCell, PaymentHistory } from './PromoExtras';
 import PromoPreview from './PromoPreview';
 import { useT } from './LangProvider';
+import { SkPanel } from './Skeleton';
 
 type Payments = 'stripe' | 'stripe-test' | 'manual';
 type Data = {
@@ -167,7 +168,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
   }
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
-  if (!data) return <div className="panel"><p className="muted">{t('Loading…')}</p></div>;
+  if (!data) return <SkPanel />;
 
   const { campaigns, payments } = data;
   const live = campaigns.filter((c) => isLive(c));
