@@ -8,6 +8,7 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
   'since {year}': 'desde {year}',
   '1 development': '1 desarrollo',
   '{n} developments': '{n} desarrollos',
+  'Development, developer, area…': 'Proyecto, desarrolladora, zona…',
   'No projects yet': 'Aún sin proyectos',
   'Building now': 'Construyendo ahora',
   'All developers': 'Todos los desarrolladores',

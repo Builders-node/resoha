@@ -205,7 +205,8 @@ textarea.input{resize:vertical;min-height:96px}
 .fav.is-on{color:#e11d48}
 
 /* Оверлейна картка (як плитки ЖК на головній ЛУН) */
-.ov{position:relative;border-radius:var(--radius);overflow:hidden;display:block;color:#fff;aspect-ratio:4/3}
+.ov{position:relative;border-radius:var(--radius);overflow:hidden;display:block;color:#fff;aspect-ratio:4/3;
+  background:var(--dark);isolation:isolate}
 .ov--tall{aspect-ratio:3/4}
 .ov--wide{aspect-ratio:4/3}
 .ov--area{aspect-ratio:16/10}
@@ -224,21 +225,71 @@ textarea.input{resize:vertical;min-height:96px}
 .ov__old{font-size:13px;font-weight:500;opacity:.7}
 .ov__ppm{font-size:12px;font-weight:600;opacity:.85}
 .ov__photos{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;
-  padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+  padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.45)}
 .badge--cut{background:#16a34a;color:#fff}
 .badge--new{background:#2563eb;color:#fff}
 .badge--media{background:rgba(15,15,16,.78);color:#fff;display:inline-flex;align-items:center;gap:4px}
 .ov .card__badges{z-index:2}
-.ov .fav{z-index:2;background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.ov .fav{z-index:2;background:rgba(15,15,16,.32);color:#fff}
 .ov .fav.is-on{color:#ff4d6d;background:rgba(255,255,255,.92)}
 
 /* ===== Панель фільтрів над списком ===== */
 .filters{position:sticky;top:0;z-index:800;background:#fff;border-bottom:1px solid var(--line);padding:10px 0}
-.filters__in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.filters .input{width:auto;min-width:132px;padding:8px 12px;border-radius:12px;font-weight:600;font-size:13px}
-.filters .filters__q{min-width:240px}
-.filters__count{margin-left:auto;color:var(--ink-2);font-size:13px}
+.filters__in{display:flex;gap:12px;align-items:center}
 .f-badge{background:var(--orange);color:#fff;border-radius:999px;padding:1px 6px;font-size:12px;font-weight:800}
+
+/* Шапка каталогу як на ЛУН: одне поле «місто | пошук» з рамкою і «Filters» тієї ж висоти поруч.
+   Під ним — тип житла сірими чипами (вибраний чорний) і швидкі перемикачі; ряд листається вбік. */
+.fbar{flex:1;min-width:0;display:flex;align-items:stretch;height:52px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.fbar:hover{border-color:var(--ink-3)}
+.fbar:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,15,16,.08)}
+.fbar__city{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;border-right:1px solid var(--line);
+  color:var(--ink);cursor:pointer;max-width:45%}
+.fbar__sel{appearance:none;-webkit-appearance:none;border:0;background:transparent;margin:0;padding:0 18px 0 0;
+  font:inherit;font-size:15px;font-weight:600;color:var(--ink);outline:0;cursor:pointer;min-width:0;text-overflow:ellipsis;field-sizing:content;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center/12px no-repeat}
+.fbar__q{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:0 16px;font:inherit;font-size:15px;color:var(--ink);border-radius:0 12px 12px 0}
+.fbar__q::placeholder{color:var(--ink-3)}
+.fbtn{flex:none;position:relative;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+  transition:border-color var(--dur) var(--ease)}
+.fbtn:hover{border-color:var(--ink)}
+.fbtn.is-on{border-color:var(--ink)}
+.fbtn__n{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+  background:var(--orange);color:#fff;font-size:12px;font-weight:800}
+
+.qrow{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -24px 16px;padding:0 24px}
+.qrow::-webkit-scrollbar{display:none}
+.qchip{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:10px 16px}
+.qrow__sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
+.split__list > .fchips{margin:-4px 0 16px}
+.qsel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;padding-right:34px;field-sizing:content;max-width:240px;text-overflow:ellipsis;
+  background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f0f10' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/12px no-repeat}
+.qsel:hover{background-color:var(--chip-hover)}
+.qsel.is-on{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/12px no-repeat;color:#fff}
+.qsel option{background:#fff;color:var(--ink)}
+.list-sub{margin:-4px 0 12px;color:var(--ink-2)}
+.qrow .fchip--reset{flex:none}
+
+.list-title{font-size:24px;margin:4px 0 8px}
+.list-meta{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.list-meta__count{font-size:15px;font-weight:600;margin-right:auto}
+.list-save{height:36px}
+
+/* Вузька колонка списку (телефон або ноутбук ~1100–1300px): «Filters» — лише іконка,
+   у підписки ховаємо текст. */
+.split__list{container:list / inline-size}
+@container list (max-width:600px){
+  .filters__in{gap:8px}
+  .fbar__city{padding:0 8px 0 12px;max-width:62%}
+  .fbar__q{padding:0 12px}
+  .fbtn{width:52px;padding:0;justify-content:center}
+  .fbtn__t{display:none}
+  .fbtn__n{position:absolute;top:-6px;right:-6px}
+  .list-save .btn__t{display:none}
+  .list-save{width:36px;padding:0;justify-content:center}
+}
 
 /* ===== Список + карта ===== */
 .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);height:100dvh}
@@ -622,12 +673,7 @@ textarea.input{resize:vertical;min-height:96px}
      тип, «Filters» і збереження пошуку іконкою. Oceanfront, Reset і лічильник
      тут зайві: перші два є в модалці, а підсумок дублює заголовок списку. */
   .filters{padding:8px 0}
-  .filters__in{flex-wrap:wrap;row-gap:8px}
-  .filters .filters__q{flex:1 0 100%;min-width:0}
-  .filters .filters__type{flex:1 1 auto;min-width:0}
-  .filters__more,.filters__save,.filters__area{flex:none}
-  .filters__save .btn__t,.filters__area .btn__t{display:none}
-  .filters__ocean,.filters__reset,.filters__count{display:none}
+  .qrow{margin:0 -16px 12px;padding:2px 16px}
   .grid--3,.grid--4,.grid--list{grid-template-columns:repeat(2,1fr)}
   .tiles{grid-template-columns:repeat(2,1fr)}
   .specs,.stats{grid-template-columns:repeat(2,1fr)}
@@ -2417,8 +2463,8 @@ html{scroll-behavior:smooth}
 
 /* порівняння: кружок під серцем на картці */
 .cmp{position:absolute;top:50px;right:8px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;cursor:pointer;
-  display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px);transition:all var(--dur) var(--ease)}
-.cmp:hover{background:rgba(255,255,255,.32)}
+  display:grid;place-items:center;background:rgba(15,15,16,.32);color:#fff;transition:all var(--dur) var(--ease)}
+.cmp:hover{background:rgba(15,15,16,.5)}
 .cmp.is-on{background:var(--orange);color:#fff}
 .prop__acts{display:flex;align-items:center;gap:10px;flex:none}
 .cmp-btn{flex:none}
@@ -2774,7 +2820,7 @@ html{scroll-behavior:smooth}
 
 /* ===== Promotion types, Sponsored places, refunds and before/after (0060) ===== */
 /* Платне місце в пошуку: чесний підпис «Sponsored» і тонка рамка */
-.badge--sponsored{background:rgba(15,15,16,.72);color:#fff;letter-spacing:.02em;backdrop-filter:blur(6px)}
+.badge--sponsored{background:rgba(15,15,16,.78);color:#fff;letter-spacing:.02em}
 .ov--sponsored{box-shadow:0 0 0 1px rgba(15,15,16,.12)}
 /* «Colour highlight» — кольорова рамка і теплий відтінок знизу картки */
 .ov--promo{box-shadow:0 0 0 3px var(--orange),var(--shadow)}
