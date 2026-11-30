@@ -10,6 +10,7 @@ import TeamInvites from './TeamInvites';
 import { AGENCY_ROLES, agencyRoleOf, roleLabel, type AgencyRole } from '@/lib/teamRoles';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Member = Agent & { listings?: number };
 type Team = { agency: Agency; isOwner: boolean; active: boolean };
@@ -170,6 +171,8 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
     changed();
   }
 
+  const pgMembers = usePaged(members);
+
   if (loading) return <SkPanel />;
 
   const createForm = (
@@ -325,7 +328,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
         <table className="table">
           <thead><tr><th>{t('Agent')}</th><th>{t('Listings')}</th><th>{t('Role')}</th><th></th></tr></thead>
           <tbody>
-            {members.map((m) => (
+            {pgMembers.rows.map((m) => (
               <Fragment key={m.id}>
                 <tr>
                   <td data-label={t('Agent')}>
@@ -390,6 +393,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
             ))}
           </tbody>
         </table>
+        {pgMembers.pager}
 
         <div style={{ marginTop: 20, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button className="btn btn--danger btn--sm" onClick={leave}>Leave {agency.name}</button>

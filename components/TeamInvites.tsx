@@ -6,6 +6,7 @@ import { fmtDate } from '@/lib/format';
 import type { Invite } from '@/lib/team';
 import { AGENCY_ROLES, roleLabel, type AgencyRole } from '@/lib/teamRoles';
 import { useT } from './LangProvider';
+import { usePaged } from './usePaged';
 
 const STATUS: Record<Invite['status'], [string, string]> = {
   pending: ['Waiting', 'pill--on'], accepted: ['Joined', 'pill--off'], revoked: ['Withdrawn', 'pill--off'], expired: ['Expired', 'pill--off'],
@@ -17,6 +18,7 @@ export default function TeamInvites({ agencyName, canInviteOwner }: { agencyName
   const [items, setItems] = useState<Invite[]>([]);
   const [role, setRole] = useState<AgencyRole>('agent');
   const [sending, setSending] = useState(false);
+  const pg = usePaged(items);
 
   const load = useCallback(() => {
     fetch('/api/agency/invites').then((r) => r.json()).catch(() => ({}))
@@ -70,10 +72,11 @@ export default function TeamInvites({ agencyName, canInviteOwner }: { agencyName
       <p className="tiny muted" style={{ marginTop: 8 }}>{t(AGENCY_ROLES.find((r) => r.role === role)?.hint ?? '')}.</p>
 
       {items.length > 0 && (
-        <table className="table" style={{ marginTop: 14 }}>
+        <>
+          <table className="table" style={{ marginTop: 14 }}>
           <thead><tr><th>{t('Email')}</th><th>{t('Role')}</th><th>{t('Sent')}</th><th>{t('Status')}</th><th></th></tr></thead>
           <tbody>
-            {items.map((i) => (
+            {pg.rows.map((i) => (
               <tr key={i.id}>
                 <td data-label={t('Email')}>{i.email}</td>
                 <td data-label={t('Role')}>{t(roleLabel(i.role))}</td>
@@ -93,6 +96,8 @@ export default function TeamInvites({ agencyName, canInviteOwner }: { agencyName
             ))}
           </tbody>
         </table>
+        {pg.pager}
+        </>
       )}
     </div>
   );

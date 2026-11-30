@@ -9,6 +9,7 @@ import { toast } from './Toaster';
 import { DEAL_LABELS, fmtDate, fmtPrice } from '@/lib/format';
 import type { Listing, ListingReport, ReportReason } from '@/lib/types';
 import { SkInline, SkRows } from './Skeleton';
+import { usePaged } from './usePaged';
 
 export const REASON_LABELS: Record<ReportReason, string> = {
   sold: 'Already sold or rented',
@@ -54,6 +55,8 @@ export default function ModerationAdmin() {
   const original = useMemo(() => new Map(originals.map((l) => [l.id, l])), [originals]);
   const openReports = reports.filter((r) => r.status === 'open');
   const shownReports = showAll ? reports : openReports;
+  const pgQueue = usePaged(queue);
+  const pgReports = usePaged(shownReports, String(showAll));
 
   return (
     <>
@@ -70,10 +73,11 @@ export default function ModerationAdmin() {
           busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="check" size={40} /></div>
             Nothing to review</div>
         ) : (
-          <table className="table adm-table">
+          <>
+            <table className="table adm-table">
             <thead><tr><th>Listing</th><th>Price</th><th className="adm-col">Sent</th><th /></tr></thead>
             <tbody>
-              {queue.map((l) => {
+              {pgQueue.rows.map((l) => {
                 const dup = l.duplicateOf ? original.get(l.duplicateOf) : null;
                 return (
                   <tr key={l.id}>
@@ -117,6 +121,8 @@ export default function ModerationAdmin() {
               })}
             </tbody>
           </table>
+          {pgQueue.pager}
+          </>
         )}
       </div>
 
@@ -135,10 +141,11 @@ export default function ModerationAdmin() {
           busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="flag" size={40} /></div>
             No open reports</div>
         ) : (
-          <table className="table adm-table">
+          <>
+            <table className="table adm-table">
             <thead><tr><th>Listing</th><th>Reason</th><th className="adm-col">Message</th><th>Date</th><th /></tr></thead>
             <tbody>
-              {shownReports.map((r) => (
+              {pgReports.rows.map((r) => (
                 <tr key={r.id}>
                   <td data-label="Listing">
                     <Link href={`/listings/${r.listingId}`} target="_blank" className="adm-obj__name">{r.listingTitle || 'Listing'}</Link>
@@ -173,6 +180,8 @@ export default function ModerationAdmin() {
               ))}
             </tbody>
           </table>
+          {pgReports.pager}
+          </>
         )}
       </div>
 

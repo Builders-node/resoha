@@ -17,6 +17,7 @@ import { BUILDING_STAGES, DOC_KINDS, RENTAL_RULES, fmtDay, fmtMonth, SALES_STATU
 import type { Building, Developer, Development, DevelopmentDocument, DevelopmentNews, Listing, ProgressEntry } from '@/lib/types';
 import { useT } from './LangProvider';
 import { SkRows } from './Skeleton';
+import { usePaged } from './usePaged';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -36,6 +37,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
     setItems(d.items ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
+  const pg = usePaged(items ?? []);
 
   if (open === 'new') {
     return <NewDevelopment onCancel={() => setOpen(null)}
@@ -67,14 +69,15 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       {items === null && <SkRows n={4} title={false} />}
       {items?.length === 0 && <p className="muted">{t('No developments yet.')}</p>}
       {!!items?.length && (
-        <table className="table dev-table">
+        <>
+          <table className="table dev-table">
           <thead>
             <tr>
               <th>{t('Development')}</th><th>{t('Developer')}</th><th>{t('Area')}</th><th>{t('Status')}</th><th></th>
             </tr>
           </thead>
           <tbody>
-            {items.map((d) => (
+            {pg.rows.map((d) => (
               <tr key={d.id}>
                 <td>
                   <button type="button" className="dev-table__name" onClick={() => setOpen({ dev: d, section: 'overview' })}>
@@ -113,6 +116,8 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
             ))}
           </tbody>
         </table>
+        {pg.pager}
+        </>
       )}
     </div>
   );

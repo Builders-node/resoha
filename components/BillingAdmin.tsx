@@ -7,6 +7,7 @@ import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
 import { STATUS_LABEL, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
 import { SkPanel } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
@@ -138,6 +139,8 @@ export default function BillingAdmin() {
     toast(ok); load(); return true;
   };
 
+  const pgSubs = usePaged(data?.subscriptions ?? []);
+
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
   if (!data) return <SkPanel />;
 
@@ -228,7 +231,7 @@ export default function BillingAdmin() {
             <table className="table">
               <thead><tr><th>Account</th><th>Plan</th><th>Status</th><th>Price</th><th>Period ends</th><th>Since</th><th /></tr></thead>
               <tbody>
-                {data.subscriptions.map((s) => (
+                {pgSubs.rows.map((s) => (
                   <tr key={s.id}>
                     <td data-label="Account">{s.subjectName || '—'}<div className="tiny muted">{s.subjectKind}</div></td>
                     <td data-label="Plan">{planName.get(s.planId) ?? s.planId}{s.note && <div className="tiny muted">{s.note}</div>}</td>
@@ -255,6 +258,7 @@ export default function BillingAdmin() {
                 ))}
               </tbody>
             </table>
+            {pgSubs.pager}
           </div>
         )}
       </div>

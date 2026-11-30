@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import Pager, { PAGE } from './AdminPager';
+import { usePaged } from './usePaged';
 import RowActions, { type RowAction } from './RowActions';
 import Icon from './Icon';
 import Photo from './Photo';
@@ -50,9 +50,8 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
   const [busy, setBusy] = useState(true);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<'all' | Kind>('all');
-  // вкладка й сторінка таблиці ЖК
+  // вкладка таблиці ЖК
   const [state, setState] = useState('all');
-  const [page, setPage] = useState(1);
 
   const load = useCallback(async () => {
     const d = await fetch('/api/admin?section=featured').then((r) => r.json()).catch(() => ({}));
@@ -137,16 +136,18 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
     className: 'star-btn', onClick: () => toggle(it),
   });
 
+  // таблиця ЖК: вкладка, пошук і сторінки (хук — до раннього return)
+  const devTerm = q.trim().toLowerCase();
+  const is = (d: AdminDevelopment, v: string) =>
+    v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
+  const shown = devs.filter((d) => is(d, state)).filter((d) => !devTerm
+    || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm)));
+  const pgDevs = usePaged(shown, `${state}|${q}`);
+
   if (busy) return <SkPanel />;
 
   if (mode === 'developments') {
-    const term = q.trim().toLowerCase();
-    const is = (d: AdminDevelopment, v: string) =>
-      v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
-    const shown = devs.filter((d) => is(d, state)).filter((d) => !term
-      || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(term)));
     const itemOf = (k: Kind, id: string) => items.find((x) => x.kind === k && x.id === id)!;
-    const pages = Math.ceil(shown.length / PAGE);
     return (
       <div className="panel">
         {/* назва розділу вже в заголовку сторінки — тут лише пояснення */}
@@ -158,7 +159,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
             const n = devs.filter((d) => is(d, v)).length;
             return (
               <button key={v} type="button" role="tab" aria-selected={state === v}
-                className={`crm-tab ${state === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => { setState(v); setPage(1); }}>
+                className={`crm-tab ${state === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(v)}>
                 {label} <span className="crm-tab__n">{fmtNumber(n)}</span>
               </button>
             );
@@ -168,7 +169,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
           <div className="dash-filters__search adm-search">
             <Icon name="search" size={16} />
             <input className="input" type="search" value={q} placeholder="Search by development, developer, area or building…"
-              onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+              onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {shown.length === 0 ? <p className="muted small">Nothing matches this search.</p> : (
@@ -176,7 +177,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
             <table className="table adm-table">
               <thead><tr><th>Development</th><th className="adm-col">Area</th><th>Units</th><th>State</th><th /></tr></thead>
               <tbody>
-                {shown.slice((page - 1) * PAGE, page * PAGE).map((d) => {
+                {pgDevs.rows.map((d) => {
                   const it = itemOf('development', d.id);
                   return (
                     <Fragment key={d.id}>
@@ -220,7 +221,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                 })}
               </tbody>
             </table>
-            <Pager page={page} pages={pages} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }); }} />
+            {pgDevs.pager}
           </>
         )}
       </div>

@@ -13,6 +13,7 @@ import { DailyBars, EffectCell, PaymentHistory } from './PromoExtras';
 import PromoPreview from './PromoPreview';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Payments = 'stripe' | 'stripe-test' | 'manual';
 type Data = {
@@ -166,6 +167,8 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
     toast(t(res.ok ? 'Request cancelled' : 'Not allowed'));
     load();
   }
+
+  const pgCampaigns = usePaged(data?.campaigns ?? []);
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
   if (!data) return <SkPanel />;
@@ -328,7 +331,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
               <table className="table">
                 <thead><tr><th>{t('Item')}</th><th>{t('Period')}</th><th>{t('Status')}</th><th>{t('Impressions')}</th><th>{t('Visits')}</th><th>CTR</th><th>{t('Before → during')}</th><th>{t('Price')}</th><th>{t('Per visit')}</th><th></th></tr></thead>
                 <tbody>
-                  {campaigns.map((c) => {
+                  {pgCampaigns.rows.map((c) => {
                     const href = targetHref(c.kind, c.targetId);
                     const rows = daily[c.id];
                     const isOpen = openStats === c.id && !!rows && !!c.startsAt;
@@ -392,6 +395,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                   })}
                 </tbody>
               </table>
+              {pgCampaigns.pager}
             </div>
             <p className="tiny muted" style={{ marginTop: 10 }}>
               {t('Impressions — how many times the item was shown in lists while promoted. Visits — opens of its page during the campaign. Before → during — page views and leads during the campaign against the same number of days right before it. Per visit — price divided by visits, to compare campaigns with each other.')}

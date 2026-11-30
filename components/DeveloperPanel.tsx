@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
-import Pager from './Pager';
+import { usePaged } from './usePaged';
 import Photo from './Photo';
 import PhotoUploader from './PhotoUploader';
 import { toast } from './Toaster';
@@ -23,7 +23,6 @@ export default function DeveloperPanel() {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<'name' | 'new'>('name');
-  const [page, setPage] = useState(1);
   const [links, setLinks] = useState<Record<string, string>>({});
   // у якої компанії розгорнута заявка на перевірку за документами
   const [verifying, setVerifying] = useState<string | null>(null);
@@ -35,8 +34,7 @@ export default function DeveloperPanel() {
       && (!needle || [d.name, d.website, d.phone, d.email].some((v) => v?.toLowerCase().includes(needle))));
     return sort === 'new' ? [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : list;
   }, [items, q, filter, sort]);
-  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE));
-  const cur = Math.min(page, pageCount);
+  const pg = usePaged(shown, `${q}|${filter}`);
 
   const load = useCallback(async () => {
     const d = await fetch('/api/developers?mine=1').then((r) => r.json()).catch(() => ({}));
@@ -87,7 +85,7 @@ export default function DeveloperPanel() {
       </p>
       {items.length > 8 && (
         <div className="co-tools">
-          <input className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }}
+          <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={t('Search {n} companies', { n: items.length })} aria-label={t('Search companies')} />
           <select className="input co-tools__sort" value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'new')} aria-label={t('Sort')}>
             <option value="name">{t('Name A–Z')}</option>
@@ -99,7 +97,7 @@ export default function DeveloperPanel() {
               if (f !== 'all' && !n && filter !== f) return null;
               return (
                 <button key={f} type="button" role="tab" aria-selected={filter === f}
-                  className={`co-tab ${filter === f ? 'is-on' : ''}`} onClick={() => { setFilter(f); setPage(1); }}>
+                  className={`co-tab ${filter === f ? 'is-on' : ''}`} onClick={() => setFilter(f)}>
                   {t(FILTER_LABELS[f])} <span>{n}</span>
                 </button>
               );
@@ -109,7 +107,7 @@ export default function DeveloperPanel() {
       )}
       {shown.length ? (
         <ul className="co-list">
-          {shown.slice((cur - 1) * PAGE, cur * PAGE).map((d) => {
+          {pg.rows.map((d) => {
             const site = d.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
             return (
               <li key={d.id} className="co-row">
@@ -159,19 +157,13 @@ export default function DeveloperPanel() {
       ) : (
         <p className="co-empty muted">{t('No companies match the search')}</p>
       )}
-      {pageCount > 1 && (
-        <div className="co-foot">
-          <span className="small muted">{t('{a}–{b} of {n}', { a: (cur - 1) * PAGE + 1, b: Math.min(cur * PAGE, shown.length), n: shown.length })}</span>
-          <Pager page={cur} count={pageCount} onGo={setPage} />
-        </div>
-      )}
+      {pg.pager}
     </div>
     <EmbedSnippets companyIds={items.map((d) => d.id)} />
     </>
   );
 }
 
-const PAGE = 20;
 type Filter = 'all' | 'verified' | 'nologo' | 'nocontacts';
 /** Чого бракує профілю — так видно, кого ще доповнити перед передачею компанії */
 const FILTERS: Record<Filter, (d: Developer) => boolean> = {

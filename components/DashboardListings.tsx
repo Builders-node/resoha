@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Fragment, useMemo, useRef, useState } from 'react';
 import BulkBar from './BulkBar';
 import Icon from './Icon';
-import Pager from './Pager';
+import { TableFoot, usePerPage } from './usePaged';
 import Photo from './Photo';
 import { DEAL_LABELS, TYPE_LABELS, fmtDate, fmtNumber, fmtPrice } from '@/lib/format';
 import { lifecycle } from '@/lib/lifecycle';
@@ -20,7 +20,6 @@ type Segment = { g: Group; items: Listing[]; cont: boolean };
 const STANDALONE = 'standalone';
 // Великі ЖК згорнуті, поки нічого не шукають: інакше 30 однакових квартир ховають решту
 const COLLAPSE_OVER = 8;
-const PER_PAGE = 20;
 
 /**
  * Таблиця оголошень у кабінеті: фільтри зверху, квартири згруповані за ЖК.
@@ -54,6 +53,8 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
   const [open, setOpen] = useState<Record<string, boolean>>({});
   // сторінка памʼятає, для яких фільтрів її обрали: нові фільтри чи сортування — знову перша
   const [pageAt, setPageAt] = useState({ key: '', page: 1 });
+  // рядків на сторінку — спільний вибір для всіх таблиць
+  const [per, setPer] = usePerPage();
   const top = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   // повнота кожного оголошення — для колонки Quality і фільтра «потребує уваги»
@@ -123,7 +124,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
     const out: Segment[][] = [[]];
     let n = 0;
     const take = () => {
-      if (n < PER_PAGE) return;
+      if (n < per) return;
       out.push([]); n = 0;
     };
     for (const g of groups) {
@@ -141,7 +142,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
     return out;
     // isOpen залежить від open/filtering/groups
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, open, filtering]);
+  }, [groups, open, filtering, per]);
 
   const filterKey = JSON.stringify([q, dev, deal, type, status, agent, sort]);
   const pageCount = pages.length;
@@ -331,7 +332,8 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
               })}
             </tbody>
           </table>
-          {pageCount > 1 && <Pager page={cur} count={pageCount} onGo={go} />}
+          <TableFoot total={shown.length} page={cur} count={pageCount} per={per} onGo={go}
+            onPer={(n) => { setPer(n); setPageAt({ key: filterKey, page: 1 }); }} />
         </div>
       )}
     </>

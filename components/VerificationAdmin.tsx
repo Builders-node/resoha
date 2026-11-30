@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
 import RowActions from './RowActions';
+import { usePaged } from './usePaged';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { DOC_LABELS, KIND_LABELS, type VerificationRequest, type VerifyKind } from '@/lib/verificationShared';
@@ -33,7 +34,6 @@ export default function VerificationAdmin() {
   const [ask, setAsk] = useState<Ask | null>(null);
   const [devQ, setDevQ] = useState('');
   const [devState, setDevState] = useState<'all' | 'verified' | 'unverified'>('all');
-  const [devPage, setDevPage] = useState(1);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -62,9 +62,9 @@ export default function VerificationAdmin() {
       && (devState === 'all' || d.verified === (devState === 'verified')))
       .sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name));
   }, [devs, devQ, devState]);
-  const DEV_PAGE = 25;
-  const devPages = Math.ceil(shownDevs.length / DEV_PAGE);
-  const page = Math.min(devPage, Math.max(1, devPages));
+  const pgDevs = usePaged(shownDevs, `${devState}|${devQ}`);
+  const pgQueue = usePaged(queue);
+  const pgRecent = usePaged(recent);
 
   return (
     <>
@@ -86,7 +86,7 @@ export default function VerificationAdmin() {
           <table className="table adm-table">
             <thead><tr><th>Request</th><th>Documents</th><th className="adm-col">Sent</th><th /></tr></thead>
             <tbody>
-              {queue.map((r) => (
+              {pgQueue.rows.map((r) => (
                 <tr key={r.id}>
                   <td data-label="Request">
                     <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" className="adm-obj__name">
@@ -139,6 +139,7 @@ export default function VerificationAdmin() {
             </tbody>
           </table>
         )}
+        {pgQueue.pager}
       </div>
 
       {recent.length > 0 && (
@@ -147,7 +148,7 @@ export default function VerificationAdmin() {
           <table className="table adm-table">
             <thead><tr><th>Profile</th><th>Decision</th><th className="adm-col">Note</th><th>Date</th></tr></thead>
             <tbody>
-              {recent.map((r) => (
+              {pgRecent.rows.map((r) => (
                 <tr key={r.id}>
                   <td data-label="Profile">
                     <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" className="adm-obj__name">{r.subjectName}</Link>
@@ -162,6 +163,7 @@ export default function VerificationAdmin() {
               ))}
             </tbody>
           </table>
+          {pgRecent.pager}
         </div>
       )}
 
@@ -179,7 +181,7 @@ export default function VerificationAdmin() {
             ['verified', 'Verified', devs.filter((d) => d.verified).length]] as const).map(([v, label, n]) => (
             <button key={v} type="button" role="tab" aria-selected={devState === v}
               className={`crm-tab ${devState === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`}
-              onClick={() => { setDevState(v); setDevPage(1); }}>
+              onClick={() => setDevState(v)}>
               {label} <span className="crm-tab__n">{n}</span>
             </button>
           ))}
@@ -188,14 +190,14 @@ export default function VerificationAdmin() {
           <div className="dash-filters__search adm-search">
             <Icon name="search" size={16} />
             <input className="input" type="search" value={devQ} placeholder="Find a developer"
-              onChange={(e) => { setDevQ(e.target.value); setDevPage(1); }} />
+              onChange={(e) => setDevQ(e.target.value)} />
           </div>
         </div>
         {shownDevs.length === 0 ? <p className="muted small">Nothing matches this search.</p> : (
           <table className="table adm-table">
             <thead><tr><th>Developer</th><th>Owner account</th><th>Status</th><th /></tr></thead>
             <tbody>
-              {shownDevs.slice((page - 1) * DEV_PAGE, page * DEV_PAGE).map((d) => (
+              {pgDevs.rows.map((d) => (
                 <tr key={d.id}>
                   <td data-label="Developer">
                     <Link href={`/developers/${d.slug}`} target="_blank" className="adm-obj__name">
@@ -227,13 +229,7 @@ export default function VerificationAdmin() {
             </tbody>
           </table>
         )}
-        {devPages > 1 && (
-          <nav className="pager" aria-label="Pages">
-            <button type="button" className="pager__btn" disabled={page === 1} aria-label="Previous page" onClick={() => setDevPage(page - 1)}>‹</button>
-            <span className="small muted">Page {page} of {devPages}</span>
-            <button type="button" className="pager__btn" disabled={page === devPages} aria-label="Next page" onClick={() => setDevPage(page + 1)}>›</button>
-          </nav>
-        )}
+        {pgDevs.pager}
       </div>
 
       <ConfirmAction ask={ask} onClose={() => setAsk(null)} />

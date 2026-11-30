@@ -1462,6 +1462,17 @@ textarea.input{resize:vertical;min-height:96px}
 .pager__btn.is-on{background:var(--ink);color:#fff}
 .pager__btn[disabled]{opacity:.4;cursor:default}
 .pager__gap{padding:0 4px;color:var(--ink-2)}
+/* низ таблиці: «1–25 of 230» · сторінки · «Rows per page» — у всіх таблицях кабінету й адмінки */
+.table-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px 0 4px}
+.table-foot .pager{padding:0}
+.table-foot__per{display:flex;align-items:center;gap:8px;justify-self:end;white-space:nowrap}
+@media (max-width:640px){
+  .table-foot{grid-template-columns:1fr auto;grid-template-areas:"pages pages" "count per"}
+  .table-foot .pager{grid-area:pages}
+  .table-foot > span:first-child{grid-area:count}
+  .table-foot__per{grid-area:per}
+  .table-foot__gap{display:none}
+}
 .link-btn{background:none;border:0;padding:0;color:var(--orange);font:inherit;font-weight:700;cursor:pointer}
 .table tr.group-row td{background:var(--bg-soft);padding:8px 12px}
 .table tr.group-row:hover td{background:var(--bg-soft)}

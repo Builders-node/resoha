@@ -2,6 +2,7 @@
 import { useT } from './LangProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
+import { usePaged } from './usePaged';
 import { toast } from './Toaster';
 import { parseCsv } from '@/lib/csv';
 import { fmtUsd } from '@/lib/format';
@@ -157,9 +158,12 @@ export default function ImportPanel({ onDone }: { onDone: () => void }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // попередній перегляд файлу — сторінками, а не обрізаний до 500 рядків
+  const pgPlans = usePaged(plans.filter((p) => filter === 'all' || p.kind === filter), filter);
+
   if (setupError) return <div className="panel"><h3>{t('Import listings')}</h3><p className="muted">{setupError}</p></div>;
 
-  const shown = plans.filter((p) => filter === 'all' || p.kind === filter).slice(0, 500);
+  const shown = pgPlans.rows;
   const pending = counts.new + counts.update;
   const failed = results?.filter((r) => !r.ok) ?? [];
   const sentForReview = results?.filter((r) => r.ok && r.action === 'new' && r.review === 'pending').length ?? 0;
@@ -241,6 +245,7 @@ export default function ImportPanel({ onDone }: { onDone: () => void }) {
                 ))}
               </tbody>
             </table>
+            {pgPlans.pager}
           </div>
 
           {missing.length > 0 && (

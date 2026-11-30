@@ -7,6 +7,7 @@ import Icon from './Icon';
 import { toast } from './Toaster';
 import { PLACE_KINDS, kindIcon, kindLabel, parseLatLng, type MapPlace, type PlaceKind } from '@/lib/mapPlaces';
 import { SkRows } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Draft = { id: string | null; kind: PlaceKind; name: string; nameEs: string; note: string; lat: number; lng: number };
 const EMPTY: Draft = { id: null, kind: 'beach', name: '', nameEs: '', note: '', lat: 16.32, lng: -86.53 };
@@ -54,6 +55,7 @@ export default function MapPlacesAdmin() {
   }
 
   const shown = (places ?? []).filter((p) => !kind || p.kind === kind);
+  const pg = usePaged(shown, kind);
 
   return (
     <div className="panel">
@@ -114,10 +116,11 @@ export default function MapPlacesAdmin() {
       {places === null ? <SkRows n={4} title={false} /> : shown.length === 0 ? (
         <p className="muted">No places yet. Add the first one, or run the starter list from the pull request in the SQL editor.</p>
       ) : (
-        <table className="table adm-table">
+        <>
+          <table className="table adm-table">
           <thead><tr><th>Place</th><th className="adm-col">Coordinates</th><th>State</th><th /></tr></thead>
           <tbody>
-            {shown.map((p) => (
+            {pg.rows.map((p) => (
               <tr key={p.id}>
                 <td data-label="Place">
                   <div className="adm-obj">
@@ -146,6 +149,8 @@ export default function MapPlacesAdmin() {
             ))}
           </tbody>
         </table>
+        {pg.pager}
+        </>
       )}
     </div>
   );

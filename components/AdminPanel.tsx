@@ -1,7 +1,7 @@
 'use client';
 import AdminAnalytics from './AdminAnalytics';
 import AdminModal from './AdminModal';
-import Pager, { PAGE } from './AdminPager';
+import { usePaged } from './usePaged';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -105,7 +105,6 @@ export default function AdminPanel({ session }: { session: Session }) {
   // пошук і фільтри живуть на клієнті: списки й так приходять цілком
   const [q, setQ] = useState('');
   const [state, setState] = useState('all');
-  const [page, setPage] = useState(1);
 
   const [ask, setAsk] = useState<Ask | null>(null);
   const [editing, setEditing] = useState<Listing | null>(null);
@@ -135,9 +134,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
     setQ(''); setState(filterFromUrl);
-    setPage(1); setEditing(null); setAdding(false); setEditingUser(null);
+    setEditing(null); setAdding(false); setEditingUser(null);
   }, [tab, filterFromUrl]);
-  useEffect(() => { setPage(1); }, [q, state]);
 
   async function act(body: Record<string, unknown>, message: string) {
     const res = await fetch('/api/admin', {
@@ -224,8 +222,14 @@ export default function AdminPanel({ session }: { session: Session }) {
         : t === 'leads' ? counts.newLeads ?? 0
           : 0;
 
-  const pageOf = <T,>(list: T[]) => list.slice((page - 1) * PAGE, page * PAGE);
-  const more = (listed: number) => <Pager page={page} pages={Math.ceil(listed / PAGE)} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }); }} />;
+  // кожна таблиця — свої сторінки; фільтр, пошук чи інший розділ повертають на першу
+  const resetKey = `${tab}|${state}|${q}`;
+  const pgListings = usePaged(filteredListings, resetKey);
+  const pgLeads = usePaged(filteredLeads, resetKey);
+  const pgAgencies = usePaged(filteredAgencies, resetKey);
+  const pgUsers = usePaged(filteredUsers, resetKey);
+  const pgReviews = usePaged(reviews, resetKey);
+  const pgLog = usePaged(log, resetKey);
 
   return (
     <div className="wrap dash dash--admin">
@@ -439,7 +443,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Property</th><th>Price</th><th className="adm-col">Views</th><th>State</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredListings).map((l) => {
+                    {pgListings.rows.map((l) => {
                       const o = ownerOf.get(l.agentId);
                       return (
                         <tr key={l.id}>
@@ -506,7 +510,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     })}
                   </tbody>
                 </table>
-                {more(filteredListings.length)}
+                {pgListings.pager}
               </>
             )}
           </div>
@@ -530,7 +534,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Buyer</th><th>Property</th><th className="adm-col">Message</th><th>Status</th><th>Date</th></tr></thead>
                   <tbody>
-                    {pageOf(filteredLeads).map((l) => (
+                    {pgLeads.rows.map((l) => (
                       <tr key={l.id}>
                         <td data-label="Buyer">
                           <div className="adm-obj">
@@ -555,7 +559,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredLeads.length)}
+                {pgLeads.pager}
               </>
             )}
           </div>
@@ -575,7 +579,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Agency</th><th>Agents</th><th>Listings</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredAgencies).map(({ agency, agents, listings: n }) => (
+                    {pgAgencies.rows.map(({ agency, agents, listings: n }) => (
                       <tr key={agency.id}>
                         <td data-label="Agency">
                           <div className="adm-obj">
@@ -620,7 +624,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredAgencies.length)}
+                {pgAgencies.pager}
               </>
             )}
           </div>
@@ -652,7 +656,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Account</th><th>Role</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredUsers).map((u) => (
+                    {pgUsers.rows.map((u) => (
                       <tr key={u.id}>
                         <td data-label="Account">
                           <div className="adm-obj">
@@ -733,7 +737,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredUsers.length)}
+                {pgUsers.pager}
               </>
             )}
           </div>
@@ -748,7 +752,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Review</th><th>Realtor</th><th>Rating</th><th>Date</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(reviews).map((r) => (
+                    {pgReviews.rows.map((r) => (
                       <tr key={r.id}>
                         <td data-label="Review">
                           <b>{r.authorName}</b>
@@ -777,7 +781,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(reviews.length)}
+                {pgReviews.pager}
               </>
             )}
           </div>
@@ -795,7 +799,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Action</th><th>Target</th><th className="adm-col">Reason</th><th>Who</th><th>When</th></tr></thead>
                   <tbody>
-                    {pageOf(log).map((e) => (
+                    {pgLog.rows.map((e) => (
                       <tr key={e.id}>
                         <td data-label="Action"><span className="pill pill--off">{e.action}</span></td>
                         <td data-label="Target"><b>{e.targetName || e.targetId?.slice(0, 8) || '—'}</b></td>
@@ -806,7 +810,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(log.length)}
+                {pgLog.pager}
               </>
             )}
           </div>
