@@ -11,6 +11,7 @@ import type { Lang, T } from '@/lib/i18n';
 import { useMoney } from './CurrencyProvider';
 import type { Money } from '@/lib/currency';
 import { useLp } from './useLp';
+import { SkCards } from './Skeleton';
 
 const SQM_PER_ACRE = 4046.86;
 
@@ -64,7 +65,7 @@ export default function CompareTable() {
             <Link className="btn btn--primary" href={lp('/listings?deal=sale')}>{t('Browse the listings')}</Link>
           </div>
         ) : loading && items.length === 0 ? (
-          <p className="muted">{t('Loading…')}</p>
+          <SkCards n={Math.min(Math.max(ids.length, 1), 4)} />
         ) : items.length === 0 ? (
           <div className="empty">
             <p>{t('These listings are no longer on the market.')}</p>

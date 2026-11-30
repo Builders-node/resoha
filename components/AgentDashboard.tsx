@@ -27,6 +27,7 @@ import VerificationCard from './VerificationCard';
 import VisitsCalendar from './VisitsCalendar';
 import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { announceCabinet } from '@/lib/cabinetBus';
+import { SkDashboard } from './Skeleton';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
 type Member = Agent & { listings?: number };
@@ -187,7 +188,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
     setScope(agencyCan(session, 'listings') ? 'agency' : 'own'); load(); router.refresh();
   }
 
-  if (!agent || !stats) return <div className="wrap" style={{ padding: 60 }}>{t('Loading dashboard…')}</div>;
+  if (!agent || !stats) return <SkDashboard />;
 
   const isOwner = agent.isOwner && !!agency;
   // усі оголошення команди бачать власник, менеджер і редактор (0055); роль — із сесії (публічний профіль її не має)

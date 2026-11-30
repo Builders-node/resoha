@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from './Toaster';
 import type { SiteSettings } from '@/lib/types';
+import { SkRows } from './Skeleton';
 
 const ROWS: { key: keyof SiteSettings; label: string; hint: string }[] = [
   { key: 'showPurchaseCosts', label: 'Purchase costs', hint: 'Transfer tax, legal and registration estimate on sale listings.' },
@@ -42,7 +43,7 @@ export default function SiteSettingsAdmin() {
     <div className="panel">
       <h3 style={{ marginBottom: 4 }}>Listing page</h3>
       <p className="muted small" style={{ marginBottom: 12 }}>Blocks under “Cost to buy and financing”, for every sale listing.</p>
-      {!s ? <p className="muted small">Loading…</p> : ROWS.map((r) => (
+      {!s ? <SkRows n={3} title={false} /> : ROWS.map((r) => (
         <div className="switch-row" key={r.key}>
           <span className="switch-row__label">{r.label}<br /><span className="muted small">{r.hint}</span></span>
           <button className={`switch ${s[r.key] ? 'is-on' : ''}`} disabled={busy}

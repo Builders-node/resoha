@@ -10,6 +10,7 @@ import {
   type PromoCampaign, type PromoEffect, type PromoKind, type PromoPackage, type PromoProduct,
 } from '@/lib/promoShared';
 import { EffectCell } from './PromoExtras';
+import { SkRows } from './Skeleton';
 
 type Filter = 'all' | 'pending' | 'live' | 'ended' | 'cancelled';
 const FILTERS: { v: Filter; label: string }[] = [
@@ -111,7 +112,7 @@ export default function PromoAdmin() {
         </div>
 
         {shown.length === 0 ? (
-          <p className="muted small">{busy ? 'Loading…' : 'No campaigns here yet.'}</p>
+          busy ? <SkRows n={3} title={false} /> : <p className="muted small">No campaigns here yet.</p>
         ) : (
           <div className="promo__table">
             <table className="table">

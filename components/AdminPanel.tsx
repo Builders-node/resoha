@@ -24,6 +24,7 @@ import SiteSettingsAdmin from './SiteSettingsAdmin';
 import TabStrip from './TabStrip';
 import RehostPhotos from './RehostPhotos';
 import BrokenPhotos from './BrokenPhotos';
+import { SkInline, SkRows } from './Skeleton';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
@@ -194,7 +195,7 @@ export default function AdminPanel({ session }: { session: Session }) {
             return (
               <button key={o.v} type="button" role="tab" aria-selected={state === o.v}
                 className={`crm-tab ${state === o.v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(o.v)}>
-                {o.label} <span className="crm-tab__n">{busy ? '…' : fmtNumber(n)}</span>
+                {o.label} <span className="crm-tab__n">{busy ? <SkInline width={16} /> : fmtNumber(n)}</span>
               </button>
             );
           })}
@@ -860,10 +861,12 @@ function ProfileEditor({ user, onSave, onCancel }: {
 /** Порожньо або ще вантажиться — одна заглушка на всі таблиці. */
 function Empty({ icon, text, busy }: { icon: string; text: string; busy: boolean }) {
   return (
-    <div className="empty">
-      <div className="empty__ico"><Icon name={icon} size={40} /></div>
-      {busy ? 'Loading…' : text}
-    </div>
+    busy ? <SkRows n={5} title={false} /> : (
+      <div className="empty">
+        <div className="empty__ico"><Icon name={icon} size={40} /></div>
+        {text}
+      </div>
+    )
   );
 }
 

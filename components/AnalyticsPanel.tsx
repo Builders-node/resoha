@@ -5,6 +5,7 @@ import Icon from './Icon';
 import { fmtNumber, fmtPriceShort, fmtUsd, photoUrl } from '@/lib/format';
 import { WEEKDAYS, fmtHours, hourLabel, type Analytics, type ListingStat } from '@/lib/analytics';
 import { useT } from './LangProvider';
+import { AnalyticsSkeleton } from './Skeleton';
 
 /**
  * Вкладка «Analytics» у кабінеті ріелтора / агенції. Дані рахує /api/analytics,
@@ -493,7 +494,7 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
     return (
       <div className="panel an">
         {filters}
-        <div className="empty">{t(loading ? 'Crunching the numbers…' : 'Could not load analytics. Try again in a minute.')}</div>
+        {loading ? <AnalyticsSkeleton /> : <div className="empty">{t('Could not load analytics. Try again in a minute.')}</div>}
       </div>
     );
   }

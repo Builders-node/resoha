@@ -8,6 +8,7 @@ import Photo from './Photo';
 import { toast } from './Toaster';
 import { DEAL_LABELS, fmtDate, fmtPrice } from '@/lib/format';
 import type { Listing, ListingReport, ReportReason } from '@/lib/types';
+import { SkInline, SkRows } from './Skeleton';
 
 export const REASON_LABELS: Record<ReportReason, string> = {
   sold: 'Already sold or rented',
@@ -59,15 +60,15 @@ export default function ModerationAdmin() {
       <div className="panel">
         <div className="fgroup__head">
           <h3>Listings waiting for review</h3>
-          <span className="muted small">{busy ? 'Loading…' : `${queue.length} waiting`}</span>
+          <span className="muted small">{busy ? <SkInline /> : `${queue.length} waiting`}</span>
         </div>
         <p className="muted small" style={{ marginBottom: 12 }}>
           Verified realtors publish straight away. Listings from everyone else, and anything that looks like a copy
           of an existing listing, wait here. Buyers don’t see them until you approve.
         </p>
         {queue.length === 0 ? (
-          <div className="empty"><div className="empty__ico"><Icon name="check" size={40} /></div>
-            {busy ? 'Loading…' : 'Nothing to review'}</div>
+          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="check" size={40} /></div>
+            Nothing to review</div>
         ) : queue.map((l) => {
           const dup = l.duplicateOf ? original.get(l.duplicateOf) : null;
           return (
@@ -115,7 +116,7 @@ export default function ModerationAdmin() {
         <div className="fgroup__head">
           <h3>Reports from buyers</h3>
           <span className="muted small">
-            {busy ? 'Loading…' : `${openReports.length} open`}
+            {busy ? <SkInline /> : `${openReports.length} open`}
             {reports.length > openReports.length && (
               <> · <button type="button" className="link-btn" onClick={() => setShowAll((v) => !v)}>
                 {showAll ? 'Open only' : `Show all ${reports.length}`}</button></>
@@ -123,8 +124,8 @@ export default function ModerationAdmin() {
           </span>
         </div>
         {shownReports.length === 0 ? (
-          <div className="empty"><div className="empty__ico"><Icon name="flag" size={40} /></div>
-            {busy ? 'Loading…' : 'No open reports'}</div>
+          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="flag" size={40} /></div>
+            No open reports</div>
         ) : shownReports.map((r) => (
           <div key={r.id} className="lead mod-row">
             <div style={{ minWidth: 0 }}>

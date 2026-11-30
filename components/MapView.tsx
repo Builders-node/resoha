@@ -74,7 +74,7 @@ function skeletonNode(pin: Pin, t: T, lang: Lang, money: Money) {
   const node = document.createElement('div');
   node.className = 'map-pop map-pop--loading';
   node.innerHTML = `<div class="map-pop__b"><div class="map-pop__price">${money.price(pin.price, pin.deal, lang)}</div>
-    <div class="map-pop__meta">${t('Loading…')}</div></div>`;
+    <span class="sk sk--line" style="display:block;width:120px;margin-top:8px" aria-label="${t('Loading…')}"></span></div>`;
   return node;
 }
 

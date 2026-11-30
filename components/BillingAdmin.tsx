@@ -6,6 +6,7 @@ import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
 import { STATUS_LABEL, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
+import { SkPanel } from './Skeleton';
 
 type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
@@ -138,7 +139,7 @@ export default function BillingAdmin() {
   };
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
-  if (!data) return <div className="panel"><p className="muted">Loading…</p></div>;
+  if (!data) return <SkPanel />;
 
   const paidPlans = data.plans.filter((p) => p.audience !== 'free');
   const planName = new Map(data.plans.map((p) => [p.id, p.name]));
