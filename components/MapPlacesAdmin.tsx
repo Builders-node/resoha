@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import LocationPicker from './LocationPicker';
 import AdminModal from './AdminModal';
+import RowActions from './RowActions';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import { PLACE_KINDS, kindIcon, kindLabel, parseLatLng, type MapPlace, type PlaceKind } from '@/lib/mapPlaces';
@@ -113,23 +114,38 @@ export default function MapPlacesAdmin() {
       {places === null ? <SkRows n={4} title={false} /> : shown.length === 0 ? (
         <p className="muted">No places yet. Add the first one, or run the starter list from the pull request in the SQL editor.</p>
       ) : (
-        <ul className="mplaces">
-          {shown.map((p) => (
-            <li key={p.id} className={p.active ? '' : 'is-off'}>
-              <span className="mplaces__ico" aria-hidden>{kindIcon(p.kind)}</span>
-              <span className="mplaces__name">
-                <b>{p.name}</b>
-                <span className="tiny muted">{kindLabel(p.kind)} · {p.lat.toFixed(4)}, {p.lng.toFixed(4)}{p.active ? '' : ' · hidden'}</span>
-              </span>
-              <a className="btn btn--ghost btn--sm" href={`https://www.google.com/maps?q=${p.lat},${p.lng}`} target="_blank" rel="noreferrer">Check</a>
-              <button className="btn btn--ghost btn--sm" onClick={() => {
-                setDraft({ id: p.id, kind: p.kind, name: p.name, nameEs: p.nameEs, note: p.note, lat: p.lat, lng: p.lng });
-                setPaste('');
-              }}>Edit</button>
-              <button className="btn btn--ghost btn--sm" onClick={() => toggle(p)}>{p.active ? 'Hide' : 'Show'}</button>
-            </li>
-          ))}
-        </ul>
+        <table className="table adm-table">
+          <thead><tr><th>Place</th><th className="adm-col">Coordinates</th><th>State</th><th /></tr></thead>
+          <tbody>
+            {shown.map((p) => (
+              <tr key={p.id}>
+                <td data-label="Place">
+                  <div className="adm-obj">
+                    <span className="adm-logo adm-logo--soft" aria-hidden>{kindIcon(p.kind)}</span>
+                    <div>
+                      <span className="adm-obj__name">{p.name}</span>
+                      <div className="tiny muted">{kindLabel(p.kind)}{p.nameEs && p.nameEs !== p.name ? ` · ${p.nameEs}` : ''}</div>
+                    </div>
+                  </div>
+                </td>
+                <td data-label="Coordinates" className="adm-col small adm-num">{p.lat.toFixed(4)}, {p.lng.toFixed(4)}</td>
+                <td data-label="State" className="adm-pills">
+                  <span className={`pill ${p.active ? 'pill--on' : 'pill--off'}`}>{p.active ? 'On the map' : 'Hidden'}</span>
+                </td>
+                <td className="td--act">
+                  <RowActions actions={[
+                    { label: 'Edit', icon: 'pencil', onClick: () => {
+                      setDraft({ id: p.id, kind: p.kind, name: p.name, nameEs: p.nameEs, note: p.note, lat: p.lat, lng: p.lng });
+                      setPaste('');
+                    } },
+                    { label: 'Check on Google Maps', icon: 'map', href: `https://www.google.com/maps?q=${p.lat},${p.lng}`, onClick: () => {} },
+                    { label: p.active ? 'Hide from the map' : 'Show on the map', icon: p.active ? 'close' : 'eye', onClick: () => toggle(p) },
+                  ]} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );

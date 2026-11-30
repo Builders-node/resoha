@@ -69,47 +69,55 @@ export default function ModerationAdmin() {
         {queue.length === 0 ? (
           busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="check" size={40} /></div>
             Nothing to review</div>
-        ) : queue.map((l) => {
-          const dup = l.duplicateOf ? original.get(l.duplicateOf) : null;
-          return (
-            <div key={l.id} className="lead mod-row">
-              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minWidth: 0 }}>
-                <Photo className="thumb" src={l.photos[0]} label="" />
-                <div style={{ minWidth: 0 }}>
-                  <Link href={`/listings/${l.id}`} target="_blank" style={{ fontWeight: 600 }}>{l.title}</Link>
-                  <div className="tiny muted">
-                    {fmtPrice(l.price, l.deal)} · {DEAL_LABELS[l.deal]} · {l.neighborhood} · {l.photos.length} photos · sent {fmtDate(l.updatedAt)}
-                  </div>
-                  {l.duplicateOf && (
-                    <div className="small mod-dup">
-                      <Icon name="flag" size={14} /> Looks like a duplicate of{' '}
-                      <Link href={`/listings/${l.duplicateOf}`} target="_blank" className="link-accent">
-                        {dup ? `${dup.title} · ${fmtPrice(dup.price, dup.deal)}` : 'another listing'}
-                      </Link>
-                      {dup && dup.agentId === l.agentId && ' (same realtor)'}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button className="btn btn--sm btn--primary"
-                  onClick={() => act({ kind: 'review', id: l.id, decision: 'approved' }, 'Approved — the listing is live')}>
-                  Approve
-                </button>
-                <button className="btn btn--sm btn--ghost"
-                  onClick={() => setAsk({
-                    title: 'Send back to the realtor?',
-                    text: 'The listing stays hidden. Your note goes to the realtor by email and appears next to the listing in their dashboard.',
-                    confirmLabel: 'Send back',
-                    reasonRequired: true,
-                    onConfirm: (note) => act({ kind: 'review', id: l.id, decision: 'rejected', note }, 'Sent back to the realtor'),
-                  })}>
-                  Reject
-                </button>
-              </div>
-            </div>
-          );
-        })}
+        ) : (
+          <table className="table adm-table">
+            <thead><tr><th>Listing</th><th>Price</th><th className="adm-col">Sent</th><th /></tr></thead>
+            <tbody>
+              {queue.map((l) => {
+                const dup = l.duplicateOf ? original.get(l.duplicateOf) : null;
+                return (
+                  <tr key={l.id}>
+                    <td data-label="Listing">
+                      <div className="adm-obj">
+                        <Photo className="thumb adm-thumb" src={l.photos[0]} label="" />
+                        <div>
+                          <Link href={`/listings/${l.id}`} target="_blank" className="adm-obj__name">{l.title}</Link>
+                          <div className="tiny muted">{DEAL_LABELS[l.deal]} · {l.neighborhood} · {l.photos.length} photos</div>
+                          {l.duplicateOf && (
+                            <div className="small mod-dup">
+                              <Icon name="flag" size={14} /> Looks like a duplicate of{' '}
+                              <Link href={`/listings/${l.duplicateOf}`} target="_blank" className="link-accent">
+                                {dup ? `${dup.title} · ${fmtPrice(dup.price, dup.deal)}` : 'another listing'}
+                              </Link>
+                              {dup && dup.agentId === l.agentId && ' (same realtor)'}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Price" className="adm-num">{fmtPrice(l.price, l.deal)}</td>
+                    <td data-label="Sent" className="adm-col small adm-num">{fmtDate(l.updatedAt)}</td>
+                    <td className="td--act">
+                      <RowActions actions={[
+                        { label: 'Approve', icon: 'check', onClick: () => act({ kind: 'review', id: l.id, decision: 'approved' }, 'Approved — the listing is live') },
+                        {
+                          label: 'Send back…', icon: 'close',
+                          onClick: () => setAsk({
+                            title: 'Send back to the realtor?',
+                            text: 'The listing stays hidden. Your note goes to the realtor by email and appears next to the listing in their dashboard.',
+                            confirmLabel: 'Send back',
+                            reasonRequired: true,
+                            onConfirm: (note) => act({ kind: 'review', id: l.id, decision: 'rejected', note }, 'Sent back to the realtor'),
+                          }),
+                        },
+                      ]} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
 
       <div className="panel">
@@ -126,17 +134,23 @@ export default function ModerationAdmin() {
         {shownReports.length === 0 ? (
           busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="flag" size={40} /></div>
             No open reports</div>
-        ) : shownReports.map((r) => (
-          <div key={r.id} className="lead mod-row">
-            <div style={{ minWidth: 0 }}>
-              <span className={`pill ${r.reason === 'scam' ? 'pill--warn' : 'pill--off'}`}>{REASON_LABELS[r.reason] ?? r.reason}</span>{' '}
-              <Link href={`/listings/${r.listingId}`} target="_blank" style={{ fontWeight: 600 }}>{r.listingTitle || 'Listing'}</Link>
-              {!r.listingActive && <span className="pill pill--off" style={{ marginLeft: 6 }}>Hidden</span>}
-              {r.message && <p className="muted small" style={{ margin: '6px 0 0' }}>“{r.message}”</p>}
-              <div className="tiny muted" style={{ marginTop: 4 }}>
-                {r.email || 'No email'} · {fmtDate(r.createdAt)}{r.status !== 'open' && ` · ${r.status}`}
-              </div>
-            </div>
+        ) : (
+          <table className="table adm-table">
+            <thead><tr><th>Listing</th><th>Reason</th><th className="adm-col">Message</th><th>Date</th><th /></tr></thead>
+            <tbody>
+              {shownReports.map((r) => (
+                <tr key={r.id}>
+                  <td data-label="Listing">
+                    <Link href={`/listings/${r.listingId}`} target="_blank" className="adm-obj__name">{r.listingTitle || 'Listing'}</Link>
+                    <div className="tiny muted">{r.email || 'No email'}{r.status !== 'open' && ` · ${r.status}`}</div>
+                  </td>
+                  <td data-label="Reason" className="adm-pills">
+                    <span className={`pill ${r.reason === 'scam' ? 'pill--warn' : 'pill--off'}`}>{REASON_LABELS[r.reason] ?? r.reason}</span>
+                    {!r.listingActive && <span className="pill pill--off">Hidden</span>}
+                  </td>
+                  <td data-label="Message" className="adm-col adm-msg small muted"><span>{r.message ? `“${r.message}”` : '—'}</span></td>
+                  <td data-label="Date" className="small adm-num">{fmtDate(r.createdAt)}</td>
+                  <td className="td--act">
             <RowActions label="More report actions" actions={r.status === 'open' ? [
               { label: 'Mark resolved', icon: 'check', onClick: () => act({ kind: 'report', id: r.id, status: 'resolved', targetName: r.listingTitle }, 'Report closed') },
               { label: 'Dismiss', icon: 'close', onClick: () => act({ kind: 'report', id: r.id, status: 'dismissed', targetName: r.listingTitle }, 'Report dismissed') },
@@ -154,8 +168,12 @@ export default function ModerationAdmin() {
             ] : [
               { label: 'Reopen', icon: 'flag', onClick: () => act({ kind: 'report', id: r.id, status: 'open', targetName: r.listingTitle }, 'Report reopened') },
             ]} />
-          </div>
-        ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
       <ConfirmAction ask={ask} onClose={() => setAsk(null)} />

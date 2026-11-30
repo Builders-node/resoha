@@ -82,69 +82,86 @@ export default function VerificationAdmin() {
         {queue.length === 0 ? (
           busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="verified" size={40} /></div>
             No requests waiting</div>
-        ) : queue.map((r) => (
-          <div key={r.id} className="lead mod-row">
-            <div style={{ minWidth: 0 }}>
-              <span className="pill pill--off">{KIND_LABELS[r.subjectKind]}</span>{' '}
-              <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" style={{ fontWeight: 600 }}>
-                {r.subjectName || 'Profile'}
-              </Link>
-              <div className="tiny muted" style={{ marginTop: 4 }}>
-                Sent by {r.requesterName || 'account'}{r.requesterEmail && ` · ${r.requesterEmail}`} · {fmtDate(r.createdAt)}
-              </div>
-              {r.note && <p className="muted small" style={{ margin: '6px 0 0' }}>“{r.note}”</p>}
-              <div className="verify-docs">
-                {r.documents.map((d) => (
-                  d.url ? (
-                    <a key={d.path} href={d.url} target="_blank" rel="noopener noreferrer" title={d.name}>
-                      <Icon name="deed" size={15} /> <span>{DOC_LABELS[d.kind] ?? 'Document'} · {sizeLabel(d.size)}</span>
-                    </a>
-                  ) : (
-                    <span key={d.path} className="pill pill--warn">{d.name}: file missing</span>
-                  )
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn btn--sm btn--primary"
-                onClick={() => setAsk({
-                  title: `Verify ${r.subjectName}?`,
-                  text: 'The verified badge appears on their profile right away. Your note, if any, goes into the log.',
-                  confirmLabel: 'Verify',
-                  onConfirm: (note) => act({ kind: 'request', id: r.id, decision: 'approved', note }, `${r.subjectName} verified`),
-                })}>
-                Approve
-              </button>
-              <button className="btn btn--sm btn--ghost"
-                onClick={() => setAsk({
-                  title: 'Send back to the applicant?',
-                  text: 'They get your note by email and see it in their dashboard, then can send documents again.',
-                  confirmLabel: 'Send back',
-                  reasonRequired: true,
-                  onConfirm: (note) => act({ kind: 'request', id: r.id, decision: 'rejected', note }, 'Sent back with your note'),
-                })}>
-                Reject
-              </button>
-            </div>
-          </div>
-        ))}
+        ) : (
+          <table className="table adm-table">
+            <thead><tr><th>Request</th><th>Documents</th><th className="adm-col">Sent</th><th /></tr></thead>
+            <tbody>
+              {queue.map((r) => (
+                <tr key={r.id}>
+                  <td data-label="Request">
+                    <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" className="adm-obj__name">
+                      {r.subjectName || 'Profile'}
+                    </Link>
+                    <div className="tiny muted">
+                      {KIND_LABELS[r.subjectKind]} · by {r.requesterName || 'account'}{r.requesterEmail && ` · ${r.requesterEmail}`}
+                    </div>
+                    {r.note && <div className="small muted adm-msg"><span>“{r.note}”</span></div>}
+                  </td>
+                  <td data-label="Documents">
+                    <div className="verify-docs">
+                      {r.documents.map((d) => (
+                        d.url ? (
+                          <a key={d.path} href={d.url} target="_blank" rel="noopener noreferrer" title={d.name}>
+                            <Icon name="deed" size={15} /> <span>{DOC_LABELS[d.kind] ?? 'Document'} · {sizeLabel(d.size)}</span>
+                          </a>
+                        ) : (
+                          <span key={d.path} className="pill pill--warn">{d.name}: file missing</span>
+                        )
+                      ))}
+                    </div>
+                  </td>
+                  <td data-label="Sent" className="adm-col small adm-num">{fmtDate(r.createdAt)}</td>
+                  <td className="td--act">
+                    <RowActions actions={[
+                      {
+                        label: 'Verify…', icon: 'check',
+                        onClick: () => setAsk({
+                          title: `Verify ${r.subjectName}?`,
+                          text: 'The verified badge appears on their profile right away. Your note, if any, goes into the log.',
+                          confirmLabel: 'Verify',
+                          onConfirm: (note) => act({ kind: 'request', id: r.id, decision: 'approved', note }, `${r.subjectName} verified`),
+                        }),
+                      },
+                      {
+                        label: 'Send back…', icon: 'close',
+                        onClick: () => setAsk({
+                          title: 'Send back to the applicant?',
+                          text: 'They get your note by email and see it in their dashboard, then can send documents again.',
+                          confirmLabel: 'Send back',
+                          reasonRequired: true,
+                          onConfirm: (note) => act({ kind: 'request', id: r.id, decision: 'rejected', note }, 'Sent back with your note'),
+                        }),
+                      },
+                    ]} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {recent.length > 0 && (
         <div className="panel">
-          <h3 style={{ marginBottom: 10 }}>Recent decisions</h3>
-          {recent.map((r) => (
-            <div key={r.id} className="lead mod-row">
-              <div style={{ minWidth: 0 }}>
-                <span className={`pill ${r.status === 'approved' ? 'pill--on' : 'pill--warn'}`}>{r.status === 'approved' ? 'Verified' : 'Sent back'}</span>{' '}
-                <span className="pill pill--off">{KIND_LABELS[r.subjectKind]}</span>{' '}
-                <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" style={{ fontWeight: 600 }}>{r.subjectName}</Link>
-                <div className="tiny muted" style={{ marginTop: 4 }}>
-                  {r.reviewedAt && fmtDate(r.reviewedAt)}{r.adminNote && ` · “${r.adminNote}”`}
-                </div>
-              </div>
-            </div>
-          ))}
+          <div className="fgroup__head"><h3>Recent decisions</h3></div>
+          <table className="table adm-table">
+            <thead><tr><th>Profile</th><th>Decision</th><th className="adm-col">Note</th><th>Date</th></tr></thead>
+            <tbody>
+              {recent.map((r) => (
+                <tr key={r.id}>
+                  <td data-label="Profile">
+                    <Link href={PAGE[r.subjectKind](r.subjectId, slugOf.get(r.subjectId))} target="_blank" className="adm-obj__name">{r.subjectName}</Link>
+                    <div className="tiny muted">{KIND_LABELS[r.subjectKind]}</div>
+                  </td>
+                  <td data-label="Decision" className="adm-pills">
+                    <span className={`pill ${r.status === 'approved' ? 'pill--on' : 'pill--warn'}`}>{r.status === 'approved' ? 'Verified' : 'Sent back'}</span>
+                  </td>
+                  <td data-label="Note" className="adm-col adm-msg small muted"><span>{r.adminNote ? `“${r.adminNote}”` : '—'}</span></td>
+                  <td data-label="Date" className="small adm-num">{r.reviewedAt ? fmtDate(r.reviewedAt) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
