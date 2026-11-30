@@ -9,7 +9,7 @@ import DevelopmentsPanel from './DevelopmentsPanel';
 import LeadsCrm from './LeadsCrm';
 import Icon from './Icon';
 import ImportPanel from './ImportPanel';
-import AvatarPicker from './AvatarPicker';
+import ProfileSettings from './ProfileSettings';
 import ListingForm from './ListingForm';
 import NotifySettings from './NotifySettings';
 import ViewingHoursSettings from './ViewingHoursSettings';
@@ -217,7 +217,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
       </TabStrip>
 
       <div>
-        <div className="profile-head">
+        {tab !== 'profile' && <div className="profile-head">
           <Avatar src={agent.avatar} name={agent.name} />
           <div>
             <h2 className="with-ico">
@@ -236,7 +236,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               {agent.phone && ` · ${agent.phone}`}
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Телефон при реєстрації не питаємо — без нього на картці обʼєкта немає кнопки WhatsApp */}
         {!agent.phone && !agent.whatsapp && tab !== 'profile' && (
@@ -324,47 +324,24 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
         )}
 
         {tab === 'profile' && (
-          <div className="panel">
-            <h3 style={{ marginBottom: 14 }}>{t('Agent profile')}</h3>
-            <div style={{ marginBottom: 20 }}>
-              <AvatarPicker src={agent.avatar} name={agent.name} onChanged={() => load()} />
-            </div>
-            <form className="form-grid" onSubmit={async (e) => {
-              e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              const res = await fetch('/api/profile', {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(Object.fromEntries(fd.entries())),
-              });
-              toast(t(res.ok ? 'Profile saved' : 'Could not save'));
-              load();
-            }}>
-              <div className="field"><label>{t('Name')}</label><input className="input" name="name" defaultValue={agent.name} /></div>
-              <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={agent.phone} /></div>
-              <div className="field"><label>WhatsApp</label><input className="input" name="whatsapp" defaultValue={agent.whatsapp} /></div>
-              <div className="field"><label>Viber</label><input className="input" name="viber" defaultValue={agent.viber} placeholder="+504 9999 0000" /></div>
-              <div className="field"><label>Telegram</label><input className="input" name="telegram" defaultValue={agent.telegram} placeholder="@username" /></div>
-              <div className="field"><label>{t('Years of experience')}</label><input className="input" name="experience" type="number" defaultValue={agent.experience} /></div>
-              <div className="field full"><label>{t('About')}</label><textarea className="input" name="about" defaultValue={agent.about} /></div>
-              <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button className="btn btn--primary">{t('Save')}</button>
-                <button type="button" className="btn btn--ghost" onClick={async () => {
-                  await fetch('/api/auth/logout', { method: 'POST' });
-                  router.push('/');
-                  router.refresh();
-                }}>
-                  <Icon name="logout" size={17} /> {t('Sign out')}
-                </button>
-              </div>
-            </form>
-          </div>
+          <ProfileSettings
+            name={agent.name} avatar={agent.avatar} verified={agent.verified}
+            roleLine={agency ? `${t(roleLabel(agencyRoleOf(role)))} · ${agency.name}` : t('Independent agent')}
+            facts={[agent.email, agent.experience ? t('{n} years of experience', { n: agent.experience }) : ''].filter(Boolean)}
+            onSaved={load} onAvatar={() => load()}
+            fields={[
+              { name: 'name', label: t('Name'), value: agent.name, hint: t('Shown on your listings and agent page.') },
+              { name: 'phone', label: t('Phone'), value: agent.phone, type: 'tel', placeholder: '+504 9999 0000' },
+              { name: 'whatsapp', label: 'WhatsApp', value: agent.whatsapp, type: 'tel', placeholder: '+504 9999 0000', hint: t('Buyers message you from the listing page.') },
+              { name: 'viber', label: 'Viber', value: agent.viber, type: 'tel', placeholder: '+504 9999 0000' },
+              { name: 'telegram', label: 'Telegram', value: agent.telegram, placeholder: '@username' },
+              { name: 'experience', label: t('Years of experience'), value: agent.experience ? String(agent.experience) : '', type: 'number' },
+              { name: 'about', label: t('About'), value: agent.about, type: 'textarea', hint: t('A few lines about you and the areas you work in.') },
+            ]}>
+            <VerificationCard kind="agent" subjectId={agent.id} name={agent.name} verified={agent.verified} onChanged={load} />
+            <NotifySettings agent />
+          </ProfileSettings>
         )}
-
-        {tab === 'profile' && (
-          <VerificationCard kind="agent" subjectId={agent.id} name={agent.name} verified={agent.verified} onChanged={load} />
-        )}
-
-        {tab === 'profile' && <NotifySettings agent />}
       </div>
     </div>
   );
