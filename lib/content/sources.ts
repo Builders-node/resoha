@@ -155,4 +155,24 @@ export const SOURCES = {
     title: 'West Bay area page and listings, checked November 12, 2026',
     url: 'https://www.hogarli.com/areas/west-bay',
   },
+  hogarliSandyBay: {
+    name: 'Hogarli',
+    title: 'Sandy Bay area page and listings, checked November 30, 2026',
+    url: 'https://www.hogarli.com/areas/sandy-bay',
+  },
+  hogarliFrenchHarbour: {
+    name: 'Hogarli',
+    title: 'French Harbour and central-coast area page, checked November 30, 2026',
+    url: 'https://www.hogarli.com/areas/french-harbour',
+  },
+  anthonysKeyRims: {
+    name: "Anthony's Key Resort",
+    title: 'RIMS marine-science facility in Sandy Bay, checked November 30, 2026',
+    url: 'https://anthonyskey.com/rims/',
+  },
+  roatanYachtClub: {
+    name: 'Roatan Yacht Club',
+    title: 'Marina, hotel and restaurant in French Harbor, checked November 30, 2026',
+    url: 'https://www.roatanyachtclub.com/',
+  },
 } satisfies Record<string, Source>;
