@@ -70,7 +70,7 @@ export default function VerificationAdmin() {
     <>
       <div className="panel">
         <div className="fgroup__head">
-          <h3>Verification requests</h3>
+          <h3>Requests with documents</h3>
           <span className="muted small">{busy ? <SkInline /> : `${queue.length} waiting`}</span>
         </div>
         <p className="muted small" style={{ marginBottom: 12 }}>

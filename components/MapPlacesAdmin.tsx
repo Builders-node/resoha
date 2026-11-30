@@ -56,16 +56,16 @@ export default function MapPlacesAdmin() {
 
   return (
     <div className="panel">
-      <div className="fgroup__head">
-        <h3>Map places</h3>
-        <button className="btn btn--primary" onClick={() => { setDraft({ ...EMPTY }); setPaste(''); }}>
+      {/* назва розділу вже в заголовку сторінки: тут пояснення й дія в один рядок */}
+      <div className="fgroup__head" style={{ gap: 16, alignItems: 'flex-start', marginBottom: 4 }}>
+        <p className="small muted" style={{ margin: 0, maxWidth: 720 }}>
+          Beaches, dive sites, schools, hospitals, ferries, airports and marinas. Buyers see them as a layer on every map
+          and as “nearest beach, hospital…” on each listing page, so agents no longer add them listing by listing.
+        </p>
+        <button className="btn btn--primary" style={{ flex: 'none' }} onClick={() => { setDraft({ ...EMPTY }); setPaste(''); }}>
           <Icon name="plus" size={16} /> Add place
         </button>
       </div>
-      <p className="small muted" style={{ margin: '0 0 14px' }}>
-        Beaches, dive sites, schools, hospitals, ferries, airports and marinas. Buyers see them as a layer on every map
-        and as “nearest beach, hospital…” on each listing page, so agents no longer add them listing by listing.
-      </p>
 
       {draft && (
         <AdminModal wide title={draft.id ? `Edit ${draft.name || 'place'}` : 'Add place'} onClose={() => setDraft(null)}>
@@ -103,10 +103,10 @@ export default function MapPlacesAdmin() {
         </AdminModal>
       )}
 
-      <div className="chip-row" style={{ margin: '16px 0 10px' }}>
-        <button className={`chip-btn ${kind === '' ? 'is-on' : ''}`} onClick={() => setKind('')}>All</button>
+      <div className="crm-tabs adm-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={kind === ''} className={`crm-tab ${kind === '' ? 'is-on' : ''}`} onClick={() => setKind('')}>All</button>
         {PLACE_KINDS.map(([k, label, ico]) => (
-          <button key={k} className={`chip-btn ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>{ico} {label}</button>
+          <button key={k} type="button" role="tab" aria-selected={kind === k} className={`crm-tab ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>{ico} {label}</button>
         ))}
       </div>
 
