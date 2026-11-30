@@ -1,8 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import AvatarPicker from './AvatarPicker';
+import ProfileSettings from './ProfileSettings';
 import NotifySettings from './NotifySettings';
 import Icon, { HeartIcon } from './Icon';
 import ListingCard from './ListingCard';
@@ -29,7 +28,6 @@ export default function UserAccount({ session, user, initialTab }: {
 }) {
   const t = useT();
   const lang = useLang();
-  const router = useRouter();
   const [tab, setTab] = useState<Tab>(TABS.includes(initialTab as Tab) ? initialTab as Tab : 'fav');
   const [favs, setFavs] = useState<Listing[]>([]);
   const [favIds, setFavIds] = useState<string[]>([]);
@@ -38,7 +36,7 @@ export default function UserAccount({ session, user, initialTab }: {
   const [followed, setFollowed] = useState<Followed[]>([]);
   const [loading, setLoading] = useState(true);
   const [avatar, setAvatar] = useState(session.avatar);
-  const [saving, setSaving] = useState(false);
+  const [me, setMe] = useState({ name: session.name, phone: user.phone });
 
   const load = useCallback(async () => {
     const [f, s, l, d] = await Promise.all([
@@ -87,11 +85,11 @@ export default function UserAccount({ session, user, initialTab }: {
       </TabStrip>
 
       <div>
-        <div className="profile-head">
-          <Avatar src={avatar} name={session.name} />
+        {tab !== 'profile' && <div className="profile-head">
+          <Avatar src={avatar} name={me.name} />
           <div>
-            <h2>{session.name}</h2>
-            <div className="muted">{[user.email, user.phone].filter(Boolean).join(' · ')}</div>
+            <h2>{me.name}</h2>
+            <div className="muted">{[user.email, me.phone].filter(Boolean).join(' · ')}</div>
             <div className="small muted" style={{ marginTop: 4 }}>
               {session.role === 'agent'
                 ? <>{t('Saved homes and searches')} · <Link href="/agent" className="link-accent">{t('Agent dashboard')}</Link></>
@@ -99,7 +97,7 @@ export default function UserAccount({ session, user, initialTab }: {
             </div>
           </div>
           <Link className="btn btn--primary" href="/listings" style={{ marginLeft: 'auto' }}>{t('Browse listings')}</Link>
-        </div>
+        </div>}
 
         {tab === 'fav' && (
           loading ? <SkCards n={3} cols={3} /> :
@@ -222,45 +220,20 @@ export default function UserAccount({ session, user, initialTab }: {
         )}
 
         {tab === 'profile' && (
-          <div className="panel">
-            <h3 style={{ marginBottom: 20 }}>{t('My details')}</h3>
-            <div style={{ marginBottom: 20 }}>
-              <AvatarPicker src={avatar} name={session.name} onChanged={setAvatar} />
-            </div>
-            <form className="form-grid" onSubmit={async (e) => {
-              e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              setSaving(true);
-              const res = await fetch('/api/profile', {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  name: fd.get('name'), phone: fd.get('phone'), whatsapp: fd.get('phone'),
-                }),
-              });
-              setSaving(false);
-              toast(res.ok ? t('Details saved') : t('Could not save'));
-            }}>
-              <div className="field"><label>{t('Name')}</label><input className="input" name="name" defaultValue={session.name} /></div>
-              <div className="field"><label>{t('Phone / WhatsApp')}</label><input className="input" name="phone" defaultValue={user.phone} /></div>
-              <div className="field full"><label>{t('Email')}</label>
-                <input className="input" defaultValue={user.email} disabled />
-                <span className="tiny muted">{t('This is the email you sign in with.')}</span>
-              </div>
-              <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
-                <button type="button" className="btn btn--ghost" onClick={async () => {
-                  await fetch('/api/auth/logout', { method: 'POST' });
-                  router.push('/');
-                  router.refresh();
-                }}>
-                  <Icon name="logout" size={17} /> {t('Sign out')}
-                </button>
-              </div>
-            </form>
-          </div>
+          <ProfileSettings
+            name={me.name} avatar={avatar}
+            roleLine={session.role === 'agent' ? t('Agent') : t('Buyer account')}
+            facts={[user.email]}
+            onSaved={(p) => setMe((m) => ({ ...m, ...('name' in p ? { name: p.name } : {}), ...('phone' in p ? { phone: p.phone } : {}) }))}
+            onAvatar={setAvatar}
+            fields={[
+              { name: 'name', label: t('Name'), value: me.name, hint: t('Agents see this name when you send an enquiry.') },
+              { name: 'phone', label: t('Phone / WhatsApp'), value: me.phone, type: 'tel', placeholder: '+504 9999 0000', alsoSave: ['whatsapp'], hint: t('Agents use it to reply to your enquiries.') },
+              { name: 'email', label: t('Email'), value: user.email, readOnly: true, hint: t('This is the email you sign in with.') },
+            ]}>
+            <NotifySettings agent={false} />
+          </ProfileSettings>
         )}
-
-        {tab === 'profile' && <NotifySettings agent={false} />}
       </div>
     </div>
   );

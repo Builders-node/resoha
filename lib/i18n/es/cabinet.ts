@@ -875,4 +875,13 @@ export const ES_CABINET: Record<string, string> = {
   'Too many requests. Please try again in an hour.': 'Demasiadas solicitudes. Inténtelo de nuevo en una hora.',
   'Reminders need a database update — ask the admin to apply migration 0068': 'Los recordatorios requieren una actualización de la base de datos: pida al administrador aplicar la migración 0068',
   'Pick a reminder time': 'Elija la hora del recordatorio',
+  // профіль
+  'Personal info': 'Información personal',
+  'Not provided': 'Sin indicar',
+  '{n} years of experience': '{n} años de experiencia',
+  'Shown on your listings and agent page.': 'Se muestra en sus anuncios y en su página de agente.',
+  'Buyers message you from the listing page.': 'Los compradores le escriben desde la página del anuncio.',
+  'A few lines about you and the areas you work in.': 'Unas líneas sobre usted y las zonas donde trabaja.',
+  'Agents see this name when you send an enquiry.': 'Los agentes ven este nombre cuando envía una consulta.',
+  'Agents use it to reply to your enquiries.': 'Los agentes lo usan para responder a sus consultas.',
 };
