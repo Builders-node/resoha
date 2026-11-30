@@ -3414,3 +3414,58 @@ a.adm-obj__name:hover{color:var(--orange)}
   .adm-msg{max-width:none}
 }
 .adm-warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+
+/* ===== Адмінка в стилі сайту (docs/DESIGN.md §10) =====
+   Як на головній: контент лежить на сторінці без рамок, секції ділить лінія й відступ,
+   цифри — плитки з помаранчевою іконкою, головна справа — темна картка з помаранчевою кнопкою. */
+.dash--admin .panel{border:0;border-radius:0;padding:0}
+.dash--admin .panel + .panel,.dash--admin .adm-sec + .adm-sec,.dash--admin .adm-kpis + .adm-sec{
+  margin-top:32px;padding-top:32px;border-top:1px solid var(--line)}
+.dash--admin .panel h3{font-size:20px}
+.dash--admin .adm-head{margin-bottom:24px}
+/* графіки аналітики стоять сіткою: їм потрібна межа — м'яка сіра плашка замість рамки */
+.dash--admin :is(.an-grid2,.an-grid3,.an-grid4) > .panel{background:var(--bg-soft);border-radius:var(--radius);padding:20px}
+.dash--admin .panel + .panel:is(.an-grid2 > *,.an-grid3 > *,.an-grid4 > *){margin-top:0;border-top:0}
+/* активний пункт меню — як у рейці: чорний фон, помаранчева іконка */
+.dash--admin .sidenav a.is-active svg{color:var(--orange)}
+
+.adm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.adm-kpi{border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:120px;
+  flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;padding:16px}
+.adm-kpi:hover{background:var(--chip-hover)}
+.adm-kpi:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.adm-kpi__n{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.adm-kpi__l{font-size:13px;font-weight:600;color:var(--ink-2);padding-right:56px}
+
+.adm-todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(120px,auto);gap:12px}
+.adm-focus{grid-column:span 2;grid-row:span 2;background:var(--dark);color:#fff;border-radius:var(--radius-lg);
+  padding:28px;display:flex;flex-direction:column;align-items:flex-start;position:relative}
+.adm-todo.is-single .adm-focus{grid-column:1 / -1;grid-row:auto}
+.adm-focus__ico{position:absolute;right:20px;top:20px;width:46px;height:46px;border-radius:12px;
+  display:grid;place-items:center;background:var(--dark-2);color:var(--orange)}
+.adm-focus__n{font-size:var(--fs-h1);font-weight:800;letter-spacing:-.03em;color:var(--orange);margin-top:auto}
+.adm-focus__t{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;max-width:420px}
+.adm-focus p{color:rgba(255,255,255,.7);font-size:13px;margin:8px 0 20px;max-width:420px}
+
+/* у таблицях — фото й обличчя, як на сайті: обʼєкт впізнають за фото швидше, ніж за назвою */
+.dash--admin .adm-thumb,.dash--admin .thumb.nophoto.adm-thumb{width:96px;height:72px;border-radius:10px;flex:none}
+.adm-logo{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;
+  color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em}
+
+/* вікна: тінь замість рамки, підйом трохи повільніший за ховер; «Cancel» — посиланням зліва */
+.adm-modal .modal__box{border:0;box-shadow:var(--shadow-lg)}
+.modal.is-open .adm-modal__box{animation:modal-rise .36s cubic-bezier(.1,.9,.2,1)}
+.adm-modal__foot > .btn--ghost:first-child{margin-right:auto;background:none;border-color:transparent;
+  text-decoration:underline;text-underline-offset:3px;padding-left:4px;padding-right:4px}
+.adm-modal__foot > .btn--ghost:first-child:hover{background:var(--bg-soft)}
+
+@media (max-width:1080px){
+  .adm-kpis,.adm-todo{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .adm-focus{padding:20px}
+  .dash--admin .adm-thumb,.dash--admin .thumb.nophoto.adm-thumb{width:72px;height:54px}
+  .adm-kpi__l{padding-right:0}
+  .adm-kpi .tile__ico{width:38px;height:38px}
+}
+.dash--admin .row-menu__pop{border-color:transparent}
