@@ -308,6 +308,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
             listing={editing}
             agencyName={agency?.name ?? null}
             onSaved={() => { setEditing(null); setTab('listings'); load(); }}
+            onUpdated={editing ? load : undefined}
             onCancel={editing ? () => { setEditing(null); setTab('listings'); } : undefined}
           />
         )}
