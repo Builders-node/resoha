@@ -15,7 +15,7 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '';
 export const CONTACT_WHATSAPP = (process.env.NEXT_PUBLIC_CONTACT_WHATSAPP ?? '').replace(/\D/g, '');
 /** Хто юридично стоїть за сайтом — підставляється в політику й умови. */
 export const OPERATOR = process.env.NEXT_PUBLIC_OPERATOR ?? 'Hogarli Roatán';
-export const LEGAL_UPDATED = '2 October 2026';
+export const LEGAL_UPDATED = '30 November 2026';
 
 export const SITE_NAME = 'Hogarli';
 

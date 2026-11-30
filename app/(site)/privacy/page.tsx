@@ -42,7 +42,8 @@ export default function PrivacyPage() {
           <li>To show realtor and agency profiles publicly, so buyers know who they are dealing with.</li>
           <li>To keep the platform honest: rate limits, spam checks and a moderation log of admin actions.</li>
         </ul>
-        <p>We do not sell personal data, do not run advertising, and do not send marketing email.</p>
+        <p>We do not sell personal data and do not send marketing email. Articles in the blog and guides may show
+          ads from Google (see section 4); listings, developments and dashboards do not.</p>
       </section>
 
       <section>
@@ -53,8 +54,9 @@ export default function PrivacyPage() {
           <li><b>The public</b> sees realtor and agency profiles, listings and reviews. Buyer accounts are never public.</li>
           <li><b>Platform admins</b> can see accounts, listings and enquiries in order to moderate the site.
             Every admin action is logged.</li>
-          <li><b>Service providers</b> that store or move the data for us: Supabase (database, sign-in, photo storage)
-            and Vercel (hosting). Maps are drawn with OpenStreetMap tiles, which means your browser requests map
+          <li><b>Service providers</b> that store or move the data for us: Supabase (database, sign-in, photo storage),
+            Vercel (hosting), Google Analytics and Microsoft Clarity (visit statistics) and Google AdSense (ads in
+            articles). Maps are drawn with OpenStreetMap tiles, which means your browser requests map
             images from OpenStreetMap servers. Google handles the sign-in if you choose it. WhatsApp handles the
             conversation if you choose it.</li>
         </ul>
@@ -62,8 +64,16 @@ export default function PrivacyPage() {
 
       <section>
         <h2>4. Cookies</h2>
-        <p>We use one kind of cookie: the sign-in session, so you stay logged in. There are no advertising or
-          tracking cookies. Signing out removes the session cookie.</p>
+        <p><b>Sign-in.</b> A session cookie keeps you logged in. Signing out removes it.</p>
+        <p><b>Statistics.</b> Google Analytics and Microsoft Clarity count visits and show us which pages people
+          use, so we can improve the site. They set their own cookies and do not tell us who you are.</p>
+        <p><b>Advertising.</b> Blog articles and guides may show ads served by Google AdSense. Google and its partners
+          use cookies to show ads based on your visits to this and other websites. You can turn off personalised
+          ads in <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>.
+          How Google uses this data: <a href="https://policies.google.com/technologies/partner-sites" target="_blank"
+          rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>. Where the law requires it
+          (for example in the European Economic Area, the UK and Switzerland), Google asks for your consent before
+          using advertising cookies.</p>
       </section>
 
       <section>

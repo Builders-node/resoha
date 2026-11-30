@@ -320,7 +320,7 @@ export const ES_LANDING: Record<string, string> = {
   'Questions about this document, your account or your data:': 'Preguntas sobre este documento, su cuenta o sus datos:',
   'use the enquiry form on any listing and mention “Hogarli support” — it reaches the platform team.': 'use el formulario de consulta de cualquier anuncio y mencione “Soporte de Hogarli”; llega al equipo de la plataforma.',
   'See also:': 'Vea también:',
-  '2 October 2026': '2 de octubre de 2026',
+  '30 November 2026': '30 de noviembre de 2026',
   '{area}: homes, condos & land for sale': '{area}: casas, condominios y terrenos en venta',
   '{area}, {region}: property for sale': '{area}, {region}: propiedades en venta',
   '{area}: property and city guide': '{area}: guía de propiedades y de la ciudad',
@@ -329,4 +329,5 @@ export const ES_LANDING: Record<string, string> = {
   'Palmerola Airport (XPL)': 'Aeropuerto de Palmerola (XPL)',
   'The business capital of Honduras, in the Sula Valley: gated colonias, apartment towers and commercial property near the busiest airport in the country.': 'La capital de negocios de Honduras, en el valle de Sula: colonias cerradas, torres de apartamentos y locales comerciales cerca del aeropuerto con más tráfico del país.',
   'The capital, in a cool mountain valley: apartment towers in the south-east colonias, family homes in the hills and colonial towns on the road east.': 'La capital, en un valle de montaña de clima fresco: torres de apartamentos en las colonias del sureste, casas familiares en las colinas y pueblos coloniales camino al oriente.',
+  'Advertisement': 'Publicidad',
 };

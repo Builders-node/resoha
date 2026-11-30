@@ -18,6 +18,7 @@ import CurrencyProvider from '@/components/CurrencyProvider';
 import { getCurrencyRate } from '@/lib/currencyServer';
 import { makeT } from '@/lib/i18n';
 import { OG_LOCALE } from '@/lib/seoMeta';
+import { ADSENSE_CLIENT } from '@/lib/ads';
 
 // next/font сам хостить шрифт: раніше сторінка чекала на окремий CSS із fonts.googleapis.com
 const inter = Inter({
@@ -36,6 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('Every property in Roatán, San Pedro Sula and Tegucigalpa in one checked place: homes, condos, rentals and land from local agencies, with a land passport on every lot and direct WhatsApp contact with agents.'),
     openGraph: { siteName: SITE_NAME, type: 'website', locale: OG_LOCALE[lang] },
     twitter: { card: 'summary_large_image' },
+    // тег підтвердження сайту для AdSense; сама реклама — лише в блозі й гайдах (lib/ads.ts)
+    ...(ADSENSE_CLIENT ? { other: { 'google-adsense-account': ADSENSE_CLIENT } } : {}),
   };
 }
 

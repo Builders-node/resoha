@@ -1105,6 +1105,16 @@ textarea.input{resize:vertical;min-height:96px}
 .prose__cta h2{margin:0 0 6px;font-size:24px}
 .prose__cta p{margin:0;color:#c9c9d2}
 .prose__cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Реклама AdSense у статтях (components/AdUnit). Підпис — як заголовки груп: 12px UPPERCASE --ink-3.
+   Рамка й підпис зʼявляються, лише коли Google справді показав оголошення: поки блок вантажиться
+   або його зрізав блокувальник, у тексті немає порожнього «Advertisement». Ховати сам <ins> до цього
+   не можна — AdSense міряє його ширину. Незаповнений блок прибираємо повністю. */
+.ad-slot{min-width:0}
+.ad-slot__label{display:none}
+.ad-slot:has(ins[data-ad-status="filled"]){margin:32px 0;padding-top:12px;border-top:1px solid var(--line)}
+.ad-slot:has(ins[data-ad-status="filled"]) .ad-slot__label{display:block;margin-bottom:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
 .prose__cta .btn--ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
 
 .answer{border-left:4px solid var(--orange);background:var(--bg-soft);border-radius:0 var(--radius) var(--radius) 0;padding:16px 20px;margin:0 0 20px;max-width:880px}
