@@ -1,5 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import AdminModal from './AdminModal';
+import Icon from './Icon';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
@@ -27,8 +29,8 @@ const toCents = (v: string) => Math.round(Number(v || 0) * 100);
 const limText = (n: number | null) => (n == null ? '' : String(n));
 const limVal = (v: string) => (v.trim() === '' ? null : Number(v));
 
-/** Один тариф у таблиці: правки зберігаються кнопкою Save. */
-function PlanRow({ p, onSaved }: { p: Plan; onSaved: () => void }) {
+/** Правка тарифу — у вікні поверх таблиці; зберігається кнопкою Save. */
+function PlanForm({ p, onSaved, onClose }: { p: Plan; onSaved: () => void; onClose: () => void }) {
   const [f, setF] = useState({
     name: p.name, blurb: p.blurb, month: dollars(p.priceMonthCents), year: dollars(p.priceYearCents),
     listings: limText(p.maxListings), devs: limText(p.maxDevelopments), seats: limText(p.maxSeats),
@@ -53,27 +55,57 @@ function PlanRow({ p, onSaved }: { p: Plan; onSaved: () => void }) {
     if (!res.ok) return toast(d.error ?? 'Could not save');
     toast(`${f.name} saved`);
     onSaved();
+    onClose();
   }
 
   const free = p.audience === 'free';
   return (
-    <tr>
-      <td data-label="Plan">
-        <input value={f.name} onChange={set('name')} aria-label="Name" />
-        <div className="tiny muted">{p.id} · {p.audience}</div>
-        <input value={f.blurb} onChange={set('blurb')} aria-label="Short description" placeholder="Short description" style={{ marginTop: 4 }} />
+    <AdminModal title={`Edit ${p.name}`} sub={`${p.id} · ${p.audience}. A new price applies to new subscriptions and plan switches; current subscribers keep theirs.`} onClose={onClose}>
+      <form className="form-grid" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <div className="field"><label>Name</label><input className="input" value={f.name} onChange={set('name')} required maxLength={60} /></div>
+        <div className="field"><label>Short description</label><input className="input" value={f.blurb} onChange={set('blurb')} maxLength={300} /></div>
+        {!free && <>
+          <div className="field"><label>$ / month</label><input className="input" type="number" min={0} step="1" value={f.month} onChange={set('month')} /></div>
+          <div className="field"><label>$ / year</label><input className="input" type="number" min={0} step="1" value={f.year} onChange={set('year')} /></div>
+        </>}
+        <div className="field"><label>Listings limit</label><input className="input" type="number" min={0} value={f.listings} onChange={set('listings')} placeholder="Unlimited" /></div>
+        <div className="field"><label>Projects limit</label><input className="input" type="number" min={0} value={f.devs} onChange={set('devs')} placeholder="Unlimited" /></div>
+        <div className="field"><label>Team limit</label><input className="input" type="number" min={1} value={f.seats} onChange={set('seats')} placeholder="Unlimited" /></div>
+        {!free && <div className="field"><label>Trial days</label><input className="input" type="number" min={0} max={90} value={f.trial} onChange={set('trial')} /></div>}
+        {!free && <>
+          <div className="field full"><label>Included promotions / month</label>
+            <input className="input" value={f.credits} onChange={set('credits')} placeholder="featured:listing:7x1, bump:listing:1x4" />
+            <span className="tiny muted">product:kind:days x count, comma-separated</span></div>
+          <label className="switch-row full"><input type="checkbox" checked={f.active} onChange={set('active')} /> On sale</label>
+        </>}
+        <div className="full adm-modal__foot">
+          <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        </div>
+      </form>
+    </AdminModal>
+  );
+}
+
+const lim = (n: number | null) => (n == null ? '∞' : String(n));
+
+/** Тариф у таблиці лише для читання; правка — олівцем. */
+function PlanRow({ p, onEdit }: { p: Plan; onEdit: () => void }) {
+  const free = p.audience === 'free';
+  return (
+    <tr className={p.active ? '' : 'is-off'}>
+      <td data-label="Plan"><b>{p.name}</b><div className="tiny muted">{p.id} · {p.audience}{!free && !p.active ? ' · not on sale' : ''}</div></td>
+      <td data-label="$ / month">{free ? '—' : fmtMoney(p.priceMonthCents)}</td>
+      <td data-label="$ / year">{free ? '—' : fmtMoney(p.priceYearCents)}</td>
+      <td data-label="Listings">{lim(p.maxListings)}</td>
+      <td data-label="Projects">{lim(p.maxDevelopments)}</td>
+      <td data-label="Team">{lim(p.maxSeats)}</td>
+      <td data-label="Included / month" className="small">{free || p.credits.length === 0 ? '—' : creditsToText(p.credits)}</td>
+      <td className="td--act">
+        <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Edit plan" aria-label={`Edit ${p.name}`} onClick={onEdit}>
+          <Icon name="pencil" size={16} />
+        </button>
       </td>
-      <td data-label="$ / month">{free ? '—' : <input type="number" min={0} step="1" value={f.month} onChange={set('month')} aria-label="Monthly price, $" />}</td>
-      <td data-label="$ / year">{free ? '—' : <input type="number" min={0} step="1" value={f.year} onChange={set('year')} aria-label="Yearly price, $" />}</td>
-      <td data-label="Listings"><input type="number" min={0} value={f.listings} onChange={set('listings')} placeholder="∞" aria-label="Listings limit" /></td>
-      <td data-label="Projects"><input type="number" min={0} value={f.devs} onChange={set('devs')} placeholder="∞" aria-label="Projects limit" /></td>
-      <td data-label="Team"><input type="number" min={1} value={f.seats} onChange={set('seats')} placeholder="∞" aria-label="Team limit" /></td>
-      <td data-label="Included / month">
-        {free ? '—' : <input value={f.credits} onChange={set('credits')} aria-label="Included promotions" placeholder="featured:listing:7x1" style={{ minWidth: 220 }} />}
-      </td>
-      <td data-label="Trial">{free ? '—' : <input type="number" min={0} max={90} value={f.trial} onChange={set('trial')} aria-label="Trial days" />}</td>
-      <td data-label="On">{!free && <input type="checkbox" checked={f.active} onChange={set('active')} aria-label="Plan is on sale" />}</td>
-      <td><button type="button" className="btn btn--sm btn--primary" disabled={busy} onClick={save}>Save</button></td>
     </tr>
   );
 }
@@ -84,6 +116,8 @@ function PlanRow({ p, onSaved }: { p: Plan; onSaved: () => void }) {
  */
 export default function BillingAdmin() {
   const [data, setData] = useState<Data | null>(null);
+  const [editPlan, setEditPlan] = useState<Plan | null>(null);
+  const [granting, setGranting] = useState(false);
   const [error, setError] = useState('');
   const [grant, setGrant] = useState({ target: '', planId: '', until: '', note: '' });
   const [rev, setRev] = useState(0);
@@ -139,43 +173,55 @@ export default function BillingAdmin() {
       <div className="panel plan-admin" style={{ marginTop: 20 }}>
         <h3 style={{ marginBottom: 6 }}>Plans</h3>
         <p className="tiny muted" style={{ marginBottom: 12 }}>
-          Empty limit = unlimited. A new price applies to new subscriptions and plan switches; current subscribers keep theirs.
-          Included promotions: product:kind:days x count, e.g. featured:listing:7x1, bump:listing:1x4, featured:development:30x1.
+          ∞ = unlimited. A new price applies to new subscriptions and plan switches; current subscribers keep theirs.
         </p>
+        {editPlan && <PlanForm key={editPlan.id} p={editPlan} onSaved={load} onClose={() => setEditPlan(null)} />}
         <div className="promo__table">
           <table className="table">
-            <thead><tr><th>Plan</th><th>$ / month</th><th>$ / year</th><th>Listings</th><th>Projects</th><th>Team</th><th>Included / month</th><th>Trial days</th><th>On sale</th><th /></tr></thead>
-            <tbody>{data.plans.map((p) => <PlanRow key={`${p.id}-${rev}`} p={p} onSaved={load} />)}</tbody>
+            <thead><tr><th>Plan</th><th>$ / month</th><th>$ / year</th><th>Listings</th><th>Projects</th><th>Team</th><th>Included / month</th><th /></tr></thead>
+            <tbody>{data.plans.map((p) => <PlanRow key={`${p.id}-${rev}`} p={p} onEdit={() => setEditPlan(p)} />)}</tbody>
           </table>
         </div>
       </div>
 
       <div className="panel" style={{ marginTop: 20 }}>
-        <h3 style={{ marginBottom: 6 }}>Grant a plan</h3>
-        <p className="tiny muted" style={{ marginBottom: 12 }}>For partners or bank transfers: the plan works until the date, no card needed.</p>
-        <div className="chip-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <select value={grant.target} onChange={(e) => setGrant({ ...grant, target: e.target.value })} aria-label="Account">
-            <option value="">Agency or independent agent…</option>
-            {data.targets.map((x) => <option key={`${x.kind}:${x.id}`} value={`${x.kind}:${x.id}`}>{x.name} · {x.kind === 'agency' ? 'agency' : 'agent'}</option>)}
-          </select>
-          <select value={grant.planId} onChange={(e) => setGrant({ ...grant, planId: e.target.value })} aria-label="Plan">
-            <option value="">Plan…</option>
-            {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.audience})</option>)}
-          </select>
-          <input type="date" value={grant.until} onChange={(e) => setGrant({ ...grant, until: e.target.value })} aria-label="Until" />
-          <input value={grant.note} onChange={(e) => setGrant({ ...grant, note: e.target.value })} placeholder="Note (why)" aria-label="Note" />
-          <button type="button" className="btn btn--primary" disabled={!grant.target || !grant.planId || !grant.until}
-            onClick={async () => {
+        <div className="fgroup__head" style={{ marginBottom: 12 }}>
+          <h3>Subscriptions</h3>
+          <button type="button" className="btn btn--sm btn--primary" onClick={() => setGranting(true)}>
+            <Icon name="plus" size={16} /> Grant a plan
+          </button>
+        </div>
+        {granting && (
+          <AdminModal title="Grant a plan" sub="For partners or bank transfers: the plan works until the date, no card needed." onClose={() => setGranting(false)}>
+            <form className="form-grid" onSubmit={async (e) => {
+              e.preventDefault();
               const [kind, id] = grant.target.split(':');
               if (await post({ action: 'grant', kind, id, planId: grant.planId, until: `${grant.until}T23:59:59Z`, note: grant.note }, 'Plan granted')) {
                 setGrant({ target: '', planId: '', until: '', note: '' });
+                setGranting(false);
               }
-            }}>Grant</button>
-        </div>
-      </div>
-
-      <div className="panel" style={{ marginTop: 20 }}>
-        <h3 style={{ marginBottom: 12 }}>Subscriptions</h3>
+            }}>
+              <div className="field full"><label>Account</label>
+                <select className="input" required value={grant.target} onChange={(e) => setGrant({ ...grant, target: e.target.value })}>
+                  <option value="">Agency or independent agent…</option>
+                  {data.targets.map((x) => <option key={`${x.kind}:${x.id}`} value={`${x.kind}:${x.id}`}>{x.name} · {x.kind === 'agency' ? 'agency' : 'agent'}</option>)}
+                </select></div>
+              <div className="field"><label>Plan</label>
+                <select className="input" required value={grant.planId} onChange={(e) => setGrant({ ...grant, planId: e.target.value })}>
+                  <option value="">Plan…</option>
+                  {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.audience})</option>)}
+                </select></div>
+              <div className="field"><label>Until</label>
+                <input className="input" type="date" required value={grant.until} onChange={(e) => setGrant({ ...grant, until: e.target.value })} /></div>
+              <div className="field full"><label>Note (why)</label>
+                <input className="input" maxLength={300} value={grant.note} onChange={(e) => setGrant({ ...grant, note: e.target.value })} placeholder="Early partner, paid by transfer…" /></div>
+              <div className="full adm-modal__foot">
+                <button type="button" className="btn btn--ghost" onClick={() => setGranting(false)}>Cancel</button>
+                <button className="btn btn--primary" disabled={!grant.target || !grant.planId || !grant.until}>Grant</button>
+              </div>
+            </form>
+          </AdminModal>
+        )}
         {data.subscriptions.length === 0 ? <p className="muted small">No subscriptions yet.</p> : (
           <div className="promo__table">
             <table className="table">

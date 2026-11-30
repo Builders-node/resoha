@@ -1040,6 +1040,8 @@ textarea.input{resize:vertical;min-height:96px}
 
 
 /* ===== Адмінка: панель пошуку й перевірки якості ===== */
+.adm-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.adm-head h1{font-size:var(--fs-h1);margin:0}
 .adm-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .adm-bar .input{width:auto;min-width:150px;padding:8px 12px;border-radius:12px;font-size:13px}
 .adm-bar .input[type=search]{flex:1 1 240px}
@@ -2549,9 +2551,9 @@ html{scroll-behavior:smooth}
 .q-cell--hints summary::-webkit-details-marker{display:none}
 .q-meter{display:inline-block;width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .q-meter__fill{display:block;height:100%;border-radius:3px}
-.q-meter__fill--good{background:#16a34a}
-.q-meter__fill--mid{background:#f59e0b}
-.q-meter__fill--low{background:#dc2626}
+.q-meter__fill--good{background:var(--ok)}
+.q-meter__fill--mid{background:var(--warn)}
+.q-meter__fill--low{background:var(--bad)}
 .q-txt{font-size:13px}
 .q-txt--good{color:var(--ok)}
 .q-txt--mid{color:var(--warn)}
@@ -3168,6 +3170,8 @@ html{scroll-behavior:smooth}
   .sidebar button.sidelink--add .sidebar__ico{width:40px;height:28px;border-radius:10px;background:var(--orange);color:#fff}
   .sidebar button.sidelink--add.is-active .sidebar__ico{color:#fff}
   .dash > .sidenav{display:none}
+  /* в адмінці нижня панель не знає розділів — лишаємо стрічку вкладок */
+  .dash--admin > .sidenav{display:flex}
   .dash{padding-top:16px}
   .stats.stats--dash{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
   .stats--dash .stat{padding:8px 10px;border-radius:12px}
@@ -3196,7 +3200,7 @@ html{scroll-behavior:smooth}
 
 
 /* Живий показник повноти у формі оголошення */
-.lf__quality{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px;background:#fff}
+.lf__quality{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0 16px;background:#fff}
 .lf__quality summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;font-weight:700;list-style:none}
 .lf__quality summary::-webkit-details-marker{display:none}
 .lf__quality .q-meter{flex:1;min-width:100px}
@@ -3338,3 +3342,75 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
   .crm-row__act .qa:has(.btn--wa){flex:1}
   .crm-row__act .qa:has(.btn--wa) .btn{width:100%;justify-content:center}
 }
+
+/* Вікно редагування в адмінці (AdminModal): шапка й кнопки форми лишаються на місці, прокручується вміст */
+.adm-modal__box{width:min(640px,94vw);max-height:92vh}
+.adm-modal__box--wide{width:min(960px,94vw)}
+.adm-modal__head{display:flex;align-items:flex-start;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line);flex:none}
+.adm-modal__head > div{flex:1}
+.adm-modal__head h3{font-size:20px;margin-bottom:2px}
+.adm-modal__head .modal__close{position:static;transform:none;flex:none;margin:-6px -8px 0 0}
+.adm-modal__body{overflow-y:auto;padding:20px 24px 0;flex:1}
+.adm-modal__body > :last-child{margin-bottom:24px}
+.adm-modal__foot{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+  margin:20px -24px 0;padding:14px 24px;border-top:1px solid var(--line);background:var(--bg)}
+.adm-modal__body > .adm-modal__foot:last-child{margin-bottom:0}
+/* форма оголошення всередині вікна: без власної рамки й заголовка, кнопки липнуть до низу вікна */
+.adm-modal .lf{border:0;padding:0;border-radius:0}
+.adm-modal .lf__head h3{display:none}
+.adm-modal .lf__head p{margin-bottom:4px}
+.adm-modal .lf__kicker{display:none}
+.adm-modal .lf__intro{margin:20px 0 16px}
+.adm-modal .lf__restore{background:var(--warn-bg);color:var(--ink)}
+.adm-modal .lf__restore > svg{color:var(--warn)}
+.adm-modal .lf__bar{bottom:0;border-radius:0;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
+.adm-modal .lf > :last-child{margin-bottom:0}
+@media (max-width:860px){
+  .adm-modal__box,.adm-modal__box--wide{width:100vw;height:100dvh;max-height:none;margin:0;border-radius:0}
+  .adm-modal__head{padding:14px 16px}
+  .adm-modal__body{padding:16px 16px 0}
+  .adm-modal__foot,.adm-modal .lf__bar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;
+    padding-bottom:calc(14px + env(safe-area-inset-bottom,0))}
+  .adm-modal .lf__bar{bottom:0}
+}
+.adm-modal .mplaces__form{border:0;padding:0;margin:0}
+
+/* Дії рядка в адмінці (RowActions): ≤3 іконки, інакше 2 + «⋯»; небезпечне — лише в меню */
+.row-acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.row-acts .btn--icon{width:34px;min-width:34px;height:34px;padding:0;display:inline-grid;place-items:center}
+.row-acts .btn--icon.is-on{background:var(--chip);border-color:var(--chip)}
+.row-menu__pop button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:0;border-radius:8px;background:none;
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap}
+.row-menu__pop a{display:flex;align-items:center;gap:8px}
+.row-menu__pop button:hover{background:var(--bg-soft)}
+.row-menu__pop button.is-danger{color:var(--bad)}
+.row-menu__pop button.is-danger:hover{background:var(--bad-bg)}
+.row-menu__pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+@media (max-width:860px){
+  .table td.td--act .row-acts{justify-content:flex-start}
+}
+
+/* Таблиці адмінки: заголовок розділу, чипи-фільтри, пошук, обʼєкт у першій колонці */
+.adm-head__act{margin-left:auto}
+.adm-panel > :first-child{margin-top:0}
+.adm-intro{margin:0 0 4px}
+.adm-tabs{margin:0 0 12px;flex-wrap:wrap;overflow:visible}
+.adm-search{max-width:420px}
+.adm-table{margin-top:4px}
+.adm-obj{display:flex;gap:12px;align-items:center}
+.adm-obj__name{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+a.adm-obj__name:hover{color:var(--orange)}
+.adm-verified{color:var(--orange);flex:none}
+.adm-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-pills{white-space:nowrap}
+.adm-pills .pill + .pill{margin-left:6px}
+.adm-msg{max-width:360px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill--ink{background:var(--ink);color:#fff}
+.pill--bad{background:var(--bad-bg);color:var(--bad)}
+@media (max-width:860px){
+  .adm-head__act{margin-left:0;width:100%}
+  .adm-table td.adm-col{display:none}
+  .adm-pills{white-space:normal}
+  .adm-msg{max-width:none}
+}
+.adm-warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}

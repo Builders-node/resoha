@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import LocationPicker from './LocationPicker';
+import AdminModal from './AdminModal';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import { PLACE_KINDS, kindIcon, kindLabel, parseLatLng, type MapPlace, type PlaceKind } from '@/lib/mapPlaces';
@@ -66,6 +67,7 @@ export default function MapPlacesAdmin() {
       </p>
 
       {draft && (
+        <AdminModal wide title={draft.id ? `Edit ${draft.name || 'place'}` : 'Add place'} onClose={() => setDraft(null)}>
         <form className="form-grid mplaces__form" onSubmit={save}>
           <div className="field"><label>Type</label>
             <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as PlaceKind })}>
@@ -92,11 +94,12 @@ export default function MapPlacesAdmin() {
               }}>Use</button>
               <span className="tiny muted" style={{ alignSelf: 'center' }}>{draft.lat.toFixed(5)}, {draft.lng.toFixed(5)}</span>
             </span></div>
-          <div className="full" style={{ display: 'flex', gap: 10 }}>
-            <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+          <div className="full adm-modal__foot">
             <button type="button" className="btn btn--ghost" onClick={() => setDraft(null)}>Cancel</button>
+            <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
           </div>
         </form>
+        </AdminModal>
       )}
 
       <div className="chip-row" style={{ margin: '16px 0 10px' }}>
@@ -121,7 +124,6 @@ export default function MapPlacesAdmin() {
               <button className="btn btn--ghost btn--sm" onClick={() => {
                 setDraft({ id: p.id, kind: p.kind, name: p.name, nameEs: p.nameEs, note: p.note, lat: p.lat, lng: p.lng });
                 setPaste('');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}>Edit</button>
               <button className="btn btn--ghost btn--sm" onClick={() => toggle(p)}>{p.active ? 'Hide' : 'Show'}</button>
             </li>
