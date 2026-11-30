@@ -275,7 +275,7 @@ textarea.input{resize:vertical;min-height:96px}
 .split__list{container:list / inline-size}
 @container list (max-width:600px){
   .filters__in{gap:8px}
-  .fbar__city{padding:0 8px 0 12px}
+  .fbar__city{padding:0 8px 0 12px;max-width:62%}
   .fbar__q{padding:0 12px}
   .fbtn{width:52px;padding:0;justify-content:center}
   .fbtn__t{display:none}
