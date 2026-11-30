@@ -1,5 +1,6 @@
 'use client';
 import AdminAnalytics from './AdminAnalytics';
+import AdminModal from './AdminModal';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -377,17 +378,17 @@ export default function AdminPanel({ session }: { session: Session }) {
             ], listings.length, filteredListings.length)}
 
             {adding && (
-              <div style={{ margin: '14px 0' }}>
+              <AdminModal wide title="Add listing" onClose={() => setAdding(false)}>
                 <ListingForm asAdmin owners={owners} onSaved={() => { setAdding(false); load('listings'); }}
                   onCancel={() => setAdding(false)} />
-              </div>
+              </AdminModal>
             )}
 
             {editing && (
-              <div style={{ margin: '14px 0' }}>
+              <AdminModal wide title="Edit listing" sub={editing.title} onClose={() => setEditing(null)}>
                 <ListingForm listing={editing} asAdmin onSaved={() => { setEditing(null); load('listings'); }}
                   onCancel={() => setEditing(null)} />
-              </div>
+              </AdminModal>
             )}
 
             {filteredListings.length === 0 ? (
@@ -790,12 +791,9 @@ function ProfileEditor({ user, onSave, onCancel }: {
   }
 
   return (
-    <div className="panel" style={{ margin: '14px 0' }}>
-      <h3 style={{ marginBottom: 4 }}>Edit {user.name}</h3>
-      <p className="muted small" style={{ marginBottom: 20 }}>
-        {user.email} · the change is written to the admin log.
-        {user.role === 'agent' && ' The WhatsApp number is what the green button on their listings opens.'}
-      </p>
+    <AdminModal title={`Edit ${user.name}`} onClose={onCancel}
+      sub={<>{user.email} · the change is written to the admin log.
+        {user.role === 'agent' && ' The WhatsApp number is what the green button on their listings opens.'}</>}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field full"><label>Name</label>
           <input className="input" name="name" required maxLength={120} defaultValue={user.name} /></div>
@@ -813,11 +811,11 @@ function ProfileEditor({ user, onSave, onCancel }: {
               <textarea className="input" name="about" maxLength={2000} defaultValue={user.about} /></div>
           </>
         )}
-        <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
+        <div className="full adm-modal__foot">
           <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>
+          <button className="btn btn--primary" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
         </div>
       </form>
-    </div>
+    </AdminModal>
   );
 }
