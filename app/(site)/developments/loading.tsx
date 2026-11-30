@@ -6,10 +6,13 @@ export default function DevelopmentsLoading() {
     <div className="split split--list">
       <div className="split__list">
         <div className="filters">
-          <div className="filters__in"><Sk className="sk--pill" style={{ flex: 1, height: 52 }} /></div>
+          <div className="filters__in">
+            <Sk className="sk--pill" style={{ flex: 1, height: 52 }} />
+            <Sk className="sk--pill" style={{ flex: 'none', width: 52, height: 52 }} />
+          </div>
         </div>
         <div className="qrow">
-          {[112, 92, 92, 124, 84, 84].map((w, i) => (
+          {[112, 92, 92].map((w, i) => (
             <Sk key={i} className="sk--pill" style={{ width: w, height: 40, flex: 'none' }} />
           ))}
         </div>
