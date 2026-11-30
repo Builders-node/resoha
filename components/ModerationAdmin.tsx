@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
+import RowActions from './RowActions';
 import Photo from './Photo';
 import { toast } from './Toaster';
 import { DEAL_LABELS, fmtDate, fmtPrice } from '@/lib/format';
@@ -135,36 +136,23 @@ export default function ModerationAdmin() {
                 {r.email || 'No email'} · {fmtDate(r.createdAt)}{r.status !== 'open' && ` · ${r.status}`}
               </div>
             </div>
-            {r.status === 'open' ? (
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {r.listingActive && (
-                  <button className="btn btn--sm btn--danger"
-                    onClick={() => setAsk({
-                      title: 'Hide this listing?',
-                      text: 'It drops out of search and its page stops opening for buyers. The realtor can see it in their dashboard.',
-                      confirmLabel: 'Hide listing',
-                      danger: true,
-                      reasonRequired: true,
-                      onConfirm: (reason) => act({ kind: 'report', id: r.id, status: 'resolved', hideListing: true, reason, targetName: r.listingTitle }, 'Listing hidden, report closed'),
-                    })}>
-                    Hide listing
-                  </button>
-                )}
-                <button className="btn btn--sm btn--ghost"
-                  onClick={() => act({ kind: 'report', id: r.id, status: 'resolved', targetName: r.listingTitle }, 'Report closed')}>
-                  Resolved
-                </button>
-                <button className="btn btn--sm btn--ghost"
-                  onClick={() => act({ kind: 'report', id: r.id, status: 'dismissed', targetName: r.listingTitle }, 'Report dismissed')}>
-                  Dismiss
-                </button>
-              </div>
-            ) : (
-              <button className="btn btn--sm btn--ghost"
-                onClick={() => act({ kind: 'report', id: r.id, status: 'open', targetName: r.listingTitle }, 'Report reopened')}>
-                Reopen
-              </button>
-            )}
+            <RowActions label="More report actions" actions={r.status === 'open' ? [
+              { label: 'Mark resolved', icon: 'check', onClick: () => act({ kind: 'report', id: r.id, status: 'resolved', targetName: r.listingTitle }, 'Report closed') },
+              { label: 'Dismiss', icon: 'close', onClick: () => act({ kind: 'report', id: r.id, status: 'dismissed', targetName: r.listingTitle }, 'Report dismissed') },
+              ...(r.listingActive ? [{
+                label: 'Hide listing…', icon: 'lock', danger: true,
+                onClick: () => setAsk({
+                  title: 'Hide this listing?',
+                  text: 'It drops out of search and its page stops opening for buyers. The realtor can see it in their dashboard.',
+                  confirmLabel: 'Hide listing',
+                  danger: true,
+                  reasonRequired: true,
+                  onConfirm: (reason) => act({ kind: 'report', id: r.id, status: 'resolved', hideListing: true, reason, targetName: r.listingTitle }, 'Listing hidden, report closed'),
+                }),
+              }] : []),
+            ] : [
+              { label: 'Reopen', icon: 'flag', onClick: () => act({ kind: 'report', id: r.id, status: 'open', targetName: r.listingTitle }, 'Report reopened') },
+            ]} />
           </div>
         ))}
       </div>

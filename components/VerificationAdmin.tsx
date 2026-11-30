@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
+import RowActions from './RowActions';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { DOC_LABELS, KIND_LABELS, type VerificationRequest, type VerifyKind } from '@/lib/verificationShared';
@@ -30,6 +31,8 @@ export default function VerificationAdmin() {
   const [busy, setBusy] = useState(true);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [devQ, setDevQ] = useState('');
+  const [devState, setDevState] = useState<'all' | 'verified' | 'unverified'>('all');
+  const [devPage, setDevPage] = useState(1);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -54,9 +57,13 @@ export default function VerificationAdmin() {
   const slugOf = useMemo(() => new Map(devs.map((d) => [d.id, d.slug])), [devs]);
   const shownDevs = useMemo(() => {
     const n = devQ.trim().toLowerCase();
-    return devs.filter((d) => !n || d.name.toLowerCase().includes(n))
-      .sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name)).slice(0, 30);
-  }, [devs, devQ]);
+    return devs.filter((d) => (!n || d.name.toLowerCase().includes(n))
+      && (devState === 'all' || d.verified === (devState === 'verified')))
+      .sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name));
+  }, [devs, devQ, devState]);
+  const DEV_PAGE = 25;
+  const devPages = Math.ceil(shownDevs.length / DEV_PAGE);
+  const page = Math.min(devPage, Math.max(1, devPages));
 
   return (
     <>
@@ -70,7 +77,7 @@ export default function VerificationAdmin() {
           the profile and the documents are current. Approving puts the verified badge on their page, cards and listings,
           and lets a realtor’s new listings skip the moderation queue.
         </p>
-        {!ready && <p className="note-ok small">Apply migration 0075 in the Supabase SQL Editor to turn on verification requests.</p>}
+        {!ready && <p className="adm-warn small">Verification requests are not set up on this database yet (migration 0075).</p>}
         {queue.length === 0 ? (
           <div className="empty"><div className="empty__ico"><Icon name="verified" size={40} /></div>
             {busy ? 'Loading…' : 'No requests waiting'}</div>
@@ -149,28 +156,66 @@ export default function VerificationAdmin() {
           Remove a badge when a company’s documents lapse, or set it by hand for a company you checked offline.
           Realtors and agencies have the same buttons in People and Agencies.
         </p>
-        <input className="input" type="search" value={devQ} placeholder="Find a developer" onChange={(e) => setDevQ(e.target.value)}
-          style={{ marginBottom: 10 }} />
-        {shownDevs.map((d) => (
-          <div key={d.id} className="lead mod-row">
-            <div style={{ minWidth: 0 }}>
-              <Link href={`/developers/${d.slug}`} target="_blank" style={{ fontWeight: 600 }}>{d.name}</Link>{' '}
-              <span className={`pill ${d.verified ? 'pill--on' : 'pill--off'}`}>{d.verified ? 'Verified' : 'Unverified'}</span>
-              {!d.hasOwner && <span className="tiny muted"> · no owner account</span>}
-            </div>
-            <button className={`btn btn--sm ${d.verified ? 'btn--ghost' : 'btn--primary'}`}
-              onClick={() => setAsk({
-                title: d.verified ? `Remove the badge from ${d.name}?` : `Verify ${d.name}?`,
-                text: d.verified ? undefined : 'Confirm the company registration and representative ID have been checked.',
-                confirmLabel: d.verified ? 'Unverify' : 'Verify',
-                danger: d.verified,
-                onConfirm: (reason) => act({ kind: 'developer', id: d.id, verified: !d.verified, reason },
-                  d.verified ? 'Badge removed' : `${d.name} verified`),
-              })}>
-              {d.verified ? 'Unverify' : 'Verify'}
+        <div className="crm-tabs adm-tabs" role="tablist">
+          {([['all', 'All', devs.length], ['unverified', 'Unverified', devs.filter((d) => !d.verified).length],
+            ['verified', 'Verified', devs.filter((d) => d.verified).length]] as const).map(([v, label, n]) => (
+            <button key={v} type="button" role="tab" aria-selected={devState === v}
+              className={`crm-tab ${devState === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`}
+              onClick={() => { setDevState(v); setDevPage(1); }}>
+              {label} <span className="crm-tab__n">{n}</span>
             </button>
+          ))}
+        </div>
+        <div className="adm-bar">
+          <div className="dash-filters__search adm-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={devQ} placeholder="Find a developer"
+              onChange={(e) => { setDevQ(e.target.value); setDevPage(1); }} />
           </div>
-        ))}
+        </div>
+        {shownDevs.length === 0 ? <p className="muted small">Nothing matches this search.</p> : (
+          <table className="table adm-table">
+            <thead><tr><th>Developer</th><th>Owner account</th><th>Status</th><th /></tr></thead>
+            <tbody>
+              {shownDevs.slice((page - 1) * DEV_PAGE, page * DEV_PAGE).map((d) => (
+                <tr key={d.id}>
+                  <td data-label="Developer">
+                    <Link href={`/developers/${d.slug}`} target="_blank" className="adm-obj__name">
+                      {d.name}{d.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}
+                    </Link>
+                  </td>
+                  <td data-label="Owner account" className="small muted">{d.hasOwner ? 'Claimed' : 'No owner account'}</td>
+                  <td data-label="Status">
+                    <span className={`pill ${d.verified ? 'pill--on' : 'pill--off'}`}>{d.verified ? 'Verified' : 'Unverified'}</span>
+                  </td>
+                  <td className="td--act">
+                    <RowActions actions={[
+                      { label: 'Open developer page', icon: 'eye', href: `/developers/${d.slug}`, onClick: () => {} },
+                      {
+                        label: d.verified ? 'Remove the badge…' : 'Verify…', icon: 'verified', on: d.verified,
+                        onClick: () => setAsk({
+                          title: d.verified ? `Remove the badge from ${d.name}?` : `Verify ${d.name}?`,
+                          text: d.verified ? undefined : 'Confirm the company registration and representative ID have been checked.',
+                          confirmLabel: d.verified ? 'Unverify' : 'Verify',
+                          danger: d.verified,
+                          onConfirm: (reason) => act({ kind: 'developer', id: d.id, verified: !d.verified, reason },
+                            d.verified ? 'Badge removed' : `${d.name} verified`),
+                        }),
+                      },
+                    ]} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {devPages > 1 && (
+          <nav className="pager" aria-label="Pages">
+            <button type="button" className="pager__btn" disabled={page === 1} aria-label="Previous page" onClick={() => setDevPage(page - 1)}>‹</button>
+            <span className="small muted">Page {page} of {devPages}</span>
+            <button type="button" className="pager__btn" disabled={page === devPages} aria-label="Next page" onClick={() => setDevPage(page + 1)}>›</button>
+          </nav>
+        )}
       </div>
 
       <ConfirmAction ask={ask} onClose={() => setAsk(null)} />
