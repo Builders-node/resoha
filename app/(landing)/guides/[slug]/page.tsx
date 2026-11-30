@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
+import AdSlot from '@/components/AdSlot';
 import BlogCover from '@/components/BlogCover';
 import Blocks from '@/components/Blocks';
 import Crumbs from '@/components/Crumbs';
@@ -38,6 +40,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       publishedTime: g.published, modifiedTime: g.updated },
   });
 }
+
+/** Після якого розділу стоїть реклама: після середнього, у короткому тексті (до 3 розділів) — ніде. */
+const adAfter = (n: number) => (n >= 4 ? Math.floor(n / 2) - 1 : -1);
 
 /** Якір розділу — з англійського заголовка, щоб посилання на розділ не залежали від мови. */
 const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -108,10 +113,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           )}
 
           {lg.sections.map((s, i) => (
-            <section key={s.h} id={anchor(g.sections[i].h)}>
-              <h2>{s.h}</h2>
-              <Blocks body={s.body} />
-            </section>
+            <Fragment key={s.h}>
+              <section id={anchor(g.sections[i].h)}>
+                <h2>{s.h}</h2>
+                <Blocks body={s.body} />
+              </section>
+              {/* реклама — посеред тексту, між розділами, а не в першому екрані */}
+              {i === adAfter(lg.sections.length) && <AdSlot />}
+            </Fragment>
           ))}
 
           {hasFaq && (
@@ -127,6 +136,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {lg.author && <p className="prose__author"><Rich text={lg.author.bio} /></p>}
+
+          <AdSlot />
 
           <section className="prose__cta">
             <div>
