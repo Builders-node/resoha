@@ -12,13 +12,17 @@ const DAYS: Record<string, string> = { '1': 'Added today', '7': 'Added this week
 type Chip = { key: string; label: string; clear: Partial<Filters> };
 
 /** Що зараз увімкнено — чипами з хрестиком під панеллю фільтрів, щоб зняти одне, не відкриваючи модалку. */
-export default function FilterChips({ filters: f, onChange, onReset }: {
+export default function FilterChips({ filters: f, onChange, onReset, skip = [], resetFrom = 2 }: {
   filters: Filters; onChange: (patch: Partial<Filters>) => void; onReset: () => void;
+  /** чипи, чиє значення й так видно поруч (поле пошуку, селект міста чи типу, перемикач) */
+  skip?: string[];
+  /** з якої кількості чипів показувати «Clear all»; Infinity — кнопку малює сам батько */
+  resetFrom?: number;
 }) {
   const t = useT();
   const money = useMoney();
   const chips: Chip[] = [];
-  const add = (key: string, label: string, clear: Partial<Filters>) => chips.push({ key, label, clear });
+  const add = (key: string, label: string, clear: Partial<Filters>) => { if (!skip.includes(key)) chips.push({ key, label, clear }); };
   const range = (lo: string, hi: string, fmt: (v: number) => string) =>
     lo && hi ? `${fmt(Number(lo))} – ${fmt(Number(hi))}` : lo ? t('from {v}', { v: fmt(Number(lo)) }) : t('up to {v}', { v: fmt(Number(hi)) });
 
@@ -57,7 +61,7 @@ export default function FilterChips({ filters: f, onChange, onReset }: {
           {c.label} <Icon name="close" size={13} />
         </button>
       ))}
-      {chips.length > 1 && (
+      {chips.length >= resetFrom && (
         <button type="button" className="fchip fchip--reset" onClick={onReset}>{t('Clear all')}</button>
       )}
     </div>

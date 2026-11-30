@@ -49,6 +49,12 @@ const AUTO_KEY = 'resoha:map-auto-search';
 const MOVE_DELAY = 800;
 /** Після скількох карток показати статистику цін за спальнями */
 const STATS_AFTER = 8;
+/** Що видно в пілюлі пошуку й у швидких перемикачах — чипами під ними не дублюємо */
+const SHOWN_ABOVE = ['q', 'type', 'island', 'ocean', 'ready'];
+/** Тип житла — чипами під пошуком; повторний клік знімає вибір */
+const TYPES = [['condo', 'Condos'], ['house', 'Houses & villas'], ['land', 'Land'], ['commercial', 'Commercial']] as const;
+/** Скільки перших карток вантажимо одразу: два ряди по дві — весь перший екран */
+const EAGER_CARDS = 4;
 const noSubscribe = () => () => {};
 
 /** Сусідні райони для порожньої видачі: найближчі за координатами до вибраних, у тому ж місті */
@@ -191,7 +197,11 @@ export default function ListingsExplorer({
     setLoadingMore(true);
     const next = page + 1;
     const d = await fetch(`/api/listings?${qs}&page=${next}`).then((r) => r.json());
-    setItems((prev) => [...prev, ...d.items]);
+    // запасний захист: картка, що вже є в списку, вдруге не додається (дубль ключа ламає сітку)
+    setItems((prev) => {
+      const seen = new Set(prev.map((l) => l.id));
+      return [...prev, ...(d.items as Listing[]).filter((l) => !seen.has(l.id))];
+    });
     setPage(next);
     setHasMore(d.hasMore);
     setLoadingMore(false);
@@ -264,6 +274,10 @@ export default function ListingsExplorer({
   const onMoveStart = useCallback(() => clearTimeout(moveTimer.current), []);
 
   const active = countActive(filters);
+  // на кнопці «Filters» — лише те, що вмикається в модалці: пошук, місто, тип і Oceanfront видно й так
+  const inModal = active - [filters.q, filters.island, filters.type, filters.oceanfront, filters.type === 'land' && filters.ready]
+    .filter(Boolean).length;
+  const reset = () => setFilters({ ...EMPTY_FILTERS, deal: filters.deal });
 
   return (
     <>
@@ -271,71 +285,64 @@ export default function ListingsExplorer({
           карта — на всю висоту поруч, тож панель фільтрів більше не налазить на карту. */}
       <div className={`split split--${mobileView}`}>
         <div className="split__list">
+          {/* Шапка каталогу (як на ЛУН): місто й пошук в одному полі, «Filters» поруч;
+              під ними — тип житла чипами й швидкі перемикачі; далі заголовок, лічильник і підписка. */}
           <div className="filters">
             <div className="filters__in">
-              <input className="input filters__q" type="search" placeholder={t('Search: area, resort, street…')}
-                value={qDraft} onChange={(e) => typeQ(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') flushQ(); }} />
+              <div className="fbar" role="search">
+                <label className="fbar__city">
+                  <Icon name="pin" size={18} />
+                  <select className="fbar__sel" value={filters.island} aria-label={t('City')}
+                    onChange={(e) => set({ island: e.target.value, bbox: '', neighborhoods: filters.neighborhoods.filter((n) => !e.target.value || islandFor(n) === e.target.value) })}>
+                    <option value="">{t('All cities')}</option>
+                    {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
+                  </select>
+                </label>
+                <input className="fbar__q" type="search" placeholder={t('Area, resort, street…')} aria-label={t('Search')}
+                  value={qDraft} onChange={(e) => typeQ(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') flushQ(); }} />
+              </div>
 
-              <select className="input filters__type filters__city" value={filters.island} aria-label={t('City')}
-                onChange={(e) => set({ island: e.target.value, bbox: '', neighborhoods: filters.neighborhoods.filter((n) => !e.target.value || islandFor(n) === e.target.value) })}>
-                <option value="">{t('All cities')}</option>
-                {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
-              </select>
-
-              <select className="input filters__type" value={filters.type} onChange={(e) => set({ type: e.target.value })}>
-                <option value="">{t('Any type')}</option>
-                <option value="condo">{t('Condos')}</option>
-                <option value="house">{t('Houses & villas')}</option>
-                <option value="land">{t('Land')}</option>
-                <option value="commercial">{t('Commercial')}</option>
-              </select>
-
-              {/* Oceanfront і Reset живуть ще й у модалці фільтрів, тож на телефоні
-                  ховаємо їх, щоб панель влазила у ширину без бокової прокрутки. */}
-              <button className={`btn btn--sm filters__ocean ${filters.oceanfront ? 'btn--primary' : 'btn--ghost'}`}
-                onClick={() => set({ oceanfront: !filters.oceanfront })}><Icon name="wave" size={17} /> {t('Oceanfront')}</button>
-
-              {/* лише в режимі Land: титул + дорога + світло + вода на місці */}
-              {filters.type === 'land' && (
-                <button className={`btn btn--sm filters__ocean ${filters.ready ? 'btn--primary' : 'btn--ghost'}`}
-                  onClick={() => set({ ready: !filters.ready })}><Icon name="check" size={17} /> {t('Ready to build')}</button>
-              )}
-
-              <button className="btn btn--sm btn--orange filters__more" onClick={() => setModal(true)}>
-                <Icon name="sliders" size={17} /> {t('Filters')} {active > 0 && <span className="f-badge">{active}</span>}
+              <button type="button" className={`fbtn ${inModal > 0 ? 'is-on' : ''}`} onClick={() => setModal(true)}
+                aria-label={t('Filters')}>
+                <Icon name="sliders" size={18} /> <span className="fbtn__t">{t('Filters')}</span>
+                {inModal > 0 && <span className="fbtn__n">{inModal}</span>}
               </button>
-
-              <button className="btn btn--sm filters__save" onClick={saveSearch} aria-label={t('Save search')}>
-                <Icon name="bookmark" size={17} /> <span className="btn__t">{t('Save search')}</span>
-              </button>
-
-              {filters.bbox && (
-                <button className="btn btn--sm btn--primary filters__area" onClick={() => set({ bbox: '' })}
-                  aria-label={t('Clear map area')}>
-                  <Icon name="map" size={17} /> <span className="btn__t">{t('Map area')}</span> <Icon name="close" size={15} />
-                </button>
-              )}
-
-              {active > 0 && (
-                <button className="btn btn--sm btn--ghost filters__reset"
-                  onClick={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })}>{t('Reset all')}</button>
-              )}
-
-              <span className="filters__count">{loading ? <SkInline width={90} /> : nListings(total, lang)}</span>
             </div>
           </div>
 
-          <FilterChips filters={filters} onChange={set} onReset={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })} />
-          <div className="list-head">
-            {/* H1 = заголовок добірки з фільтрів, той самий, що в <title>: «Condos for sale in West Bay» */}
-            <h1>{catalogTitle(filters, lang)}</h1>
+          <div className="qrow">
+            {TYPES.map(([v, label]) => (
+              <button key={v} type="button" className={`chip-btn qchip ${filters.type === v ? 'is-on' : ''}`} aria-pressed={filters.type === v}
+                onClick={() => set(filters.type === v ? { type: '', ready: false } : { type: v })}>{t(label)}</button>
+            ))}
+            <span className="qrow__sep" aria-hidden="true" />
+            <button type="button" className={`chip-btn qchip ${filters.oceanfront ? 'is-on' : ''}`} aria-pressed={filters.oceanfront}
+              onClick={() => set({ oceanfront: !filters.oceanfront })}><Icon name="wave" size={16} /> {t('Oceanfront')}</button>
+            {/* лише в режимі Land: титул + дорога + світло + вода на місці */}
+            {filters.type === 'land' && (
+              <button type="button" className={`chip-btn qchip ${filters.ready ? 'is-on' : ''}`} aria-pressed={filters.ready}
+                onClick={() => set({ ready: !filters.ready })}><Icon name="check" size={16} /> {t('Ready to build')}</button>
+            )}
+          </div>
+
+          {/* увімкнене в модалці — чипами з хрестиком; пошук, місто, тип і перемикачі видно вище */}
+          <FilterChips filters={filters} onChange={set} onReset={reset} skip={SHOWN_ABOVE} resetFrom={1} />
+
+          {/* H1 = заголовок добірки з фільтрів, той самий, що в <title>: «Condos for sale in West Bay» */}
+          <h1 className="list-title">{catalogTitle(filters, lang)}</h1>
+          <div className="list-meta">
+            <span className="list-meta__count">{loading ? <SkInline width={90} /> : nListings(total, lang)}</span>
             <label className="list-sort">
-              <span className="muted small">{t('Sort')}</span>
-              <select className="input" value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
+              <span className="sr-only">{t('Sort')}</span>
+              <select className="input input--sm" value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
                 {SORTS.map((s) => <option key={s.v} value={s.v}>{t(s.label)}</option>)}
               </select>
             </label>
+            <button type="button" className="btn btn--sm btn--ghost list-save" onClick={saveSearch}
+              aria-label={t('Save search')} title={t('Save search')}>
+              <Icon name="bell" size={16} /> <span className="btn__t">{t('Save search')}</span>
+            </button>
           </div>
 
           {first > 0 && !loading && (
@@ -397,7 +404,7 @@ export default function ListingsExplorer({
                   <div id={`card-${l.id}`}>
                     <ListingCard
                       listing={l}
-                      eager={i === 0}
+                      eager={i < EAGER_CARDS}
                       isFav={favIds.includes(l.id)}
                       highlighted={activeId === l.id}
                       onMouseEnter={() => setActiveId(l.id)}
