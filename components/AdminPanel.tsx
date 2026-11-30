@@ -1,6 +1,7 @@
 'use client';
 import AdminAnalytics from './AdminAnalytics';
 import AdminModal from './AdminModal';
+import { usePaged } from './usePaged';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -72,7 +73,6 @@ const LABEL = new Map(GROUPS.flatMap((g) => g.items.map((i) => [i.v, i.label] as
 /** «1 realtors» виглядало як помилка — тримаємо однину окремо. */
 const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : many} ${n === 1 ? 'is' : 'are'}`;
 
-const PAGE = 25;
 const has = (haystack: (string | undefined)[], needle: string) =>
   !needle || haystack.some((h) => (h ?? '').toLowerCase().includes(needle.toLowerCase()));
 
@@ -105,7 +105,6 @@ export default function AdminPanel({ session }: { session: Session }) {
   // пошук і фільтри живуть на клієнті: списки й так приходять цілком
   const [q, setQ] = useState('');
   const [state, setState] = useState('all');
-  const [page, setPage] = useState(1);
 
   const [ask, setAsk] = useState<Ask | null>(null);
   const [editing, setEditing] = useState<Listing | null>(null);
@@ -135,9 +134,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
     setQ(''); setState(filterFromUrl);
-    setPage(1); setEditing(null); setAdding(false); setEditingUser(null);
+    setEditing(null); setAdding(false); setEditingUser(null);
   }, [tab, filterFromUrl]);
-  useEffect(() => { setPage(1); }, [q, state]);
 
   async function act(body: Record<string, unknown>, message: string) {
     const res = await fetch('/api/admin', {
@@ -224,8 +222,14 @@ export default function AdminPanel({ session }: { session: Session }) {
         : t === 'leads' ? counts.newLeads ?? 0
           : 0;
 
-  const pageOf = <T,>(list: T[]) => list.slice((page - 1) * PAGE, page * PAGE);
-  const more = (listed: number) => <Pager page={page} pages={Math.ceil(listed / PAGE)} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }); }} />;
+  // кожна таблиця — свої сторінки; фільтр, пошук чи інший розділ повертають на першу
+  const resetKey = `${tab}|${state}|${q}`;
+  const pgListings = usePaged(filteredListings, resetKey);
+  const pgLeads = usePaged(filteredLeads, resetKey);
+  const pgAgencies = usePaged(filteredAgencies, resetKey);
+  const pgUsers = usePaged(filteredUsers, resetKey);
+  const pgReviews = usePaged(reviews, resetKey);
+  const pgLog = usePaged(log, resetKey);
 
   return (
     <div className="wrap dash dash--admin">
@@ -439,7 +443,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Property</th><th>Price</th><th className="adm-col">Views</th><th>State</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredListings).map((l) => {
+                    {pgListings.rows.map((l) => {
                       const o = ownerOf.get(l.agentId);
                       return (
                         <tr key={l.id}>
@@ -506,7 +510,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     })}
                   </tbody>
                 </table>
-                {more(filteredListings.length)}
+                {pgListings.pager}
               </>
             )}
           </div>
@@ -530,17 +534,22 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Buyer</th><th>Property</th><th className="adm-col">Message</th><th>Status</th><th>Date</th></tr></thead>
                   <tbody>
-                    {pageOf(filteredLeads).map((l) => (
+                    {pgLeads.rows.map((l) => (
                       <tr key={l.id}>
                         <td data-label="Buyer">
-                          <b>{l.name}</b>
-                          <div className="tiny muted">{[l.phone, l.email].filter(Boolean).join(' · ') || '—'}</div>
+                          <div className="adm-obj">
+                            <Avatar name={l.name} style={{ width: 44, height: 44, fontSize: 15 }} />
+                            <div>
+                              <span className="adm-obj__name">{l.name}</span>
+                              {(l.phone || l.email) && <div className="tiny muted">{[l.phone, l.email].filter(Boolean).join(' · ')}</div>}
+                            </div>
+                          </div>
                         </td>
                         <td data-label="Property">
                           <Link href={`/listings/${l.listingId}`} className="adm-obj__name">{l.listingTitle || 'listing'}</Link>
                           {l.agentName && <div className="tiny muted">→ {l.agentName}</div>}
                         </td>
-                        <td data-label="Message" className="adm-col adm-msg small muted">{l.message || '—'}</td>
+                        <td data-label="Message" className="adm-col adm-msg small muted"><span>{l.message || '—'}</span></td>
                         <td data-label="Status" className="adm-pills">
                           <span className={`pill ${l.status === 'new' ? 'pill--warn' : 'pill--off'}`}>{l.status === 'new' ? 'New' : 'Handled'}</span>
                           {l.channel === 'whatsapp' && <span className="pill pill--off">WhatsApp</span>}
@@ -550,7 +559,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredLeads.length)}
+                {pgLeads.pager}
               </>
             )}
           </div>
@@ -570,7 +579,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Agency</th><th>Agents</th><th>Listings</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredAgencies).map(({ agency, agents, listings: n }) => (
+                    {pgAgencies.rows.map(({ agency, agents, listings: n }) => (
                       <tr key={agency.id}>
                         <td data-label="Agency">
                           <div className="adm-obj">
@@ -615,7 +624,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredAgencies.length)}
+                {pgAgencies.pager}
               </>
             )}
           </div>
@@ -647,7 +656,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Account</th><th>Role</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(filteredUsers).map((u) => (
+                    {pgUsers.rows.map((u) => (
                       <tr key={u.id}>
                         <td data-label="Account">
                           <div className="adm-obj">
@@ -728,7 +737,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(filteredUsers.length)}
+                {pgUsers.pager}
               </>
             )}
           </div>
@@ -743,11 +752,11 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Review</th><th>Realtor</th><th>Rating</th><th>Date</th><th /></tr></thead>
                   <tbody>
-                    {pageOf(reviews).map((r) => (
+                    {pgReviews.rows.map((r) => (
                       <tr key={r.id}>
                         <td data-label="Review">
                           <b>{r.authorName}</b>
-                          {r.body && <div className="small muted adm-msg">{r.body}</div>}
+                          {r.body && <div className="small muted adm-msg"><span>{r.body}</span></div>}
                         </td>
                         <td data-label="Realtor">{r.agentName}</td>
                         <td data-label="Rating" className="adm-num"><span className="pill pill--off">{r.rating} / 5</span></td>
@@ -772,7 +781,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                     ))}
                   </tbody>
                 </table>
-                {more(reviews.length)}
+                {pgReviews.pager}
               </>
             )}
           </div>
@@ -790,18 +799,18 @@ export default function AdminPanel({ session }: { session: Session }) {
                 <table className="table adm-table">
                   <thead><tr><th>Action</th><th>Target</th><th className="adm-col">Reason</th><th>Who</th><th>When</th></tr></thead>
                   <tbody>
-                    {pageOf(log).map((e) => (
+                    {pgLog.rows.map((e) => (
                       <tr key={e.id}>
                         <td data-label="Action"><span className="pill pill--off">{e.action}</span></td>
                         <td data-label="Target"><b>{e.targetName || e.targetId?.slice(0, 8) || '—'}</b></td>
-                        <td data-label="Reason" className="adm-col small muted adm-msg">{e.reason ? `“${e.reason}”` : '—'}</td>
+                        <td data-label="Reason" className="adm-col small muted adm-msg"><span>{e.reason ? `“${e.reason}”` : '—'}</span></td>
                         <td data-label="Who" className="small">{e.actorName || 'admin'}</td>
                         <td data-label="When" className="small adm-num">{fmtDate(e.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {more(log.length)}
+                {pgLog.pager}
               </>
             )}
           </div>
@@ -879,21 +888,3 @@ function Empty({ icon, text, busy }: { icon: string; text: string; busy: boolean
   );
 }
 
-/** Сторінки по 25 рядків — як пагінатор каталогу. */
-function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (n: number) => void }) {
-  if (pages <= 1) return null;
-  // перша, остання і по одній навколо поточної; решта — «…»
-  const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
-  return (
-    <nav className="pager" aria-label="Pages">
-      <button type="button" className="pager__btn" disabled={page === 1} aria-label="Previous page" onClick={() => onPage(page - 1)}>‹</button>
-      {nums.map((n, i) => (
-        <span key={n} style={{ display: 'contents' }}>
-          {i > 0 && n - nums[i - 1] > 1 && <span className="pager__gap">…</span>}
-          <button type="button" className={`pager__btn ${n === page ? 'is-on' : ''}`} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}>{n}</button>
-        </span>
-      ))}
-      <button type="button" className="pager__btn" disabled={page === pages} aria-label="Next page" onClick={() => onPage(page + 1)}>›</button>
-    </nav>
-  );
-}

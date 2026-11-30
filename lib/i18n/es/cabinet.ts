@@ -53,6 +53,7 @@ export const ES_CABINET: Record<string, string> = {
   'Without contacts': 'Sin contactos',
   'No companies match the search': 'Ninguna empresa coincide con la búsqueda',
   '{a}–{b} of {n}': '{a}–{b} de {n}',
+  'Rows per page': 'Filas por página',
   'Open page': 'Abrir página',
   'Create a link the company uses to take over this page': 'Crear un enlace con el que la empresa toma esta página',
   'Hand over': 'Entregar',
