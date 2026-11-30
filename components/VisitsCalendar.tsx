@@ -8,6 +8,7 @@ import type { TeamVisit } from '@/lib/visitBookings';
 import {
   SALES_TZ, VISIT_STATUS_LABEL, WEEKDAYS, addDays, contactPrefShort, officeDayOf, officeToday, weekdayOf, type VisitStatus,
 } from '@/lib/visits';
+import { SkRows } from './Skeleton';
 
 const STATUS_PILL: Record<VisitStatus, string> = {
   booked: 'pill--info', attended: 'pill--on', no_show: 'pill--warn', cancelled: 'pill--off',
@@ -72,7 +73,7 @@ export default function VisitsCalendar({ meId }: { meId: string }) {
         <label className="tiny"><input type="checkbox" checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} /> show cancelled</label>
       </p>
 
-      {items === null ? <div className="muted">{t('Loading visits…')}</div> : (
+      {items === null ? <SkRows n={3} title={false} /> : (
         <div className="vteam__week">
           {days.map((d, i) => {
             const list = byDay(d);

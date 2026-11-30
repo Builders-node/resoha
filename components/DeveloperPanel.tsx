@@ -10,6 +10,7 @@ import EmbedSnippets from './EmbedSnippets';
 import VerificationCard from './VerificationCard';
 import type { Developer } from '@/lib/types';
 import { useT } from './LangProvider';
+import { SkPanel } from './Skeleton';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -57,7 +58,7 @@ export default function DeveloperPanel() {
     return true;
   }
 
-  if (items === null) return <div className="panel muted">{t('Loading…')}</div>;
+  if (items === null) return <SkPanel />;
 
   if (editing || !items.length) {
     return (

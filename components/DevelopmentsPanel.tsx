@@ -16,6 +16,7 @@ import { REGIONS, regionOfArea } from '@/lib/regions';
 import { BUILDING_STAGES, DOC_KINDS, RENTAL_RULES, fmtDay, fmtMonth, SALES_STATUSES, salesLabel, stageLabel } from '@/lib/units';
 import type { Building, Developer, Development, DevelopmentDocument, DevelopmentNews, Listing, ProgressEntry } from '@/lib/types';
 import { useT } from './LangProvider';
+import { SkRows } from './Skeleton';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -63,7 +64,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
         {t('Each development has its own page. Open one to edit it section by section, add units or post news.')}
       </p>
-      {items === null && <p className="muted">{t('Loading…')}</p>}
+      {items === null && <SkRows n={4} title={false} />}
       {items?.length === 0 && <p className="muted">{t('No developments yet.')}</p>}
       {!!items?.length && (
         <table className="table dev-table">

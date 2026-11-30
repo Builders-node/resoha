@@ -6,6 +6,7 @@ import { fmtNumber } from '@/lib/format';
 import { WEEKDAYS, fmtHours, hourLabel } from '@/lib/analytics';
 import type { AdminAnalytics as Data } from '@/lib/adminAnalytics';
 import { BarList, C, DayBars, Funnel, Heatmap, Kpi, ListingTable, TrendChart } from './AnalyticsPanel';
+import { AnalyticsSkeleton } from './Skeleton';
 
 /**
  * Вкладка «Analytics» в адмінці: уся платформа. Графіки ті самі, що в кабінеті агенції
@@ -45,7 +46,7 @@ export default function AdminAnalytics() {
     return (
       <div className="panel an">
         <div className="an-filters">{filters}</div>
-        <div className="empty">{loading ? 'Crunching platform numbers…' : 'Could not load analytics. Try again in a minute.'}</div>
+        {loading ? <AnalyticsSkeleton /> : <div className="empty">Could not load analytics. Try again in a minute.</div>}
       </div>
     );
   }

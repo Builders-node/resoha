@@ -9,6 +9,7 @@ import {
   DOC_KINDS, DOC_LABELS, MAX_VERIFY_BYTES, MAX_VERIFY_DOCS, VERIFY_BUCKET, VERIFY_TYPES, WHAT_TO_SEND,
   type DocKind, type VerificationRequest, type VerifyKind,
 } from '@/lib/verificationShared';
+import { SkPanel } from './Skeleton';
 
 type Picked = { file: File; kind: DocKind };
 
@@ -105,7 +106,7 @@ export default function VerificationCard({ kind, subjectId, name, verified, comp
     load();
   }
 
-  if (last === undefined) return compact ? null : <div className="panel muted">{t('Loading…')}</div>;
+  if (last === undefined) return compact ? null : <SkPanel n={2} />;
 
   const pending = last?.status === 'pending';
   const rejected = !verified && last?.status === 'rejected';

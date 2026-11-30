@@ -15,6 +15,7 @@ import type { Lead, Listing, SavedSearch, Session } from '@/lib/types';
 import Avatar from './Avatar';
 import TabStrip from './TabStrip';
 import { useLang, useT } from './LangProvider';
+import { SkCards, SkRows } from './Skeleton';
 
 type Tab = 'fav' | 'searches' | 'developments' | 'enquiries' | 'profile';
 const TABS: Tab[] = ['fav', 'searches', 'developments', 'enquiries', 'profile'];
@@ -101,7 +102,7 @@ export default function UserAccount({ session, user, initialTab }: {
         </div>
 
         {tab === 'fav' && (
-          loading ? <div className="empty">{t('Loading…')}</div> :
+          loading ? <SkCards n={3} cols={3} /> :
           favs.length === 0 ? (
             <div className="panel">
               <EmptyState icon={<HeartIcon size={30} />} title={t('No saved properties yet')}
@@ -158,7 +159,7 @@ export default function UserAccount({ session, user, initialTab }: {
             <p className="muted small" style={{ marginBottom: 16 }}>
               {t('Developments you follow. We email you promotions, construction photos, price and document updates.')}
             </p>
-            {loading ? <div className="empty">{t('Loading…')}</div> : followed.length === 0 ? (
+            {loading ? <SkRows n={3} title={false} /> : followed.length === 0 ? (
               <EmptyState icon={<Icon name="building" size={30} />} title={t('No subscriptions yet')}
                 text={t('Press “Subscribe” at the bottom of a development page to get its news here and by email.')}>
                 <Link href="/developments" className="btn btn--primary"><Icon name="building" size={18} /> {t('Browse developments')}</Link>
