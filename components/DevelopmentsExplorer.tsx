@@ -23,7 +23,7 @@ const PRICE_CAPS = [150000, 250000, 500000, 1000000];
 
 function MapLoading() {
   const t = useT();
-  return <div className="map-skeleton">{t('Loading map…')}</div>;
+  return <div className="map-skeleton" role="status" aria-label={t('Loading map…')} />;
 }
 
 const MapView = dynamic(() => import('./MapView'), { ssr: false, loading: () => <MapLoading /> });

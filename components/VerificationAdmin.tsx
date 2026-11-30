@@ -7,6 +7,7 @@ import RowActions from './RowActions';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { DOC_LABELS, KIND_LABELS, type VerificationRequest, type VerifyKind } from '@/lib/verificationShared';
+import { SkInline, SkRows } from './Skeleton';
 
 type Dev = { id: string; slug: string; name: string; verified: boolean; hasOwner: boolean };
 
@@ -70,7 +71,7 @@ export default function VerificationAdmin() {
       <div className="panel">
         <div className="fgroup__head">
           <h3>Requests with documents</h3>
-          <span className="muted small">{busy ? 'Loading…' : `${queue.length} waiting`}</span>
+          <span className="muted small">{busy ? <SkInline /> : `${queue.length} waiting`}</span>
         </div>
         <p className="muted small" style={{ marginBottom: 12 }}>
           Realtors, agency owners and developers send their documents from the dashboard. Check that the name matches
@@ -79,8 +80,8 @@ export default function VerificationAdmin() {
         </p>
         {!ready && <p className="adm-warn small">Verification requests are not set up on this database yet (migration 0075).</p>}
         {queue.length === 0 ? (
-          <div className="empty"><div className="empty__ico"><Icon name="verified" size={40} /></div>
-            {busy ? 'Loading…' : 'No requests waiting'}</div>
+          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="verified" size={40} /></div>
+            No requests waiting</div>
         ) : queue.map((r) => (
           <div key={r.id} className="lead mod-row">
             <div style={{ minWidth: 0 }}>

@@ -5,6 +5,7 @@ import AdminModal from './AdminModal';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import { PLACE_KINDS, kindIcon, kindLabel, parseLatLng, type MapPlace, type PlaceKind } from '@/lib/mapPlaces';
+import { SkRows } from './Skeleton';
 
 type Draft = { id: string | null; kind: PlaceKind; name: string; nameEs: string; note: string; lat: number; lng: number };
 const EMPTY: Draft = { id: null, kind: 'beach', name: '', nameEs: '', note: '', lat: 16.32, lng: -86.53 };
@@ -109,7 +110,7 @@ export default function MapPlacesAdmin() {
         ))}
       </div>
 
-      {places === null ? <p className="muted">Loading…</p> : shown.length === 0 ? (
+      {places === null ? <SkRows n={4} title={false} /> : shown.length === 0 ? (
         <p className="muted">No places yet. Add the first one, or run the starter list from the pull request in the SQL editor.</p>
       ) : (
         <ul className="mplaces">

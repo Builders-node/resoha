@@ -25,10 +25,11 @@ import { useMoney } from './CurrencyProvider';
 import { useLp } from './useLp';
 import CatalogPager, { catalogHref } from './CatalogPager';
 import Link from 'next/link';
+import { SkInline } from './Skeleton';
 
 function MapLoading() {
   const t = useT();
-  return <div className="map-skeleton">{t('Loading map…')}</div>;
+  return <div className="map-skeleton" role="status" aria-label={t('Loading map…')} />;
 }
 
 const MapView = dynamic(() => import('./MapView'), {
@@ -321,7 +322,7 @@ export default function ListingsExplorer({
                   onClick={() => setFilters({ ...EMPTY_FILTERS, deal: filters.deal })}>{t('Reset all')}</button>
               )}
 
-              <span className="filters__count">{loading ? t('Searching…') : nListings(total, lang)}</span>
+              <span className="filters__count">{loading ? <SkInline width={90} /> : nListings(total, lang)}</span>
             </div>
           </div>
 

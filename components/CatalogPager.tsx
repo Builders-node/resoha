@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
+import { SkInline } from './Skeleton';
 
 /** Адреса сторінки каталогу: page=1 не пишемо, щоб у першої сторінки була одна адреса. */
 export function catalogHref(qs: string, page: number) {
@@ -58,7 +59,7 @@ export default function CatalogPager({ qs, first, last, pages, left, more, loadi
             e.preventDefault();
             if (!loading) onMore();
           }}>
-          {loading ? t('Loading…') : t('Show more — {n} left', { n: left })}
+          {loading ? <SkInline width={120} /> : t('Show more — {n} left', { n: left })}
         </a>
       )}
       <nav className="cpager__nav" aria-label={t('Pages')}>
