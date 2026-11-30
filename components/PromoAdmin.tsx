@@ -104,9 +104,9 @@ export default function PromoAdmin() {
           <input className="input" style={{ maxWidth: 260 }} placeholder="Search item or owner" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {payments && <p className="tiny muted" style={{ margin: '4px 0 12px' }}>{PAYMENTS[payments]}</p>}
-        <div className="chip-row" style={{ marginBottom: 12 }}>
+        <div className="crm-tabs adm-tabs" role="tablist">
           {FILTERS.map((f) => (
-            <button key={f.v} type="button" className={`chip-btn ${filter === f.v ? 'is-on' : ''}`} onClick={() => setFilter(f.v)}>{f.label}</button>
+            <button key={f.v} type="button" role="tab" aria-selected={filter === f.v} className={`crm-tab ${filter === f.v ? 'is-on' : ''}`} onClick={() => setFilter(f.v)}>{f.label}</button>
           ))}
         </div>
 

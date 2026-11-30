@@ -61,7 +61,6 @@ export default function AdminAnalytics() {
     <div className={`an ${loading ? 'is-loading' : ''}`}>
       <div className="an-top">
         <div>
-          <h3>Platform analytics</h3>
           <p className="muted small">All agencies and agents · last {data.days} days, compared with the {data.days} days before</p>
         </div>
         <div className="an-filters">{filters}</div>

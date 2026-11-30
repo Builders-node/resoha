@@ -3394,7 +3394,19 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-head__act{margin-left:auto}
 .adm-panel > :first-child{margin-top:0}
 .adm-intro{margin:0 0 4px}
-.adm-tabs{margin:0 0 12px;flex-wrap:wrap;overflow:visible}
+/* Вкладки-фільтри як у Airbnb: один рядок тексту з лінією знизу, вибрана — чорна риска 2px;
+   не вміщаються — гортаються вбік, а не переносяться на другий рядок */
+.crm-tabs.adm-tabs{gap:28px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 20px;padding:0;
+  box-shadow:inset 0 -1px 0 var(--line);scroll-padding:0 24px}
+.adm-tabs .crm-tab{padding:12px 0 14px;border:0;border-radius:0;background:none;color:var(--ink-2);
+  font-size:15px;font-weight:600;gap:6px;box-shadow:inset 0 -2px 0 transparent;transition:color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.adm-tabs .crm-tab:hover{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--line)}
+.adm-tabs .crm-tab.is-on{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.adm-tabs .crm-tab__n,.adm-tabs .crm-tab.is-on .crm-tab__n{background:none;padding:0;min-width:0;font-size:13px;font-weight:600;color:var(--ink-3)}
+.adm-tabs .crm-tab.is-on .crm-tab__n{color:var(--ink-2)}
+.adm-tabs .crm-tab.is-zero:not(.is-on){color:var(--ink-3)}
+.adm-tabs .crm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:6px}
+.adm-tabs .crm-tabs__sep{margin:0 -8px;align-self:center}
 .adm-search{max-width:420px}
 .adm-table{margin-top:4px}
 .adm-obj{display:flex;gap:12px;align-items:center}

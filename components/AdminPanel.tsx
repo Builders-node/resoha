@@ -184,18 +184,25 @@ export default function AdminPanel({ session }: { session: Session }) {
 
   /** Пошук + чипи зі лічильниками замість селекта: видно всі стани й скільки в кожному. */
   function toolbar<T>(placeholder: string, list: T[], is: (x: T, st: string) => boolean,
-    options: { v: string; label: string; hideEmpty?: boolean }[]) {
+    options: { v: string; label: string; hideEmpty?: boolean; group?: string }[]) {
+    let lastGroup: string | undefined;
     return (
       <>
         <div className="crm-tabs adm-tabs" role="tablist">
           {options.map((o) => {
             const n = o.v === 'all' ? list.length : list.filter((x) => is(x, o.v)).length;
             if (o.hideEmpty && n === 0 && state !== o.v) return null;
+            // роздільник між групами (стан оголошення | перевірки якості) — перед першою видимою вкладкою нової групи
+            const sep = lastGroup !== undefined && (o.group ?? '') !== lastGroup;
+            lastGroup = o.group ?? '';
             return (
-              <button key={o.v} type="button" role="tab" aria-selected={state === o.v}
-                className={`crm-tab ${state === o.v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(o.v)}>
-                {o.label} <span className="crm-tab__n">{busy ? '…' : fmtNumber(n)}</span>
-              </button>
+              <span key={o.v} style={{ display: 'contents' }}>
+                {sep && <span className="crm-tabs__sep" aria-hidden />}
+                <button type="button" role="tab" aria-selected={state === o.v}
+                  className={`crm-tab ${state === o.v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(o.v)}>
+                  {o.label} <span className="crm-tab__n">{busy ? '…' : fmtNumber(n)}</span>
+                </button>
+              </span>
             );
           })}
         </div>
@@ -405,7 +412,8 @@ export default function AdminPanel({ session }: { session: Session }) {
               { v: 'live', label: 'Live' },
               { v: 'hidden', label: 'Hidden' },
               { v: 'featured', label: 'Featured' },
-              ...QUALITY_CHECKS.map((c) => ({ v: c.filter as string, label: c.option as string, hideEmpty: true })),
+              // перевірки якості — окрема група після роздільника
+              ...QUALITY_CHECKS.map((c) => ({ v: c.filter as string, label: c.option as string, hideEmpty: true, group: 'quality' })),
             ])}
 
             {adding && (
