@@ -11,6 +11,7 @@ import {
 } from '@/lib/promoShared';
 import { EffectCell } from './PromoExtras';
 import { SkRows } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Filter = 'all' | 'pending' | 'live' | 'ended' | 'cancelled';
 const FILTERS: { v: Filter; label: string }[] = [
@@ -88,6 +89,8 @@ export default function PromoAdmin() {
     return !needle || [c.targetName, c.ownerName].some((h) => (h ?? '').toLowerCase().includes(needle));
   });
 
+  const pg = usePaged(shown, `${filter}|${q}`);
+
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
 
   return (
@@ -118,7 +121,7 @@ export default function PromoAdmin() {
             <table className="table">
               <thead><tr><th>Item</th><th>Owner</th><th>Period</th><th>Status</th><th>Impr.</th><th>Visits</th><th>CTR</th><th>Before → during</th><th>Price</th><th></th></tr></thead>
               <tbody>
-                {shown.map((c) => {
+                {pg.rows.map((c) => {
                   const href = targetHref(c.kind, c.targetId);
                   return (
                     <tr key={c.id}>
@@ -176,6 +179,7 @@ export default function PromoAdmin() {
                 })}
               </tbody>
             </table>
+            {pg.pager}
           </div>
         )}
       </div>

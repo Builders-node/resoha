@@ -10,6 +10,7 @@ import {
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
+import { usePaged } from './usePaged';
 
 type Data = BillingOverview & { plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'manual' };
 
@@ -112,6 +113,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
 
   const plans = useMemo(() => (data?.plans ?? []).filter((p) => p.audience === audience), [data, audience]);
   const saving = useMemo(() => Math.max(0, ...plans.map(yearSavingPct)), [plans]);
+
+  const pgInvoices = usePaged(data?.invoices ?? []);
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
   if (!data) return <SkPanel />;
@@ -287,7 +290,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             <table className="table">
               <thead><tr><th>{t('Date')}</th><th>{t('Invoice')}</th><th>{t('Amount')}</th><th>{t('Status')}</th><th /></tr></thead>
               <tbody>
-                {data.invoices.map((i) => (
+                {pgInvoices.rows.map((i) => (
                   <tr key={i.id}>
                     <td className="small" data-label={t('Date')}>{fmtDate(i.date)}</td>
                     <td className="small" data-label={t('Invoice')}>{i.number || '—'}</td>
@@ -301,6 +304,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                 ))}
               </tbody>
             </table>
+            {pgInvoices.pager}
           </div>
         </div>
       )}

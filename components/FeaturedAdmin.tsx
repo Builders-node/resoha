@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { usePaged } from './usePaged';
+import RowActions, { type RowAction } from './RowActions';
 import Icon from './Icon';
 import Photo from './Photo';
 import { toast } from './Toaster';
@@ -48,6 +50,8 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
   const [busy, setBusy] = useState(true);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<'all' | Kind>('all');
+  // вкладка таблиці ЖК
+  const [state, setState] = useState('all');
 
   const load = useCallback(async () => {
     const d = await fetch('/api/admin?section=featured').then((r) => r.json()).catch(() => ({}));
@@ -114,29 +118,35 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
     if (!res.ok) { toast('Could not save the order'); load(); }
   }
 
-  const row = (it: Item, extra?: React.ReactNode) => (
-    <div key={`${it.kind}:${it.id}`} className={`feat-row ${it.kind === 'building' && mode === 'developments' ? 'feat-row--sub' : ''}`}>
-      <Photo className="thumb" src={it.photo} label="" />
-      <div className="feat-row__b">
-        <Link href={it.href} target="_blank" className="feat-row__name">{it.name}</Link>
+  /** Перша клітинка рядка: фото, назва й підпис — як у таблиці оголошень */
+  const objCell = (it: Item, sub?: boolean, meta = it.meta) => (
+    <div className={`adm-obj ${sub ? 'adm-obj--sub' : ''}`}>
+      <Photo className="thumb adm-thumb" src={it.photo} label="" />
+      <div>
+        <Link href={it.href} target="_blank" className="adm-obj__name">{it.name}</Link>
         <div className="tiny muted">
-          {it.meta}
-          {it.hidden && <span className="pill pill--off" style={{ marginLeft: 6 }}>Hidden</span>}
+          {meta}
+          {it.hidden && !sub && <span className="pill pill--off adm-obj__pill">Hidden</span>}
         </div>
-      </div>
-      <div className="feat-row__act">
-        {extra}
-        <StarButton on={it.featured} label={it.name} onClick={() => toggle(it)} />
       </div>
     </div>
   );
+  const star = (it: Item): RowAction => ({
+    label: it.featured ? 'Remove from the home page' : 'Feature on the home page', icon: 'star', on: it.featured,
+    className: 'star-btn', onClick: () => toggle(it),
+  });
+
+  // таблиця ЖК: вкладка, пошук і сторінки (хук — до раннього return)
+  const devTerm = q.trim().toLowerCase();
+  const is = (d: AdminDevelopment, v: string) =>
+    v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
+  const shown = devs.filter((d) => is(d, state)).filter((d) => !devTerm
+    || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm)));
+  const pgDevs = usePaged(shown, `${state}|${q}`);
 
   if (busy) return <SkPanel />;
 
   if (mode === 'developments') {
-    const term = q.trim().toLowerCase();
-    const shown = devs.filter((d) => !term
-      || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((s) => s.toLowerCase().includes(term)));
     const itemOf = (k: Kind, id: string) => items.find((x) => x.kind === k && x.id === id)!;
     return (
       <div className="panel">
@@ -144,20 +154,75 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         <p className="muted small" style={{ marginBottom: 12 }}>
           Every development and its buildings. Tap the star to put one on the home page; the order is set on the Featured tab.
         </p>
+        <div className="crm-tabs adm-tabs" role="tablist">
+          {[['all', 'All'], ['featured', 'On the home page'], ['hidden', 'Hidden']].map(([v, label]) => {
+            const n = devs.filter((d) => is(d, v)).length;
+            return (
+              <button key={v} type="button" role="tab" aria-selected={state === v}
+                className={`crm-tab ${state === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(v)}>
+                {label} <span className="crm-tab__n">{fmtNumber(n)}</span>
+              </button>
+            );
+          })}
+        </div>
         <div className="adm-bar">
-          <input className="input" type="search" value={q} placeholder="Search by development, developer, area or building…"
-            onChange={(e) => setQ(e.target.value)} />
-          <span className="muted small">{fmtNumber(shown.length)} of {fmtNumber(devs.length)}</span>
+          <div className="dash-filters__search adm-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={q} placeholder="Search by development, developer, area or building…"
+              onChange={(e) => setQ(e.target.value)} />
+          </div>
         </div>
         {shown.length === 0 ? <p className="muted small">Nothing matches this search.</p> : (
-          <div className="feat-list">
-            {shown.map((d) => (
-              <div key={d.id} className="feat-dev">
-                {row(itemOf('development', d.id))}
-                {d.buildings.map((b) => row(itemOf('building', b.id)))}
-              </div>
-            ))}
-          </div>
+          <>
+            <table className="table adm-table">
+              <thead><tr><th>Development</th><th className="adm-col">Area</th><th>Units</th><th>State</th><th /></tr></thead>
+              <tbody>
+                {pgDevs.rows.map((d) => {
+                  const it = itemOf('development', d.id);
+                  return (
+                    <Fragment key={d.id}>
+                      <tr>
+                        <td data-label="Development">
+                          <div className="adm-obj">
+                            <Photo className="thumb adm-thumb" src={it.photo} label="" />
+                            <div>
+                              <Link href={it.href} target="_blank" className="adm-obj__name">{d.name}</Link>
+                              <div className="tiny muted">
+                                {[d.developer, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Area" className="adm-col small">{d.neighborhood || '—'}</td>
+                        <td data-label="Units" className="adm-num">{fmtNumber(d.units)}</td>
+                        <td data-label="State" className="adm-pills">
+                          {d.active ? <span className="pill pill--on">Live</span> : <span className="pill pill--off">Hidden</span>}
+                          {d.featured && <span className="pill pill--ink">Featured</span>}
+                        </td>
+                        <td className="td--act">
+                          <RowActions actions={[star(it), { label: 'Open development page', icon: 'eye', href: it.href, onClick: () => {} }]} />
+                        </td>
+                      </tr>
+                      {/* доми ЖК — підрядками під ним, зі своєю зіркою */}
+                      {d.buildings.map((b) => {
+                        const bi = itemOf('building', b.id);
+                        return (
+                          <tr key={b.id} className="adm-subrow">
+                            <td data-label="Building">{objCell(bi, true, [stageLabel(b.stage), b.completion].filter(Boolean).join(' · '))}</td>
+                            <td className="adm-col" />
+                            <td />
+                            <td data-label="State" className="adm-pills">{b.featured && <span className="pill pill--ink">Featured</span>}</td>
+                            <td className="td--act"><RowActions actions={[star(bi)]} /></td>
+                          </tr>
+                        );
+                      })}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+            {pgDevs.pager}
+          </>
         )}
       </div>
     );
@@ -175,8 +240,11 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
       <div className="panel">
         <div className="fgroup__head"><h3>Add to the home page</h3></div>
         <div className="adm-bar">
-          <input className="input" type="search" value={q} placeholder="Find a development, building or listing…"
-            onChange={(e) => setQ(e.target.value)} />
+          <div className="dash-filters__search adm-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={q} placeholder="Find a development, building or listing…"
+              onChange={(e) => setQ(e.target.value)} />
+          </div>
           <select className="input" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             <option value="all">Everything</option>
             <option value="development">Developments</option>
@@ -186,7 +254,20 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         </div>
         {term.length >= 2 && (candidates.length === 0
           ? <p className="muted small">Nothing to add matches this search.</p>
-          : <div className="feat-list">{candidates.map((it) => row(it, <span className="pill pill--off">{KIND_LABEL[it.kind]}</span>))}</div>)}
+          : (
+            <table className="table adm-table">
+              <thead><tr><th>Found</th><th>Type</th><th /></tr></thead>
+              <tbody>
+                {candidates.map((it) => (
+                  <tr key={`${it.kind}:${it.id}`}>
+                    <td data-label="Found">{objCell(it)}</td>
+                    <td data-label="Type" className="adm-pills"><span className="pill pill--off">{KIND_LABEL[it.kind]}</span></td>
+                    <td className="td--act"><RowActions actions={[star(it)]} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
       </div>
 
       {GROUPS.map((g) => {
@@ -198,17 +279,29 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
               <span className="muted small">{group.length}</span>
             </div>
             {group.length === 0 ? <p className="muted small">{g.empty} Use the search above or the star on any row.</p> : (
-              <div className="feat-list">
-                {group.map((it, i) => row(it, (
-                  <>
-                    <span className="feat-row__no">{i + 1}</span>
-                    <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Move up" aria-label="Move up"
-                      disabled={i === 0} onClick={() => move(group, i, -1)}><Icon name="arrowUp" size={16} /></button>
-                    <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Move down" aria-label="Move down"
-                      disabled={i === group.length - 1} onClick={() => move(group, i, 1)}><Icon name="arrowDown" size={16} /></button>
-                  </>
-                )))}
-              </div>
+              <table className="table adm-table">
+                <thead><tr><th className="adm-rank">#</th><th>{KIND_LABEL[g.kind]}</th><th /></tr></thead>
+                <tbody>
+                  {group.map((it, i) => (
+                    <tr key={it.id}>
+                      <td data-label="#" className="adm-rank adm-num">{i + 1}</td>
+                      <td data-label={KIND_LABEL[g.kind]}>
+                        {objCell(it)}
+                      </td>
+                      {/* три кнопки — вище, нижче, зірка: це межа для рядка */}
+                      <td className="td--act">
+                        <div className="row-acts">
+                          <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Move up" aria-label="Move up"
+                            disabled={i === 0} onClick={() => move(group, i, -1)}><Icon name="arrowUp" size={16} /></button>
+                          <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Move down" aria-label="Move down"
+                            disabled={i === group.length - 1} onClick={() => move(group, i, 1)}><Icon name="arrowDown" size={16} /></button>
+                          <StarButton on label={it.name} onClick={() => toggle(it)} />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
         );
