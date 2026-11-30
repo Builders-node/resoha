@@ -155,7 +155,7 @@ export default function BillingAdmin() {
         <div className="stat"><span className="muted small">Monthly revenue</span><b>{fmtMoney(mrr)}</b></div>
       </div>
 
-      <div className="panel" style={{ marginTop: 20 }}>
+      <div className="panel">
         <h3>Limits</h3>
         <p className="small muted" style={{ margin: '6px 0 12px' }}>
           {data.enforce
@@ -170,7 +170,7 @@ export default function BillingAdmin() {
         </button>
       </div>
 
-      <div className="panel plan-admin" style={{ marginTop: 20 }}>
+      <div className="panel plan-admin">
         <h3 style={{ marginBottom: 6 }}>Plans</h3>
         <p className="tiny muted" style={{ marginBottom: 12 }}>
           ∞ = unlimited. A new price applies to new subscriptions and plan switches; current subscribers keep theirs.
@@ -184,7 +184,7 @@ export default function BillingAdmin() {
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 20 }}>
+      <div className="panel">
         <div className="fgroup__head" style={{ marginBottom: 12 }}>
           <h3>Subscriptions</h3>
           <button type="button" className="btn btn--sm btn--primary" onClick={() => setGranting(true)}>

@@ -52,7 +52,7 @@ export default function BrokenPhotos() {
   const flaky = s.bad.filter((b) => b.status === 'flaky');
 
   return (
-    <div className="panel" style={{ marginTop: 20 }}>
+    <div className="panel">
       <h3 style={{ marginBottom: 6 }}>Broken photos</h3>
       <p className="small muted" style={{ marginTop: 0 }}>
         Checks every photo hosted on other websites (agency imports, developer sites, developer logos) and lists the ones

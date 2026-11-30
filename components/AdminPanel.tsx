@@ -243,9 +243,8 @@ export default function AdminPanel({ session }: { session: Session }) {
       <div>
         <div className="adm-head">
           <h1>{LABEL.get(tab)}</h1>
-          <span className="muted small">Platform admin · {session.name}</span>
           {tab === 'listings' && (
-            <button className="btn btn--primary adm-head__act" disabled={owners.length === 0}
+            <button className="btn btn--orange adm-head__act" disabled={owners.length === 0}
               title={owners.length === 0 ? 'There is no realtor account to list under yet' : undefined}
               onClick={() => { setEditing(null); setAdding(true); }}>
               <Icon name="plus" size={18} /> Add listing
@@ -260,83 +259,108 @@ export default function AdminPanel({ session }: { session: Session }) {
         {tab === 'overview' && (
           overview ? (
             <>
-              <div className="stats">
-                <div className="stat"><span className="muted small">Listings</span><b>{fmtNumber(overview.listings)}</b></div>
-                <div className="stat"><span className="muted small">Hidden</span><b>{fmtNumber(overview.hidden)}</b></div>
-                <div className="stat">
-                  <span className="muted small">Views, all time</span><b>{fmtNumber(overview.views)}</b>
-                </div>
-                <div className="stat"><span className="muted small">Enquiries</span><b>{fmtNumber(overview.leads)}</b></div>
-              </div>
-              <div className="stats">
-                <div className="stat"><span className="muted small">Agencies</span><b>{fmtNumber(overview.agencies)}</b></div>
-                <div className="stat"><span className="muted small">Realtors</span><b>{fmtNumber(overview.agents)}</b></div>
-                <div className="stat"><span className="muted small">Buyers</span><b>{fmtNumber(overview.buyers)}</b></div>
-                <div className="stat"><span className="muted small">Reviews</span><b>{fmtNumber(overview.reviews)}</b></div>
+              {/* Цифри платформи — плитки як категорії на головній: клік веде в розділ */}
+              <div className="adm-kpis">
+                {([
+                  { label: 'Listings', n: overview.listings, ico: 'home', go: () => setTab('listings') },
+                  { label: 'Hidden', n: overview.hidden, ico: 'close', go: () => setTab('listings', 'hidden') },
+                  { label: 'Views, all time', n: overview.views, ico: 'eye', go: () => setTab('analytics') },
+                  { label: 'Enquiries', n: overview.leads, ico: 'inbox', go: () => setTab('leads') },
+                  { label: 'Agencies', n: overview.agencies, ico: 'briefcase', go: () => setTab('agencies') },
+                  { label: 'Realtors', n: overview.agents, ico: 'users', go: () => setTab('users', 'agents') },
+                  { label: 'Buyers', n: overview.buyers, ico: 'user', go: () => setTab('users', 'buyers') },
+                  { label: 'Reviews', n: overview.reviews, ico: 'chat', go: () => setTab('reviews') },
+                ]).map((k) => (
+                  <button key={k.label} type="button" className="tile adm-kpi" onClick={k.go}>
+                    <span className="tile__ico"><Icon name={k.ico} size={22} /></span>
+                    <span className="adm-kpi__n">{fmtNumber(k.n)}</span>
+                    <span className="adm-kpi__l">{k.label}</span>
+                  </button>
+                ))}
               </div>
 
-              {/* Рядок із нулем — це не «увага», а шум: показуємо лише те, що справді чекає */}
+              {/* Рядок із нулем — це не «увага», а шум: показуємо лише те, що справді чекає.
+                  Перший пункт — головна справа дня, він на темній картці з помаранчевою кнопкою, як промо на головній */}
               {(() => {
+                const one = (n: number, a: string, b: string) => (n === 1 ? a : b);
                 const rows = [
                   overview.pending > 0 && {
-                    key: 'pending',
-                    body: <><b>{overview.pending}</b> {overview.pending === 1 ? 'listing is' : 'listings are'} waiting for review</>,
+                    key: 'pending', n: overview.pending, ico: 'flag', cta: 'Review listings',
+                    title: `${one(overview.pending, 'listing is', 'listings are')} waiting for review`,
                     hint: 'New listings from realtors who are not verified yet, and possible duplicates',
                     go: () => setTab('moderation'),
                   },
                   overview.reports > 0 && {
-                    key: 'reports',
-                    body: <><b>{overview.reports}</b> open {overview.reports === 1 ? 'report' : 'reports'} from buyers</>,
+                    key: 'reports', n: overview.reports, ico: 'flag', cta: 'Open reports',
+                    title: `open ${one(overview.reports, 'report', 'reports')} from buyers`,
                     hint: 'Sold, wrong price, scam and other complaints about listings',
                     go: () => setTab('moderation'),
                   },
                   (overview.verifications ?? 0) > 0 && {
-                    key: 'verifications',
-                    body: <><b>{overview.verifications}</b> verification {overview.verifications === 1 ? 'request' : 'requests'} with documents</>,
+                    key: 'verifications', n: overview.verifications ?? 0, ico: 'verified', cta: 'Check documents',
+                    title: `verification ${one(overview.verifications ?? 0, 'request', 'requests')} with documents`,
                     hint: 'Realtors, agencies and developers waiting for the verified badge',
                     go: () => setTab('verification'),
                   },
                   overview.unverifiedAgents > 0 && {
-                    key: 'unverified',
-                    body: <><b>{overview.unverifiedAgents}</b> {plural(overview.unverifiedAgents, 'realtor')} not verified yet</>,
+                    key: 'unverified', n: overview.unverifiedAgents, ico: 'users', cta: 'Show realtors',
+                    title: `${plural(overview.unverifiedAgents, 'realtor')} not verified yet`,
                     hint: 'They can send documents from their dashboard; verified agents get a badge on their card and profile',
                     go: () => setTab('users', 'unverified'),
                   },
                   overview.newLeads > 0 && {
-                    key: 'leads',
-                    body: <><b>{overview.newLeads}</b> {overview.newLeads === 1 ? 'enquiry' : 'enquiries'} still marked new</>,
+                    key: 'leads', n: overview.newLeads, ico: 'inbox', cta: 'Show enquiries',
+                    title: `${one(overview.newLeads, 'enquiry', 'enquiries')} still marked new`,
                     hint: 'Across every agency on the platform',
                     go: () => setTab('leads', 'new'),
                   },
                   overview.suspended > 0 && {
-                    key: 'suspended',
-                    body: <><b>{overview.suspended}</b> suspended {overview.suspended === 1 ? 'account' : 'accounts'}</>,
+                    key: 'suspended', n: overview.suspended, ico: 'lock', cta: 'Show accounts',
+                    title: `suspended ${one(overview.suspended, 'account', 'accounts')}`,
                     hint: 'They cannot sign in, and their listings drop out of search',
                     go: () => setTab('users', 'suspended'),
                   },
-                ].filter(Boolean) as { key: string; body: React.ReactNode; hint: string; go: () => void }[];
+                ].filter(Boolean) as { key: string; n: number; ico: string; cta: string; title: string; hint: string; go: () => void }[];
+                const [first, ...rest] = rows;
 
                 return (
-                  <div className="panel">
-                    <h3 style={{ marginBottom: rows.length ? 12 : 4 }}>Needs attention</h3>
-                    {rows.length === 0 ? (
-                      <p className="muted small">Nothing waiting — no listings to review, reports, unverified realtors, unanswered enquiries or suspended accounts.</p>
-                    ) : rows.map((r) => (
-                      <div key={r.key} className="lead">
-                        <div>{r.body}<div className="tiny muted">{r.hint}</div></div>
-                        <button className="btn btn--sm btn--ghost" onClick={r.go}>Open</button>
+                  <section className="adm-sec">
+                    <div className="section__head"><h2>Needs attention</h2></div>
+                    {!first ? (
+                      <div className="empty">
+                        <div className="empty__ico"><Icon name="check" size={40} /></div>
+                        Nothing waiting — no listings to review, reports, unverified realtors, unanswered enquiries or suspended accounts.
                       </div>
-                    ))}
-                  </div>
+                    ) : (
+                      <div className={`adm-todo ${rest.length ? '' : 'is-single'}`}>
+                        <div className="adm-focus">
+                          <span className="adm-focus__ico"><Icon name={first.ico} size={22} /></span>
+                          <div className="adm-focus__n">{fmtNumber(first.n)}</div>
+                          <div className="adm-focus__t">{first.title}</div>
+                          <p>{first.hint}</p>
+                          <button type="button" className="btn btn--orange" onClick={first.go}>
+                            {first.cta} <Icon name="arrowRight" size={18} />
+                          </button>
+                        </div>
+                        {rest.map((r) => (
+                          <button key={r.key} type="button" className="tile adm-kpi" title={r.hint} onClick={r.go}>
+                            <span className="tile__ico"><Icon name={r.ico} size={22} /></span>
+                            <span className="adm-kpi__n">{fmtNumber(r.n)}</span>
+                            <span className="adm-kpi__l">{r.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </section>
                 );
               })()}
 
               {/* Те, що псує довіру до площадки, помітно тільки таким списком */}
-              <div className="panel">
-                <h3 style={{ marginBottom: 4 }}>Listing quality</h3>
-                <p className="muted small" style={{ marginBottom: 12 }}>
-                  Checks that matter on this island market, counted across every listing.
-                </p>
+              <section className="adm-sec">
+                <div className="section__head">
+                  <h2>Listing quality</h2>
+                  <p>Checks that matter on this island market, counted across every listing.</p>
+                </div>
                 <div className="quality">
                   {QUALITY_CHECKS.map((c) => {
                     const n = overview.quality[c.key] ?? 0;
@@ -352,10 +376,9 @@ export default function AdminPanel({ session }: { session: Session }) {
                     );
                   })}
                 </div>
-              </div>
-
+              </section>
             </>
-          ) : <div className="panel">Loading…</div>
+          ) : <Empty icon="grid" busy text="" />
         )}
 
         {(tab === 'featured' || tab === 'developments') && <FeaturedAdmin key={tab} mode={tab} />}
@@ -412,7 +435,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                         <tr key={l.id}>
                           <td data-label="Property">
                             <div className="adm-obj">
-                              <Photo className="thumb" src={l.photos[0]} label="" />
+                              <Photo className="thumb adm-thumb" src={l.photos[0]} label="" />
                               <div>
                                 <Link href={`/listings/${l.id}`} className="adm-obj__name">{l.title}</Link>
                                 <div className="tiny muted">{DEAL_LABELS[l.deal]} · {l.neighborhood} · {fmtDate(l.createdAt)}</div>
@@ -541,7 +564,10 @@ export default function AdminPanel({ session }: { session: Session }) {
                       <tr key={agency.id}>
                         <td data-label="Agency">
                           <div className="adm-obj">
-                            <span className="agc-dot" style={{ background: agency.brand }} />
+                            {/* «логотип» агенції — її колір і ініціали, як на плитках агенцій на сайті */}
+                            <span className="adm-logo" style={{ background: agency.brand }} aria-hidden>
+                              {agency.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+                            </span>
                             <div>
                               <Link href={`/agency/${agency.id}`} className="adm-obj__name">
                                 {agency.name}{agency.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}
@@ -615,7 +641,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                       <tr key={u.id}>
                         <td data-label="Account">
                           <div className="adm-obj">
-                            <Avatar src={u.avatar} name={u.name} style={{ width: 34, height: 34, fontSize: 12 }} />
+                            <Avatar src={u.avatar} name={u.name} style={{ width: 44, height: 44, fontSize: 15 }} />
                             <div>
                               {u.role === 'agent'
                                 ? <Link href={`/agents/${u.id}`} className="adm-obj__name">{u.name}{u.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}</Link>
