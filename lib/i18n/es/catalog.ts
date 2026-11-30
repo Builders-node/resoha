@@ -85,7 +85,7 @@ export const ES_CATALOG: Record<string, string> = {
   'All listings': 'Todos los anuncios',
   'Search saved to your account': 'Búsqueda guardada en su cuenta',
   'Could not save the search': 'No se pudo guardar la búsqueda',
-  'Search: area, resort, street…': 'Buscar: zona, resort, calle…',
+  'Area, resort, street…': 'Zona, resort, calle…',
   'Any type': 'Cualquier tipo',
   'Oceanfront': 'Frente al mar',
   'Ready to build': 'Listo para construir',

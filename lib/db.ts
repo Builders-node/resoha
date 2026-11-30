@@ -315,15 +315,21 @@ async function withTerms(q: ListingQuery): Promise<ListingQuery> {
 function applySort(sel: any, sort: ListingQuery['sort'], promote = true, fresh = false) {
   if (promote) sel = sel.order('featured', { ascending: false }).order('featured_rank', { ascending: true });
   switch (sort) {
-    case 'price_asc': return sel.order('price', { ascending: true });
-    case 'price_desc': return sel.order('price', { ascending: false });
-    case 'sqft_desc': return sel.order('sqft', { ascending: false });
-    case 'popular': return sel.order('views', { ascending: false });
+    case 'price_asc': sel = sel.order('price', { ascending: true }); break;
+    case 'price_desc': sel = sel.order('price', { ascending: false }); break;
+    case 'sqft_desc': sel = sel.order('sqft', { ascending: false }); break;
+    case 'popular': sel = sel.order('views', { ascending: false }); break;
     // обчислювані колонки з міграції 0051; без площі чи без знижки — в кінець
-    case 'ppsf_asc': return sel.order('price_per_sqft', { ascending: true, nullsFirst: false });
-    case 'reduced': return sel.order('price_cut_pct', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
-    default: return sel.order(fresh ? 'fresh_at' : 'created_at', { ascending: false });
+    case 'ppsf_asc': sel = sel.order('price_per_sqft', { ascending: true, nullsFirst: false }); break;
+    case 'reduced': sel = sel.order('price_cut_pct', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }); break;
+    default: sel = sel.order(fresh ? 'fresh_at' : 'created_at', { ascending: false });
   }
+  /*
+   * Останній ключ — id: без нього рівні значення (однаковий час імпорту, 0 переглядів) Postgres
+   * віддає щоразу в іншому порядку, і сторінки range() перекриваються — «Show more» приносив
+   * ті самі картки ще раз, а інші губились. Дубль ключа в React — порожні дірки в сітці.
+   */
+  return sel.order('id', { ascending: true });
 }
 
 export const PAGE_SIZE = 24;
