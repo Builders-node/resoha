@@ -4,6 +4,7 @@ import AdminModal from './AdminModal';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import RowActions from './RowActions';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
 import ListingForm from './ListingForm';
@@ -103,7 +104,7 @@ export default function AdminPanel({ session }: { session: Session }) {
   // пошук і фільтри живуть на клієнті: списки й так приходять цілком
   const [q, setQ] = useState('');
   const [state, setState] = useState('all');
-  const [shown, setShown] = useState(PAGE);
+  const [page, setPage] = useState(1);
 
   const [ask, setAsk] = useState<Ask | null>(null);
   const [editing, setEditing] = useState<Listing | null>(null);
@@ -133,9 +134,9 @@ export default function AdminPanel({ session }: { session: Session }) {
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
     setQ(''); setState(filterFromUrl);
-    setShown(PAGE); setEditing(null); setAdding(false); setEditingUser(null);
+    setPage(1); setEditing(null); setAdding(false); setEditingUser(null);
   }, [tab, filterFromUrl]);
-  useEffect(() => { setShown(PAGE); }, [q, state]);
+  useEffect(() => { setPage(1); }, [q, state]);
 
   async function act(body: Record<string, unknown>, message: string) {
     const res = await fetch('/api/admin', {
@@ -152,47 +153,61 @@ export default function AdminPanel({ session }: { session: Session }) {
 
   const ownerOf = useMemo(() => new Map(owners.map((o) => [o.id, o])), [owners]);
 
+  // Фільтри-чипи: кожен варіант — предикат, щоб і відфільтрувати, і порахувати скільки в ньому
+  const listingIs = useCallback((l: Listing, st: string) => {
+    if (st === 'live') return l.active;
+    if (st === 'hidden') return !l.active;
+    if (st === 'featured') return l.featured;
+    const check = QUALITY_CHECKS.find((c) => c.filter === st);
+    return check ? check.test(l) : true;
+  }, []);
+  const userIs = (u: Agent, st: string) =>
+    st === 'agents' ? u.role === 'agent'
+      : st === 'buyers' ? u.role === 'user'
+        : st === 'admins' ? u.isAdmin
+          : st === 'suspended' ? !u.active
+            : st === 'unverified' ? !u.verified && u.role === 'agent'
+              : true;
+  // «Handled» — будь-яка стадія воронки після new (міграція 0053)
+  const leadIs = (l: Lead, st: string) => (st === 'new' ? l.status === 'new' : st === 'done' ? l.status !== 'new' : true);
+  const agencyIs = ({ agency }: AgencyRowData, st: string) =>
+    st === 'verified' ? agency.verified : st === 'unverified' ? !agency.verified : true;
+
   const filteredListings = useMemo(() => listings.filter((l) => {
-    if (state === 'live' && !l.active) return false;
-    if (state === 'hidden' && l.active) return false;
-    if (state === 'featured' && !l.featured) return false;
-    const check = QUALITY_CHECKS.find((c) => c.filter === state);
-    if (check && !check.test(l)) return false;
+    if (!listingIs(l, state)) return false;
     const o = ownerOf.get(l.agentId);
     return has([l.title, l.neighborhood, l.address, l.sourceName, o?.name, o?.agency], q);
-  }), [listings, state, q, ownerOf]);
+  }), [listings, state, q, ownerOf, listingIs]);
+  const filteredUsers = users.filter((u) => userIs(u, state) && has([u.name, u.email, u.agency], q));
+  const filteredLeads = leads.filter((l) => leadIs(l, state) && has([l.name, l.phone, l.email, l.listingTitle, l.agentName], q));
+  const filteredAgencies = agencies.filter((x) => agencyIs(x, state) && has([x.agency.name, x.agency.email, x.agency.phone], q));
 
-  const filteredUsers = useMemo(() => users.filter((u) => {
-    if (state === 'agents' && u.role !== 'agent') return false;
-    if (state === 'buyers' && u.role !== 'user') return false;
-    if (state === 'admins' && !u.isAdmin) return false;
-    if (state === 'suspended' && u.active) return false;
-    if (state === 'unverified' && (u.verified || u.role !== 'agent')) return false;
-    return has([u.name, u.email, u.agency], q);
-  }), [users, state, q]);
-
-  const filteredLeads = useMemo(() => leads.filter((l) => {
-    // «Handled» — будь-яка стадія воронки після new (міграція 0053)
-    if (state === 'done' ? l.status === 'new' : state !== 'all' && l.status !== state) return false;
-    return has([l.name, l.phone, l.email, l.listingTitle, l.agentName], q);
-  }), [leads, state, q]);
-
-  const filteredAgencies = useMemo(() => agencies.filter(({ agency }) => {
-    if (state === 'verified' && !agency.verified) return false;
-    if (state === 'unverified' && agency.verified) return false;
-    return has([agency.name, agency.email, agency.phone], q);
-  }), [agencies, state, q]);
-
-  const toolbar = (placeholder: string, options: { v: string; label: string }[], total: number, listed: number) => (
-    <div className="adm-bar">
-      <input className="input" type="search" value={q} placeholder={placeholder}
-        onChange={(e) => setQ(e.target.value)} />
-      <select className="input" value={state} onChange={(e) => setState(e.target.value)}>
-        {options.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
-      </select>
-      <span className="muted small">{busy ? 'Loading…' : `${fmtNumber(listed)} of ${fmtNumber(total)}`}</span>
-    </div>
-  );
+  /** Пошук + чипи зі лічильниками замість селекта: видно всі стани й скільки в кожному. */
+  function toolbar<T>(placeholder: string, list: T[], is: (x: T, st: string) => boolean,
+    options: { v: string; label: string; hideEmpty?: boolean }[]) {
+    return (
+      <>
+        <div className="crm-tabs adm-tabs" role="tablist">
+          {options.map((o) => {
+            const n = o.v === 'all' ? list.length : list.filter((x) => is(x, o.v)).length;
+            if (o.hideEmpty && n === 0 && state !== o.v) return null;
+            return (
+              <button key={o.v} type="button" role="tab" aria-selected={state === o.v}
+                className={`crm-tab ${state === o.v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(o.v)}>
+                {o.label} <span className="crm-tab__n">{busy ? '…' : fmtNumber(n)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="adm-bar">
+          <div className="dash-filters__search adm-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+      </>
+    );
+  }
 
   /** Оранжевий лічильник у меню — лише там, де щось чекає на рішення адміна. */
   const badge = (t: Tab) =>
@@ -201,12 +216,8 @@ export default function AdminPanel({ session }: { session: Session }) {
         : t === 'leads' ? counts.newLeads ?? 0
           : 0;
 
-  const more = (listed: number) => listed > shown && (
-    <button className="btn btn--ghost btn--block" style={{ marginTop: 12 }}
-      onClick={() => setShown((n) => n + PAGE)}>
-      Show more — {fmtNumber(listed - shown)} left
-    </button>
-  );
+  const pageOf = <T,>(list: T[]) => list.slice((page - 1) * PAGE, page * PAGE);
+  const more = (listed: number) => <Pager page={page} pages={Math.ceil(listed / PAGE)} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }); }} />;
 
   return (
     <div className="wrap dash dash--admin">
@@ -233,6 +244,13 @@ export default function AdminPanel({ session }: { session: Session }) {
         <div className="adm-head">
           <h1>{LABEL.get(tab)}</h1>
           <span className="muted small">Platform admin · {session.name}</span>
+          {tab === 'listings' && (
+            <button className="btn btn--primary adm-head__act" disabled={owners.length === 0}
+              title={owners.length === 0 ? 'There is no realtor account to list under yet' : undefined}
+              onClick={() => { setEditing(null); setAdding(true); }}>
+              <Icon name="plus" size={18} /> Add listing
+            </button>
+          )}
         </div>
 
         {tab === 'analytics' && <AdminAnalytics />}
@@ -358,24 +376,14 @@ export default function AdminPanel({ session }: { session: Session }) {
         {tab === 'moderation' && <ModerationAdmin />}
 
         {tab === 'listings' && (
-          <div className="panel">
-            <div className="fgroup__head">
-              <h3>All listings</h3>
-              {!adding && !editing && (
-                <button className="btn btn--sm btn--primary" disabled={owners.length === 0}
-                  title={owners.length === 0 ? 'There is no realtor account to list under yet' : undefined}
-                  onClick={() => setAdding(true)}>
-                  <Icon name="plus" size={16} /> Add listing
-                </button>
-              )}
-            </div>
-            {toolbar('Search by title, area, address, realtor or source…', [
-              { v: 'all', label: 'Any state' },
-              { v: 'live', label: 'Live only' },
-              { v: 'hidden', label: 'Hidden only' },
+          <div className="panel adm-panel">
+            {toolbar('Search by title, area, address, realtor or source…', listings, listingIs, [
+              { v: 'all', label: 'All' },
+              { v: 'live', label: 'Live' },
+              { v: 'hidden', label: 'Hidden' },
               { v: 'featured', label: 'Featured' },
-              ...QUALITY_CHECKS.map((c) => ({ v: c.filter as string, label: c.option as string })),
-            ], listings.length, filteredListings.length)}
+              ...QUALITY_CHECKS.map((c) => ({ v: c.filter as string, label: c.option as string, hideEmpty: true })),
+            ])}
 
             {adding && (
               <AdminModal wide title="Add listing" onClose={() => setAdding(false)}>
@@ -392,73 +400,77 @@ export default function AdminPanel({ session }: { session: Session }) {
             )}
 
             {filteredListings.length === 0 ? (
-              <p className="muted small">{busy ? 'Loading…' : 'Nothing matches this search.'}</p>
+              <Empty icon="home" busy={busy} text="Nothing matches this search." />
             ) : (
               <>
-                <table className="table">
-                  <thead><tr><th>Property</th><th>Price</th><th>Views</th><th>State</th><th></th></tr></thead>
+                <table className="table adm-table">
+                  <thead><tr><th>Property</th><th>Price</th><th className="adm-col">Views</th><th>State</th><th /></tr></thead>
                   <tbody>
-                    {filteredListings.slice(0, shown).map((l) => (
-                      <tr key={l.id}>
-                        <td data-label="Property">
-                          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                            <Photo className="thumb" src={l.photos[0]} label="" />
-                            <div>
-                              <Link href={`/listings/${l.id}`} style={{ fontWeight: 600 }}>{l.title}</Link>
-                              <div className="tiny muted">{DEAL_LABELS[l.deal]} · {l.neighborhood} · {fmtDate(l.createdAt)}</div>
-                              {/* чиє оголошення: ріелтор, його агенція і звідки взяті факти */}
-                              <div className="tiny muted">
-                                {[
-                                  ownerOf.get(l.agentId)?.name ?? 'Unknown realtor',
-                                  ownerOf.get(l.agentId)?.agency,
-                                  l.sourceName && `source: ${l.sourceName}`,
-                                ].filter(Boolean).join(' · ')}
+                    {pageOf(filteredListings).map((l) => {
+                      const o = ownerOf.get(l.agentId);
+                      return (
+                        <tr key={l.id}>
+                          <td data-label="Property">
+                            <div className="adm-obj">
+                              <Photo className="thumb" src={l.photos[0]} label="" />
+                              <div>
+                                <Link href={`/listings/${l.id}`} className="adm-obj__name">{l.title}</Link>
+                                <div className="tiny muted">{DEAL_LABELS[l.deal]} · {l.neighborhood} · {fmtDate(l.createdAt)}</div>
+                                {/* чиє оголошення: ріелтор, його агенція і звідки взяті факти */}
+                                <div className="tiny muted">
+                                  {[o?.name ?? 'Unknown realtor', o?.agency, l.sourceName && `source: ${l.sourceName}`].filter(Boolean).join(' · ')}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
-                        <td data-label="Price" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{fmtPrice(l.price, l.deal)}</td>
-                        <td data-label="Views">{fmtNumber(l.views)}</td>
-                        <td data-label="State" style={{ whiteSpace: 'nowrap' }}>
-                          <span className={`pill ${l.active ? 'pill--on' : 'pill--off'}`}>{l.active ? 'Live' : 'Hidden'}</span>
-                          {l.featured && <span className="pill pill--on" style={{ marginLeft: 6 }}>Featured</span>}
-                        </td>
-                        <td className="td--act" style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
-                          <button className="btn btn--sm btn--ghost btn--icon" title="Edit" aria-label="Edit" onClick={() => { setAdding(false); setEditing(l); }}><Icon name="pencil" size={16} /></button>{' '}
-                          <StarButton on={l.featured} label={l.title}
-                            onClick={() => act({ kind: 'listing', id: l.id, featured: !l.featured, targetName: l.title },
-                              l.featured ? 'Removed from the home page' : 'Featured on the home page')} />{' '}
-                          <button className="btn btn--sm btn--danger"
-                            onClick={() => confirmAct(
+                          </td>
+                          <td data-label="Price" className="adm-num">{fmtPrice(l.price, l.deal)}</td>
+                          <td data-label="Views" className="adm-col adm-num">{fmtNumber(l.views)}</td>
+                          <td data-label="State" className="adm-pills">
+                            <span className={`pill ${l.active ? 'pill--on' : 'pill--off'}`}>{l.active ? 'Live' : 'Hidden'}</span>
+                            {l.featured && <span className="pill pill--ink">Featured</span>}
+                          </td>
+                          <td className="td--act">
+                            <RowActions actions={[
+                              { label: 'Edit', icon: 'pencil', onClick: () => { setAdding(false); setEditing(l); } },
                               {
-                                title: l.active ? 'Take this listing down?' : 'Put it back up?',
-                                text: l.title,
-                                confirmLabel: l.active ? 'Take down' : 'Restore',
-                                danger: l.active,
-                                reasonRequired: l.active,
+                                label: l.featured ? 'Remove from the home page' : 'Feature on the home page', icon: 'star', on: l.featured, className: 'star-btn',
+                                onClick: () => act({ kind: 'listing', id: l.id, featured: !l.featured, targetName: l.title },
+                                  l.featured ? 'Removed from the home page' : 'Featured on the home page'),
                               },
-                              { kind: 'listing', id: l.id, active: !l.active, targetName: l.title },
-                              l.active ? 'Listing taken down' : 'Listing restored',
-                            )}>
-                            {l.active ? 'Take down' : 'Restore'}
-                          </button>{' '}
-                          <button className="btn btn--sm btn--danger btn--icon" title="Delete" aria-label="Delete"
-                            onClick={() => confirmAct(
+                              { label: 'Open listing page', icon: 'eye', href: `/listings/${l.id}`, onClick: () => {}, menu: true },
                               {
-                                title: 'Delete permanently?',
-                                text: `${l.title} — the listing and its photos are removed for good. Taking it down is reversible; this is not.`,
-                                confirmLabel: 'Delete',
-                                danger: true,
-                                reasonRequired: true,
+                                label: l.active ? 'Take down…' : 'Put back up…', icon: l.active ? 'close' : 'check', danger: l.active, menu: true,
+                                onClick: () => confirmAct(
+                                  {
+                                    title: l.active ? 'Take this listing down?' : 'Put it back up?',
+                                    text: l.title,
+                                    confirmLabel: l.active ? 'Take down' : 'Restore',
+                                    danger: l.active,
+                                    reasonRequired: l.active,
+                                  },
+                                  { kind: 'listing', id: l.id, active: !l.active, targetName: l.title },
+                                  l.active ? 'Listing taken down' : 'Listing restored',
+                                ),
                               },
-                              { kind: 'listing', id: l.id, remove: true, targetName: l.title },
-                              'Listing deleted',
-                            )}>
-                            <Icon name="trash" size={16} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                              {
+                                label: 'Delete permanently…', icon: 'trash', danger: true,
+                                onClick: () => confirmAct(
+                                  {
+                                    title: 'Delete permanently?',
+                                    text: `${l.title} — the listing and its photos are removed for good. Taking it down is reversible; this is not.`,
+                                    confirmLabel: 'Delete',
+                                    danger: true,
+                                    reasonRequired: true,
+                                  },
+                                  { kind: 'listing', id: l.id, remove: true, targetName: l.title },
+                                  'Listing deleted',
+                                ),
+                              },
+                            ]} />
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
                 {more(filteredListings.length)}
@@ -468,42 +480,43 @@ export default function AdminPanel({ session }: { session: Session }) {
         )}
 
         {tab === 'leads' && (
-          <div className="panel">
-            <div className="fgroup__head"><h3>Enquiries</h3></div>
-            <p className="muted small" style={{ marginBottom: 10 }}>
-              Every enquiry on the platform, read-only — the realtor owns their own pipeline.
-              Use it to spot the ones nobody answers.
+          <div className="panel adm-panel">
+            <p className="muted small adm-intro">
+              Every enquiry on the platform, read-only — the realtor owns their own pipeline. Use it to spot the ones nobody answers.
             </p>
-            {toolbar('Search by buyer, phone, property or realtor…', [
-              { v: 'all', label: 'Any status' },
-              { v: 'new', label: 'New only' },
+            {toolbar('Search by buyer, phone, property or realtor…', leads, leadIs, [
+              { v: 'all', label: 'All' },
+              { v: 'new', label: 'New' },
               { v: 'done', label: 'Handled' },
-            ], leads.length, filteredLeads.length)}
+            ])}
 
             {filteredLeads.length === 0 ? (
-              <div className="empty"><div className="empty__ico"><Icon name="inbox" size={40} /></div>
-                {busy ? 'Loading…' : 'No enquiries yet'}</div>
+              <Empty icon="inbox" busy={busy} text={leads.length ? 'Nothing matches this search.' : 'No enquiries yet'} />
             ) : (
               <>
-                {filteredLeads.slice(0, shown).map((l) => (
-                  <div key={l.id} className="lead">
-                    <div>
-                      <b>{l.name}</b>
-                      <span className={`pill ${l.status === 'new' ? 'pill--on' : 'pill--off'}`} style={{ marginLeft: 8 }}>
-                        {l.status === 'new' ? 'New' : 'Handled'}
-                      </span>
-                      {l.channel === 'whatsapp' && <span className="pill pill--off" style={{ marginLeft: 6 }}>WhatsApp</span>}
-                      <div className="tiny muted" style={{ marginTop: 2 }}>
-                        {[l.phone, l.email, fmtDate(l.createdAt)].filter(Boolean).join(' · ')}
-                      </div>
-                      <div className="small" style={{ marginTop: 4 }}>
-                        <Link href={`/listings/${l.listingId}`}>{l.listingTitle || 'listing'}</Link>
-                        {l.agentName && <span className="muted"> → {l.agentName}</span>}
-                      </div>
-                      {l.message && <p className="muted small" style={{ margin: '6px 0 0' }}>{l.message}</p>}
-                    </div>
-                  </div>
-                ))}
+                <table className="table adm-table">
+                  <thead><tr><th>Buyer</th><th>Property</th><th className="adm-col">Message</th><th>Status</th><th>Date</th></tr></thead>
+                  <tbody>
+                    {pageOf(filteredLeads).map((l) => (
+                      <tr key={l.id}>
+                        <td data-label="Buyer">
+                          <b>{l.name}</b>
+                          <div className="tiny muted">{[l.phone, l.email].filter(Boolean).join(' · ') || '—'}</div>
+                        </td>
+                        <td data-label="Property">
+                          <Link href={`/listings/${l.listingId}`} className="adm-obj__name">{l.listingTitle || 'listing'}</Link>
+                          {l.agentName && <div className="tiny muted">→ {l.agentName}</div>}
+                        </td>
+                        <td data-label="Message" className="adm-col adm-msg small muted">{l.message || '—'}</td>
+                        <td data-label="Status" className="adm-pills">
+                          <span className={`pill ${l.status === 'new' ? 'pill--warn' : 'pill--off'}`}>{l.status === 'new' ? 'New' : 'Handled'}</span>
+                          {l.channel === 'whatsapp' && <span className="pill pill--off">WhatsApp</span>}
+                        </td>
+                        <td data-label="Date" className="small adm-num">{fmtDate(l.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
                 {more(filteredLeads.length)}
               </>
             )}
@@ -511,54 +524,56 @@ export default function AdminPanel({ session }: { session: Session }) {
         )}
 
         {tab === 'agencies' && (
-          <div className="panel">
-            <div className="fgroup__head"><h3>Agencies</h3></div>
-            {agencies.length === 0 ? (
-              <p className="muted small">No agencies registered yet — the table fills in as they sign up.</p>
+          <div className="panel adm-panel">
+            {toolbar('Search by name, email or phone…', agencies, agencyIs, [
+              { v: 'all', label: 'All' },
+              { v: 'verified', label: 'Verified' },
+              { v: 'unverified', label: 'Unverified' },
+            ])}
+            {filteredAgencies.length === 0 ? (
+              <Empty icon="briefcase" busy={busy} text={agencies.length ? 'Nothing matches this search.' : 'No agencies registered yet — the table fills in as they sign up.'} />
             ) : (
               <>
-                {toolbar('Search by name, email or phone…', [
-                  { v: 'all', label: 'Any status' },
-                  { v: 'verified', label: 'Verified' },
-                  { v: 'unverified', label: 'Unverified' },
-                ], agencies.length, filteredAgencies.length)}
-                <table className="table">
-                  <thead><tr><th>Agency</th><th>Agents</th><th>Listings</th><th>Status</th><th></th></tr></thead>
+                <table className="table adm-table">
+                  <thead><tr><th>Agency</th><th>Agents</th><th>Listings</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {filteredAgencies.slice(0, shown).map(({ agency, agents, listings: n }) => (
+                    {pageOf(filteredAgencies).map(({ agency, agents, listings: n }) => (
                       <tr key={agency.id}>
                         <td data-label="Agency">
-                          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                          <div className="adm-obj">
                             <span className="agc-dot" style={{ background: agency.brand }} />
                             <div>
-                              <Link href={`/agency/${agency.id}`} style={{ fontWeight: 600 }}>{agency.name}</Link>
+                              <Link href={`/agency/${agency.id}`} className="adm-obj__name">
+                                {agency.name}{agency.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}
+                              </Link>
                               <div className="tiny muted">{agency.email || 'no email'} · joined {fmtDate(agency.createdAt)}</div>
                             </div>
                           </div>
                         </td>
-                        <td data-label="Agents">{agents}</td>
-                        <td data-label="Listings">{n}</td>
+                        <td data-label="Agents" className="adm-num">{agents}</td>
+                        <td data-label="Listings" className="adm-num">{n}</td>
                         <td data-label="Status">
-                          <span className={`pill ${agency.verified ? 'pill--on' : 'pill--off'}`}>
-                            {agency.verified ? 'Verified' : 'Unverified'}
-                          </span>
+                          <span className={`pill ${agency.verified ? 'pill--on' : 'pill--warn'}`}>{agency.verified ? 'Verified' : 'Unverified'}</span>
                         </td>
-                        <td className="td--act" style={{ textAlign: 'right' }}>
-                          <button className="btn btn--sm btn--ghost"
-                            onClick={() => confirmAct(
-                              {
-                                title: agency.verified ? `Remove verification from ${agency.name}?` : `Verify ${agency.name}?`,
-                                text: agency.verified
-                                  ? 'The badge disappears from their page and cards.'
-                                  : 'Confirm you have seen their licence — the badge is a promise to buyers.',
-                                confirmLabel: agency.verified ? 'Unverify' : 'Verify',
-                                danger: agency.verified,
-                              },
-                              { kind: 'agency', id: agency.id, verified: !agency.verified, targetName: agency.name },
-                              agency.verified ? 'Verification removed' : `${agency.name} verified`,
-                            )}>
-                            {agency.verified ? 'Unverify' : 'Verify'}
-                          </button>
+                        <td className="td--act">
+                          <RowActions actions={[
+                            { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}`, onClick: () => {} },
+                            {
+                              label: agency.verified ? 'Remove verification…' : 'Verify…', icon: 'verified', on: agency.verified,
+                              onClick: () => confirmAct(
+                                {
+                                  title: agency.verified ? `Remove verification from ${agency.name}?` : `Verify ${agency.name}?`,
+                                  text: agency.verified
+                                    ? 'The badge disappears from their page and cards.'
+                                    : 'Confirm you have seen their licence — the badge is a promise to buyers.',
+                                  confirmLabel: agency.verified ? 'Unverify' : 'Verify',
+                                  danger: agency.verified,
+                                },
+                                { kind: 'agency', id: agency.id, verified: !agency.verified, targetName: agency.name },
+                                agency.verified ? 'Verification removed' : `${agency.name} verified`,
+                              ),
+                            },
+                          ]} />
                         </td>
                       </tr>
                     ))}
@@ -571,16 +586,15 @@ export default function AdminPanel({ session }: { session: Session }) {
         )}
 
         {tab === 'users' && (
-          <div className="panel">
-            <div className="fgroup__head"><h3>People</h3></div>
-            {toolbar('Search by name, email or agency…', [
+          <div className="panel adm-panel">
+            {toolbar('Search by name, email or agency…', users, userIs, [
               { v: 'all', label: 'Everyone' },
               { v: 'agents', label: 'Realtors' },
               { v: 'buyers', label: 'Buyers' },
-              { v: 'admins', label: 'Admins' },
               { v: 'unverified', label: 'Unverified realtors' },
-              { v: 'suspended', label: 'Suspended' },
-            ], users.length, filteredUsers.length)}
+              { v: 'admins', label: 'Admins' },
+              { v: 'suspended', label: 'Suspended', hideEmpty: true },
+            ])}
 
             {editingUser && (
               <ProfileEditor key={editingUser.id} user={editingUser} onCancel={() => setEditingUser(null)}
@@ -591,96 +605,88 @@ export default function AdminPanel({ session }: { session: Session }) {
             )}
 
             {filteredUsers.length === 0 ? (
-              <p className="muted small">{busy ? 'Loading…' : 'Nobody matches this search.'}</p>
+              <Empty icon="users" busy={busy} text="Nobody matches this search." />
             ) : (
               <>
-                <table className="table">
-                  <thead><tr><th>Account</th><th>Role</th><th>Status</th><th></th></tr></thead>
+                <table className="table adm-table">
+                  <thead><tr><th>Account</th><th>Role</th><th>Status</th><th /></tr></thead>
                   <tbody>
-                    {filteredUsers.slice(0, shown).map((u) => (
+                    {pageOf(filteredUsers).map((u) => (
                       <tr key={u.id}>
                         <td data-label="Account">
-                          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                          <div className="adm-obj">
                             <Avatar src={u.avatar} name={u.name} style={{ width: 34, height: 34, fontSize: 12 }} />
                             <div>
                               {u.role === 'agent'
-                                ? <Link href={`/agents/${u.id}`} style={{ fontWeight: 600 }}>{u.name}</Link>
-                                : <span style={{ fontWeight: 600 }}>{u.name}</span>}
+                                ? <Link href={`/agents/${u.id}`} className="adm-obj__name">{u.name}{u.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}</Link>
+                                : <span className="adm-obj__name">{u.name}</span>}
                               <div className="tiny muted">{u.email}{u.agencyId && u.agency ? ` · ${u.agency}` : ''}</div>
-                              {u.role === 'agent' && (
-                                <div className="tiny muted">
-                                  {u.whatsapp || u.phone
-                                    ? [u.phone, u.whatsapp && `WhatsApp ${u.whatsapp}`].filter(Boolean).join(' · ')
-                                    : 'No phone or WhatsApp — buyers only get the enquiry form'}
-                                </div>
+                              {u.role === 'agent' && !(u.whatsapp || u.phone) && (
+                                <div className="tiny muted">No phone or WhatsApp — buyers only get the enquiry form</div>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td data-label="Role" style={{ whiteSpace: 'nowrap' }}>
+                        <td data-label="Role" className="adm-pills">
                           <span className="pill pill--off">{u.role === 'agent' ? 'Realtor' : 'Buyer'}</span>
-                          {u.isOwner && <span className="pill pill--on" style={{ marginLeft: 6 }}>Owner</span>}
-                          {u.isAdmin && <span className="pill pill--on" style={{ marginLeft: 6 }}>Admin</span>}
+                          {u.isOwner && <span className="pill pill--off">Owner</span>}
+                          {u.isAdmin && <span className="pill pill--ink">Admin</span>}
                         </td>
-                        <td data-label="Status" style={{ whiteSpace: 'nowrap' }}>
-                          <span className={`pill ${u.active ? 'pill--on' : 'pill--off'}`}>{u.active ? 'Active' : 'Suspended'}</span>
-                          {u.verified && <span className="pill pill--on" style={{ marginLeft: 6 }}>Verified</span>}
+                        <td data-label="Status" className="adm-pills">
+                          {!u.active ? <span className="pill pill--bad">Suspended</span>
+                            : u.role === 'agent' && !u.verified ? <span className="pill pill--warn">Unverified</span>
+                              : <span className="pill pill--on">Active</span>}
                         </td>
-                        <td className="td--act" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                          <button className="btn btn--sm btn--ghost btn--icon" title="Edit" aria-label="Edit" onClick={() => setEditingUser(u)}><Icon name="pencil" size={16} /></button>{' '}
-                          {u.role === 'agent' && (
-                            <>
-                              <button className="btn btn--sm btn--ghost"
-                                onClick={() => confirmAct(
-                                  {
-                                    title: u.verified ? `Remove ${u.name}'s badge?` : `Verify ${u.name}?`,
-                                    text: u.verified ? undefined : 'Confirm the licence and ID have been checked.',
-                                    confirmLabel: u.verified ? 'Unverify' : 'Verify',
-                                    danger: u.verified,
-                                  },
-                                  { kind: 'profile', id: u.id, verified: !u.verified, targetName: u.name },
-                                  u.verified ? 'Verification removed' : `${u.name} verified`,
-                                )}>
-                                {u.verified ? 'Unverify' : 'Verify'}
-                              </button>{' '}
-                            </>
-                          )}
-                          {u.id !== session.id && (
-                            <>
-                              <button className="btn btn--sm btn--ghost"
-                                onClick={() => confirmAct(
-                                  {
-                                    title: u.isAdmin ? `Remove admin rights from ${u.name}?` : `Make ${u.name} an admin?`,
-                                    text: u.isAdmin
-                                      ? 'They lose access to this panel.'
-                                      : 'They will be able to hide listings, suspend accounts and delete reviews.',
-                                    confirmLabel: u.isAdmin ? 'Revoke' : 'Make admin',
-                                    danger: u.isAdmin,
-                                    reasonRequired: true,
-                                  },
-                                  { kind: 'profile', id: u.id, isAdmin: !u.isAdmin, targetName: u.name },
-                                  u.isAdmin ? 'Admin rights removed' : `${u.name} is an admin now`,
-                                )}>
-                                {u.isAdmin ? 'Revoke admin' : 'Make admin'}
-                              </button>{' '}
-                            </>
-                          )}
-                          <button className="btn btn--sm btn--danger"
-                            onClick={() => confirmAct(
-                              {
-                                title: u.active ? `Suspend ${u.name}?` : `Restore ${u.name}?`,
-                                text: u.active
-                                  ? 'They cannot sign in, and their listings drop out of search until restored.'
-                                  : 'They can sign in again and their listings come back.',
-                                confirmLabel: u.active ? 'Suspend' : 'Restore',
-                                danger: u.active,
-                                reasonRequired: u.active,
-                              },
-                              { kind: 'profile', id: u.id, active: !u.active, targetName: u.name },
-                              u.active ? 'Account suspended' : 'Account restored',
-                            )}>
-                            {u.active ? 'Suspend' : 'Restore'}
-                          </button>
+                        <td className="td--act">
+                          <RowActions actions={[
+                            { label: 'Edit', icon: 'pencil', onClick: () => setEditingUser(u) },
+                            ...(u.role === 'agent' ? [{
+                              label: u.verified ? 'Remove verified badge…' : 'Verify…', icon: 'verified', on: u.verified,
+                              onClick: () => confirmAct(
+                                {
+                                  title: u.verified ? `Remove ${u.name}'s badge?` : `Verify ${u.name}?`,
+                                  text: u.verified ? undefined : 'Confirm the licence and ID have been checked.',
+                                  confirmLabel: u.verified ? 'Unverify' : 'Verify',
+                                  danger: u.verified,
+                                },
+                                { kind: 'profile', id: u.id, verified: !u.verified, targetName: u.name },
+                                u.verified ? 'Verification removed' : `${u.name} verified`,
+                              ),
+                            }] : []),
+                            ...(u.role === 'agent' ? [{ label: 'Open public profile', icon: 'eye', href: `/agents/${u.id}`, onClick: () => {}, menu: true }] : []),
+                            ...(u.id !== session.id ? [{
+                              label: u.isAdmin ? 'Revoke admin rights…' : 'Make admin…', icon: 'shield', danger: u.isAdmin, menu: true,
+                              onClick: () => confirmAct(
+                                {
+                                  title: u.isAdmin ? `Remove admin rights from ${u.name}?` : `Make ${u.name} an admin?`,
+                                  text: u.isAdmin
+                                    ? 'They lose access to this panel.'
+                                    : 'They will be able to hide listings, suspend accounts and delete reviews.',
+                                  confirmLabel: u.isAdmin ? 'Revoke' : 'Make admin',
+                                  danger: u.isAdmin,
+                                  reasonRequired: true,
+                                },
+                                { kind: 'profile', id: u.id, isAdmin: !u.isAdmin, targetName: u.name },
+                                u.isAdmin ? 'Admin rights removed' : `${u.name} is an admin now`,
+                              ),
+                            }] : []),
+                            {
+                              label: u.active ? 'Suspend account…' : 'Restore account…', icon: u.active ? 'lock' : 'check', danger: u.active, menu: true,
+                              onClick: () => confirmAct(
+                                {
+                                  title: u.active ? `Suspend ${u.name}?` : `Restore ${u.name}?`,
+                                  text: u.active
+                                    ? 'They cannot sign in, and their listings drop out of search until restored.'
+                                    : 'They can sign in again and their listings come back.',
+                                  confirmLabel: u.active ? 'Suspend' : 'Restore',
+                                  danger: u.active,
+                                  reasonRequired: u.active,
+                                },
+                                { kind: 'profile', id: u.id, active: !u.active, targetName: u.name },
+                                u.active ? 'Account suspended' : 'Account restored',
+                              ),
+                            },
+                          ]} />
                         </td>
                       </tr>
                     ))}
@@ -693,67 +699,72 @@ export default function AdminPanel({ session }: { session: Session }) {
         )}
 
         {tab === 'reviews' && (
-          <div className="panel">
-            <div className="fgroup__head">
-              <h3>Reviews</h3>
-              <span className="muted small">{busy ? 'Loading…' : `${reviews.length} total`}</span>
-            </div>
+          <div className="panel adm-panel">
             {reviews.length === 0 ? (
-              <div className="empty"><div className="empty__ico"><Icon name="star" size={40} /></div>No reviews yet</div>
-            ) : reviews.slice(0, shown).map((r) => (
-              <div key={r.id} className="lead">
-                <div>
-                  <b>{r.authorName}</b> <span className="muted">→ {r.agentName}</span>
-                  <span className="pill pill--off" style={{ marginLeft: 8 }}>{r.rating} / 5</span>
-                  {r.body && <p className="muted small" style={{ margin: '6px 0 0' }}>{r.body}</p>}
-                  <div className="tiny muted" style={{ marginTop: 4 }}>{fmtDate(r.createdAt)}</div>
-                </div>
-                <button className="btn btn--sm btn--danger btn--icon" title="Delete" aria-label="Delete"
-                  onClick={() => confirmAct(
-                    {
-                      title: 'Delete this review?',
-                      text: `${r.authorName} → ${r.agentName}. The rating is recalculated and the text is gone for good.`,
-                      confirmLabel: 'Delete',
-                      danger: true,
-                      reasonRequired: true,
-                    },
-                    { kind: 'review', id: r.id, remove: true, targetName: `${r.authorName} → ${r.agentName}` },
-                    'Review deleted',
-                  )}>
-                  <Icon name="trash" size={16} />
-                </button>
-              </div>
-            ))}
-            {more(reviews.length)}
+              <Empty icon="chat" busy={busy} text="No reviews yet" />
+            ) : (
+              <>
+                <table className="table adm-table">
+                  <thead><tr><th>Review</th><th>Realtor</th><th>Rating</th><th>Date</th><th /></tr></thead>
+                  <tbody>
+                    {pageOf(reviews).map((r) => (
+                      <tr key={r.id}>
+                        <td data-label="Review">
+                          <b>{r.authorName}</b>
+                          {r.body && <div className="small muted adm-msg">{r.body}</div>}
+                        </td>
+                        <td data-label="Realtor">{r.agentName}</td>
+                        <td data-label="Rating" className="adm-num"><span className="pill pill--off">{r.rating} / 5</span></td>
+                        <td data-label="Date" className="small adm-num">{fmtDate(r.createdAt)}</td>
+                        <td className="td--act">
+                          <RowActions actions={[{
+                            label: 'Delete review…', icon: 'trash', danger: true,
+                            onClick: () => confirmAct(
+                              {
+                                title: 'Delete this review?',
+                                text: `${r.authorName} → ${r.agentName}. The rating is recalculated and the text is gone for good.`,
+                                confirmLabel: 'Delete',
+                                danger: true,
+                                reasonRequired: true,
+                              },
+                              { kind: 'review', id: r.id, remove: true, targetName: `${r.authorName} → ${r.agentName}` },
+                              'Review deleted',
+                            ),
+                          }]} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {more(reviews.length)}
+              </>
+            )}
           </div>
         )}
 
         {tab === 'log' && (
-          <div className="panel">
-            <div className="fgroup__head">
-              <h3>Admin log</h3>
-              <span className="muted small">{busy ? 'Loading…' : `${log.length} entries`}</span>
-            </div>
-            <p className="muted small" style={{ marginBottom: 12 }}>
+          <div className="panel adm-panel">
+            <p className="muted small adm-intro">
               Append-only: every moderation action with who did it and why. Nothing here can be edited or removed.
             </p>
             {log.length === 0 ? (
-              <div className="empty"><div className="empty__ico"><Icon name="list" size={40} /></div>
-                {busy ? 'Loading…' : 'Nothing logged yet'}</div>
+              <Empty icon="list" busy={busy} text="Nothing logged yet" />
             ) : (
               <>
-                {log.slice(0, shown).map((e) => (
-                  <div key={e.id} className="lead">
-                    <div>
-                      <span className="pill pill--off">{e.action}</span>{' '}
-                      <b>{e.targetName || e.targetId?.slice(0, 8) || '—'}</b>
-                      <div className="tiny muted" style={{ marginTop: 2 }}>
-                        {e.actorName || 'admin'} · {fmtDate(e.createdAt)}
-                      </div>
-                      {e.reason && <p className="muted small" style={{ margin: '6px 0 0' }}>“{e.reason}”</p>}
-                    </div>
-                  </div>
-                ))}
+                <table className="table adm-table">
+                  <thead><tr><th>Action</th><th>Target</th><th className="adm-col">Reason</th><th>Who</th><th>When</th></tr></thead>
+                  <tbody>
+                    {pageOf(log).map((e) => (
+                      <tr key={e.id}>
+                        <td data-label="Action"><span className="pill pill--off">{e.action}</span></td>
+                        <td data-label="Target"><b>{e.targetName || e.targetId?.slice(0, 8) || '—'}</b></td>
+                        <td data-label="Reason" className="adm-col small muted adm-msg">{e.reason ? `“${e.reason}”` : '—'}</td>
+                        <td data-label="Who" className="small">{e.actorName || 'admin'}</td>
+                        <td data-label="When" className="small adm-num">{fmtDate(e.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
                 {more(log.length)}
               </>
             )}
@@ -817,5 +828,34 @@ function ProfileEditor({ user, onSave, onCancel }: {
         </div>
       </form>
     </AdminModal>
+  );
+}
+
+/** Порожньо або ще вантажиться — одна заглушка на всі таблиці. */
+function Empty({ icon, text, busy }: { icon: string; text: string; busy: boolean }) {
+  return (
+    <div className="empty">
+      <div className="empty__ico"><Icon name={icon} size={40} /></div>
+      {busy ? 'Loading…' : text}
+    </div>
+  );
+}
+
+/** Сторінки по 25 рядків — як пагінатор каталогу. */
+function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (n: number) => void }) {
+  if (pages <= 1) return null;
+  // перша, остання і по одній навколо поточної; решта — «…»
+  const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  return (
+    <nav className="pager" aria-label="Pages">
+      <button type="button" className="pager__btn" disabled={page === 1} aria-label="Previous page" onClick={() => onPage(page - 1)}>‹</button>
+      {nums.map((n, i) => (
+        <span key={n} style={{ display: 'contents' }}>
+          {i > 0 && n - nums[i - 1] > 1 && <span className="pager__gap">…</span>}
+          <button type="button" className={`pager__btn ${n === page ? 'is-on' : ''}`} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}>{n}</button>
+        </span>
+      ))}
+      <button type="button" className="pager__btn" disabled={page === pages} aria-label="Next page" onClick={() => onPage(page + 1)}>›</button>
+    </nav>
   );
 }

@@ -3374,3 +3374,42 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
   .adm-modal .lf__bar{bottom:0}
 }
 .adm-modal .mplaces__form{border:0;padding:0;margin:0}
+
+/* Дії рядка в адмінці (RowActions): ≤3 іконки, інакше 2 + «⋯»; небезпечне — лише в меню */
+.row-acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.row-acts .btn--icon{width:34px;min-width:34px;height:34px;padding:0;display:inline-grid;place-items:center}
+.row-acts .btn--icon.is-on{background:var(--chip);border-color:var(--chip)}
+.row-menu__pop button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:0;border-radius:8px;background:none;
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap}
+.row-menu__pop a{display:flex;align-items:center;gap:8px}
+.row-menu__pop button:hover{background:var(--bg-soft)}
+.row-menu__pop button.is-danger{color:var(--bad)}
+.row-menu__pop button.is-danger:hover{background:var(--bad-bg)}
+.row-menu__pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+@media (max-width:860px){
+  .table td.td--act .row-acts{justify-content:flex-start}
+}
+
+/* Таблиці адмінки: заголовок розділу, чипи-фільтри, пошук, обʼєкт у першій колонці */
+.adm-head__act{margin-left:auto}
+.adm-panel > :first-child{margin-top:0}
+.adm-intro{margin:0 0 4px}
+.adm-tabs{margin:0 0 12px;flex-wrap:wrap;overflow:visible}
+.adm-search{max-width:420px}
+.adm-table{margin-top:4px}
+.adm-obj{display:flex;gap:12px;align-items:center}
+.adm-obj__name{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+a.adm-obj__name:hover{color:var(--orange)}
+.adm-verified{color:var(--orange);flex:none}
+.adm-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-pills{white-space:nowrap}
+.adm-pills .pill + .pill{margin-left:6px}
+.adm-msg{max-width:360px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill--ink{background:var(--ink);color:#fff}
+.pill--bad{background:var(--bad-bg);color:var(--bad)}
+@media (max-width:860px){
+  .adm-head__act{margin-left:0;width:100%}
+  .adm-table td.adm-col{display:none}
+  .adm-pills{white-space:normal}
+  .adm-msg{max-width:none}
+}
