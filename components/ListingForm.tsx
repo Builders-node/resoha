@@ -6,7 +6,7 @@ import LocationPicker from './LocationPicker';
 import NearbyEditor from './NearbyEditor';
 import PhotoUploader from './PhotoUploader';
 import { toast } from './Toaster';
-import { AREA_CENTRES, NEIGHBORHOODS } from '@/lib/format';
+import { AREA_CENTRES, NEIGHBORHOODS, fmtArea, fmtPrice } from '@/lib/format';
 import { REGIONS, islandFor, regionByName } from '@/lib/regions';
 import { DETAIL_FIELDS, IN_UNIT } from '@/lib/details';
 import { EMPTY_LAND, LAND_FIELDS } from '@/lib/land';
@@ -20,16 +20,24 @@ import type { Listing } from '@/lib/types';
 import DescriptionEs from './DescriptionEs';
 import DescriptionHelp from './DescriptionHelp';
 import { listingScore, scoreTone, type ListingScore } from '@/lib/listingScore';
-import { useT } from './LangProvider';
+import { useLang, useT } from './LangProvider';
+import Photo from './Photo';
+import { useLp } from './useLp';
 
-/** Кроки форми: одна тема на екран, щоб ріелтор не губився в сорока полях */
+/**
+ * Кроки форми: одна тема на екран, щоб ріелтор не губився в сорока полях.
+ * Нове оголошення проходить їх по черзі; при редагуванні це картки-розділи, як у редакторі Airbnb.
+ */
 const STEPS = [
-  { key: 'basics', title: 'Basics', hint: 'What you are listing and for how much.' },
-  { key: 'location', title: 'Location', hint: 'Where it is. Buyers search by area and on the map.' },
-  { key: 'details', title: 'Details', hint: 'Size, rooms and features. They fill the details table on the listing page.' },
-  { key: 'photos', title: 'Photos', hint: 'Listings with 10+ photos get far more leads. Tag rooms so buyers can browse by room.' },
-  { key: 'description', title: 'Description', hint: 'Tell the story and add what is nearby.' },
+  { key: 'basics', icon: 'home', title: 'Basics', hint: 'What you are listing and for how much.' },
+  { key: 'location', icon: 'pin', title: 'Location', hint: 'Where it is. Buyers search by area and on the map.' },
+  { key: 'details', icon: 'sliders', title: 'Details', hint: 'Size, rooms and features. They fill the details table on the listing page.' },
+  { key: 'photos', icon: 'camera', title: 'Photos', hint: 'Listings with 10+ photos get far more leads. Tag rooms so buyers can browse by room.' },
+  { key: 'description', icon: 'pencil', title: 'Description', hint: 'Tell the story and add what is nearby.' },
 ] as const;
+
+/** Редагування відкривається на списку розділів, а не на першому кроці */
+const OVERVIEW = -1;
 
 const DEALS: { value: Listing['deal']; label: string; icon: string }[] = [
   { value: 'sale', label: 'For sale', icon: 'wallet' },
@@ -45,7 +53,7 @@ const TYPES: { value: Listing['type']; label: string; icon: string }[] = [
 
 /** Одна форма і для створення, і для редагування — щоб поля не розходились. */
 export default function ListingForm({
-  listing, agencyName, asAdmin, owners, onSaved, onCancel,
+  listing, agencyName, asAdmin, owners, onSaved, onUpdated, onCancel,
 }: {
   listing?: Listing | null;
   agencyName?: string | null;
@@ -54,11 +62,15 @@ export default function ListingForm({
   /** Ріелтори, на яких адмін може записати нове оголошення */
   owners?: { id: string; name: string; agency: string }[];
   onSaved: () => void;
+  /** Збережено при редагуванні: форма лишається відкритою на списку розділів, батько лише оновлює дані */
+  onUpdated?: () => void;
   onCancel?: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
+  const lp = useLp();
   const formRef = useRef<HTMLFormElement>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(listing ? OVERVIEW : 0);
   // кроки, які ріелтор уже пройшов — у степері вони з галочкою
   const [seen, setSeen] = useState<Set<number>>(() => new Set(listing ? STEPS.map((_, i) => i) : [0]));
   const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
@@ -120,6 +132,10 @@ export default function ListingForm({
   const [sqftOverride, setSqftOverride] = useState<number | undefined>(undefined);
   const [restoreTick, setRestoreTick] = useState(0);
   const [score, setScore] = useState<ListingScore | null>(null);
+  // поточні значення полів — для підсумків у картках розділів і превʼю
+  const [vals, setVals] = useState<Record<string, unknown>>({});
+  // є незбережені зміни — у списку розділів зʼявляється «Save changes»
+  const [dirty, setDirty] = useState(false);
   const scoreTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pendingFields = useRef<FieldValues | null>(null);
   const baseline = useRef('');
@@ -218,6 +234,9 @@ export default function ListingForm({
     const form = formRef.current;
     if (!form) return;
     const b = collect(form) as Record<string, unknown>;
+    setVals(b);
+    const now = snapshot();
+    setDirty(Boolean(now && ready.current && sig(now) !== baseline.current));
     const num = (k: string) => Number(b[k]) || 0;
     setScore(listingScore({
       type, deal, photos, text: String(b.text ?? ''), price: num('price'), sqft: num('sqft'), lotAcres: num('lotAcres'),
@@ -319,7 +338,7 @@ export default function ListingForm({
     if (Array.isArray(st.pin) && st.pin.length === 2) setPin(st.pin);
     setSqftOverride(Number(st.sqft) || undefined);
     setAreaKey((k) => k + 1);
-    const at = Math.min(Math.max(0, Number(d.step) || 0), last);
+    const at = Math.min(Math.max(editing ? OVERVIEW : 0, Number(d.step) || 0), last);
     setStep(at);
     setSeen((s) => new Set([...s, ...STEPS.map((_, i) => i).filter((i) => i <= at)]));
     pendingFields.current = d.fields;
@@ -444,6 +463,14 @@ export default function ListingForm({
     } else {
       const now = snapshot();
       if (now) baseline.current = sig(now);
+      // як в Airbnb: зберегли розділ — повертаємось до списку розділів, редактор не закривається.
+      // Відправлене на перевірку закриваємо: банер про статус у формі вже застарів
+      if (onUpdated && intent !== 'publish') {
+        setDirty(false);
+        setStep(OVERVIEW);
+        onUpdated();
+        return;
+      }
     }
     onSaved();
   }
@@ -456,9 +483,41 @@ export default function ListingForm({
   // так їхні значення не губляться, якщо ріелтор передумав щодо типу
   const hideIf = (cond: boolean) => (cond ? 'field is-hidden' : 'field');
   const show = (i: number) => (i === step ? undefined : true);
+  const overview = editing && step === OVERVIEW;
+
+  // підсумки для карток-розділів і превʼю — з живих значень форми
+  const num = (k: string) => Number(vals[k]) || 0;
+  const str = (k: string) => String(vals[k] ?? '').trim();
+  const price = num('price');
+  const priceText = price > 0 ? fmtPrice(price, deal, lang) : '';
+  const place = [area, city].filter(Boolean).join(', ');
+  const size = isLand
+    ? (num('lotAcres') > 0 ? t('{n} ac', { n: num('lotAcres') }) : '')
+    : [num('beds') > 0 && t('{n} bd', { n: num('beds') }), num('baths') > 0 && t('{n} ba', { n: num('baths') }),
+      num('sqft') > 0 && fmtArea(num('sqft'))].filter(Boolean).join(' · ');
+  const summary: Record<(typeof STEPS)[number]['key'], { lines: string[]; empty: boolean }> = {
+    basics: {
+      lines: [`${t(DEALS.find((d) => d.value === deal)?.label ?? '')} · ${t(TYPES.find((x) => x.value === type)?.label ?? '')}`,
+        str('title'), priceText].filter(Boolean),
+      empty: !str('title') || !price,
+    },
+    location: {
+      lines: [str('address'), place, developments.find((d) => d.id === developmentId)?.name ?? ''].filter(Boolean),
+      empty: false,
+    },
+    details: { lines: size ? [size] : [], empty: !size },
+    photos: {
+      lines: [t('{n} photos', { n: photos.length }), str('video') && t('Video'), str('tour') && t('3D tour')].filter(Boolean),
+      empty: photos.length === 0,
+    },
+    description: {
+      lines: [str('text'), nearby.length > 0 ? t('{n} places nearby', { n: nearby.length }) : ''].filter(Boolean),
+      empty: !str('text'),
+    },
+  };
 
   return (
-    <div className="panel lf">
+    <div className={`panel lf ${editing ? `lf--edit ${overview ? '' : 'is-sec'}` : ''}`}>
       <div className="lf__head">
         <h3>{t(editing ? 'Edit listing' : 'New listing')}</h3>
         <p className="muted small">
@@ -507,8 +566,8 @@ export default function ListingForm({
         </div>
       )}
 
-      {/* Степер: кожен крок клікабельний — при редагуванні можна одразу стрибнути до фото */}
-      <ol className="lf__steps" aria-label={t('Steps')}>
+      {/* Степер — лише для нового оголошення; при редагуванні його заміняють картки-розділи */}
+      {!editing && <ol className="lf__steps" aria-label={t('Steps')}>
         {STEPS.map((s, i) => (
           <li key={s.key}>
             <button type="button" onClick={() => goTo(i)}
@@ -522,11 +581,12 @@ export default function ListingForm({
             </button>
           </li>
         ))}
-      </ol>
+      </ol>}
 
+      <div className={editing ? 'lf__layout' : undefined}>
       <form ref={formRef} className="lf__form" onSubmit={submit} noValidate
         onChange={() => { resetBase.current = false; scheduleSave(); }}>
-        {score && (
+        {score && !editing && (
           <details className={`lf__quality lf__quality--${scoreTone(score.pct)}`}>
             <summary>
               <span>{t('Listing quality: {n}% complete', { n: score.pct })}</span>
@@ -537,11 +597,44 @@ export default function ListingForm({
           </details>
         )}
 
-        <div className="lf__intro">
-          <span className="lf__kicker">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</span>
-          <h4>{t(STEPS[step].title)}</h4>
-          <p className="muted small">{t(STEPS[step].hint)}</p>
-        </div>
+        {overview ? (
+          /* Картки-розділи, як у редакторі Airbnb: видно, що вже заповнено, клік відкриває розділ */
+          <div className="lf__cards">
+            {STEPS.map((s, i) => {
+              const sum = summary[s.key];
+              return (
+                <button key={s.key} type="button" className="lf-card" onClick={() => goTo(i)}>
+                  <span className="lf-card__ico"><Icon name={s.icon} size={20} /></span>
+                  <span className="lf-card__body">
+                    <span className="lf-card__title">{t(s.title)}</span>
+                    {s.key === 'photos' && photos.length > 0 && (
+                      <span className="lf-card__thumbs">
+                        {photos.slice(0, 4).map((src) => <Photo key={src} src={src} sizes="96px" className="lf-card__thumb" />)}
+                      </span>
+                    )}
+                    {sum.lines.map((line, j) => (
+                      <span key={j} className={`lf-card__line ${s.key === 'description' && j === 0 ? 'is-clamp' : ''}`}>{line}</span>
+                    ))}
+                    {sum.empty && <span className="lf-card__todo"><span className="dot" aria-hidden /> {t('Not filled in yet')}</span>}
+                  </span>
+                  <Icon name="chevron" size={18} />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="lf__intro">
+            {editing
+              ? (
+                <button type="button" className="lf__back" onClick={() => goTo(OVERVIEW)}>
+                  <Icon name="arrowLeft" size={16} /> {t('All sections')}
+                </button>
+              )
+              : <span className="lf__kicker">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</span>}
+            <h4>{t(STEPS[step].title)}</h4>
+            <p className="muted small">{t(STEPS[step].hint)}</p>
+          </div>
+        )}
 
         {/* 1. Основне */}
         <section data-step={0} hidden={show(0)} className="lf__sec">
@@ -803,12 +896,16 @@ export default function ListingForm({
 
         {/* Панель дій липне до низу: «Далі» і «Зберегти» завжди під рукою */}
         <div className="lf__bar">
-          {step > 0
-            ? <button type="button" className="btn btn--ghost btn--lg" onClick={() => goTo(step - 1)}>{t('Back')}</button>
-            : onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Cancel')}</button>}
+          {editing
+            ? overview
+              ? onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Close')}</button>
+              : <button type="button" className="btn btn--ghost btn--lg" onClick={() => goTo(OVERVIEW)}>{t('Back')}</button>
+            : step > 0
+              ? <button type="button" className="btn btn--ghost btn--lg" onClick={() => goTo(step - 1)}>{t('Back')}</button>
+              : onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Cancel')}</button>}
           <span className="lf__spacer" />
-          {step < last && (
-            <button type="button" className={`btn btn--lg ${editing ? 'btn--ghost' : 'btn--primary'}`} onClick={next}>
+          {!editing && step < last && (
+            <button type="button" className="btn btn--lg btn--primary" onClick={next}>
               {t('Next:')} {t(STEPS[step + 1].title)}
             </button>
           )}
@@ -818,7 +915,8 @@ export default function ListingForm({
               {t('Save draft')}
             </button>
           )}
-          {(editing || step === last) && (
+          {/* у списку розділів «Зберегти» зʼявляється, лише коли є що зберігати */}
+          {(editing ? !overview || dirty : step === last) && (
             <button type="submit" className={`btn btn--lg ${unpublished ? 'btn--ghost' : 'btn--primary'}`} disabled={saving}>
               {t(saving ? 'Saving…' : editing ? 'Save changes' : 'Publish listing')}
             </button>
@@ -830,6 +928,42 @@ export default function ListingForm({
           )}
         </div>
       </form>
+
+      {/* Превʼю праворуч: так оголошення побачить покупець, і наскільки воно повне */}
+      {editing && (
+        <aside className="lf__aside">
+          <div className="lf__aside-sticky">
+            <span className="lf__aside-k">{t('Preview')}</span>
+            <div className="ov ov--wide lf-prev">
+              <Photo src={photos[0]} alt={str('title')} sizes="320px" />
+              <div className="ov__b">
+                {place && <div className="ov__agency">{place}</div>}
+                <div className="ov__title">{str('title') || t('Untitled listing')}</div>
+                {size && <div className="ov__meta">{size}</div>}
+                {priceText && <div className="ov__price">{priceText}</div>}
+              </div>
+            </div>
+            {score && (
+              <div className="lf-prev__q">
+                <div className="lf-prev__q-head">
+                  <b>{t('Listing quality')}</b>
+                  <span>{score.pct}%</span>
+                </div>
+                <span className="q-meter" aria-hidden><span className={`q-meter__fill q-meter__fill--${scoreTone(score.pct)}`} style={{ width: `${score.pct}%` }} /></span>
+                {score.hints.length > 0 && (
+                  <ul className="small muted">{score.hints.slice(0, 3).map((h) => <li key={h}>{t(h)}</li>)}</ul>
+                )}
+              </div>
+            )}
+            {listing && listing.review !== 'draft' && (
+              <a className="lf-prev__link" href={lp(`/listings/${listing.id}`)} target="_blank" rel="noreferrer">
+                {t('Open listing')} <Icon name="arrowRight" size={16} />
+              </a>
+            )}
+          </div>
+        </aside>
+      )}
+      </div>
     </div>
   );
 }

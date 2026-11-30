@@ -848,6 +848,12 @@ export const ES_CABINET: Record<string, string> = {
   'Show more ({n} left)': 'Mostrar más (quedan {n})',
   'the listing': 'el anuncio',
   'Listing quality: {n}% complete': 'Calidad del anuncio: {n}% completo',
+  // редактор оголошення: картки-розділи й превʼю
+  'All sections': 'Todas las secciones',
+  'Not filled in yet': 'Aún sin completar',
+  '{n} places nearby': '{n} lugares cerca',
+  'Untitled listing': 'Anuncio sin título',
+  'Listing quality': 'Calidad del anuncio',
   'Browse the site': 'Ver el sitio',
   'Give units a floor and number in the price list to see them here as a floor grid.': 'Asigne piso y número a las unidades en la lista de precios para verlas aquí por pisos.',
   'Floor grid': 'Plano por pisos',

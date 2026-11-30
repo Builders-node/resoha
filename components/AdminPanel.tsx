@@ -427,6 +427,7 @@ export default function AdminPanel({ session }: { session: Session }) {
             {editing && (
               <AdminModal wide title="Edit listing" sub={editing.title} onClose={() => setEditing(null)}>
                 <ListingForm listing={editing} asAdmin onSaved={() => { setEditing(null); load('listings'); }}
+                  onUpdated={() => load('listings')}
                   onCancel={() => setEditing(null)} />
               </AdminModal>
             )}
