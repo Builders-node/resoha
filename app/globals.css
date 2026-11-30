@@ -2291,6 +2291,50 @@ html{scroll-behavior:smooth}
   border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 .lf__spacer{flex:1}
 
+/* редагування: картки-розділи зліва, превʼю справа — як редактор оголошення в Airbnb */
+.lf__layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start;margin-top:20px}
+.lf--edit .lf__intro{margin:0 0 20px}
+.lf--edit .lf__bar{margin-right:0;border-radius:0 0 0 var(--radius-lg)}
+.lf__back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-bottom:12px;
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lf__back:hover{color:var(--ink)}
+.lf__cards{display:grid;gap:12px}
+.lf-card{display:flex;align-items:flex-start;gap:16px;width:100%;padding:20px;border:0;border-radius:var(--radius-lg);
+  background:#fff;box-shadow:var(--shadow);color:var(--ink);text-align:left;font:inherit;cursor:pointer;
+  transition:box-shadow var(--dur) var(--ease)}
+.lf-card:hover{box-shadow:var(--shadow-pop)}
+.lf-card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lf-card > svg:last-child{flex:none;align-self:center;color:var(--ink-3)}
+.lf-card__ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--bg-soft);color:var(--orange)}
+.lf-card__body{flex:1;min-width:0;display:grid;gap:2px}
+.lf-card__title{font-size:16px;font-weight:700;margin-bottom:2px}
+.lf-card__line{font-size:15px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf-card__line.is-clamp{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lf-card__thumbs{display:flex;gap:6px;margin:6px 0 4px;overflow:hidden}
+.lf-card__thumb{width:64px;height:48px;flex:none;border-radius:8px;object-fit:cover;overflow:hidden}
+.lf-card__todo{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:600;color:var(--warn)}
+.lf-card__todo .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+
+.lf__aside-sticky{position:sticky;top:0;display:grid;gap:16px}
+.lf__aside-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.lf-prev{box-shadow:var(--shadow)}
+.lf-prev:hover img{transform:none}
+.lf-prev__q{display:grid;gap:10px;padding:16px;border-radius:var(--radius);background:var(--bg-soft)}
+.lf-prev__q-head{display:flex;justify-content:space-between;font-size:15px}
+.lf-prev__q .q-meter{width:100%}
+.lf-prev__q ul{margin:0;padding-left:18px}
+.lf-prev__link{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);
+  text-decoration:underline;text-underline-offset:3px}
+.lf-prev__link:hover{color:var(--orange)}
+
+@media (max-width:980px){
+  .lf__layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  /* у відкритому розділі превʼю тільки заважає; у списку — під картками */
+  .lf--edit.is-sec .lf__aside{display:none}
+  .lf__aside-sticky{position:static}
+  .lf--edit .lf__bar{margin-right:-24px;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+}
+
 @media (max-width:860px){
   /* на телефоні лише номери: назву кроку видно в заголовку під степером */
   .lf__steps{gap:6px}
@@ -2306,6 +2350,7 @@ html{scroll-behavior:smooth}
   .lf__opt{padding:12px}
   .lf__bar .btn{flex:1}
   .lf__bar .lf__spacer{display:none}
+  .lf-card{padding:16px;gap:12px}
 }
 
 /* ---------- статистика цін (як «Статистика цін на квартири» і «ЛУН статистика») ---------- */
@@ -3379,6 +3424,11 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-modal .lf__restore > svg{color:var(--warn)}
 .adm-modal .lf__bar{bottom:0;border-radius:0;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
 .adm-modal .lf > :last-child{margin-bottom:0}
+@media (min-width:861px){ .adm-modal__box--wide:has(.lf--edit){width:min(1120px,94vw)} }
+/* «Назад» і «Закрити» у футері вікна — підкреслене посилання зліва, як «Cancel» в інших вікнах */
+.adm-modal .lf__bar > .btn--ghost:first-child{border:0;background:none;padding-left:0;padding-right:0;
+  text-decoration:underline;text-underline-offset:3px}
+.adm-modal .lf__layout{margin-top:12px}
 @media (max-width:860px){
   .adm-modal__box,.adm-modal__box--wide{width:100vw;height:100dvh;max-height:none;margin:0;border-radius:0}
   .adm-modal__head{padding:14px 16px}
