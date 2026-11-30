@@ -2,6 +2,7 @@
 import AdminAnalytics from './AdminAnalytics';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
 import ListingForm from './ListingForm';
@@ -22,7 +23,7 @@ import TabStrip from './TabStrip';
 import RehostPhotos from './RehostPhotos';
 import BrokenPhotos from './BrokenPhotos';
 
-export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'users' | 'reviews' | 'places' | 'log';
+export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
 type Owner = { id: string; name: string; agency: string };
 type Overview = {
@@ -33,23 +34,37 @@ type Overview = {
 };
 type AgencyRowData = { agency: Agency; agents: number; listings: number };
 
-const TABS: { v: Tab; label: string; ico: string }[] = [
-  { v: 'overview', label: 'Overview', ico: 'sliders' },
-  { v: 'moderation', label: 'Moderation', ico: 'flag' },
-  { v: 'verification', label: 'Verification', ico: 'verified' },
-  { v: 'analytics', label: 'Analytics', ico: 'chart' },
-  { v: 'featured', label: 'Featured', ico: 'star' },
-  { v: 'promotions', label: 'Promotions', ico: 'sparkle' },
-  { v: 'billing', label: 'Billing', ico: 'wallet' },
-  { v: 'developments', label: 'Developments', ico: 'building' },
-  { v: 'listings', label: 'Listings', ico: 'home' },
-  { v: 'leads', label: 'Enquiries', ico: 'inbox' },
-  { v: 'agencies', label: 'Agencies', ico: 'building' },
-  { v: 'users', label: 'People', ico: 'user' },
-  { v: 'reviews', label: 'Reviews', ico: 'star' },
-  { v: 'places', label: 'Map places', ico: 'pin' },
-  { v: 'log', label: 'Log', ico: 'list' },
+/** Розділи згруповані за тим, навіщо адмін сюди заходить; у кожного своя іконка. */
+const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }[] = [
+  { title: 'Work', items: [
+    { v: 'overview', label: 'Overview', ico: 'grid' },
+    { v: 'moderation', label: 'Moderation', ico: 'flag' },
+    { v: 'verification', label: 'Verification', ico: 'verified' },
+    { v: 'leads', label: 'Enquiries', ico: 'inbox' },
+  ] },
+  { title: 'Catalog', items: [
+    { v: 'listings', label: 'Listings', ico: 'home' },
+    { v: 'developments', label: 'Developments', ico: 'crane' },
+    { v: 'featured', label: 'Featured', ico: 'star' },
+    { v: 'reviews', label: 'Reviews', ico: 'chat' },
+    { v: 'places', label: 'Map places', ico: 'pin' },
+  ] },
+  { title: 'People', items: [
+    { v: 'users', label: 'People', ico: 'users' },
+    { v: 'agencies', label: 'Agencies', ico: 'briefcase' },
+  ] },
+  { title: 'Money', items: [
+    { v: 'promotions', label: 'Promotions', ico: 'sparkle' },
+    { v: 'billing', label: 'Billing', ico: 'wallet' },
+  ] },
+  { title: 'System', items: [
+    { v: 'analytics', label: 'Analytics', ico: 'chart' },
+    { v: 'settings', label: 'Settings', ico: 'sliders' },
+    { v: 'log', label: 'Log', ico: 'list' },
+  ] },
 ];
+const ADMIN_TABS: Tab[] = GROUPS.flatMap((g) => g.items.map((i) => i.v));
+const LABEL = new Map(GROUPS.flatMap((g) => g.items.map((i) => [i.v, i.label] as const)));
 
 /** «1 realtors» виглядало як помилка — тримаємо однину окремо. */
 const plural = (n: number, one: string, many = `${one}s`) => `${n === 1 ? one : many} ${n === 1 ? 'is' : 'are'}`;
@@ -58,8 +73,22 @@ const PAGE = 25;
 const has = (haystack: (string | undefined)[], needle: string) =>
   !needle || haystack.some((h) => (h ?? '').toLowerCase().includes(needle.toLowerCase()));
 
-export default function AdminPanel({ session, initialTab }: { session: Session; initialTab?: Tab }) {
-  const [tab, setTab] = useState<Tab>(initialTab ?? 'overview');
+export default function AdminPanel({ session }: { session: Session }) {
+  // Вкладка живе в адресі (?tab=…): оновлення сторінки, «назад» і посилання з листів ведуть туди ж
+  const params = useSearchParams();
+  const fromUrl = params.get('tab') as Tab | null;
+  const tab: Tab = fromUrl && ADMIN_TABS.includes(fromUrl) ? fromUrl : 'overview';
+  // фільтр, з яким відкрити вкладку («Show» в Overview → Listings з потрібною перевіркою), теж в адресі
+  const filterFromUrl = params.get('filter') ?? 'all';
+  const setTab = useCallback((next: Tab, filter = 'all') => {
+    const q = new URLSearchParams();
+    if (next !== 'overview') q.set('tab', next);
+    if (filter !== 'all') q.set('filter', filter);
+    const qs = q.toString();
+    window.history.pushState(null, '', qs ? `?${qs}` : window.location.pathname);
+  }, []);
+  // лічильники для меню: що чекає на адміна, видно з будь-якого розділу
+  const [counts, setCounts] = useState<Partial<Overview>>({});
   const [overview, setOverview] = useState<Overview | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
@@ -85,7 +114,7 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
     if (which === 'analytics' || which === 'featured' || which === 'developments' || which === 'promotions' || which === 'billing' || which === 'moderation' || which === 'verification') return;
     setBusy(true);
     const d = await fetch(`/api/admin?section=${which}`).then((r) => r.json());
-    if (which === 'overview') setOverview(d.overview);
+    if (which === 'overview') { setOverview(d.overview); setCounts(d.overview ?? {}); }
     if (which === 'listings') { setListings(d.items ?? []); setOwners(d.owners ?? []); }
     if (which === 'leads') setLeads(d.items ?? []);
     if (which === 'agencies') setAgencies(d.items ?? []);
@@ -96,8 +125,15 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
   }, []);
 
   useEffect(() => { load(tab); }, [tab, load]);
+  useEffect(() => {
+    if (tab === 'overview') return;
+    fetch('/api/admin?section=overview').then((r) => r.json()).then((d) => setCounts(d.overview ?? {})).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- лише раз при вході
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
-  useEffect(() => { setQ(''); setState('all'); setShown(PAGE); setEditing(null); setAdding(false); setEditingUser(null); }, [tab]);
+  useEffect(() => {
+    setQ(''); setState(filterFromUrl);
+    setShown(PAGE); setEditing(null); setAdding(false); setEditingUser(null);
+  }, [tab, filterFromUrl]);
   useEffect(() => { setShown(PAGE); }, [q, state]);
 
   async function act(body: Record<string, unknown>, message: string) {
@@ -157,6 +193,13 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
     </div>
   );
 
+  /** Оранжевий лічильник у меню — лише там, де щось чекає на рішення адміна. */
+  const badge = (t: Tab) =>
+    t === 'moderation' ? (counts.pending ?? 0) + (counts.reports ?? 0)
+      : t === 'verification' ? counts.verifications ?? 0
+        : t === 'leads' ? counts.newLeads ?? 0
+          : 0;
+
   const more = (listed: number) => listed > shown && (
     <button className="btn btn--ghost btn--block" style={{ marginTop: 12 }}
       onClick={() => setShown((n) => n + PAGE)}>
@@ -165,22 +208,30 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
   );
 
   return (
-    <div className="wrap dash">
+    <div className="wrap dash dash--admin">
       <TabStrip>
-        {TABS.map((t) => (
-          <a key={t.v} className={tab === t.v ? 'is-active' : ''} onClick={() => setTab(t.v)}>
-            <Icon name={t.ico} size={18} /> {t.label}
-          </a>
+        {GROUPS.map((g) => (
+          <div key={g.title} className="sidenav__group" role="group" aria-label={g.title}>
+            <span className="sidenav__title">{g.title}</span>
+            {g.items.map((t) => {
+              const n = badge(t.v);
+              return (
+                <a key={t.v} href={t.v === 'overview' ? '/admin' : `/admin?tab=${t.v}`} className={tab === t.v ? 'is-active' : ''}
+                  aria-current={tab === t.v ? 'page' : undefined}
+                  onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setTab(t.v); }}>
+                  <Icon name={t.ico} size={18} /> {t.label}
+                  {n > 0 && <span className="sidenav__count is-alert">{fmtNumber(n)}</span>}
+                </a>
+              );
+            })}
+          </div>
         ))}
       </TabStrip>
 
       <div>
-        <div className="profile-head">
-          <div className="admin-mark"><Icon name="verified" size={26} /></div>
-          <div>
-            <h2>Platform admin</h2>
-            <div className="muted">Signed in as {session.name} · moderation and platform-wide settings</div>
-          </div>
+        <div className="adm-head">
+          <h1>{LABEL.get(tab)}</h1>
+          <span className="muted small">Platform admin · {session.name}</span>
         </div>
 
         {tab === 'analytics' && <AdminAnalytics />}
@@ -230,19 +281,19 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
                     key: 'unverified',
                     body: <><b>{overview.unverifiedAgents}</b> {plural(overview.unverifiedAgents, 'realtor')} not verified yet</>,
                     hint: 'They can send documents from their dashboard; verified agents get a badge on their card and profile',
-                    go: () => { setTab('users'); setTimeout(() => setState('unverified'), 0); },
+                    go: () => setTab('users', 'unverified'),
                   },
                   overview.newLeads > 0 && {
                     key: 'leads',
                     body: <><b>{overview.newLeads}</b> {overview.newLeads === 1 ? 'enquiry' : 'enquiries'} still marked new</>,
                     hint: 'Across every agency on the platform',
-                    go: () => { setTab('leads'); setTimeout(() => setState('new'), 0); },
+                    go: () => setTab('leads', 'new'),
                   },
                   overview.suspended > 0 && {
                     key: 'suspended',
                     body: <><b>{overview.suspended}</b> suspended {overview.suspended === 1 ? 'account' : 'accounts'}</>,
                     hint: 'They cannot sign in, and their listings drop out of search',
-                    go: () => { setTab('users'); setTimeout(() => setState('suspended'), 0); },
+                    go: () => setTab('users', 'suspended'),
                   },
                 ].filter(Boolean) as { key: string; body: React.ReactNode; hint: string; go: () => void }[];
 
@@ -276,7 +327,7 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
                         <b>{fmtNumber(n)}</b>
                         {n > 0 && (
                           <button className="btn btn--sm btn--ghost"
-                            onClick={() => { setTab('listings'); setTimeout(() => setState(c.filter), 0); }}>Show</button>
+                            onClick={() => setTab('listings', c.filter)}>Show</button>
                         )}
                       </div>
                     );
@@ -284,9 +335,6 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
                 </div>
               </div>
 
-              <SiteSettingsAdmin />
-              <RehostPhotos />
-              <BrokenPhotos />
             </>
           ) : <div className="panel">Loading…</div>
         )}
@@ -297,6 +345,14 @@ export default function AdminPanel({ session, initialTab }: { session: Session; 
         {tab === 'billing' && <BillingAdmin />}
 
         {tab === 'places' && <MapPlacesAdmin />}
+
+        {tab === 'settings' && (
+          <>
+            <SiteSettingsAdmin />
+            <RehostPhotos />
+            <BrokenPhotos />
+          </>
+        )}
 
         {tab === 'moderation' && <ModerationAdmin />}
 

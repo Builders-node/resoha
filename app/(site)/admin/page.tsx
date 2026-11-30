@@ -1,14 +1,12 @@
 import Link from 'next/link';
-import AdminPanel, { type Tab } from '@/components/AdminPanel';
+import AdminPanel from '@/components/AdminPanel';
 import AuthLink from '@/components/AuthLink';
 import Icon from '@/components/Icon';
 import { getSession } from '@/lib/session';
 
 export const metadata = { title: 'Admin — Hogarli Roatán' };
 
-const TABS: Tab[] = ['overview', 'moderation', 'verification', 'analytics', 'featured', 'promotions', 'billing', 'developments', 'listings', 'leads', 'agencies', 'users', 'reviews', 'places', 'log'];
-
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function AdminPage() {
   const session = await getSession();
 
   if (!session?.isAdmin) {
@@ -30,7 +28,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  // посилання з листів ведуть одразу у вкладку: /admin?tab=verification
-  const { tab } = await searchParams;
-  return <AdminPanel session={session} initialTab={TABS.includes(tab as Tab) ? (tab as Tab) : undefined} />;
+  // посилання з листів ведуть одразу у вкладку (/admin?tab=verification) — її читає сама панель з адреси
+  return <AdminPanel session={session} />;
 }
