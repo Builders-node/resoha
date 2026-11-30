@@ -23,7 +23,7 @@ export default function RehostPhotos() {
   }
 
   return (
-    <div className="panel" style={{ marginTop: 20 }}>
+    <div className="panel">
       <h3 style={{ marginBottom: 6 }}>Photos on other servers</h3>
       <p className="small muted" style={{ marginTop: 0 }}>
         Copies imported photos from agency websites, and AVIF files, into our storage as JPEG (cover) and WebP.
