@@ -20,14 +20,18 @@ const PREFIX = 'resoha:view:';
 let poppedAt = 0;
 let firstMount = true;
 if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', () => { poppedAt = Date.now(); });
+  // capture: роутер Next перемальовує сторінку прямо у своєму обробнику popstate,
+  // тож звичайний слухач спрацював би вже після монтування каталогу
+  window.addEventListener('popstate', () => { poppedAt = Date.now(); }, { capture: true });
 }
 
 /** Чи прийшли ми на сторінку кнопкою «Назад» / «Вперед» або перезавантаженням */
 function cameBack(): boolean {
   const first = firstMount;
   firstMount = false;
-  if (Date.now() - poppedAt < POP_WINDOW) {
+  // монтуємось синхронно всередині обробки popstate — це й є «Назад»
+  const inPop = typeof window !== 'undefined' && window.event?.type === 'popstate';
+  if (inPop || Date.now() - poppedAt < POP_WINDOW) {
     poppedAt = 0;
     return true;
   }
