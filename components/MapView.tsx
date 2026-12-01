@@ -5,6 +5,7 @@ import type { GeoJSONSource, Map as MLMap, Marker, Popup } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Bbox } from '@/lib/filters';
+import type { MapCam } from '@/lib/catalogView';
 import { DEAL_LABELS, photoUrl, specLine } from '@/lib/format';
 import { fmtDistance, listingFootprint, pathLength } from '@/lib/mapGeo';
 import { BUILDINGS_LAYER, FILL_LAYERS, SATELLITE_LAYER, mapStyle } from '@/lib/mapStyle';
@@ -55,6 +56,13 @@ type Props = {
    * true — кнопка шару на карті, увімкнено з початку на сторінці обʼєкта.
    */
   layer?: boolean;
+  /**
+   * Каталог: повернулись «Назад» з оголошення — карта стає туди, де її лишили,
+   * а не підганяється під піни заново.
+   */
+  view?: MapCam | null;
+  /** карта зупинилась — її центр і зум, щоб каталог міг їх запамʼятати */
+  onView?: (cam: MapCam) => void;
 };
 
 /** Шар місць однаковий для всіх карт сторінки — вантажимо раз */
@@ -178,7 +186,7 @@ function addOverlays(m: MLMap) {
 
 export default function MapView({
   items, activeId, onSelect, onHover, area, onMoved, onMoveStart, center = [16.36, -86.45], zoom = 11,
-  interactive = true, detail = false, places, layer = false,
+  interactive = true, detail = false, places, layer = false, view, onView,
 }: Props) {
   const t = useT();
   const lang = useLang();
@@ -213,12 +221,16 @@ export default function MapView({
   const onMovedRef = useRef(onMoved);
   const onMoveStartRef = useRef(onMoveStart);
   const areaRef = useRef(area);
+  const onViewRef = useRef(onView);
+  // збережений вид, який ще треба поставити: знімаємо, щойно карта стала видимою з ним
+  const pendingView = useRef(view ?? null);
   const activeIdRef = useRef(activeId);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { onHoverRef.current = onHover; }, [onHover]);
   useEffect(() => { onMovedRef.current = onMoved; }, [onMoved]);
   useEffect(() => { onMoveStartRef.current = onMoveStart; }, [onMoveStart]);
   useEffect(() => { areaRef.current = area; }, [area]);
+  useEffect(() => { onViewRef.current = onView; }, [onView]);
 
   const [ready, setReady] = useState(false);
   const [bearing, setBearing] = useState(0);
@@ -249,8 +261,8 @@ export default function MapView({
       const m = new ml.Map({
         container: el.current,
         style: mapStyle,
-        center: [center[1], center[0]],
-        zoom: detail ? 17.6 : zoom,
+        center: pendingView.current ? [pendingView.current.lng, pendingView.current.lat] : [center[1], center[0]],
+        zoom: detail ? 17.6 : pendingView.current?.zoom ?? zoom,
         pitch: detail ? 52 : 0,
         bearing: detail ? -18 : 0,
         maxPitch: 70,
@@ -277,6 +289,8 @@ export default function MapView({
         const { clientWidth: w, clientHeight: h } = m.getContainer();
         const view = `${w}x${h}|${m.getZoom()}|${c.lng},${c.lat}`;
         if (view !== lastView) { lastView = view; setViewTick((t) => t + 1); }
+        // прихована карта (список на телефоні) свого виду не має — не перезаписуємо збережений
+        if (w > 0 && h > 0) onViewRef.current?.({ lng: c.lng, lat: c.lat, zoom: m.getZoom() });
         if (quiet.current) return;
         const b = m.getBounds();
         onMovedRef.current?.([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]);
@@ -378,6 +392,18 @@ export default function MapView({
         }
         m.jumpTo({ center: [items[0].lng, items[0].lat] });
         return;
+      }
+      const saved = pendingView.current;
+      if (saved) {
+        if (first) {
+          // повернулись у каталог: ставимо карту туди, де її лишили
+          m.jumpTo({ center: [saved.lng, saved.lat], zoom: saved.zoom });
+          const { clientWidth: cw, clientHeight: ch } = m.getContainer();
+          if (cw > 0 && ch > 0) pendingView.current = null;
+          return;
+        }
+        // нова вибірка — далі як завжди
+        pendingView.current = null;
       }
       const a = areaRef.current;
       if (a) {
