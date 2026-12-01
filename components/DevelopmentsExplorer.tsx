@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Icon from './Icon';
@@ -10,6 +10,13 @@ import { useT } from './LangProvider';
 import { SALES_STATUSES } from '@/lib/units';
 import { useMoney } from './CurrencyProvider';
 import { useLp } from './useLp';
+import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
+
+/** Що памʼятаємо, щоб «Назад» зі сторінки ЖК повертав той самий вид */
+type Snapshot = {
+  city: string; f: DevFilters; sales: string; q: string; mobileView: 'list' | 'map';
+  cam: MapCam | null; listTop: number; winTop: number;
+};
 
 /** ЖК для списку й карти: усе пораховано на сервері. */
 export type DevItem = {
@@ -62,6 +69,60 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
 
+  /*
+   * Повернулись «Назад» зі сторінки ЖК — фільтри, режим «Карта / Список»,
+   * положення карти й прокрутка такі, як були. Карту монтуємо після цього,
+   * щоб вона одразу стала на збережене місце.
+   */
+  const viewKey = useRef('');
+  const camRef = useRef<MapCam | null>(null);
+  const [savedCam, setSavedCam] = useState<MapCam | null>(null);
+  const [boot, setBoot] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollTo = useRef<{ list: number; win: number } | null>(null);
+  useLayoutEffect(() => {
+    viewKey.current = `devs:${window.location.pathname}`;
+    const snap = restoreView<Snapshot>(viewKey.current);
+    if (snap) {
+      setCity(snap.city); setF(snap.f); setSales(snap.sales); setQ(snap.q); setMobileView(snap.mobileView);
+      setSavedCam(snap.cam);
+      camRef.current = snap.cam;
+      scrollTo.current = { list: snap.listTop, win: snap.winTop };
+    }
+    setBoot(true);
+  }, []);
+  useEffect(() => {
+    const to = scrollTo.current;
+    if (!boot || !to) return;
+    scrollTo.current = null;
+    requestAnimationFrame(() => {
+      if (listRef.current) listRef.current.scrollTop = to.list;
+      if (to.win) window.scrollTo(0, to.win);
+    });
+  }, [boot]);
+  const snapRef = useRef<Pick<Snapshot, 'city' | 'f' | 'sales' | 'q' | 'mobileView'> | null>(null);
+  useEffect(() => { snapRef.current = { city, f, sales, q, mobileView }; });
+  const scrollRef = useRef({ list: 0, win: 0 });
+  useEffect(() => {
+    if (!boot) return;
+    const onWin = () => { scrollRef.current.win = window.scrollY; };
+    window.addEventListener('scroll', onWin, { passive: true });
+    const flush = () => {
+      if (snapRef.current && viewKey.current) {
+        saveView<Snapshot>(viewKey.current, {
+          ...snapRef.current, cam: camRef.current, listTop: scrollRef.current.list, winTop: scrollRef.current.win,
+        });
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('scroll', onWin);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [boot]);
+  const onView = useCallback((cam: MapCam) => { camRef.current = cam; }, []);
+
   useEffect(() => {
     if (mobileView !== 'map') return;
     window.scrollTo(0, 0);
@@ -91,7 +152,8 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   return (
     <>
       <div className={`split split--${mobileView}`}>
-        <div className="split__list">
+        <div className="split__list" ref={listRef}
+          onScroll={(e) => { scrollRef.current.list = e.currentTarget.scrollTop; }}>
           {/* Шапка як у каталозі: місто й пошук в одному полі, під ним — статус продажу чипами
               і решта фільтрів такими ж чипами-селектами; далі заголовок і лічильник. */}
           <div className="filters">
@@ -188,7 +250,9 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
         </div>
 
         <div className="split__map">
-          <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer />
+          {boot
+            ? <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer view={savedCam} onView={onView} />
+            : <MapLoading />}
         </div>
       </div>
 
