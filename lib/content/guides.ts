@@ -949,6 +949,94 @@ export const GUIDES: Guide[] = [
     sources: [SOURCES.hogarliSandyBay, SOURCES.hogarliFrenchHarbour, SOURCES.anthonysKeyRims, SOURCES.roatanYachtClub],
     related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan'],
   },
+  {
+    slug: 'buying-property-in-honduras-from-the-us',
+    title: "Buying a home in Honduras from the US: a step-by-step guide",
+    seoTitle: "Buying a home in Honduras from the US: step by step",
+    short: "Buying from the US",
+    description: "How Hondurans and Americans living in the US can buy a home in Honduras without moving back: title checks, power of attorney with an apostille, safe wire transfers and financing.",
+    published: '2026-12-01',
+    updated: '2026-12-01',
+    checked: '2026-12-01',
+    // для діаспори: гондурасці в США купують удома; джерела — HCCH (апостиль) і La Prensa (BANHPROVI, 2024)
+    answer: "Yes, you can buy a home in Honduras while living in the United States. Shortlist and tour the property by video, have an independent Honduran attorney check the title at the Instituto de la Propiedad, sign through a special power of attorney (poder especial) made at a Honduran consulate or before a US notary with an apostille, and pay only by bank transfer to an account that matches the contract. Never send cash or a deposit before the title has been checked.",
+    keyFacts: [
+      "Honduras is a party to the Hague Apostille Convention (in force for Honduras since 30 September 2004), so a US notarised document with an apostille is accepted without consular legalisation.",
+      "The person who signs the deed for you needs a special power of attorney that names the property and what they may do.",
+      "Most purchases are paid in cash or through developer payment plans; bank mortgages from abroad are limited.",
+      "In 2024 BANHPROVI offered social-housing credit to Hondurans in the US at a reported 4% over 30 years; check the current terms before you plan around them.",
+    ],
+    sections: [
+      {
+        h: "1. Decide who will be your eyes on the ground",
+        body: [
+          "**Short answer:** Tour every shortlisted home by live video, and if possible have someone you trust visit it in person. A relative's visit is useful, but it is not a title check.",
+          "Ask the agent or developer for a live video call, not only recorded clips. Ask them to show the street, the entrance, water and power connections, and the view from the windows. Save the date of each call and the listing reference.",
+          "If a family member helps you, agree in writing what they may and may not do. Many diaspora purchases go wrong because money is sent to a relative who then pays the seller without documents.",
+        ],
+      },
+      {
+        h: "2. Check the title before you pay anything",
+        body: [
+          "**Short answer:** Hire your own Honduran attorney and notary, not the seller's, and ask for a written title report from the Instituto de la Propiedad before any deposit.",
+          "The report should confirm who the registered owner is, the size and boundaries of the property, and whether there are mortgages, liens or court orders on it. Our guide on [how to check a land title](/guides/how-to-check-land-title-in-roatan) lists the documents to ask for; the same checks apply in San Pedro Sula and Tegucigalpa.",
+          "If you are a US citizen without Honduran nationality and the property is on the coast or the Bay Islands, read [the 3,000 m² rule for foreigners](/guides/can-foreigners-buy-property-in-roatan) first.",
+        ],
+      },
+      {
+        h: "3. Sign from the US with a power of attorney",
+        body: [
+          "**Short answer:** You do not have to fly to Honduras to sign. Give a special power of attorney (poder especial) to your attorney or a trusted person, made either at a Honduran consulate or before a US notary and then apostilled.",
+          { list: [
+            "**At a Honduran consulate:** the consulate formalises the power of attorney and it can be used in Honduras. Book an appointment in advance.",
+            "**Before a US notary:** sign in front of a notary, then get an apostille from the Secretary of State of the state where it was notarised. Honduras accepts apostilled documents because it is a party to the Hague Apostille Convention.",
+            "**Translation:** a document in English will need an official Spanish translation in Honduras. Ask your attorney whether to draft it in Spanish from the start.",
+          ] },
+          "Ask your Honduran attorney to draft the text before you sign. Limit the power to this one property, this price and a fixed period, and do not give a general power over all your assets.",
+        ],
+      },
+      {
+        h: "4. Send money safely",
+        body: [
+          "**Short answer:** Pay by bank wire to an account in the name of the seller or the developer's company, exactly as it appears in the contract, and confirm the account details by phone before every transfer.",
+          { list: [
+            "Do not pay into personal accounts of agents or relatives, and never pay in cash.",
+            "Fraudsters copy emails and send new bank details. If the account changes, stop and call the seller on a number you already know.",
+            "Keep every wire receipt and a signed receipt from the seller. Your notary needs them for the deed, and you will need them later to prove where the money came from.",
+            "For a new build, tie each payment to a construction stage you can see on video. Read [questions to ask a developer before buying off-plan](/blog/buying-off-plan-in-honduras-questions-for-the-developer).",
+          ] },
+        ],
+      },
+      {
+        h: "5. Financing from abroad",
+        body: [
+          "**Short answer:** Most buyers living abroad pay cash, save toward a developer payment plan, or use a Honduran public housing credit. Confirm current terms directly with the lender.",
+          "BANHPROVI, the Honduran state housing bank, has visited US cities with consular teams to take applications from Hondurans living there. In November 2024 La Prensa reported social-housing loans at 4% over 30 years, with requirements such as an ID or passport, an appraisal and six months of bank statements or pay slips. Terms and requirements change, so ask BANHPROVI or a participating bank before you choose a home based on them.",
+          "Developers in San Pedro Sula and Tegucigalpa often accept a down payment in instalments during construction, with the balance financed by a bank at handover. Ask for the payment schedule in writing and what happens to your money if the project is delayed.",
+        ],
+      },
+      {
+        h: "6. Avoid the common traps",
+        body: [
+          { list: [
+            "A low price and pressure to pay a deposit today, before you have the title report.",
+            "A seller who signs through a power of attorney you have not verified with the notary who issued it.",
+            "Facebook listings with no company, no address and photos that also appear elsewhere.",
+            "A contract with no description of the property's registry number or boundaries.",
+          ] },
+          "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/listings?deal=sale) on Hogarli and contact the developer or agent directly from the listing.",
+        ],
+      },
+      { h: 'Important', body: [{ note: DISCLAIMER }] },
+    ],
+    faq: [
+      { q: "Can I buy a house in Honduras without travelling there?", a: "Yes. You can tour the home by video, have your own attorney check the title, sign through a special power of attorney made at a Honduran consulate or apostilled in the US, and pay by bank transfer. Many buyers visit once before closing, but it is not required." },
+      { q: "Is an apostille valid in Honduras?", a: "Yes. Honduras has been a party to the Hague Apostille Convention since 2004, so a US document with an apostille from the state Secretary of State does not need further legalisation. A Spanish translation may still be required." },
+      { q: "Can Hondurans in the US get a mortgage for a home in Honduras?", a: "Some can. BANHPROVI has offered social-housing credit to Hondurans living in the US, and some developers work with local banks for the balance at handover. Requirements usually include proof of income and an appraisal; confirm the current terms with the lender." },
+    ],
+    sources: [SOURCES.hcchApostille, SOURCES.banhproviUs, SOURCES.decree9090],
+    related: ['how-to-check-land-title-in-roatan', 'can-foreigners-buy-property-in-roatan', 'how-to-buy-property-in-roatan', 'roatan-closing-costs'],
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
