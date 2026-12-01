@@ -175,4 +175,14 @@ export const SOURCES = {
     title: 'Marina, hotel and restaurant in French Harbor, checked November 30, 2026',
     url: 'https://www.roatanyachtclub.com/',
   },
+  hcchApostille: {
+    name: 'HCCH',
+    title: 'Apostille Convention status table: Honduras, in force since 30 September 2004',
+    url: 'https://www.hcch.net/en/instruments/conventions/status-table/?cid=41',
+  },
+  banhproviUs: {
+    name: 'La Prensa',
+    title: 'BANHPROVI housing credit requirements for Hondurans in the United States (November 2024)',
+    url: 'https://www.laprensa.hn/economia/requisitos-fondos-banhprovi-vivienda-estados-unidos-honduras-migrantes-DH22619219',
+  },
 } satisfies Record<string, Source>;
