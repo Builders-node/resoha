@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { catalogTitle } from '@/lib/catalogTitle';
@@ -26,6 +26,7 @@ import { useLp } from './useLp';
 import CatalogPager, { catalogHref } from './CatalogPager';
 import Link from 'next/link';
 import { SkInline } from './Skeleton';
+import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
 
 function MapLoading() {
   const t = useT();
@@ -56,6 +57,15 @@ const TYPES = [['condo', 'Condos'], ['house', 'Houses & villas'], ['land', 'Land
 /** Скільки перших карток вантажимо одразу: два ряди по дві — весь перший екран */
 const EAGER_CARDS = 4;
 const noSubscribe = () => () => {};
+
+/** Що памʼятаємо про каталог, щоб «Назад» з оголошення повертав той самий вид */
+type Snapshot = {
+  /** адреса (фільтри|сторінка), для якої знято — інша адреса знімок не бере */
+  url: string;
+  filters: Filters; items: Listing[]; pins: Pin[]; total: number; hasMore: boolean;
+  first: number; page: number; mobileView: 'list' | 'map';
+  cam: MapCam | null; listTop: number; winTop: number;
+};
 
 /** Сусідні райони для порожньої видачі: найближчі за координатами до вибраних, у тому ж місті */
 function nearbyAreas(picked: string[], limit = 5): string[] {
@@ -143,7 +153,82 @@ export default function ListingsExplorer({
   // сторінка теж частина адреси: перехід за посиланням ?page=N — така сама чужа навігація
   const urlQs = `${toQuery(fromParams(Object.fromEntries(sp.entries())))}|${pageIndex(sp.get('page'))}`;
   // остання адреса, яку записали ми самі — щоб не приймати свій же фільтр за навігацію
-  const ownQs = useRef(`${toQuery(initialFilters)}|${initialPage}`);
+  // стартує з поточної адреси: перший прохід ефекту нижче — не навігація
+  const ownQs = useRef(urlQs);
+
+  /*
+   * Повернення «Назад» з оголошення: відновлюємо каталог таким, яким його лишили —
+   * фільтри (зокрема видиму область карти), уже завантажені картки, режим
+   * «Карта / Список», положення карти й прокрутку. Карту монтуємо лише після
+   * цього, щоб вона одразу стала на збережене місце, а не стрибала.
+   */
+  const viewKey = useRef('');
+  const camRef = useRef<MapCam | null>(null);
+  const [savedCam, setSavedCam] = useState<MapCam | null>(null);
+  const [boot, setBoot] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollTo = useRef<{ list: number; win: number } | null>(null);
+  useLayoutEffect(() => {
+    viewKey.current = `catalog:${window.location.pathname}`;
+    const snap = restoreView<Snapshot>(viewKey.current);
+    if (snap && snap.url === urlQs) {
+      fetchedQs.current = toQuery(snap.filters);
+      setFilters(snap.filters);
+      setItems(snap.items);
+      setPins(snap.pins);
+      setTotal(snap.total);
+      setHasMore(snap.hasMore);
+      setFirst(snap.first);
+      setPage(snap.page);
+      setMobileView(snap.mobileView);
+      setSavedCam(snap.cam);
+      camRef.current = snap.cam;
+      scrollTo.current = { list: snap.listTop, win: snap.winTop };
+    } else if (urlQs !== `${toQuery(initialFilters)}|${initialPage}`) {
+      // роутер віддав закешовану сторінку з іншими фільтрами, ніж в адресі
+      // (адресу ми міняли самі через replaceState) — правда за адресою
+      setFilters(fromParams(Object.fromEntries(sp.entries())));
+    }
+    setBoot(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // прокрутку повертаємо, коли картки вже на місці
+  useEffect(() => {
+    const to = scrollTo.current;
+    if (!boot || !to) return;
+    scrollTo.current = null;
+    requestAnimationFrame(() => {
+      if (listRef.current) listRef.current.scrollTop = to.list;
+      if (to.win) window.scrollTo(0, to.win);
+    });
+  }, [boot]);
+
+  // знімок пишемо, коли йдемо зі сторінки (перехід усередині сайту — це розмонтування)
+  const snapRef = useRef<Omit<Snapshot, 'cam' | 'listTop' | 'winTop'> | null>(null);
+  useEffect(() => {
+    snapRef.current = { url: ownQs.current, filters, items, pins, total, hasMore, first, page, mobileView };
+  });
+  const scrollRef = useRef({ list: 0, win: 0 });
+  useEffect(() => {
+    if (!boot) return;
+    const onWin = () => { scrollRef.current.win = window.scrollY; };
+    window.addEventListener('scroll', onWin, { passive: true });
+    const flush = () => {
+      if (snapRef.current && viewKey.current) {
+        saveView<Snapshot>(viewKey.current, {
+          ...snapRef.current, cam: camRef.current, listTop: scrollRef.current.list, winTop: scrollRef.current.win,
+        });
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('scroll', onWin);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [boot]);
+  const onView = useCallback((cam: MapCam) => { camRef.current = cam; }, []);
 
   useEffect(() => {
     if (urlQs === ownQs.current) return;
@@ -284,7 +369,8 @@ export default function ListingsExplorer({
       {/* Як на ЛУН: уся панель (пошук, фільтри, заголовок, картки) — в одній колонці,
           карта — на всю висоту поруч, тож панель фільтрів більше не налазить на карту. */}
       <div className={`split split--${mobileView}`}>
-        <div className="split__list">
+        <div className="split__list" ref={listRef}
+          onScroll={(e) => { scrollRef.current.list = e.currentTarget.scrollTop; }}>
           {/* Шапка каталогу (як на ЛУН): місто й пошук в одному полі, «Filters» поруч;
               під ними — тип житла чипами й швидкі перемикачі; далі заголовок, лічильник і підписка. */}
           <div className="filters">
@@ -431,8 +517,11 @@ export default function ListingsExplorer({
         </div>
 
         <div className="split__map">
-          <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer
-            area={area} onMoved={onMoved} onMoveStart={onMoveStart} center={regionByName(filters.island)?.centre} />
+          {boot ? (
+            <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer
+              area={area} onMoved={onMoved} onMoveStart={onMoveStart} center={regionByName(filters.island)?.centre}
+              view={savedCam} onView={onView} />
+          ) : <MapLoading />}
           {movedTo && !autoSearch ? (
             <button className="btn btn--sm map-area-btn" onClick={searchArea} disabled={loading}>
               <Icon name="search" size={16} /> {t('Search this area')}
