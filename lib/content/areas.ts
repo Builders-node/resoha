@@ -275,6 +275,35 @@ export const AREAS: Area[] = [
       { q: 'Which airport serves Tegucigalpa?', a: 'Most international flights use Palmerola International Airport (XPL) near Comayagua, about an hour by road. Toncontín (TGU) in the city handles mainly domestic and regional flights.' },
     ],
   },
+  {
+    slug: 'la-ceiba',
+    name: 'La Ceiba',
+    region: 'La Ceiba',
+    neighborhoods: Object.keys(REGIONS.find((r) => r.name === 'La Ceiba')!.areas),
+    summary: 'La Ceiba is a Caribbean port city in Atlántida, between the sea and the Pico Bonito mountains: family homes in gated residenciales, a local airport and the ferry to Roatán and Utila.',
+    priceRange: null,
+    priceSource: null,
+    priceNote: 'No published benchmark yet',
+    bestFor: 'Honduran families, buyers who want the coast for less, people who commute to the Bay Islands',
+    intro: [
+      'La Ceiba lies on the Caribbean coast in the department of Atlántida, with the Pico Bonito National Park rising behind it and the Cangrejal River on its eastern edge. Golosón International Airport (LCE) has short flights to Roatán, Utila and Guanaja, and the ferry from the Muelle de Cabotaje reaches Roatán and Utila.',
+      'Most property is houses in gated residenciales and older colonias. The central barrios such as La Isla and El Imán are close to the beach and the Zona Viva; newer residenciales spread east along the road to Jutiapa and towards Sambo Creek.',
+    ],
+    highlights: [
+      'Coastal living at mainland prices.',
+      'The main gateway to the Bay Islands by air and by ferry.',
+      'Pico Bonito, the Cangrejal River and beaches such as Sambo Creek close by.',
+    ],
+    considerations: [
+      'Heavy rain from October to January can flood low streets. Ask how the property came through recent storms.',
+      'La Ceiba is within 40 km of the coast, where the constitution limits foreign ownership; see [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan) for how the rules work.',
+      'Have a Honduran attorney check the title at the Instituto de la Propiedad before you pay a deposit.',
+    ],
+    faq: [
+      { q: 'How do I get from La Ceiba to Roatán?', a: 'By ferry from the Muelle de Cabotaje, about an hour and a half, or by a short flight from Golosón International Airport (LCE).' },
+      { q: 'How do I find property in La Ceiba on Hogarli?', a: 'Choose La Ceiba in the city filter on the listings map, or use the links on this page. Every listing links back to its source.' },
+    ],
+  },
 ];
 
 export const areaBySlug = (slug: string) => AREAS.find((a) => a.slug === slug);
