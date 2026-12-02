@@ -6,7 +6,7 @@ import { useT } from './LangProvider';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
-  STATUS_LABEL, limitLabel, perMonth, yearSavingPct,
+  PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, perMonth, planTotalCents, yearSavingPct,
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
@@ -42,7 +42,9 @@ function PlanFeatures({ p }: { p: Plan }) {
   return (
     <ul className="plan-card__list">
       <li><Icon name="home" size={15} /> {t('Published listings')}: <b>{t(limitLabel(p.maxListings))}</b></li>
-      <li><Icon name="building" size={15} /> {t('Projects')}: <b>{t(limitLabel(p.maxDevelopments))}</b></li>
+      {p.perDevelopment
+        ? <li><Icon name="building" size={15} /> {t('Priced per project, −{pct}% from project {n}', { pct: PROJECT_DISCOUNT_PCT, n: PROJECT_DISCOUNT_FROM })}</li>
+        : <li><Icon name="building" size={15} /> {t('Projects')}: <b>{t(limitLabel(p.maxDevelopments))}</b></li>}
       <li><Icon name="users" size={15} /> {t('Team members')}: <b>{t(limitLabel(p.maxSeats))}</b></li>
       {p.credits.map((c, i) => (
         <li key={i}><Icon name="sparkle" size={15} /> {creditText(c, t)} {t('every month')}</li>
@@ -121,6 +123,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
 
   const { plan, subscription: sub, usage, credits, canManage } = data;
   const paidSub = sub && !sub.manual ? sub : null;
+  // тарифи забудовника рахуються за кожен ЖК — щонайменше за один
+  const projects = Math.max(1, usage.developments);
   const isFree = plan.audience === 'free';
 
   return (
@@ -246,14 +250,23 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
               <div key={p.id} className={`plan-card ${current ? 'is-current' : ''}`}>
                 <b className="plan-card__name">{p.name}</b>
                 <div className="plan-card__price">
-                  {free ? '$0' : fmtMoney(price, p.currency)}<span className="small muted"> / {t('month')}</span>
+                  {free ? '$0' : fmtMoney(price, p.currency)}
+                  <span className="small muted"> / {p.perDevelopment ? t('project per month') : t('month')}</span>
                 </div>
                 <span className="tiny muted">
-                  {!free && interval === 'year' ? t('{sum} billed yearly', { sum: fmtMoney(p.priceYearCents, p.currency) }) : ' '}
+                  {!free && p.perDevelopment && projects > 1
+                    ? t('{sum} for your {n} projects', { sum: fmtMoney(planTotalCents(p, interval, projects), p.currency), n: projects })
+                    : !free && interval === 'year' ? t('{sum} billed yearly', { sum: fmtMoney(p.priceYearCents, p.currency) }) : ' '}
                 </span>
                 {p.blurb && <p className="small muted">{t(p.blurb)}</p>}
                 <PlanFeatures p={p} />
-                {current ? (
+                {current && paidSub && canManage && p.perDevelopment && data.payments !== 'manual'
+                  && paidSub.priceCents !== planTotalCents(p, paidSub.interval === 'year' ? 'year' : 'month', projects) ? (
+                  <button type="button" className="btn btn--ghost" disabled={!!busy}
+                    onClick={() => post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval: paidSub.interval === 'year' ? 'year' : 'month' })}>
+                    {busy === `plan:${p.id}` ? t('One moment…') : t('Update for {n} projects', { n: projects })}
+                  </button>
+                ) : current ? (
                   <span className="btn btn--ghost is-disabled" aria-disabled="true">{t('Current plan')}</span>
                 ) : free ? (
                   <span className="tiny muted">{paidSub ? t("Cancel the paid plan to go back to Free") : null}</span>

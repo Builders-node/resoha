@@ -197,6 +197,7 @@ export const ES_CABINET: Record<string, string> = {
   'Search by name, phone, email, property or message': 'Buscar por nombre, teléfono, correo, propiedad o mensaje',
   'Search enquiries': 'Buscar consultas',
   'Stage': 'Etapa',
+  'Hogarli code: the buyer names it at the sales office': 'Código Hogarli: el comprador lo menciona en la sala de ventas',
   'Any stage': 'Cualquier etapa',
   'Channel': 'Canal',
   'Any channel': 'Cualquier canal',
