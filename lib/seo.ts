@@ -4,7 +4,7 @@ import { localePath } from './i18n/paths';
 import type { Guide } from './content/guides';
 import { readingMinutes, topicBySlug, type Post } from './content/blog';
 import { plain } from '@/components/Rich';
-import { CONTACT_EMAIL, OPERATOR, SITE_NAME, SITE_URL } from './site';
+import { CONTACT_EMAIL, OPERATOR, SITE_NAME, SITE_URL, SOCIAL_LINKS } from './site';
 import { DEAL_LABELS, TYPE_LABELS, photoUrl } from './format';
 import { EMPTY_FILTERS, type Filters } from './filters';
 import { PAGE_SIZE } from './db';
@@ -33,6 +33,7 @@ export function organizationLd() {
     areaServed: REGIONS.map((r) => ({ '@type': 'Place', name: `${r.name}, ${r.department}, Honduras` })),
     knowsAbout: [...REGIONS.map((r) => `${r.name} real estate`), 'Bay Islands property', 'Honduras land title', 'buying property in Honduras as a foreigner'],
     ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
+    sameAs: SOCIAL_LINKS.map((s) => s.url),
   };
 }
 

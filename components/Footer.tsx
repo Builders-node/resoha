@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Logo from './Logo';
 import LangSwitch from './LangSwitch';
 import CurrencySwitch from './CurrencySwitch';
+import SocialLinks from './SocialLinks';
 import { CONTACT_EMAIL, OPERATOR } from '@/lib/site';
 import { getT, getLp } from '@/lib/i18n/server';
 
@@ -19,6 +20,7 @@ export default async function Footer() {
           <p className="small" style={{ marginTop: 10 }}>
             {t('Property in Honduras: Roatán and the Bay Islands, San Pedro Sula and Tegucigalpa. Every listing links back to the agency that holds it.')}
           </p>
+          <SocialLinks />
         </div>
         <div className="footer__cols">
           <div>
