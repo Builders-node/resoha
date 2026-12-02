@@ -118,6 +118,10 @@ const PLACES: Record<string, { name: string; at: [number, number] }[]> = {
     { name: 'City centre', at: [14.1058, -87.2040] },
     { name: 'Lomas del Guijarro', at: [14.0960, -87.1830] },
   ],
+  'La Ceiba': [
+    { name: 'Airport (LCE)', at: [15.7431, -86.8576] },
+    { name: 'City centre', at: [15.7834, -86.7918] },
+  ],
 };
 
 const km = ([lat1, lng1]: [number, number], [lat2, lng2]: [number, number]) => {

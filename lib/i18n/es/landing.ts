@@ -329,5 +329,7 @@ export const ES_LANDING: Record<string, string> = {
   'Palmerola Airport (XPL)': 'Aeropuerto de Palmerola (XPL)',
   'The business capital of Honduras, in the Sula Valley: gated colonias, apartment towers and commercial property near the busiest airport in the country.': 'La capital de negocios de Honduras, en el valle de Sula: colonias cerradas, torres de apartamentos y locales comerciales cerca del aeropuerto con más tráfico del país.',
   'The capital, in a cool mountain valley: apartment towers in the south-east colonias, family homes in the hills and colonial towns on the road east.': 'La capital, en un valle de montaña de clima fresco: torres de apartamentos en las colonias del sureste, casas familiares en las colinas y pueblos coloniales camino al oriente.',
+  'A Caribbean port city at the foot of Pico Bonito: family homes in gated residenciales, an airport with flights to the Bay Islands and ferries to Roatán and Utila.':
+    'Ciudad portuaria del Caribe al pie del Pico Bonito: casas familiares en residenciales cerradas, aeropuerto con vuelos a las Islas de la Bahía y ferris a Roatán y Utila.',
   'Advertisement': 'Publicidad',
 };
