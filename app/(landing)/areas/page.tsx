@@ -25,6 +25,7 @@ const LEAD: Record<string, string> = {
   'Roatán': 'Roatán is about 77 km (48 miles) long and less than 8 km wide, and prices fall from the beaches of the west to the quiet, land-rich east. Pick an area to see typical prices, what it is like to live there and what is listed now.',
   'San Pedro Sula': 'The business capital of Honduras, in the Sula Valley: gated colonias, apartment towers and commercial property near the busiest airport in the country.',
   'Tegucigalpa': 'The capital, in a cool mountain valley: apartment towers in the south-east colonias, family homes in the hills and colonial towns on the road east.',
+  'La Ceiba': 'A Caribbean port city at the foot of Pico Bonito: family homes in gated residenciales, an airport with flights to the Bay Islands and ferries to Roatán and Utila.',
 };
 
 export default async function AreasPage() {
