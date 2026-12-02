@@ -22,6 +22,7 @@ export const SITE_NAME = 'Hogarli';
 /** Сторінки Hogarli в соцмережах: іконки у футерах і sameAs в Organization (schema.org). */
 export const SOCIAL_LINKS: { name: string; icon: string; url: string }[] = [
   { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/hogarli' },
+  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/hogarli/' },
 ];
 
 /** Шлях для редиректу після входу: лише всередині сайту, щоб ?next= не вів на чужий домен. */
