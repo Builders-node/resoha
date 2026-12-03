@@ -8,6 +8,7 @@ import type { AdminAnalytics as Data } from '@/lib/adminAnalytics';
 import { BarList, C, DayBars, Funnel, Heatmap, Kpi, ListingTable, TrendChart } from './AnalyticsPanel';
 import { AnalyticsSkeleton } from './Skeleton';
 import { Paged } from './usePaged';
+import EmptyState from './EmptyState';
 
 /**
  * Вкладка «Analytics» в адмінці: уся платформа. Графіки ті самі, що в кабінеті агенції
@@ -47,7 +48,7 @@ export default function AdminAnalytics() {
     return (
       <div className="panel an">
         <div className="an-filters">{filters}</div>
-        {loading ? <AnalyticsSkeleton /> : <div className="empty">Could not load analytics. Try again in a minute.</div>}
+        {loading ? <AnalyticsSkeleton /> : <EmptyState icon={<Icon name="chart" size={32} />} title="Could not load analytics" text="Try again in a minute." />}
       </div>
     );
   }

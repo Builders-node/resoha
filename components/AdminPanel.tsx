@@ -26,6 +26,7 @@ import TabStrip from './TabStrip';
 import RehostPhotos from './RehostPhotos';
 import BrokenPhotos from './BrokenPhotos';
 import { SkInline, SkRows } from './Skeleton';
+import EmptyState from './EmptyState';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
@@ -339,10 +340,8 @@ export default function AdminPanel({ session }: { session: Session }) {
                   <section className="adm-sec">
                     <div className="section__head"><h2>Needs attention</h2></div>
                     {!first ? (
-                      <div className="empty">
-                        <div className="empty__ico"><Icon name="check" size={40} /></div>
-                        Nothing waiting — no listings to review, reports, unverified realtors, unanswered enquiries or suspended accounts.
-                      </div>
+                      <EmptyState icon={<Icon name="check" size={32} />} title="Nothing waiting"
+                        text="No listings to review, reports, unverified realtors, unanswered enquiries or suspended accounts." />
                     ) : (
                       <div className={`adm-todo ${rest.length ? '' : 'is-single'}`}>
                         <div className="adm-focus">
@@ -381,7 +380,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                         <span>{c.label}</span>
                         <b>{fmtNumber(n)}</b>
                         {n > 0 && (
-                          <button className="btn btn--sm btn--ghost"
+                          <button type="button" className="link-under"
                             onClick={() => setTab('listings', c.filter)}>Show</button>
                         )}
                       </div>
@@ -474,7 +473,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                                 onClick: () => act({ kind: 'listing', id: l.id, featured: !l.featured, targetName: l.title },
                                   l.featured ? 'Removed from the home page' : 'Featured on the home page'),
                               },
-                              { label: 'Open listing page', icon: 'eye', href: `/listings/${l.id}`, onClick: () => {}, menu: true },
+                              { label: 'Open listing page', icon: 'eye', href: `/listings/${l.id}`, menu: true },
                               {
                                 label: l.active ? 'Take down…' : 'Put back up…', icon: l.active ? 'close' : 'check', danger: l.active, menu: true,
                                 onClick: () => confirmAct(
@@ -538,7 +537,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                       <tr key={l.id}>
                         <td data-label="Buyer">
                           <div className="adm-obj">
-                            <Avatar name={l.name} style={{ width: 44, height: 44, fontSize: 15 }} />
+                            <Avatar name={l.name} className="ava--44" />
                             <div>
                               <span className="adm-obj__name">{l.name}</span>
                               {(l.phone || l.email) && <div className="tiny muted">{[l.phone, l.email].filter(Boolean).join(' · ')}</div>}
@@ -602,7 +601,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                         </td>
                         <td className="td--act">
                           <RowActions actions={[
-                            { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}`, onClick: () => {} },
+                            { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}` },
                             {
                               label: agency.verified ? 'Remove verification…' : 'Verify…', icon: 'verified', on: agency.verified,
                               onClick: () => confirmAct(
@@ -660,7 +659,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                       <tr key={u.id}>
                         <td data-label="Account">
                           <div className="adm-obj">
-                            <Avatar src={u.avatar} name={u.name} style={{ width: 44, height: 44, fontSize: 15 }} />
+                            <Avatar src={u.avatar} name={u.name} className="ava--44" />
                             <div>
                               {u.role === 'agent'
                                 ? <Link href={`/agents/${u.id}`} className="adm-obj__name">{u.name}{u.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}</Link>
@@ -698,7 +697,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                                 u.verified ? 'Verification removed' : `${u.name} verified`,
                               ),
                             }] : []),
-                            ...(u.role === 'agent' ? [{ label: 'Open public profile', icon: 'eye', href: `/agents/${u.id}`, onClick: () => {}, menu: true }] : []),
+                            ...(u.role === 'agent' ? [{ label: 'Open public profile', icon: 'eye', href: `/agents/${u.id}`, menu: true }] : []),
                             ...(u.id !== session.id ? [{
                               label: u.isAdmin ? 'Revoke admin rights…' : 'Make admin…', icon: 'shield', danger: u.isAdmin, menu: true,
                               onClick: () => confirmAct(
@@ -880,10 +879,7 @@ function ProfileEditor({ user, onSave, onCancel }: {
 function Empty({ icon, text, busy }: { icon: string; text: string; busy: boolean }) {
   return (
     busy ? <SkRows n={5} title={false} /> : (
-      <div className="empty">
-        <div className="empty__ico"><Icon name={icon} size={40} /></div>
-        {text}
-      </div>
+      <EmptyState icon={<Icon name={icon} size={32} />} title={text} />
     )
   );
 }

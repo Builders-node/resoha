@@ -17,7 +17,7 @@ export default function ListingDescription({ text, textEs, lang, t }: { text: st
   const foreign = shownLang !== lang;
   return (
     <div className="ldesc">
-      <p className="muted ldesc__text" lang={shownLang} style={{ fontSize: 15 }}>{shown}</p>
+      <p className="muted ldesc__text" lang={shownLang}>{shown}</p>
       {foreign && (
         <p className="tiny muted ldesc__note">
           {shownLang === 'en'

@@ -37,7 +37,7 @@ export default function ConfirmAction({ ask, onClose }: { ask: Ask | null; onClo
   return (
     <div className="modal is-open" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal__box modal__box--sm" role="dialog" aria-modal="true">
-        <h3 style={{ fontSize: 20 }}>{ask.title}</h3>
+        <h3>{ask.title}</h3>
         {ask.text && <p className="muted small" style={{ margin: '8px 0 0' }}>{ask.text}</p>}
 
         <div className="field" style={{ marginTop: 16 }}>

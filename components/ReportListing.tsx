@@ -58,7 +58,7 @@ export default function ReportListing({ listingId, email }: { listingId: string;
       {open && (
         <div className="modal is-open" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="modal__box modal__box--sm" role="dialog" aria-modal="true" aria-labelledby="report-title">
-            <h3 id="report-title" style={{ fontSize: 20 }}>{t('Report listing')}</h3>
+            <h3 id="report-title">{t('Report listing')}</h3>
             {sent ? (
               <>
                 <p className="small note-ok" style={{ marginTop: 12 }}>

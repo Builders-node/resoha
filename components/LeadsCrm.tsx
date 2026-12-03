@@ -12,6 +12,7 @@ import type { T } from '@/lib/i18n';
 import { QuickReply, RemindButton, RemindPill } from './LeadQuickActions';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
+import EmptyState from './EmptyState';
 
 const DAY = 24 * 60 * 60 * 1000;
 const CHANNELS: [Lead['channel'], string][] = [['form', 'Form'], ['whatsapp', 'WhatsApp'], ['visit', 'Visit or viewing']];
@@ -122,7 +123,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
       </div>
 
       {leads.length === 0 ? (
-        <div className="empty"><div className="empty__ico"><Icon name="inbox" size={40} /></div>{t('No enquiries yet')}</div>
+        <EmptyState icon={<Icon name="inbox" size={32} />} title={t('No enquiries yet')} />
       ) : (
         <>
           {/* стадії як вкладки: один рядок замість окремої плитки на кожну стадію */}
@@ -185,8 +186,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
           </div>
 
           {shown.length === 0 ? (
-            <div className="empty"><div className="empty__ico"><Icon name="search" size={40} /></div>
-              {t('Nothing matches these filters.')} <button type="button" className="link-btn" onClick={reset}>{t('Clear filters')}</button></div>
+            <EmptyState icon={<Icon name="search" size={32} />} title={t('Nothing matches these filters.')}><button type="button" className="btn" onClick={reset}>{t('Clear filters')}</button></EmptyState>
           ) : (
             <div className="crm-list">
               <div className="crm-head" aria-hidden>

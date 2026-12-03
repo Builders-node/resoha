@@ -9,6 +9,7 @@ import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { DOC_LABELS, KIND_LABELS, type VerificationRequest, type VerifyKind } from '@/lib/verificationShared';
 import { SkInline, SkRows } from './Skeleton';
+import EmptyState from './EmptyState';
 
 type Dev = { id: string; slug: string; name: string; verified: boolean; hasOwner: boolean };
 
@@ -80,8 +81,7 @@ export default function VerificationAdmin() {
         </p>
         {!ready && <p className="adm-warn small">Verification requests are not set up on this database yet (migration 0075).</p>}
         {queue.length === 0 ? (
-          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="verified" size={40} /></div>
-            No requests waiting</div>
+          busy ? <SkRows n={3} title={false} /> : <EmptyState icon={<Icon name="verified" size={32} />} title="No requests waiting" />
         ) : (
           <table className="table adm-table">
             <thead><tr><th>Request</th><th>Documents</th><th className="adm-col">Sent</th><th /></tr></thead>
@@ -210,7 +210,7 @@ export default function VerificationAdmin() {
                   </td>
                   <td className="td--act">
                     <RowActions actions={[
-                      { label: 'Open developer page', icon: 'eye', href: `/developers/${d.slug}`, onClick: () => {} },
+                      { label: 'Open developer page', icon: 'eye', href: `/developers/${d.slug}` },
                       {
                         label: d.verified ? 'Remove the badge…' : 'Verify…', icon: 'verified', on: d.verified,
                         onClick: () => setAsk({

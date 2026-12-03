@@ -45,7 +45,7 @@ export default function GuestSearchAlert({ title, query, onClose }: { title: str
   return (
     <div className="modal is-open" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal__box modal__box--sm" role="dialog" aria-modal="true" aria-labelledby="gsa-title">
-        <h3 id="gsa-title" style={{ fontSize: 20 }}>{t('Get new listings by email')}</h3>
+        <h3 id="gsa-title">{t('Get new listings by email')}</h3>
         {sent ? (
           <>
             <p className="small note-ok" style={{ marginTop: 12 }}>

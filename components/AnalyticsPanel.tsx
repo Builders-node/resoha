@@ -7,6 +7,7 @@ import { WEEKDAYS, fmtHours, hourLabel, type Analytics, type ListingStat } from 
 import { useT } from './LangProvider';
 import { AnalyticsSkeleton } from './Skeleton';
 import { usePaged, Paged } from './usePaged';
+import EmptyState from './EmptyState';
 
 /**
  * Вкладка «Analytics» у кабінеті ріелтора / агенції. Дані рахує /api/analytics,
@@ -491,7 +492,7 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
     return (
       <div className="panel an">
         {filters}
-        {loading ? <AnalyticsSkeleton /> : <div className="empty">{t('Could not load analytics. Try again in a minute.')}</div>}
+        {loading ? <AnalyticsSkeleton /> : <EmptyState icon={<Icon name="chart" size={32} />} title={t('Could not load analytics')} text={t('Try again in a minute.')} />}
       </div>
     );
   }

@@ -10,6 +10,7 @@ import { DEAL_LABELS, fmtDate, fmtPrice } from '@/lib/format';
 import type { Listing, ListingReport, ReportReason } from '@/lib/types';
 import { SkInline, SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
+import EmptyState from './EmptyState';
 
 export const REASON_LABELS: Record<ReportReason, string> = {
   sold: 'Already sold or rented',
@@ -70,8 +71,7 @@ export default function ModerationAdmin() {
           of an existing listing, wait here. Buyers don’t see them until you approve.
         </p>
         {queue.length === 0 ? (
-          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="check" size={40} /></div>
-            Nothing to review</div>
+          busy ? <SkRows n={3} title={false} /> : <EmptyState icon={<Icon name="check" size={32} />} title="Nothing to review" />
         ) : (
           <>
             <table className="table adm-table">
@@ -138,8 +138,7 @@ export default function ModerationAdmin() {
           </span>
         </div>
         {shownReports.length === 0 ? (
-          busy ? <SkRows n={3} title={false} /> : <div className="empty"><div className="empty__ico"><Icon name="flag" size={40} /></div>
-            No open reports</div>
+          busy ? <SkRows n={3} title={false} /> : <EmptyState icon={<Icon name="flag" size={32} />} title="No open reports" />
         ) : (
           <>
             <table className="table adm-table">

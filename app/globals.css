@@ -517,20 +517,23 @@ textarea.input{resize:vertical;min-height:96px}
 
 /* ===== Кабінети ===== */
 .dash{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding-top:28px;padding-bottom:72px;align-items:start}
-.sidenav{background:var(--bg-soft);border-radius:var(--radius-lg);padding:10px;position:sticky;top:20px}
+.sidenav{padding:0 12px 0 0;border-right:1px solid var(--line);position:sticky;top:20px}
 .sidenav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;font-weight:600;color:var(--ink-2);cursor:pointer;user-select:none}
-.sidenav a:hover{background:var(--chip-hover)}
-.sidenav a.is-active{background:var(--ink);color:#fff}
+.sidenav a:hover{background:var(--bg-soft);color:var(--ink)}
+.sidenav a.is-active{background:var(--bg-soft);color:var(--ink);font-weight:700}
+.sidenav a.is-active svg{color:var(--orange)}
 .sidenav__add{justify-content:center;background:var(--orange);color:#fff !important;margin-bottom:6px}
 .sidenav__add:hover{background:var(--orange-hover) !important}
-.sidenav__add.is-active{background:var(--ink) !important}
+.sidenav__add.is-active{background:var(--orange-hover) !important}
+.sidenav__add.is-active svg{color:#fff}
 .sidenav__group + .sidenav__group{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 .sidenav__title{display:block;padding:8px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .sidenav__count{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-3)}
-.sidenav a.is-active .sidenav__count{color:rgba(255,255,255,.7)}
+.sidenav a.is-active .sidenav__count{color:var(--ink-2)}
 .sidenav__count.is-alert,.sidenav a.is-active .sidenav__count.is-alert{min-width:20px;padding:2px 6px;border-radius:999px;background:var(--orange);color:#fff;text-align:center}
 .profile-head{display:flex;gap:16px;align-items:center;padding:20px;background:var(--bg-soft);border-radius:var(--radius-lg);margin-bottom:24px}
 .profile-head .ava{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.profile-head h1{font-size:var(--fs-h2)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
 .stat{background:var(--bg-soft);border-radius:var(--radius);padding:16px}
 .stat b{display:block;font-size:24px;letter-spacing:-.03em;margin-top:4px}
@@ -620,7 +623,7 @@ textarea.input{resize:vertical;min-height:96px}
   .dash > *{min-width:0}
   /* Вкладки стають горизонтальною стрічкою: ряд не переноситься, а прокручується.
      Активну підкручує у видиму зону TabStrip, інакше вона губилась би за краєм. */
-  .sidenav{position:static;display:flex;flex-wrap:nowrap;gap:6px;
+  .sidenav{position:static;display:flex;flex-wrap:nowrap;gap:6px;padding:0 0 8px;border-right:0;border-bottom:1px solid var(--line);
     overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity}
   .sidenav::-webkit-scrollbar{display:none}
   .sidenav a{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
@@ -1044,7 +1047,7 @@ textarea.input{resize:vertical;min-height:96px}
 .btn .sk--inline{background:var(--chip-hover)}
 /* кабінети: пункти меню, плитки цифр і рядки таблиць */
 .sk--nav{height:40px;border-radius:12px}
-:is(.sidenav,.profile-head) .sk{background:var(--chip-hover)}
+.profile-head .sk{background:var(--chip-hover)}
 .sk-nav{display:grid;gap:6px}
 .sk--stat{min-height:74px;border-radius:var(--radius)}
 .sk--row{height:52px;border-radius:12px}
@@ -1064,7 +1067,7 @@ textarea.input{resize:vertical;min-height:96px}
 /* П'ять колонок у 375px не влазять — раніше сторінка їхала вбік на 400px,
    а кнопки дій лишались за краєм екрана. */
 @media (max-width:860px){
-  .sidenav{gap:6px;padding:8px;border-radius:var(--radius)}
+  .sidenav{gap:6px;padding:0 0 8px}
   .sidenav a{padding:8px 12px;font-size:13px}
   /* на телефоні — квадратна іконка «+», підпис лишається в title */
   .sidenav__add{padding:8px 10px}
@@ -1107,17 +1110,17 @@ textarea.input{resize:vertical;min-height:96px}
 .adm-bar .input{width:auto;min-width:150px;padding:8px 12px;border-radius:12px;font-size:13px}
 .adm-bar .input[type=search]{flex:1 1 240px}
 
-.quality{display:grid;gap:2px}
+.quality{display:grid}
 .quality__row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;
-  padding:10px 12px;border-radius:10px;font-size:13px}
-.quality__row:nth-child(odd){background:var(--bg-soft)}
+  padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
+.quality__row:last-child{border-bottom:0}
 .quality__row b{font-variant-numeric:tabular-nums;font-size:16px}
 .quality__row.is-bad b{color:var(--orange)}
 
 @media (max-width:860px){
   .adm-bar .input,.adm-bar .input[type=search]{flex:1 1 100%;min-width:0}
   .quality__row{grid-template-columns:1fr auto;row-gap:6px}
-  .quality__row .btn{grid-column:1/-1}
+  .quality__row .link-under{grid-column:1/-1;justify-self:start}
 }
 
 /* ===== Контентні сторінки: гайди, райони, паспорт ділянки, звіт по ринку ===== */
@@ -1128,6 +1131,20 @@ textarea.input{resize:vertical;min-height:96px}
 
 .page{padding-top:20px;padding-bottom:56px}
 .page > h1{font-size:var(--fs-h1);margin:6px 0 14px;max-width:900px}
+/* заголовок сторінки / секції поза .page — замість inline fontSize */
+.page-title{font-size:var(--fs-h1)}
+.sec-title{font-size:var(--fs-h2);margin-bottom:16px}
+.lead-text{font-size:18px;margin:12px 0 24px}
+/* маленька модалка (скарга, підписка, модерація): заголовок 20 */
+.modal__box--sm > h3:first-child{font-size:20px}
+/* аватар у рядку таблиці 44px, у плотному списку команди 34px */
+.ava.ava--44{width:44px;height:44px;flex:none}
+.ava--ini.ava--44{font-size:15px}
+.ava.ava--34{width:34px;height:34px;flex:none}
+.ava--ini.ava--34{font-size:12px}
+/* вхід без прав у закриті розділи (адмінка) */
+.gate{padding:80px 0}
+.gate .empty--state{max-width:460px;margin:0 auto}
 .page__lead{font-size:18px;color:var(--ink-2);max-width:760px;margin:0 0 28px;line-height:1.5}
 .page__cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start;margin-top:8px}
 .page__aside{position:sticky;top:20px}
@@ -3533,12 +3550,13 @@ a.adm-obj__name:hover{color:var(--orange)}
 .dash--admin :is(.an-grid2,.an-grid3,.an-grid4) > .panel{background:var(--bg-soft);border-radius:var(--radius);padding:20px}
 .dash--admin .panel + .panel:is(.an-grid2 > *,.an-grid3 > *,.an-grid4 > *){margin-top:0;border-top:0}
 /* активний пункт меню — як у рейці: чорний фон, помаранчева іконка */
-.dash--admin .sidenav a.is-active svg{color:var(--orange)}
 
 .adm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .adm-kpi{border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:120px;
   flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;padding:16px}
-.adm-kpi:hover{background:var(--chip-hover)}
+.dash--admin .adm-kpi{background:var(--bg);border:1px solid var(--line)}
+.dash--admin .adm-kpi:hover{background:var(--bg);border-color:var(--ink)}
+.dash--admin .adm-kpi .tile__ico{background:var(--orange-soft)}
 .adm-kpi:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .adm-kpi__n{font-size:var(--fs-h2);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
 .adm-kpi__l{font-size:13px;font-weight:600;color:var(--ink-2);padding-right:56px}
@@ -3588,11 +3606,11 @@ a.adm-obj__name:hover{color:var(--orange)}
 /* ── Профіль (агент і покупець): картка зліва + «Personal info» рядками, як в Airbnb ── */
 .pf{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;align-items:start}
 .pf-card{position:sticky;top:20px;display:grid;justify-items:center;text-align:center;gap:6px;padding:32px 24px 24px;
-  border-radius:var(--radius-lg);background:var(--bg)}
+  border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--bg)}
 .pf-card__name{font-size:24px;line-height:1.2;margin:10px 0 0;overflow-wrap:anywhere}
 .pf-card__role{color:var(--ink-2);font-size:15px}
 .pf-card__badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border-radius:999px;
-  background:var(--ok-bg);color:var(--ok);font-size:13px;font-weight:600}
+  background:var(--orange-soft);color:var(--orange-ink);font-size:12px;font-weight:700}
 .pf-card__facts{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);width:100%;display:grid;gap:4px;
   color:var(--ink-2);font-size:13px;overflow-wrap:anywhere}
 .pf-card__out{display:inline-flex;align-items:center;gap:6px;margin-top:14px;border:0;background:none;padding:0;cursor:pointer;
@@ -3609,10 +3627,10 @@ a.adm-obj__name:hover{color:var(--orange)}
 .avatar-pick__cam:hover{transform:scale(1.06)}
 
 .pf-main{min-width:0;display:grid;gap:0}
-.pf-sec__title{font-size:30px;line-height:1.2;margin:0 0 8px}
+.pf-sec__title{font-size:var(--fs-h1);line-height:1.2;margin:0 0 8px}
 .pf-rows{display:grid}
 .pf-rows > .pf-row:last-child{border-bottom:0}
-.pf-row{display:grid;gap:6px;padding:22px 0;border-bottom:1px solid var(--line)}
+.pf-row{display:grid;gap:6px;padding:24px 0;border-bottom:1px solid var(--line)}
 .pf-row__head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .pf-row__label{font-size:16px;font-weight:600;color:var(--ink)}
 .pf-row__act{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:var(--ink);

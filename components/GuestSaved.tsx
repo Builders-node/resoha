@@ -20,7 +20,7 @@ export default function GuestSaved() {
     <div className="wrap">
       <header className="page-top devs-head">
         <div>
-          <h1 style={{ fontSize: 'var(--fs-h1)' }}>{t('Saved listings')}</h1>
+          <h1 className="page-title">{t('Saved listings')}</h1>
           <p className="muted" style={{ marginTop: 8 }}>
             {t('Saved on this device only.')}{' '}
             <AuthLink className="link-accent">{t('Sign in')}</AuthLink>{' '}

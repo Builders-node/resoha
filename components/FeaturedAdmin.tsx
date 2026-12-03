@@ -200,7 +200,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                           {d.featured && <span className="pill pill--ink">Featured</span>}
                         </td>
                         <td className="td--act">
-                          <RowActions actions={[star(it), { label: 'Open development page', icon: 'eye', href: it.href, onClick: () => {} }]} />
+                          <RowActions actions={[star(it), { label: 'Open development page', icon: 'eye', href: it.href }]} />
                         </td>
                       </tr>
                       {/* доми ЖК — підрядками під ним, зі своєю зіркою */}
