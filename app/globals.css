@@ -1,14 +1,14 @@
 /* ===== Hogarli Roatán — стилістика за референсом ЛУН ===== */
 :root{
   --orange:#ff4800; --orange-soft:#fff1e8;   /* #ff4800 — колір із logo.svg, він і задає бренд */
-  --ink:#26262b; --ink-2:#6b6b73; --ink-3:#9a9aa3;
+  --ink:#0f0f10; --ink-2:#6b6b68; --ink-3:#9a9a96;
   /* нейтральна сіра шкала (DESIGN.md §1): білий фон, м'які сірі картки --panel, білі чипи на сірій доріжці --chip */
-  --line:#e9e9ee; --line-strong:#d6d6dd; --bg:#fff; --bg-soft:#f4f4f7; --chip:#ebebf0; --panel:#f4f4f7;
+  --line:#e8e8e5; --line-strong:#d5d5d1; --bg:#fff; --bg-soft:#f4f4f2; --chip:#ebebe8; --panel:#f4f4f2;
   --green:#22c55e;
   /* наведення на сірі чипи/кнопки, наведення на помаранчеву, помаранчевий текст на --orange-soft */
-  --chip-hover:#e3e3e9; --orange-hover:#e64100; --orange-ink:#b23a00;
+  --chip-hover:#e3e3df; --orange-hover:#e64100; --orange-ink:#b23a00;
   /* наведення на плитку --bg-soft, вимкнений перемикач, наведення на --danger, наведення на чорну кнопку */
-  --soft-hover:#ececf2; --switch-off:#e2e2e9; --bad-hover:#ffe4e6; --ink-hover:#111113;
+  --soft-hover:#ececea; --switch-off:#dfdfdb; --bad-hover:#ffe4e6; --ink-hover:#111113;
   /* темні поверхні: рейка, промо-блоки */
   --dark:#1f1f21; --dark-2:#424244;
   /* статуси: текст + фон пілюлі/плашки. Більше відтінків зеленого/червоного не вводимо */
