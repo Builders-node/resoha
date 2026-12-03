@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import AccountSwitcher from './AccountSwitcher';
 import Turnstile, { captchaToken } from './Turnstile';
+import EmptyState from './EmptyState';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import type { AuthMode as Mode, AuthView } from '@/lib/auth-modal';
@@ -13,11 +14,39 @@ import { queueWelcome } from '@/lib/onboarding';
 /** Форми входу живуть у модалці (AuthModal): перемикання між ними — без переходу на іншу сторінку. */
 type InModal = {
   onSwitch: (view: AuthView) => void;
+  onClose: () => void;
+  notice?: string | null;
 };
 
 const Switch = ({ to, onSwitch, children }: { to: AuthView; onSwitch: InModal['onSwitch']; children: React.ReactNode }) => (
-  <button type="button" className="link-accent linkbtn" onClick={() => onSwitch(to)}>{children}</button>
+  <button type="button" className="link-under" onClick={() => onSwitch(to)}>{children}</button>
 );
+
+/**
+ * Каркас вікна входу за DESIGN.md §10: шапка з заголовком по центру й круглим сірим хрестиком,
+ * тіло прокручується, низ із головною кнопкою липне (на телефоні — над home-індикатором).
+ */
+function Frame({ title, onClose, onSubmit, notice, foot, children }: {
+  title: string; onClose: () => void; onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void;
+  notice?: string | null; foot: React.ReactNode; children: React.ReactNode;
+}) {
+  const t = useT();
+  return (
+    <>
+      <div className="modal__head">
+        <h3 id="auth-title">{title}</h3>
+        <button type="button" className="modal__close" aria-label={t('Close')} onClick={onClose}><Icon name="close" size={18} /></button>
+      </div>
+      <form className="auth__wrap" onSubmit={onSubmit ?? ((e) => e.preventDefault())}>
+        <div className="auth__body">
+          {notice && <div className="auth__error">{t(notice)}</div>}
+          {children}
+        </div>
+        <div className="auth__foot">{foot}</div>
+      </form>
+    </>
+  );
+}
 
 /**
  * Вхід через Google — звичайне посилання: сервер (/api/auth/google) сам веде на Google
@@ -49,7 +78,7 @@ const MODES: { v: Mode; label: string; hint: string }[] = [
   { v: 'agency', label: 'Agency', hint: 'Create an agency account, invite your realtors, and list under one brand.' },
 ];
 
-export function LoginForm({ next, onSwitch, onDone }: InModal & { next: string; onDone: (dest?: string) => void }) {
+export function LoginForm({ next, onSwitch, onClose, notice, onDone }: InModal & { next: string; onDone: (dest?: string) => void }) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,33 +99,30 @@ export function LoginForm({ next, onSwitch, onDone }: InModal & { next: string; 
   }
 
   return (
-    <>
-        <h2 className="auth__title">{t('Sign in')}</h2>
-        <p className="muted" style={{ margin: '8px 0 20px' }}>{t('Welcome back to Hogarli.')}</p>
+    <Frame title={t('Sign in')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
+      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
+      <p className="auth__switch">{t('No account yet?')} <Switch to="signup" onSwitch={onSwitch}>{t('Create one')}</Switch></p>
+    </>}>
+      {/* акаунти, відкладені в цьому браузері, — вхід одним дотиком */}
+      <AccountSwitcher showAdd={false} onDone={onDone} />
 
-        {/* акаунти, відкладені в цьому браузері, — вхід одним дотиком */}
-        <AccountSwitcher showAdd={false} onDone={onDone} />
+      <GoogleButton next={next} />
 
-        <GoogleButton next={next} />
-
-        <form onSubmit={submit} className="auth__form">
-          <div className="field"><label>{t('Email')}</label>
-            <input className="input" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
-          <div className="field"><label>{t('Password')}</label>
-            <input className="input" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" /></div>
-          {error && <div className="auth__error">{error}</div>}
-          <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
-        </form>
-
-        <p className="small muted" style={{ marginTop: 20, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-          <span>{t('No account yet?')} <Switch to="signup" onSwitch={onSwitch}>{t('Create one')} <Icon name="arrowRight" size={15} /></Switch></span>
+      <div className="field"><label htmlFor="auth-email">{t('Email')}</label>
+        <input className="input" id="auth-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
+      <div className="field">
+        <div className="auth__label-row">
+          <label htmlFor="auth-pass">{t('Password')}</label>
           <Switch to="forgot" onSwitch={onSwitch}>{t('Forgot password?')}</Switch>
-        </p>
-    </>
+        </div>
+        <input className="input" id="auth-pass" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" />
+      </div>
+      {error && <div className="auth__error">{error}</div>}
+    </Frame>
   );
 }
 
-export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: InModal & {
+export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, notice, onDone }: InModal & {
   initialMode?: Mode; next: string; onDone: (dest?: string) => void;
 }) {
   const t = useT();
@@ -139,85 +165,78 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
 
   if (pending) {
     return (
-      <div style={{ textAlign: 'center' }}>
-          <div className="empty__ico"><Icon name="inbox" size={40} /></div>
-          <h2 className="auth__title">{t('Confirm your email')}</h2>
-          <p className="muted" style={{ margin: '10px 0 20px' }}>
-            {t('Your account is created. Open the confirmation link sent to')} <b>{pending}</b> {t('and then sign in.')}
-          </p>
-          <p className="tiny muted" style={{ margin: '-8px 0 20px' }}>
-            {t('Nothing arrived? Check the spam folder, or continue with Google instead.')}
-          </p>
-          <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
-      </div>
+      <Frame title={t('Confirm your email')} onClose={onClose} foot={
+        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
+      }>
+        <EmptyState icon={<Icon name="inbox" size={28} />} title={t('Check your inbox')} text={<>
+          {t('Your account is created. Open the confirmation link sent to')} <b>{pending}</b> {t('and then sign in.')}
+          <span className="auth__hint">{t('Nothing arrived? Check the spam folder, or continue with Google instead.')}</span>
+        </>} />
+      </Frame>
     );
   }
 
   return (
-    <>
-        <h2 className="auth__title">{t('Create an account')}</h2>
-
-        <div className="chip-row" style={{ margin: '16px 0 10px' }}>
+    <Frame title={t('Create an account')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
+      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
+        {busy ? t('Creating…') : mode === 'agency' ? t('Create agency account') : t('Create account')}
+      </button>
+      <p className="auth__switch">{t('Already registered?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')}</Switch></p>
+    </>}>
+      <div>
+        <div className="crm-tabs auth__tabs" role="tablist" aria-label={t('Account type')}>
           {MODES.map((m) => (
-            <button key={m.v} type="button" className={`chip-btn ${mode === m.v ? 'is-on' : ''}`}
-              onClick={() => setMode(m.v)}>{t(m.label)}</button>
+            <button key={m.v} type="button" role="tab" aria-selected={mode === m.v}
+              className={`crm-tab ${mode === m.v ? 'is-on' : ''}`} onClick={() => setMode(m.v)}>{t(m.label)}</button>
           ))}
         </div>
-        <p className="muted small" style={{ marginBottom: 20 }}>{t(active.hint)}</p>
+        <p className="auth__hint">{t(active.hint)}</p>
+      </div>
 
-        <GoogleButton next={mode === 'buyer' ? next : '/agent'} as={mode} />
-        {mode === 'agency' && (
-          <p className="tiny muted" style={{ margin: '-6px 0 14px' }}>
-            {t('With Google you get a realtor account first — open the agency from the')} <b>{t('Agency')}</b> {t('tab of your dashboard.')}
-          </p>
-        )}
-
-        <form onSubmit={submit} className="auth__form">
-          <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-          <Turnstile />
-          {mode === 'agency' && (
-            <div className="field"><label>{t('Agency name')}</label>
-              <input className="input" name="agencyName" required placeholder="Blue Harbour Estates" /></div>
-          )}
-
-          <div className="field"><label>{t('Email')}</label>
-            <input className="input" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
-
-          <div className="field"><label>{t('Password')}</label>
-            <input className="input" name="password" type="password" required minLength={8}
-              autoComplete="new-password" placeholder={t('at least 8 characters')} /></div>
-
-          {mode === 'agent' && (
-            <div className="field">
-              <label>{t('Agency invite code — optional')}</label>
-              <input className="input" name="inviteCode" placeholder="ABCD-2345" />
-              <span className="tiny muted">
-                {t('Have one from an agency? Enter it and your listings go out under their brand. You can also join later from your dashboard, or stay independent.')}
-              </span>
-            </div>
-          )}
-
-          {error && <div className="auth__error">{error}</div>}
-
-          <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
-            {busy ? t('Creating…') : mode === 'agency' ? t('Create agency account') : t('Create account')}
-          </button>
-          <span className="tiny muted">
-            {t('By creating an account — with email or Google — you agree to the')}{' '}
-            <a className="link-accent" href="/terms" target="_blank" rel="noreferrer">{t('Terms of use')}</a> {t('and')}{' '}
-            <a className="link-accent" href="/privacy" target="_blank" rel="noreferrer">{t('Privacy policy')}</a>.
-          </span>
-        </form>
-
-        <p className="small muted" style={{ marginTop: 20 }}>
-          {t('Already registered?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')} <Icon name="arrowRight" size={15} /></Switch>
+      <GoogleButton next={mode === 'buyer' ? next : '/agent'} as={mode} />
+      {mode === 'agency' && (
+        <p className="auth__hint auth__hint--up">
+          {t('With Google you get a realtor account first — open the agency from the')} <b>{t('Agency')}</b> {t('tab of your dashboard.')}
         </p>
-    </>
+      )}
+
+      <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <Turnstile />
+      {mode === 'agency' && (
+        <div className="field"><label htmlFor="auth-agency">{t('Agency name')}</label>
+          <input className="input" id="auth-agency" name="agencyName" required placeholder="Blue Harbour Estates" /></div>
+      )}
+
+      <div className="field"><label htmlFor="auth-email">{t('Email')}</label>
+        <input className="input" id="auth-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
+
+      <div className="field"><label htmlFor="auth-pass">{t('Password')}</label>
+        <input className="input" id="auth-pass" name="password" type="password" required minLength={8}
+          autoComplete="new-password" placeholder={t('at least 8 characters')} /></div>
+
+      {mode === 'agent' && (
+        <div className="field">
+          <label htmlFor="auth-code">{t('Agency invite code — optional')}</label>
+          <input className="input" id="auth-code" name="inviteCode" placeholder="ABCD-2345" />
+          <span className="auth__hint">
+            {t('Have one from an agency? Enter it and your listings go out under their brand. You can also join later from your dashboard, or stay independent.')}
+          </span>
+        </div>
+      )}
+
+      {error && <div className="auth__error">{error}</div>}
+
+      <p className="auth__terms">
+        {t('By creating an account — with email or Google — you agree to the')}{' '}
+        <a className="link-under" href="/terms" target="_blank" rel="noreferrer">{t('Terms of use')}</a> {t('and')}{' '}
+        <a className="link-under" href="/privacy" target="_blank" rel="noreferrer">{t('Privacy policy')}</a>.
+      </p>
+    </Frame>
   );
 }
 
 
-export function ForgotForm({ onSwitch }: InModal) {
+export function ForgotForm({ onSwitch, onClose, notice }: InModal) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -236,38 +255,29 @@ export function ForgotForm({ onSwitch }: InModal) {
     setSent(true);
   }
 
+  if (sent) {
+    return (
+      <Frame title={t('Reset your password')} onClose={onClose} foot={
+        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
+      }>
+        <EmptyState icon={<Icon name="inbox" size={28} />} title={t('Check your email')} text={<>
+          {t('If that address has an account, a reset link is on its way. The link signs you in once and takes you straight to a new-password form.')}
+          <span className="auth__hint">{t('Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Hogarli admin to reset it for you.')}</span>
+        </>} />
+      </Frame>
+    );
+  }
+
   return (
-    <>
-        {sent ? (
-          <>
-            <div className="empty__ico"><Icon name="inbox" size={40} /></div>
-            <h2 className="auth__title">{t('Check your email')}</h2>
-            <p className="muted" style={{ margin: '10px 0 20px' }}>
-              {t('If that address has an account, a reset link is on its way. The link signs you in once and takes you straight to a new-password form.')}
-            </p>
-            <p className="tiny muted" style={{ margin: '-8px 0 20px' }}>
-              {t('Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Hogarli admin to reset it for you.')}
-            </p>
-            <button type="button" className="btn btn--ghost btn--block" onClick={() => onSwitch('login')}>{t('Back to sign in')}</button>
-          </>
-        ) : (
-          <>
-            <h2 className="auth__title">{t('Reset your password')}</h2>
-            <p className="muted" style={{ margin: '8px 0 20px' }}>{t("We'll email you a link to set a new one.")}</p>
-            <form onSubmit={submit} className="auth__form">
-              <div className="field"><label>{t('Email')}</label>
-                <input className="input" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
-              {error && <div className="auth__error">{error}</div>}
-              <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
-                {busy ? t('Sending…') : t('Send reset link')}
-              </button>
-            </form>
-            <p className="small muted" style={{ marginTop: 20 }}>
-              <Switch to="login" onSwitch={onSwitch}>{t('Back to sign in')}</Switch>
-            </p>
-          </>
-        )}
-    </>
+    <Frame title={t('Reset your password')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
+      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Sending…') : t('Send reset link')}</button>
+      <p className="auth__switch">{t('Remembered it?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')}</Switch></p>
+    </>}>
+      <p className="auth__lead">{t("We'll email you a link to set a new one.")}</p>
+      <div className="field"><label htmlFor="auth-email">{t('Email')}</label>
+        <input className="input" id="auth-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
+      {error && <div className="auth__error">{error}</div>}
+    </Frame>
   );
 }
 
@@ -297,13 +307,13 @@ export function ResetForm() {
     <div className="auth">
       <div className="auth__card">
         <h1>{t('Set a new password')}</h1>
-        <p className="muted" style={{ margin: '8px 0 20px' }}>{t('You are signed in from the email link — pick a new password.')}</p>
+        <p className="auth__lead">{t('You are signed in from the email link — pick a new password.')}</p>
         <form onSubmit={submit} className="auth__form">
-          <div className="field"><label>{t('New password')}</label>
-            <input className="input" name="password" type="password" required minLength={8}
+          <div className="field"><label htmlFor="reset-pass">{t('New password')}</label>
+            <input className="input" id="reset-pass" name="password" type="password" required minLength={8}
               autoComplete="new-password" placeholder={t('at least 8 characters')} /></div>
-          <div className="field"><label>{t('Repeat it')}</label>
-            <input className="input" name="confirm" type="password" required minLength={8} autoComplete="new-password" /></div>
+          <div className="field"><label htmlFor="reset-confirm">{t('Repeat it')}</label>
+            <input className="input" id="reset-confirm" name="confirm" type="password" required minLength={8} autoComplete="new-password" /></div>
           {error && <div className="auth__error">{error}</div>}
           <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
             {busy ? t('Saving…') : t('Save password')}

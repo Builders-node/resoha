@@ -51,6 +51,9 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Nothing arrived within a few minutes? This site has no mail service connected yet — ask the Hogarli admin to reset it for you.':
     '¿No le llegó nada en unos minutos? Este sitio aún no tiene un servicio de correo conectado: pida al administrador de Hogarli que la restablezca.',
   'Back to sign in': 'Volver a iniciar sesión',
+  'Check your inbox': 'Revise su bandeja de entrada',
+  'Remembered it?': '¿La recordó?',
+  'Account type': 'Tipo de cuenta',
   'Reset your password': 'Restablecer su contraseña',
   "We'll email you a link to set a new one.": 'Le enviaremos un enlace por correo para crear una nueva.',
   'Could not send the link': 'No se pudo enviar el enlace',
