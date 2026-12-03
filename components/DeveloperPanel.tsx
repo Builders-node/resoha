@@ -13,6 +13,8 @@ import type { Developer } from '@/lib/types';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { ask } from './Confirm';
+import { usePins } from './usePins';
+import HandoverModal from './HandoverModal';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -25,17 +27,20 @@ export default function DeveloperPanel() {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<'name' | 'new'>('name');
-  const [links, setLinks] = useState<Record<string, string>>({});
+  // передача компанії — окреме вікно з поясненням, попередженням і скасуванням
+  const [handing, setHanding] = useState<Developer | null>(null);
   // у якої компанії розгорнута заявка на перевірку за документами
   const [verifying, setVerifying] = useState<string | null>(null);
+  // закріплені компанії — нагорі списку й на вкладці «Pinned»
+  const pins = usePins('developer');
 
   /** Пошук і фільтр скидають сторінку, щоб не лишитись на порожній 7-й */
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const list = (items ?? []).filter((d) => FILTERS[filter](d)
+    const list = (items ?? []).filter((d) => (filter === 'pinned' ? pins.isPinned(d.id) : FILTERS[filter](d))
       && (!needle || [d.name, d.website, d.phone, d.email].some((v) => v?.toLowerCase().includes(needle))));
-    return sort === 'new' ? [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : list;
-  }, [items, q, filter, sort]);
+    return pins.pinFirst(sort === 'new' ? [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : list, (d) => d.id);
+  }, [items, q, filter, sort, pins]);
   const pg = usePaged(shown, `${q}|${filter}`);
 
   const load = useCallback(async () => {
@@ -43,20 +48,6 @@ export default function DeveloperPanel() {
     setItems(d.items ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
-
-  /** Одноразове посилання, за яким представник компанії забирає профіль собі; з email — ще й лист */
-  async function handover(d: Developer, email?: string) {
-    const res = await fetch(`/api/developers/${d.id}/handover`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(email ? { email } : {}),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { toast(data.error ?? t('Could not create the link')); return false; }
-    const url = `${location.origin}/developer/claim/${data.token}`;
-    setLinks((l) => ({ ...l, [d.id]: url }));
-    if (email) { toast(t('Sent to {email}', { email })); return true; }
-    try { await navigator.clipboard.writeText(url); toast(t('Link copied — send it to the company')); } catch { toast(t('Link ready — copy it below')); }
-    return true;
-  }
 
   if (items === null) return <SkPanel />;
 
@@ -71,6 +62,13 @@ export default function DeveloperPanel() {
     );
   }
 
+  async function togglePin(d: Developer) {
+    const was = pins.isPinned(d.id);
+    if (!await pins.toggle(d.id)) { toast(t('Could not save')); return; }
+    toast(t(was ? 'Unpinned' : 'Pinned to the top'));
+    if (was && filter === 'pinned' && pins.pinned.size <= 1) setFilter('all');
+  }
+
   async function removeDev(d: Developer) {
     if (!await ask(t('Delete the {name} page? Developments stay, they just lose the link.', { name: d.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/developers/${d.id}`, { method: 'DELETE' });
@@ -80,6 +78,7 @@ export default function DeveloperPanel() {
 
   return (
     <>
+    {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}
     {editing && (
       <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
         <DeveloperForm modal dev={editing === 'new' ? null : editing}
@@ -104,8 +103,8 @@ export default function DeveloperPanel() {
             <option value="new">{t('Recently added')}</option>
           </select>
           <div className="crm-tabs co-tabs" role="tablist" aria-label={t('Filter companies')}>
-            {(Object.keys(FILTERS) as Filter[]).map((f) => {
-              const n = items.filter(FILTERS[f]).length;
+            {(['all', 'pinned', 'verified', 'nologo', 'nocontacts'] as Filter[]).map((f) => {
+              const n = f === 'pinned' ? items.filter((d) => pins.isPinned(d.id)).length : items.filter(FILTERS[f]).length;
               if (f !== 'all' && !n && filter !== f) return null;
               return (
                 <button key={f} type="button" role="tab" aria-selected={filter === f}
@@ -132,6 +131,7 @@ export default function DeveloperPanel() {
                   <b className="co-row__name">
                     <span>{d.name}</span>
                     {d.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
+                    {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-label={t('Pinned')} role="img" />}
                   </b>
                   <div className="co-row__meta">
                     {site || d.phone
@@ -143,21 +143,15 @@ export default function DeveloperPanel() {
                   <RowActions label={t('More actions')} actions={[
                     { label: t('Edit'), icon: 'pencil', onClick: () => setEditing(d) },
                     { label: t('Open page'), icon: 'eye', href: `/developers/${d.slug}`, newTab: true },
+                    { label: t(pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top'), icon: 'pushpin', onClick: () => togglePin(d) },
                     ...(!d.verified ? [{ label: t('Get verified'), icon: 'shield', on: verifying === d.id,
                       onClick: () => setVerifying((v) => (v === d.id ? null : d.id)) }] : []),
-                    { label: t('Hand over'), icon: 'link', on: !!links[d.id], onClick: () => handover(d) },
+                    { label: t('Hand over…'), icon: 'link', onClick: () => setHanding(d) },
                     { label: t('Delete'), icon: 'trash', danger: true, onClick: () => removeDev(d) },
                   ]} />
                 </div>
                 {verifying === d.id && (
                   <VerificationCard compact kind="developer" subjectId={d.id} name={d.name} verified={d.verified} onChanged={load} />
-                )}
-                {links[d.id] && (
-                  <div className="co-row__handover">
-                    <input className="input small" readOnly value={links[d.id]} onFocus={(e) => e.currentTarget.select()}
-                      aria-label={t('Handover link for {name}', { name: d.name })} />
-                    <HandoverEmail name={d.name} onSend={(email) => handover(d, email)} />
-                  </div>
                 )}
               </li>
             );
@@ -173,42 +167,22 @@ export default function DeveloperPanel() {
   );
 }
 
-type Filter = 'all' | 'verified' | 'nologo' | 'nocontacts';
+type Filter = 'all' | 'pinned' | 'verified' | 'nologo' | 'nocontacts';
 /** Чого бракує профілю — так видно, кого ще доповнити перед передачею компанії */
-const FILTERS: Record<Filter, (d: Developer) => boolean> = {
+const FILTERS: Record<Exclude<Filter, 'pinned'>, (d: Developer) => boolean> = {
   all: () => true,
   verified: (d) => d.verified,
   nologo: (d) => !d.logo,
   nocontacts: (d) => !d.website && !d.phone && !d.email,
 };
 const FILTER_LABELS: Record<Filter, string> = {
-  all: 'All companies', verified: 'Verified companies', nologo: 'Without a logo', nocontacts: 'Without contacts',
+  all: 'All companies', pinned: 'Pinned', verified: 'Verified companies', nologo: 'Without a logo', nocontacts: 'Without contacts',
 };
 
 /** Дві літери замість порожньої камери, коли лого ще немає */
 function initials(name: string) {
   const w = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
-}
-
-/** Надіслати посилання на передачу листом; нове посилання замінює показане вище */
-function HandoverEmail({ name, onSend }: { name: string; onSend: (email: string) => Promise<boolean> }) {
-  const t = useT();
-  const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    if (await onSend(email.trim())) setEmail('');
-    setBusy(false);
-  }
-  return (
-    <form onSubmit={submit} style={{ display: 'flex', gap: 8 }}>
-      <input className="input small" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-        placeholder={t('Or email it to the company')} aria-label={t('Email for the {name} handover', { name })} style={{ flex: 1 }} />
-      <button className="btn btn--sm" disabled={busy}>{t(busy ? 'Sending…' : 'Send')}</button>
-    </form>
-  );
 }
 
 function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
