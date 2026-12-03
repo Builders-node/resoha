@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Fragment, useMemo, useRef, useState } from 'react';
 import BulkBar from './BulkBar';
 import Icon from './Icon';
+import RowActions from './RowActions';
 import { TableFoot, usePerPage } from './usePaged';
 import Photo from './Photo';
 import { DEAL_LABELS, TYPE_LABELS, fmtDate, fmtNumber, fmtPrice } from '@/lib/format';
@@ -309,21 +310,20 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
                         <td data-label={t('Quality')}>
                           <QualityCell score={scores.get(l.id)!} onEdit={() => onEdit(l)} />
                         </td>
-                        <td className="td--act" style={{ whiteSpace: 'nowrap' }}>
-                          <button className="btn btn--sm btn--ghost btn--icon" title={t('Edit')} aria-label={t('Edit')} onClick={() => onEdit(l)}><Icon name="pencil" size={16} /></button>{' '}
-                          {/* просувати можна лише те, що бачать покупці */}
-                          {onPromote && l.active && l.review === 'approved' && (
-                            <><button className={`btn btn--sm btn--ghost btn--icon ${l.featured ? 'is-promoted' : ''}`}
-                              title={t(l.featured ? 'Promoted — extend or add more' : 'Promote')} aria-label={t('Promote {title}', { title: l.title })}
-                              onClick={() => onPromote(l)}><Icon name="sparkle" size={16} /></button>{' '}</>
-                          )}
-                          {/* чернетку й те, що на перевірці, публікує «Publish» у колонці статусу */}
-                          {!['draft', 'pending', 'rejected'].includes(l.review) && (
-                            <><button className="btn btn--sm btn--ghost" onClick={() => onToggle(l)}>
-                              {t(l.active ? 'Unpublish' : 'Publish')}
-                            </button>{' '}</>
-                          )}
-                          <button className="btn btn--sm btn--danger btn--icon" title={t('Delete')} aria-label={t('Delete')} onClick={() => onDelete(l)}><Icon name="trash" size={16} /></button>
+                        <td className="td--act">
+                          {/* дві іконки на виду, решта в «⋯»; видалення — лише в меню (DESIGN.md §12) */}
+                          <RowActions label={t('More actions')} actions={[
+                            { label: t('Edit'), icon: 'pencil', onClick: () => onEdit(l) },
+                            // просувати можна лише те, що бачать покупці
+                            ...(onPromote && l.active && l.review === 'approved'
+                              ? [{ label: t(l.featured ? 'Promoted — extend or add more' : 'Promote'), icon: 'sparkle', className: l.featured ? 'is-promoted' : '', onClick: () => onPromote(l) }]
+                              : []),
+                            // чернетку й те, що на перевірці, публікує «Publish» у колонці статусу
+                            ...(!['draft', 'pending', 'rejected'].includes(l.review)
+                              ? [{ label: t(l.active ? 'Unpublish' : 'Publish'), icon: l.active ? 'lock' : 'eye', menu: true, onClick: () => onToggle(l) }]
+                              : []),
+                            { label: t('Delete'), icon: 'trash', danger: true, onClick: () => onDelete(l) },
+                          ]} />
                         </td>
                       </tr>
                     ))}

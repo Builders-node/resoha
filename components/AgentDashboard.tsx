@@ -29,6 +29,7 @@ import VisitsCalendar from './VisitsCalendar';
 import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { announceCabinet } from '@/lib/cabinetBus';
 import { SkDashboard } from './Skeleton';
+import { ask } from './Confirm';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
 type Member = Agent & { listings?: number };
@@ -168,7 +169,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   }
 
   async function remove(l: Listing) {
-    if (!confirm(t('Delete “{title}”?', { title: l.title }))) return;
+    if (!await ask(t('Delete “{title}”?', { title: l.title }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/listings/${l.id}`, { method: 'DELETE' });
     toast(t(res.ok ? 'Listing deleted' : 'Not allowed'));
     load();

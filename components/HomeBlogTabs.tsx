@@ -21,10 +21,10 @@ export default function HomeBlogTabs({ posts, tabs, limit, allLabel }: {
   return (
     <>
       {tabs.length > 0 && (
-        <div className="chip-row home-blog__tabs" role="tablist">
+        <div className="crm-tabs" role="tablist">
           {[{ slug: '' as const, name: allLabel }, ...tabs].map((tp) => (
             <button key={tp.slug} type="button" role="tab" aria-selected={tab === tp.slug}
-              className={`chip-btn${tab === tp.slug ? ' is-on' : ''}`} onClick={() => setTab(tp.slug)}>
+              className={`crm-tab${tab === tp.slug ? ' is-on' : ''}`} onClick={() => setTab(tp.slug)}>
               {tp.name}
             </button>
           ))}

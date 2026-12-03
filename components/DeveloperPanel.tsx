@@ -1,7 +1,8 @@
 'use client';
-import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
+import AdminModal from './AdminModal';
+import RowActions from './RowActions';
 import { usePaged } from './usePaged';
 import Photo from './Photo';
 import PhotoUploader from './PhotoUploader';
@@ -11,6 +12,7 @@ import VerificationCard from './VerificationCard';
 import type { Developer } from '@/lib/types';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
+import { ask } from './Confirm';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -58,22 +60,32 @@ export default function DeveloperPanel() {
 
   if (items === null) return <SkPanel />;
 
-  if (editing || !items.length) {
+  // ще жодної компанії — форма створення і є вмістом сторінки
+  if (!items.length) {
     return (
       <>
-        <DeveloperForm
-          dev={editing && editing !== 'new' ? editing : null}
-          onCancel={items.length ? () => setEditing(null) : undefined}
-          onSaved={() => { setEditing(null); load(); }}
-        />
+        <DeveloperForm dev={null} onSaved={load} />
         {/* ЖК ріелтора можна вбудувати й без профілю компанії */}
-        {!editing && <EmbedSnippets companyIds={[]} />}
+        <EmbedSnippets companyIds={[]} />
       </>
     );
   }
 
+  async function removeDev(d: Developer) {
+    if (!await ask(t('Delete the {name} page? Developments stay, they just lose the link.', { name: d.name }), { ok: 'Delete', danger: true })) return;
+    const res = await fetch(`/api/developers/${d.id}`, { method: 'DELETE' });
+    toast(t(res.ok ? 'Company page deleted' : 'Not allowed'));
+    if (res.ok) load();
+  }
+
   return (
     <>
+    {editing && (
+      <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
+        <DeveloperForm modal dev={editing === 'new' ? null : editing}
+          onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
+      </AdminModal>
+    )}
     <div className="panel">
       <div className="fgroup__head">
         <h3>{t('Developer profile')}</h3>
@@ -91,14 +103,14 @@ export default function DeveloperPanel() {
             <option value="name">{t('Name A–Z')}</option>
             <option value="new">{t('Recently added')}</option>
           </select>
-          <div className="co-tabs" role="tablist" aria-label={t('Filter companies')}>
+          <div className="crm-tabs co-tabs" role="tablist" aria-label={t('Filter companies')}>
             {(Object.keys(FILTERS) as Filter[]).map((f) => {
               const n = items.filter(FILTERS[f]).length;
               if (f !== 'all' && !n && filter !== f) return null;
               return (
                 <button key={f} type="button" role="tab" aria-selected={filter === f}
-                  className={`co-tab ${filter === f ? 'is-on' : ''}`} onClick={() => setFilter(f)}>
-                  {t(FILTER_LABELS[f])} <span>{n}</span>
+                  className={`crm-tab ${filter === f ? 'is-on' : ''}`} onClick={() => setFilter(f)}>
+                  {t(FILTER_LABELS[f])} <span className="crm-tab__n">{n}</span>
                 </button>
               );
             })}
@@ -128,17 +140,14 @@ export default function DeveloperPanel() {
                   </div>
                 </div>
                 <div className="co-row__acts">
-                  <Link className="btn btn--ghost btn--sm" href={`/developers/${d.slug}`} target="_blank">{t('Open page')}</Link>
-                  {!d.verified && (
-                    <button className={`btn btn--ghost btn--sm ${verifying === d.id ? 'is-on' : ''}`} title={t('Send company documents to get the verified badge')}
-                      onClick={() => setVerifying((v) => (v === d.id ? null : d.id))}>
-                      <Icon name="shield" size={15} />{t('Get verified')}
-                    </button>
-                  )}
-                  <button className={`btn btn--ghost btn--sm ${links[d.id] ? 'is-on' : ''}`} title={t('Create a link the company uses to take over this page')} onClick={() => handover(d)}>
-                    <Icon name="link" size={15} />{t('Hand over')}
-                  </button>
-                  <button className="btn btn--ghost btn--sm btn--icon" title={t('Edit')} aria-label={t('Edit {name}', { name: d.name })} onClick={() => setEditing(d)}><Icon name="pencil" size={16} /></button>
+                  <RowActions label={t('More actions')} actions={[
+                    { label: t('Edit'), icon: 'pencil', onClick: () => setEditing(d) },
+                    { label: t('Open page'), icon: 'eye', href: `/developers/${d.slug}`, newTab: true },
+                    ...(!d.verified ? [{ label: t('Get verified'), icon: 'shield', on: verifying === d.id,
+                      onClick: () => setVerifying((v) => (v === d.id ? null : d.id)) }] : []),
+                    { label: t('Hand over'), icon: 'link', on: !!links[d.id], onClick: () => handover(d) },
+                    { label: t('Delete'), icon: 'trash', danger: true, onClick: () => removeDev(d) },
+                  ]} />
                 </div>
                 {verifying === d.id && (
                   <VerificationCard compact kind="developer" subjectId={d.id} name={d.name} verified={d.verified} onChanged={load} />
@@ -202,8 +211,10 @@ function HandoverEmail({ name, onSend }: { name: string; onSend: (email: string)
   );
 }
 
-function DeveloperForm({ dev, onCancel, onSaved }: {
+function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
   dev: Developer | null;
+  /** усередині AdminModal: без власної панелі й заголовка, кнопки — у футері вікна */
+  modal?: boolean;
   onCancel?: () => void;
   onSaved: () => void;
 }) {
@@ -227,22 +238,39 @@ function DeveloperForm({ dev, onCancel, onSaved }: {
     onSaved();
   }
 
-  async function remove() {
-    if (!dev || !confirm(t('Delete the {name} page? Developments stay, they just lose the link.', { name: dev.name }))) return;
-    const res = await fetch(`/api/developers/${dev.id}`, { method: 'DELETE' });
-    toast(t(res.ok ? 'Company page deleted' : 'Not allowed'));
-    if (res.ok) onSaved();
-  }
-
+  const form = (
+      <form className="form-grid" onSubmit={submit}>
+        <FormFields dev={dev} logo={logo} setLogo={setLogo} />
+        {modal ? (
+          <div className="full adm-modal__foot">
+            {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}
+            <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : dev ? 'Save' : 'Create company page')}</button>
+          </div>
+        ) : (
+          <div className="full">
+            <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Create company page')}</button>
+          </div>
+        )}
+      </form>
+  );
+  if (modal) return form;
   return (
     <div className="panel">
-      <h3 style={{ marginBottom: 4 }}>{dev ? t('Edit {name}', { name: dev.name }) : t('Developer profile')}</h3>
+      <h3 style={{ marginBottom: 4 }}>{t('Developer profile')}</h3>
       {!dev && (
         <p className="muted small" style={{ marginBottom: 14 }}>
           {t('Building in Honduras? Create your company page — buyers see your projects, contacts and track record in one place.')}
         </p>
       )}
-      <form className="form-grid" onSubmit={submit}>
+      {form}
+    </div>
+  );
+}
+
+function FormFields({ dev, logo, setLogo }: { dev: Developer | null; logo: string[]; setLogo: (v: string[]) => void }) {
+  const t = useT();
+  return (
+    <>
         <div className="field full"><label>{t('Company name')}</label>
           <input className="input" name="name" required maxLength={120} defaultValue={dev?.name} placeholder={t('Darien Village Development')} /></div>
         <div className="field full"><label>{t('Logo')}</label>
@@ -258,12 +286,6 @@ function DeveloperForm({ dev, onCancel, onSaved }: {
         <div className="field full"><label>{t('About the company')}</label>
           <textarea className="input" name="about" maxLength={4000} defaultValue={dev?.about}
             placeholder={t('Projects delivered, construction standards, warranty…')} /></div>
-        <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : dev ? 'Save' : 'Create company page')}</button>
-          {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}
-          {dev && <button type="button" className="btn btn--danger btn--icon" title={t('Delete')} aria-label={t('Delete company page')} style={{ marginLeft: 'auto' }} onClick={remove}><Icon name="trash" size={16} /></button>}
-        </div>
-      </form>
-    </div>
+    </>
   );
 }

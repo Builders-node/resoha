@@ -7,6 +7,7 @@ import { WEEKDAYS, fmtHours, hourLabel } from '@/lib/analytics';
 import type { AdminAnalytics as Data } from '@/lib/adminAnalytics';
 import { BarList, C, DayBars, Funnel, Heatmap, Kpi, ListingTable, TrendChart } from './AnalyticsPanel';
 import { AnalyticsSkeleton } from './Skeleton';
+import { Paged } from './usePaged';
 
 /**
  * Вкладка «Analytics» в адмінці: уся платформа. Графіки ті самі, що в кабінеті агенції
@@ -263,13 +264,14 @@ export default function AdminAnalytics() {
       <div className="panel">
         <h4>Agencies</h4>
         <p className="muted tiny an-cap">Ranked by leads, then views. Independent agents are grouped in one row.</p>
+        <Paged list={data.agencies}>{(agencies) => (
         <div className="an-scroll">
           <table className="table an-table">
             <thead>
               <tr><th>Agency</th><th>Agents</th><th>Listings</th><th>Views</th><th>Contacts</th><th>Leads</th><th>Conv.</th><th>Reply time</th><th>Handled</th><th>Waiting</th></tr>
             </thead>
             <tbody>
-              {data.agencies.map((a) => {
+              {agencies.map((a) => {
                 const top = Math.max(1, data.agencies[0]?.leads ?? 1);
                 return (
                   <tr key={a.id || 'independent'}>
@@ -297,20 +299,22 @@ export default function AdminAnalytics() {
             </tbody>
           </table>
         </div>
+        )}</Paged>
       </div>
 
       <div className="panel">
         <h4>Top agents</h4>
         <p className="muted tiny an-cap">Ranked by leads, then views</p>
+        <Paged list={data.agents.filter((a) => a.listings > 0 || a.leads > 0)}>{(agents, off) => (
         <div className="an-scroll">
           <table className="table an-table">
             <thead>
               <tr><th>#</th><th>Agent</th><th>Listings</th><th>Views</th><th>Contacts</th><th>Leads</th><th>Conv.</th><th>Reply time</th><th>Handled</th></tr>
             </thead>
             <tbody>
-              {data.agents.filter((a) => a.listings > 0 || a.leads > 0).slice(0, 15).map((a, i) => (
+              {agents.map((a, i) => (
                 <tr key={a.id}>
-                  <td className="an-td-rank">{i + 1}</td>
+                  <td className="an-td-rank">{off + i + 1}</td>
                   <td><Link href={`/agents/${a.id}`}><b>{a.name}</b></Link></td>
                   <td data-label="Listings">{a.active}<span className="muted tiny"> / {a.listings}</span></td>
                   <td data-label="Views">{fmtNumber(a.views)}</td>
@@ -324,6 +328,7 @@ export default function AdminAnalytics() {
             </tbody>
           </table>
         </div>
+        )}</Paged>
       </div>
 
       <div className="panel">

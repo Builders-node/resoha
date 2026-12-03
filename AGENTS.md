@@ -13,10 +13,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 `DESIGN.md` in the repo root is the single source of truth for how hogarli.com looks. Read it before adding or changing any UI (public site, catalog, listing and development pages, blog/guides, dashboards, admin) and follow it every time. Key rules:
 
 - No shadows at all — thin `1px var(--line)` borders instead.
-- Tables: at most 3 icon actions per row, or 2 icons + a ⋯ menu (`components/RowActions.tsx`); dangerous actions only in the menu, with `ConfirmAction`.
+- Tables: at most 3 icon actions per row, or 2 icons + a ⋯ menu (`components/RowActions.tsx`); dangerous actions only in the menu, confirmed with `ask()` from `components/Confirm.tsx` (never `window.confirm`).
 - Every table has pagination with rows-per-page (`usePaged` from `components/usePaged.tsx`).
 - All edits happen in a modal (`components/AdminModal.tsx`), never inline in a list.
-- Tabs are Airbnb-style underline tabs in one row (`.crm-tabs.adm-tabs`); no pills, segments or wrapping.
+- Tabs are Airbnb-style underline tabs in one row (`.crm-tabs` + `.crm-tab`); no pills, segments or wrapping.
 - One loader style: skeletons from `components/Skeleton.tsx`; no spinners or bare "Loading…".
 - No duplicated headings: a section never repeats the page title.
 - Use the tokens from `:root` in `app/globals.css`; do not add new hex colours, font sizes, radii or shadows outside the scale.

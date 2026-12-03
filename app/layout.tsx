@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import ConfirmHost from '@/components/Confirm';
 import Toaster from '@/components/Toaster';
 import Motion from '@/components/Motion';
 import AuthModal from '@/components/AuthModal';
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd data={graph(organizationLd(), websiteLd())} />
         {children}
         <Toaster />
+        <ConfirmHost />
         <LangHint />
         <Motion />
         {/* useSearchParams усередині — тому власна межа Suspense */}

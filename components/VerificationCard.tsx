@@ -10,6 +10,7 @@ import {
   type DocKind, type VerificationRequest, type VerifyKind,
 } from '@/lib/verificationShared';
 import { SkPanel } from './Skeleton';
+import { ask } from './Confirm';
 
 type Picked = { file: File; kind: DocKind };
 
@@ -100,7 +101,7 @@ export default function VerificationCard({ kind, subjectId, name, verified, comp
   }
 
   async function withdraw() {
-    if (!last || !confirm(t('Withdraw this request? You can send a new one at any time.'))) return;
+    if (!last || !await ask(t('Withdraw this request? You can send a new one at any time.'), { ok: 'Withdraw', danger: true })) return;
     const res = await fetch(`/api/verification?id=${last.id}`, { method: 'DELETE' });
     toast(t(res.ok ? 'Request withdrawn' : 'Not allowed'));
     load();

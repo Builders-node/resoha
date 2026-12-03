@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from './Icon';
+import AdminModal from './AdminModal';
+import RowActions from './RowActions';
 import { toast } from './Toaster';
 import type { Agency, Agent } from '@/lib/types';
 import Avatar from './Avatar';
@@ -11,6 +13,7 @@ import { AGENCY_ROLES, agencyRoleOf, roleLabel, type AgencyRole } from '@/lib/te
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 type Member = Agent & { listings?: number };
 type Team = { agency: Agency; isOwner: boolean; active: boolean };
@@ -143,7 +146,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
   }
 
   async function remove(m: Member) {
-    if (!confirm(t('Remove {name} from {agency}? The account stays, listings become independent.', { name: m.name, agency: agency?.name ?? '' }))) return;
+    if (!await ask(t('Remove {name} from {agency}? The account stays, listings become independent.', { name: m.name, agency: agency?.name ?? '' }), { ok: 'Remove', danger: true })) return;
     const res = await fetch(`/api/agency/members/${m.id}`, { method: 'DELETE' });
     toast(res.ok ? t('{name} removed', { name: m.name }) : (await res.json()).error ?? t('Not allowed'));
     load(); onChanged();
@@ -158,7 +161,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
 
   async function leave() {
     const next = teams.find((t) => !t.active);
-    if (!confirm(next
+    if (!await ask(next
       ? t('Leave {agency}? Your listings there go back to your own name and the dashboard switches to {next}.', { agency: agency?.name ?? '', next: next.agency.name })
       : t('Leave {agency}? You keep your account and go back to listing independently.', { agency: agency?.name ?? '' }))) return;
     const res = await fetch('/api/agency/leave', { method: 'POST' });
@@ -357,43 +360,45 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
                       <span className={`pill ${m.isOwner ? 'pill--on' : 'pill--off'}`}>{roleLabel(agencyRoleOf(m))}</span>
                     )}
                   </td>
-                  <td className="td--act" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                  <td className="td--act">
                     {canEdit(m) && (
-                      <>
-                        <button className="btn btn--sm btn--ghost btn--icon" title={t(editing === m.id ? 'Close' : 'Edit')}
-                          aria-label={t(editing === m.id ? 'Close' : 'Edit')}
-                          onClick={() => setEditing(editing === m.id ? null : m.id)}>
-                          <Icon name={editing === m.id ? 'close' : 'pencil'} size={16} />
-                        </button>{' '}
-                        {isOwner && !m.isOwner && <button className="btn btn--sm btn--danger btn--icon" title={t('Remove from the team')} aria-label={t('Remove from the team')} onClick={() => remove(m)}><Icon name="trash" size={16} /></button>}
-                      </>
+                      <RowActions label={t('More actions')} actions={[
+                        { label: t('Edit'), icon: 'pencil', onClick: () => setEditing(m.id) },
+                        ...(isOwner && !m.isOwner ? [{ label: t('Remove from the team'), icon: 'trash', danger: true, onClick: () => remove(m) }] : []),
+                      ]} />
                     )}
                   </td>
                 </tr>
 
-                {canEdit(m) && editing === m.id && (
-                  <tr>
-                    <td colSpan={4} style={{ background: 'var(--bg-soft)' }}>
-                      <form className="form-grid" onSubmit={(e) => saveMember(m.id, e)} style={{ padding: '6px 2px 10px' }}>
-                        <div className="field"><label>{t('Name')}</label><input className="input" name="name" defaultValue={m.name} /></div>
-                        <div className="field"><label>{t('Years of experience')}</label>
-                          <input className="input" name="experience" type="number" defaultValue={m.experience} /></div>
-                        <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={m.phone} /></div>
-                        <div className="field"><label>{t('WhatsApp')}</label><input className="input" name="whatsapp" defaultValue={m.whatsapp} /></div>
-                        <div className="field full"><label>{t('About')}</label><textarea className="input" name="about" defaultValue={m.about} /></div>
-                        <div className="field full switch-inline">
-                          <label><input type="checkbox" name="active" defaultChecked={m.active} /> {t('Account active')}</label>
-                        </div>
-                        <div className="full"><button className="btn btn--primary">{t('Save agent')}</button></div>
-                      </form>
-                    </td>
-                  </tr>
-                )}
               </Fragment>
             ))}
           </tbody>
         </table>
         {pgMembers.pager}
+
+        {(() => {
+          const m = members.find((x) => x.id === editing);
+          if (!m || !canEdit(m)) return null;
+          return (
+            <AdminModal title={t('Edit {name}', { name: m.name })} onClose={() => setEditing(null)}>
+              <form className="form-grid" onSubmit={(e) => saveMember(m.id, e)}>
+                <div className="field"><label>{t('Name')}</label><input className="input" name="name" defaultValue={m.name} /></div>
+                <div className="field"><label>{t('Years of experience')}</label>
+                  <input className="input" name="experience" type="number" defaultValue={m.experience} /></div>
+                <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={m.phone} /></div>
+                <div className="field"><label>{t('WhatsApp')}</label><input className="input" name="whatsapp" defaultValue={m.whatsapp} /></div>
+                <div className="field full"><label>{t('About')}</label><textarea className="input" name="about" defaultValue={m.about} /></div>
+                <div className="field full switch-inline">
+                  <label><input type="checkbox" name="active" defaultChecked={m.active} /> {t('Account active')}</label>
+                </div>
+                <div className="full adm-modal__foot">
+                  <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+                  <button className="btn btn--primary">{t('Save agent')}</button>
+                </div>
+              </form>
+            </AdminModal>
+          );
+        })()}
 
         <div style={{ marginTop: 20, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button className="btn btn--danger btn--sm" onClick={leave}>Leave {agency.name}</button>

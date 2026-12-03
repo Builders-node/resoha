@@ -1,5 +1,6 @@
 'use client';
 import Icon from './Icon';
+import { Paged } from './usePaged';
 import { fmtDate, fmtNumber } from '@/lib/format';
 import { PROMO_PRODUCTS, campaignTitle, fmtMoney, liftLabel, type PromoCampaign, type PromoEffect } from '@/lib/promoShared';
 
@@ -32,11 +33,12 @@ export function PaymentHistory({ campaigns }: { campaigns: PromoCampaign[] }) {
   return (
     <div className="panel" style={{ marginTop: 20 }}>
       <h3 style={{ marginBottom: 12 }}>Payment history</h3>
+      <Paged list={paid}>{(rows) => (
       <div className="promo__table">
         <table className="table">
           <thead><tr><th>Date</th><th>Service</th><th>Amount</th><th>Method</th><th>Receipt</th></tr></thead>
           <tbody>
-            {paid.map((c) => (
+            {rows.map((c) => (
               <tr key={c.id}>
                 <td className="small" data-label="Date">{fmtDate(c.paidAt!)}</td>
                 <td data-label="Service">
@@ -52,21 +54,26 @@ export function PaymentHistory({ campaigns }: { campaigns: PromoCampaign[] }) {
                   )}
                 </td>
                 <td className="small" data-label="Method">{c.payMethod === 'stripe' ? 'Card (Stripe)' : c.payMethod === 'plan' ? 'Included in plan' : 'Manual'}</td>
-                <td data-label="Receipt" style={{ whiteSpace: 'nowrap' }}>
-                  <a className="btn btn--sm btn--ghost" href={`/api/promo/${c.id}/receipt`} target="_blank" rel="noopener">
-                    <Icon name="download" size={14} /> PDF
-                  </a>
-                  {c.payMethod === 'stripe' && (
-                    <a className="btn btn--sm btn--ghost" href={`/api/promo/${c.id}/receipt?stripe=1`} target="_blank" rel="noopener">
-                      Stripe
+                <td className="td--act" data-label="Receipt">
+                  <div className="row-acts">
+                    <a className="btn btn--sm btn--ghost btn--icon" href={`/api/promo/${c.id}/receipt`} target="_blank" rel="noopener"
+                      title="Receipt (PDF)" aria-label="Receipt (PDF)">
+                      <Icon name="download" size={16} />
                     </a>
-                  )}
+                    {c.payMethod === 'stripe' && (
+                      <a className="btn btn--sm btn--ghost btn--icon" href={`/api/promo/${c.id}/receipt?stripe=1`} target="_blank" rel="noopener"
+                        title="Stripe receipt" aria-label="Stripe receipt">
+                        <Icon name="wallet" size={16} />
+                      </a>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      )}</Paged>
       <p className="tiny muted" style={{ marginTop: 10 }}>
         {PROMO_PRODUCTS.bump.label} is a one-time service; other promotions run for the days you paid for.
         Refunds stop the promotion straight away.

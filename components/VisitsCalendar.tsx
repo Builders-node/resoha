@@ -9,6 +9,7 @@ import {
   SALES_TZ, VISIT_STATUS_LABEL, WEEKDAYS, addDays, contactPrefShort, officeDayOf, officeToday, weekdayOf, type VisitStatus,
 } from '@/lib/visits';
 import { SkRows } from './Skeleton';
+import { ask } from './Confirm';
 
 const STATUS_PILL: Record<VisitStatus, string> = {
   booked: 'pill--info', attended: 'pill--on', no_show: 'pill--warn', cancelled: 'pill--off',
@@ -41,7 +42,7 @@ export default function VisitsCalendar({ meId }: { meId: string }) {
   useEffect(() => { load(); }, [load]);
 
   async function setStatus(v: TeamVisit, status: VisitStatus) {
-    if (status === 'cancelled' && !confirm(`${t('Cancel the visit of {name}?', { name: v.name })} ${v.email ? t('They get an email about it.') : ''}`)) return;
+    if (status === 'cancelled' && !await ask(`${t('Cancel the visit of {name}?', { name: v.name })} ${v.email ? t('They get an email about it.') : ''}`)) return;
     const res = await fetch(`/api/visits/${v.id}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }),
     });

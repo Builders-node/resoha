@@ -9,6 +9,7 @@ import { Calendar, useAvailability } from './VisitBooking';
 import { intlLocale } from '@/lib/i18n';
 import { visitUid } from '@/lib/ics';
 import type { VisitCard } from '@/lib/visitBookings';
+import { ask } from './Confirm';
 import {
   BOOK_DAYS, SALES_TZ, addDays, fmtVisit, freeSlotsFor, officeDayOf, officeTimeToDate, officeToday, slotKey, slotPart,
 } from '@/lib/visits';
@@ -86,8 +87,8 @@ export default function VisitManage({ token, initial }: { token: string; initial
     toast(t(done));
   }
 
-  function cancel() {
-    if (!confirm(t('Cancel your visit to {name}?', { name: place }))) return;
+  async function cancel() {
+    if (!await ask(t('Cancel your visit to {name}?', { name: place }))) return;
     send({ action: 'cancel' }, 'Your visit is cancelled');
   }
 

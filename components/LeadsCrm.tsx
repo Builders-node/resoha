@@ -11,8 +11,8 @@ import { useT } from './LangProvider';
 import type { T } from '@/lib/i18n';
 import { QuickReply, RemindButton, RemindPill } from './LeadQuickActions';
 import { SkRows } from './Skeleton';
+import { usePaged } from './usePaged';
 
-const PER_PAGE = 30;
 const DAY = 24 * 60 * 60 * 1000;
 const CHANNELS: [Lead['channel'], string][] = [['form', 'Form'], ['whatsapp', 'WhatsApp'], ['visit', 'Visit or viewing']];
 
@@ -40,7 +40,6 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
   const [period, setPeriod] = useState('');
   // межа періоду рахується в момент вибору, а не на кожен рендер
   const [since, setSince] = useState(0);
-  const [limit, setLimit] = useState(PER_PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
   // «перезвонить сегодня»: нагадування до кінця дня, ще не закриті заявки
   const [dueOnly, setDueOnly] = useState(false);
@@ -89,6 +88,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leads, q, stage, channel, agent, object, period, since, dueOnly, dayEnd]);
+  const { rows: pageRows, pager } = usePaged(shown, [q, stage, channel, agent, object, period, dueOnly].join('|'));
 
   function reset() {
     setQ(''); setStage(''); setChannel(''); setAgent(''); setObject(''); setPeriod(''); setDueOnly(false);
@@ -192,7 +192,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
               <div className="crm-head" aria-hidden>
                 <span>{t('Buyer')}</span><span>{t('Interested in')}</span><span>{t('Received')}</span><span>{t('Stage')}</span><span />
               </div>
-              {shown.slice(0, limit).map((l) => (
+              {pageRows.map((l) => (
                 <LeadRow key={l.id} lead={l} meId={meId} meName={meName} agentName={agentName}
                   canAssign={isOwner && !!agencyId && l.agencyId === agencyId}
                   members={members} expanded={openId === l.id}
@@ -200,13 +200,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
               ))}
             </div>
           )}
-          {shown.length > limit && (
-            <div style={{ textAlign: 'center', marginTop: 16 }}>
-              <button type="button" className="btn btn--ghost" onClick={() => setLimit(limit + PER_PAGE)}>
-                {t('Show more ({n} left)', { n: shown.length - limit })}
-              </button>
-            </div>
-          )}
+          {pager}
         </>
       )}
     </div>
