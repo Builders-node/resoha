@@ -14,7 +14,7 @@ export type ResidentGuide = DevGuide & {
 };
 
 /**
- * Гід, який бачить сторінка ЖК: заповнений у редакторі (колонка guide, 0084) має перевагу,
+ * Гід, який бачить сторінка ЖК: заповнений у редакторі (колонка guide, 0086) має перевагу,
  * «що поруч» і джерело лишаються з коду. Нічого немає — вкладки немає.
  */
 export function guideOf(dev: Pick<Development, 'slug' | 'guide'>): ResidentGuide | null {

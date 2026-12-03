@@ -644,7 +644,7 @@ const mapDevelopment = (r: Row): Development => ({
   agentId: r.agent_id, agencyId: r.agency_id, active: r.active, planWait: !!r.plan_wait, createdAt: r.created_at,
   // до міграції 0044 колонок немає
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
-  // до міграції 0084 колонки немає
+  // до міграції 0086 колонки немає
   guide: cleanGuide(r.guide),
 });
 
