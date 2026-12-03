@@ -267,6 +267,11 @@ export const ES_CATALOG: Record<string, string> = {
   'Type': 'Tipo',
   'Unit · floor': 'Unidad · piso',
   'Land passport': 'Pasaporte del terreno',
+  'Per acre': 'Por acre',
+  'In your name': 'A su nombre',
+  'Via a company': 'Mediante una empresa',
+  '{ok} of {of} checks on the ground': '{ok} de {of} verificaciones en el terreno',
+  'Open passport': 'Abrir pasaporte',
   'Checked {date}': 'Verificado el {date}',
   'by {name}': 'por {name}',
   'Nobody has confirmed these details yet — ask the agent before you commit.':
