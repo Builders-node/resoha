@@ -151,6 +151,7 @@ textarea.input{resize:vertical;min-height:96px}
 .section__head h2{font-size:var(--fs-h2)}
 /* кнопка — у правому краї рядка, а не впритул до заголовка */
 .section__head .btn{margin-left:auto}
+.section__head .btn + .btn{margin-left:0}
 .section__head p{margin:4px 0 0;color:var(--ink-2);font-weight:500;font-size:13px;width:100%}
 
 /* ===== Картки ===== */
@@ -991,6 +992,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .me-menu{position:fixed;left:calc(var(--side-w, 96px) + 10px);bottom:14px;width:300px;max-width:calc(100vw - 32px);
   background:#fff;border-radius:var(--radius);padding:10px 14px;display:grid;gap:2px}
 .acc-list{display:grid;gap:2px;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.me-menu__sep{border:0;border-top:1px solid var(--line);margin:6px 0}
+.me-menu > .acc-list__cap{padding:4px 12px 2px}
+.sidebar button.sidelink.is-open{background:var(--dark-2)}
 .acc-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 4px;border:0;background:none;border-radius:10px;
   font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .acc-item:hover{background:var(--bg-soft)}
@@ -1438,6 +1442,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 /* Каталог забудовників: «Будують зараз» — картки з фото ЖК і логотипом, нижче — усі компанії плитками з логотипом */
 .devs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.devs-head__acts{display:flex;gap:8px;flex-wrap:wrap}
 .devs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
 .devs-grid--feat{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .devc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg);
@@ -1467,6 +1472,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .devc__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
 .devc__tag{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;color:var(--ink-2)}
 @media (max-width:560px){
+  .devs-head__acts{width:100%}
   .devs-head .btn{width:100%;justify-content:center}
   .devs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .devs-grid--feat{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -3168,6 +3174,80 @@ html{scroll-behavior:smooth}
 .lp .crumbs--foot{border-top-color:rgba(15,15,16,.1)}
 .lp .table th{background:transparent}
 
+/* «For developers» і «For press»: живі цифри, тарифи за проєкт, просування, дані для преси */
+.lp .b2b-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;max-width:1080px;margin:0 auto 16px}
+.lp .b2b-stats .stat{display:flex;flex-direction:column;gap:6px}
+.lp .b2b-stats .stat span{font-size:15px;color:#4d4b51}
+.lp .b2b-head{flex-direction:column;align-items:center;gap:10px}
+.lp .b2b-head__sub{margin:0;max-width:640px;font-size:17px;line-height:1.55;color:#4d4b51}
+.lp .b2b-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.lp .b2b-plan{background:#fff;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.lp .b2b-plan--best{background:var(--ink);color:#fff}
+.lp .b2b-plan__top{display:flex;align-items:center;gap:10px}
+.lp .b2b-plan__top h3{font-size:21px;font-weight:500;letter-spacing:-.025em;margin:0}
+.lp .b2b-plan__tag{margin-left:auto;background:var(--coral);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.lp .b2b-plan__price{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+.lp .b2b-plan__price b{font-size:clamp(34px,4vw,56px);font-weight:400;letter-spacing:-.05em;line-height:1}
+.lp .b2b-plan__price span{font-size:15px;color:#6b6970}
+.lp .b2b-plan--best .b2b-plan__price span,.lp .b2b-plan--best .b2b-plan__year{color:rgba(255,255,255,.7)}
+.lp .b2b-plan__year{margin:0;color:#6b6970}
+.lp .b2b-plan__blurb{margin:0;font-size:15px;line-height:1.55}
+.lp .b2b-plan__list{list-style:none;margin:0 0 8px;padding:12px 0 0;display:grid;gap:8px;border-top:1px solid rgba(15,15,16,.1);font-size:15px}
+.lp .b2b-plan--best .b2b-plan__list{border-top-color:rgba(255,255,255,.18)}
+.lp .b2b-plan__list li{display:flex;gap:8px;align-items:flex-start}
+.lp .b2b-plan__list svg{flex:none;margin-top:3px;color:var(--coral)}
+.lp .b2b-plan .btn{margin-top:auto}
+.lp .b2b-plan--best .btn--primary{background:#fff;color:var(--ink)}
+.lp .b2b-plan--best .btn--primary:hover{background:var(--cream)}
+.lp .b2b-promos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lp .b2b-promo{display:flex;gap:16px;align-items:flex-start;background:var(--cream);border-radius:22px;padding:22px}
+.lp .b2b-promo .fact__ico{flex:none;background:#fff}
+.lp .b2b-promo h3{font-size:19px;font-weight:500;letter-spacing:-.025em;margin:0 0 6px}
+.lp .b2b-promo p{margin:0}
+.lp .b2b-promo__price{margin-top:10px!important;font-weight:600;font-size:15px}
+.lp .b2b-data .guide-card{min-height:240px}
+.lp .b2b-data .guide-card:hover{transform:none}
+.lp .b2b-data .guide-card p{margin:0;flex:1}
+.lp .b2b-data__links{display:flex;gap:16px;font-size:15px;font-weight:500}
+.lp .b2b-cite{background:var(--cream);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:500}
+.lp .b2b-head .btn{margin-top:6px}
+.lp .b2b-kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lp .b2b-kit__item{margin:0;background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.lp .b2b-kit__view{height:200px;display:grid;place-items:center;padding:32px;background:#fff;border-bottom:1px solid rgba(15,15,16,.08)}
+.lp .b2b-kit__view--dark{background:var(--dark);border-bottom-color:transparent}
+.lp .b2b-kit__view img{max-width:100%;max-height:96px;object-fit:contain}
+.lp .b2b-kit__item figcaption{display:flex;flex-direction:column;gap:4px;padding:16px 20px 20px}
+.lp .b2b-kit__item b{font-weight:500;font-size:17px}
+.lp .b2b-kit__files{display:flex;gap:16px;margin-top:8px;font-size:15px;font-weight:500}
+.lp .b2b-kit__h{font-size:21px;font-weight:500;letter-spacing:-.025em;margin:40px 0 16px}
+.lp .b2b-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lp .b2b-swatch{display:flex;flex-direction:column;gap:4px}
+.lp .b2b-swatch__chip{height:96px;border-radius:22px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(15,15,16,.08)}
+.lp .b2b-swatch b{font-weight:500}
+.lp .b2b-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.lp .b2b-rules .panel{padding:24px}
+.lp .b2b-rules h3{font-size:19px;font-weight:500;margin:0 0 12px}
+.lp .b2b-type{font-size:clamp(34px,4vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1;margin:0 0 12px}
+.lp .b2b-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.5}
+.lp .b2b-list li{display:flex;gap:8px;align-items:flex-start}
+.lp .b2b-list svg{flex:none;margin-top:3px}
+.lp .b2b-list--do svg{color:var(--ok)}
+.lp .b2b-list--dont svg{color:var(--bad)}
+.lp .b2b-facts{margin:0;display:grid;gap:10px}
+.lp .b2b-facts div{display:grid;grid-template-columns:minmax(0,.4fr) minmax(0,1fr);gap:12px;font-size:15px;padding-bottom:10px;border-bottom:1px solid rgba(15,15,16,.08)}
+.lp .b2b-facts div:last-child{border-bottom:0;padding-bottom:0}
+.lp .b2b-facts dt{color:#6b6970}
+.lp .b2b-facts dd{margin:0;font-weight:500}
+@media (max-width:860px){
+  .lp .b2b-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .lp .b2b-plans,.lp .b2b-promos,.lp .b2b-rules{grid-template-columns:minmax(0,1fr)}
+  .lp .b2b-kit{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .lp .b2b-kit__view{height:140px;padding:20px}
+  .lp .b2b-kit__view img{max-height:64px}
+  .lp .b2b-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp .b2b-plan{padding:22px}
+}
+
 /* чорний футер з карткою-закликом */
 .lp .lp-foot{background:#0d0d0e;color:#cfcfd4;border-top:0;padding:64px 0 28px;margin-top:0}
 .lp-foot__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.4fr);gap:40px;align-items:start}
@@ -3745,7 +3825,22 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 
 /* «Агент місяця» (/agents/top, профіль, кабінет) */
 .top-agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
-.top-agent{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;border-radius:var(--radius);background:var(--bg-soft);color:inherit;text-decoration:none}
+.top-agent{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;border-radius:var(--radius-xl);background:var(--panel);color:inherit;text-decoration:none}
+.top-agent .ava,.top-agent__logo{width:72px;height:72px;margin-bottom:6px;flex:none}
+.top-agent .ava--ini{font-size:24px}
+.top-agent__logo{display:grid;place-items:center;border-radius:var(--radius-lg);background:var(--ink-2);color:#fff;font-size:24px;font-weight:600}
+.top-agent__logo--img{object-fit:contain;background:var(--bg);border:1px solid var(--line)}
+/* Рейтинги агентів, агенцій і забудовників (/agents/top…, архів) */
+.rank-tabs{margin-top:24px}
+.rank-table{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.rank-table .table tr:last-child td{border-bottom:0}
+.rank-table .table-foot{padding:12px}
+.rank-table__n{display:inline-block;min-width:28px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rank-table .tbl-title{display:inline-block;vertical-align:bottom;max-width:340px;color:var(--ink);font-weight:600;text-decoration:none}
+.rank-table .tbl-title:hover{color:var(--orange)}
+.rank-archive-link{margin-top:16px}
+.rank-archive__list{margin:0;padding:0;list-style:none}
+.rank-archive__list li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .top-agent--1{background:var(--ink);color:#fff}
 .top-agent--1 .muted{color:rgba(255,255,255,.7)}
 .top-agent__rank{position:absolute;top:16px;right:18px;font-size:30px;font-weight:700;color:var(--orange)}
@@ -3756,6 +3851,8 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 @media (max-width:760px){
   .top-agents{grid-template-columns:minmax(0,1fr)}
   .badge-panel{grid-template-columns:minmax(0,1fr)}
+  .rank-table{border:0;border-radius:0;overflow:visible}
+  .rank-archive__list li{grid-template-columns:minmax(0,1fr);gap:4px}
 }
 
 /* ===== Онбординг після реєстрації (components/Onboarding.tsx) — модалка «1 of 2», DESIGN.md розділ 10 ===== */

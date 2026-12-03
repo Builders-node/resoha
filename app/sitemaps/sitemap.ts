@@ -51,6 +51,9 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/rental-yield-calculator', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/market/price-index', { changeFrequency: 'weekly', priority: 0.8 }),
       ...both('/agents/top', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/agents/top/agencies', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/agents/top/developers', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/agents/top/archive', { changeFrequency: 'monthly', priority: 0.4 }),
       ...both('/areas', { changeFrequency: 'weekly', priority: 0.8 }),
       ...AREAS.flatMap((a) => both(`/areas/${a.slug}`, { changeFrequency: 'weekly', priority: 0.8 })),
       ...both('/guides', { changeFrequency: 'weekly', priority: 0.7 }),
@@ -61,6 +64,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/faq', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/about', { changeFrequency: 'yearly', priority: 0.5 }),
       ...both('/for-agents', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/for-developers', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/press', { changeFrequency: 'monthly', priority: 0.4 }),
       // правові сторінки іспанської адреси не мають
       { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
       { url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 },
