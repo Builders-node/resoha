@@ -59,28 +59,18 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
   return (
     <section ref={top} className="section agent-list">
       <div className="section__head">
-        <h2>{t('Listings')} <span className="agent-list__count">{listings.length}</span></h2>
+        <h2>{t('Listings')}</h2>
       </div>
 
-      {deals.length > 1 && (
-        <div className="crm-tabs" role="tablist" aria-label={t('Deal')}>
-          {(['', ...deals] as const).map((d) => (
-            <button key={d || 'all'} type="button" role="tab" aria-selected={deal === d}
-              className={`crm-tab${deal === d ? ' is-on' : ''}`}
-              onClick={() => { setDeal(d); if (type && !byDeal(d).some((l) => l.type === type)) setTypeRaw(''); }}>
-              {d ? t(d === 'sale' ? 'For sale' : 'For rent') : t('All')}
-              <span className="crm-tab__n">{byDeal(d).length}</span>
-            </button>
-          ))}
-        </div>
-      )}
       <div className="agent-list__bar">
-        {types.length > 1 && (
-          <div className="chip-row agent-list__types">
-            <button type="button" className={`chip-btn${!type ? ' is-on' : ''}`} onClick={() => setType('')}>{t('All types')}</button>
-            {types.map((x) => (
-              <button key={x.id} type="button" className={`chip-btn${type === x.id ? ' is-on' : ''}`} onClick={() => setType(x.id)}>
-                {t(x.label)}
+        {deals.length > 1 && (
+          <div className="crm-tabs" role="tablist" aria-label={t('Deal')}>
+            {(['', ...deals] as const).map((d) => (
+              <button key={d || 'all'} type="button" role="tab" aria-selected={deal === d}
+                className={`crm-tab${deal === d ? ' is-on' : ''}`}
+                onClick={() => { setDeal(d); if (type && !byDeal(d).some((l) => l.type === type)) setTypeRaw(''); }}>
+                {d ? t(d === 'sale' ? 'For sale' : 'For rent') : t('All')}
+                <span className="crm-tab__n">{byDeal(d).length}</span>
               </button>
             ))}
           </div>
@@ -94,7 +84,18 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
           </select>
         </label>
       </div>
-
+      <div className="agent-list__types-row">
+        {types.length > 1 && (
+          <div className="chip-row agent-list__types">
+            <button type="button" className={`chip-btn${!type ? ' is-on' : ''}`} onClick={() => setType('')}>{t('All types')}</button>
+            {types.map((x) => (
+              <button key={x.id} type="button" className={`chip-btn${type === x.id ? ' is-on' : ''}`} onClick={() => setType(x.id)}>
+                {t(x.label)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="grid grid--4">
         {page.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
       </div>
