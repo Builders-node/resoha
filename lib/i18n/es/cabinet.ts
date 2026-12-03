@@ -896,4 +896,5 @@ export const ES_CABINET: Record<string, string> = {
   'View public page': 'Ver página pública',
   'Switch': 'Cambiar',
   'Billing period': 'Periodo de pago',
+  'Contact {name}': 'Contactar a {name}',
 };
