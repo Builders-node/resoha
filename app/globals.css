@@ -4804,3 +4804,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   font-size:13px;font-weight:500;color:var(--ink-2)}
 .co-link b{font-weight:600;color:var(--ink)}
 a.co-link:hover{background:var(--soft-hover);color:var(--ink)}
+
+/* Редактор ЖК → Resident guide: зручності й посилання — білі картки на сірій плашці */
+.guide-ed__card{position:relative;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px 56px 16px 16px}
+.guide-ed__rm{position:absolute;top:12px;right:12px}
+.guide-ed__icons{display:flex;flex-wrap:wrap;gap:4px}
+.guide-ed__ico{width:32px;height:32px;border-radius:8px;border:0;background:var(--bg-soft);color:var(--ink-2);display:grid;place-items:center;cursor:pointer;
+  transition:background var(--dur) var(--ease)}
+.guide-ed__ico:hover{background:var(--chip)}
+.guide-ed__ico.is-on{background:var(--ink);color:#fff}
+@media (max-width:860px){.guide-ed__card{padding:16px}.guide-ed__rm{position:static;margin-top:12px}.guide-ed__ico{width:40px;height:40px}}

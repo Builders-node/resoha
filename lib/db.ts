@@ -12,7 +12,7 @@ import { cleanSchedule } from './visits';
 import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
-import type { AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import type { DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
@@ -601,6 +601,30 @@ export function cleanFinance(v: unknown): DevFinance {
   };
 }
 
+/** «Resident guide» з форми чи бази — обрізаний і без порожніх рядків; зовсім порожній — null (вкладки немає) */
+function cleanGuide(v: unknown): DevGuide | null {
+  if (!v || typeof v !== 'object') return null;
+  const g = v as Record<string, unknown>;
+  const str = (x: unknown, n: number) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+  const arr = (x: unknown) => (Array.isArray(x) ? x : []) as Record<string, unknown>[];
+  const guide: DevGuide = {
+    lead: str(g.lead, 1200),
+    amenities: arr(g.amenities).map((a) => ({
+      icon: str(a.icon, 30) || 'star', name: str(a.name, 80), level: str(a.level, 40) || undefined,
+      hours: str(a.hours, 80), note: str(a.note, 240) || undefined,
+    })).filter((a) => a.name).slice(0, 24),
+    community: arr(g.community).map((c) => {
+      const href = str(c.href, 300);
+      return {
+        icon: str(c.icon, 30) || 'link', label: str(c.label, 120), value: str(c.value, 120),
+        href: safeUrl(href) || (href && !/^[a-z]+:/i.test(href) ? safeUrl(`https://${href}`) : ''),
+      };
+    }).filter((c) => c.href && (c.value || c.label)).slice(0, 12),
+    health: (Array.isArray(g.health) ? g.health : []).map((h) => str(h, 300)).filter(Boolean).slice(0, 8),
+  };
+  return guide.lead || guide.amenities.length || guide.community.length || guide.health.length ? guide : null;
+}
+
 const mapDevelopment = (r: Row): Development => ({
   id: r.id, slug: r.slug, name: r.name, developer: r.developer ?? '', developerId: r.developer_id ?? null,
   completion: r.completion ?? '',
@@ -620,7 +644,8 @@ const mapDevelopment = (r: Row): Development => ({
   agentId: r.agent_id, agencyId: r.agency_id, active: r.active, planWait: !!r.plan_wait, createdAt: r.created_at,
   // до міграції 0044 колонок немає
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
-  // до міграції 0084 колонок немає
+  // до міграцій 0084/0086 колонок немає
+  guide: cleanGuide(r.guide),
   promoFlags: r.promo_flags ?? [], offer: cleanOffer(r.offer),
 });
 
@@ -691,6 +716,7 @@ function developmentRow(input: Record<string, unknown>): Row {
   for (const k of ['video', 'tour'] as const) if (input[k] !== undefined) row[k] = safeUrl(String(input[k] ?? '').trim()).slice(0, 500);
   for (const [k, col] of DEVELOPMENT_SPECS) if (typeof input[k] === 'string') row[col] = (input[k] as string).trim().slice(0, 120);
   if (input.rentals !== undefined) row.rentals = cleanRentals(input.rentals);
+  if (input.guide !== undefined) row.guide = cleanGuide(input.guide);
   if (input.payment !== undefined) row.payment = String(input.payment).trim().slice(0, 2000);
   if (input.finance !== undefined) row.finance = cleanFinance(input.finance);
   if (input.offer !== undefined) row.offer = cleanOffer(input.offer);
