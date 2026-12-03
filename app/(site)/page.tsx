@@ -153,7 +153,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2>{t('Featured listings')}</h2>
             <Link className="btn btn--primary" href={lp(`/listings?deal=sale${cityQ}`)}>{t('See all {n}', { n: nListings(all.filter((l) => l.deal === 'sale').length, lang) })} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {featured.map((l, i) => (
               <ListingCard key={l.id} listing={l} ratio="tall" isFav={favIds.includes(l.id)} eager={i === 0}
                 agentName={agencyNameById.get(l.agencyId ?? '')} />
@@ -168,7 +168,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2>{t('Browse by area')}</h2>
             <Link className="btn btn--primary" href={lp('/areas')}>{t('All areas compared')} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {areas.map(([name, a], i) => (
               <Link key={name} className={`ov ov--area${a.cover ? '' : ' ov--plain'}`}
                 href={lp(areaHref(name))}>
@@ -196,7 +196,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2>{t('Just listed')}</h2>
             <Link className="btn btn--primary" href={lp('/listings?deal=sale&sort=new')}>{t('All new listings')} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {fresh.map((l) => (
               <ListingCard key={l.id} listing={l} ratio="tall" isFav={favIds.includes(l.id)}
                 agentName={agencyNameById.get(l.agencyId ?? '')} />
@@ -213,7 +213,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2>{t('New developments')}</h2>
             <Link className="btn btn--primary" href={lp('/developments')}>{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {developments.map(({ d, count, from }) => (
               <Link key={d.id} href={lp(`/developments/${d.slug}`)} className="ov ov--tall">
                 <Photo src={d.photos[0]} alt={d.name} />
@@ -241,7 +241,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2>{t('Featured buildings')}</h2>
             <Link className="btn btn--primary" href={lp('/developments')}>{t('All developments')} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {featuredBuildings.slice(0, 8).map((b) => (
               <Link key={b.id} href={lp(`/developments/${b.development.slug}/layouts`)} className="ov ov--tall">
                 <Photo src={b.photo || b.development.photo} alt={`${b.name}, ${b.development.name}`} />

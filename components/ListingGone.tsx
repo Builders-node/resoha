@@ -48,7 +48,7 @@ export default function ListingGone({ gone, similar, favIds, t, lang }: {
       {similar.length > 0 && (
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="section__head"><div><h2>{t('Similar listings near {place}', { place: gone.neighborhood })}</h2></div></div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {similar.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
           </div>
         </section>
