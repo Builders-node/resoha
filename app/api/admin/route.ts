@@ -3,7 +3,7 @@ import {
   adminDeleteListing, adminListAgencies, adminListLog, adminListOwners, adminListReviews, adminListUsers,
   adminLog, adminOverview, adminSetAgencyFlags, adminSetListingFlags, adminSetProfileFlags,
   adminDeleteReview, adminUpdateProfile, listLeads, queryListings,
-  adminListDevelopments, adminReorderFeatured, adminSetFeatured,
+  adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners,
 } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 
@@ -29,8 +29,13 @@ export async function GET(req: Request) {
       const [developments, listings] = await Promise.all([
         adminListDevelopments(), queryListings({ includeInactive: true, sort: 'new' }),
       ]);
-      return NextResponse.json({ developments, listings });
+      // хто веде кожен ЖК — щоб адмін бачив, чий проєкт він править
+      const owners = section === 'developments' ? await adminDevelopmentOwners(developments) : {};
+      return NextResponse.json({ developments, listings, owners });
     }
+    // компанії забудовників: власник, скільки ЖК і квартир
+    case 'companies':
+      return NextResponse.json({ items: await adminListCompanies() });
     case 'agencies':
       return NextResponse.json({ items: await adminListAgencies() });
     case 'users':

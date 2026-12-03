@@ -1347,6 +1347,47 @@ export async function adminListDevelopments(): Promise<(Development & { building
   });
 }
 
+/** Власники ЖК і компаній для адмінки: id → ім'я. Порожньо, якщо RLS не пустила. */
+async function ownerNames(ids: string[]): Promise<Map<string, string>> {
+  const uniq = [...new Set(ids.filter(Boolean))];
+  if (!uniq.length) return new Map();
+  const { data } = await (await db()).from('profiles').select('id, name').in('id', uniq.slice(0, 1000));
+  return new Map((data ?? []).map((r: Row) => [r.id as string, (r.name as string) ?? '']));
+}
+
+/** Усі компанії забудовників для адмінки: власник, скільки ЖК і квартир. */
+export async function adminListCompanies(): Promise<(Developer & { ownerName: string; projects: number; units: number })[]> {
+  const client = await db();
+  const [devs, projects, units] = await Promise.all([
+    client.from('developers').select('*').order('name').limit(1000),
+    client.from('developments').select('id, developer_id').not('developer_id', 'is', null).limit(5000),
+    client.from('listings').select('development_id').not('development_id', 'is', null).limit(20000),
+  ]);
+  if (devs.error) return [];
+  const companyOf = new Map<string, string>();
+  const projectCount = new Map<string, number>();
+  (projects.data ?? []).forEach((r: Row) => {
+    companyOf.set(r.id, r.developer_id);
+    projectCount.set(r.developer_id, (projectCount.get(r.developer_id) ?? 0) + 1);
+  });
+  const unitCount = new Map<string, number>();
+  (units.data ?? []).forEach((r: Row) => {
+    const c = companyOf.get(r.development_id);
+    if (c) unitCount.set(c, (unitCount.get(c) ?? 0) + 1);
+  });
+  const list = (devs.data ?? []).map(mapDeveloper);
+  const names = await ownerNames(list.map((d) => d.ownerId ?? ''));
+  return list.map((d) => ({
+    ...d, ownerName: d.ownerId ? names.get(d.ownerId) ?? '' : '',
+    projects: projectCount.get(d.id) ?? 0, units: unitCount.get(d.id) ?? 0,
+  }));
+}
+
+/** Хто веде ЖК (agent_id) — ім'я для колонки «Owner» в адмінці */
+export async function adminDevelopmentOwners(devs: { agentId: string }[]) {
+  return Object.fromEntries(await ownerNames(devs.map((d) => d.agentId)));
+}
+
 /** Відмічені доми для головної — з назвою й адресою їхнього ЖК. До міграції 0044 — порожньо. */
 export async function listFeaturedBuildings(): Promise<(Building & { development: { slug: string; name: string; neighborhood: string; photo: string } })[]> {
   const { data, error } = await (await db()).from('buildings')
