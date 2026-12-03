@@ -595,7 +595,7 @@ export default async function PropertyPage({ params, searchParams }: {
             </section>
           )}
 
-          <p className="tiny muted" style={{ marginTop: 14 }}>
+          <p className="tiny muted prop__meta-id" style={{ marginTop: 14 }}>
             {t('Listing ID {id} · listed {created} · updated {updated} · {views} views', {
               id: listing.id, created: fmtDate(listing.createdAt, lang), updated: fmtDate(listing.updatedAt, lang), views: fmtNumber(listing.views),
             })}

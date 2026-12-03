@@ -21,8 +21,8 @@ export default function CompareButton({ listingId, variant = 'card' }: { listing
   const label = on ? t('Remove from compare') : t('Add to compare');
   if (variant === 'page') {
     return (
-      <button className={`btn btn--sm ${on ? 'btn--primary' : 'btn--ghost'} cmp-btn`} onClick={toggle} aria-pressed={on}>
-        <Icon name="compare" size={17} /> {on ? t('In compare') : t('Compare')}
+      <button className={`btn btn--sm ${on ? 'btn--primary' : 'btn--ghost'} cmp-btn`} onClick={toggle} aria-pressed={on} aria-label={label} title={label}>
+        <Icon name="compare" size={16} /> <span className="cmp-btn__txt">{on ? t('In compare') : t('Compare')}</span>
       </button>
     );
   }
