@@ -16,6 +16,7 @@ import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import EmptyState from './EmptyState';
+import AdminModal from './AdminModal';
 
 type Payments = 'stripe' | 'stripe-test' | 'manual';
 type Data = {
@@ -67,6 +68,9 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
   const [targetId, setTargetId] = useState(pick?.id ?? '');
   const [packageId, setPackageId] = useState('');
   const [busy, setBusy] = useState(false);
+  // покупка — у модалці по кроках; з іншої вкладки («Promote» у рядку) відкривається одразу
+  const [open, setOpen] = useState(Boolean(pick));
+  const [step, setStep] = useState(0);
   // кампанія, чий графік по днях розгорнуто в таблиці
   const [openStats, setOpenStats] = useState('');
   const buyRef = useRef<HTMLDivElement>(null);
@@ -160,7 +164,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
     const p = same.find((x) => x.days === c.days) ?? same[0];
     setKind(c.kind); setProduct(c.product); setTargetId(c.targetId);
     if (p) setPackageId(p.id);
-    buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setStep(2); setOpen(true);
   }
 
   async function cancel(c: PromoCampaign) {
@@ -202,26 +206,16 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
   const hasDaily = Object.keys(daily).length > 0;
   const until = liveForTarget.reduce<string | null>((m, c) => (!m || (c.endsAt && c.endsAt > m) ? c.endsAt : m), null);
 
+  const stepTitles = [t('What to promote'), t('How to promote'), t(PROMO_PRODUCTS[product].once ? 'Price' : 'How long'), t(payments === 'manual' ? 'Send the request' : 'Pay')];
+
   return (
     <>
-      <div className="panel promo-buy" ref={buyRef}>
-        <div className="promo__head">
-          <div>
-            <h3 className="with-ico"><Icon name="sparkle" size={20} /> {t('Promote on Hogarli')}</h3>
-            <p className="muted small" style={{ marginTop: 4 }}>
-              {t('Pick what to promote and how: a Featured badge, a Sponsored place above search results, a coloured card, a home page spot, a one-time bump or Premium agent on the listing page.')}
-            </p>
-          </div>
-        </div>
-
-        {kinds.length === 0 ? (
-          <EmptyState icon={<Icon name="sparkle" size={32} />} title={t('Nothing to promote yet')} text={t('Add a listing or a development first — then you can promote it here.')} />
-        ) : (
-          <div className="promo__steps">
-            <div className="promo__step">
-              <span className="promo__num">1</span>
+      {open && kinds.length > 0 && (
+        <AdminModal wide title={stepTitles[step]} sub={t('Step {n} of {total}', { n: step + 1, total: 4 })} onClose={() => setOpen(false)}>
+          <div className="promo-wiz">
+            <div className="promo-wiz__bar" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i <= step ? 'is-on' : ''} />)}</div>
+            {step === 0 && (
               <div className="promo__body">
-                <b>{t('What to promote')}</b>
                 <div className="crm-tabs promo__kinds" role="tablist">
                   {kinds.map((k) => (
                     <button key={k} type="button" role="tab" aria-selected={kind === k}
@@ -238,12 +232,9 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                   </p>
                 )}
               </div>
-            </div>
-
-            <div className="promo__step">
-              <span className="promo__num">2</span>
+            )}
+            {step === 1 && (
               <div className="promo__body">
-                <b>{t('How to promote')}</b>
                 <div className="promo__products">
                   {products.map((p) => (
                     <button key={p} type="button" className={`promo__product ${p === product ? 'is-on' : ''}`}
@@ -255,12 +246,9 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                 </div>
                 {target && <PromoPreview kind={kind} targetId={target.id} product={product} />}
               </div>
-            </div>
-
-            <div className="promo__step">
-              <span className="promo__num">3</span>
+            )}
+            {step === 2 && (
               <div className="promo__body">
-                <b>{t(PROMO_PRODUCTS[product].once ? 'Price' : 'How long')}</b>
                 {packages.length === 0 ? (
                   <p className="muted small" style={{ marginTop: 8 }}>{t('No packages for this type yet.')}</p>
                 ) : (
@@ -278,12 +266,9 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                   </div>
                 )}
               </div>
-            </div>
-
-            <div className="promo__step">
-              <span className="promo__num">4</span>
+            )}
+            {step === 3 && (
               <div className="promo__body">
-                <b>{t(payments === 'manual' ? 'Send the request' : 'Pay')}</b>
                 <div className="promo__pay">
                   <button type="button" className="btn btn--primary" disabled={!target || !pkg || busy || !target.active} onClick={buy}>
                     {busy ? t('One moment…') : payments === 'manual'
@@ -302,7 +287,36 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                   </p>
                 )}
               </div>
-            </div>
+            )}
+          </div>
+          <div className="adm-modal__foot">
+            {step > 0
+              ? <button type="button" className="btn btn--ghost" onClick={() => setStep(step - 1)}>{t('Back')}</button>
+              : <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>{t('Cancel')}</button>}
+            {step < 3 && (
+              <button type="button" className="btn btn--primary" disabled={(step === 0 && !target) || (step === 2 && !pkg)}
+                onClick={() => setStep(step + 1)}>{t('Next')}</button>
+            )}
+          </div>
+        </AdminModal>
+      )}
+      <div className="panel promo-buy" ref={buyRef}>
+        <div className="promo__head">
+          <div>
+            <h3 className="with-ico"><Icon name="sparkle" size={20} /> {t('Promote on Hogarli')}</h3>
+            <p className="muted small" style={{ marginTop: 4 }}>
+              {t('Pick what to promote and how: a Featured badge, a Sponsored place above search results, a coloured card, a home page spot, a one-time bump or Premium agent on the listing page.')}
+            </p>
+          </div>
+        </div>
+
+        {kinds.length === 0 ? (
+          <EmptyState icon={<Icon name="sparkle" size={32} />} title={t('Nothing to promote yet')} text={t('Add a listing or a development first — then you can promote it here.')} />
+        ) : (
+          <div className="promo-cta">
+            <button type="button" className="btn btn--primary" onClick={() => { setStep(0); setOpen(true); }}>
+              <Icon name="sparkle" size={18} /> {t('Promote')}
+            </button>
           </div>
         )}
       </div>
