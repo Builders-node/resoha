@@ -433,7 +433,7 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
           <select className="input" name="stage" defaultValue={dev.stage}>
             {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
           </select>
-          <span className="tiny muted">{t('The whole project; buildings keep their own stage.')}</span></div>
+          <span className="tiny muted">{t('With one building it also sets the building; with several it follows the least ready one.')}</span></div>
         <div className="field"><label>{t('Built, %')}</label>
           <input className="input" name="progress" type="number" min={0} max={100} defaultValue={dev.progress ?? ''} placeholder="60" />
           <span className="tiny muted">{t('Shown while under construction. Leave empty if unknown.')}</span></div>

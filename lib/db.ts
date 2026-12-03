@@ -7,7 +7,7 @@ import { QUALITY_CHECKS, type QualityKey } from './quality';
 import { cleanDetails } from './details';
 import { cleanNearby } from './nearby';
 import { cleanPhotoRooms } from './rooms';
-import { OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
+import { BUILDING_STAGES, OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
 import { cleanSchedule } from './visits';
 import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
@@ -734,6 +734,11 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
   if (error) throw error;
+  // ЖК з одним домом: дім і є проєкт — стадія дому йде за стадією ЖК, щоб огляд і «Construction» не розходились
+  if (data && 'stage' in row) {
+    const { data: blds } = await client.from('buildings').select('id').eq('development_id', id);
+    if (blds?.length === 1) await client.from('buildings').update({ stage: row.stage }).eq('id', blds[0].id);
+  }
   if (data) pingDevelopment(data.slug);
   return data ? mapDevelopment(data) : null;
 }
@@ -855,23 +860,39 @@ function buildingRow(input: Record<string, unknown>): Row {
   return row;
 }
 
+/** Стадія ЖК з домами — найменш готовий із них (як у міграції 0078): огляд, каталог і вкладка «Construction»
+ *  показують одне й те саме. До міграції 0078 колонки немає — тоді просто нічого не робимо. */
+async function syncDevelopmentStage(developmentId: string | null | undefined) {
+  if (!developmentId) return;
+  const client = await db();
+  const { data } = await client.from('buildings').select('stage').eq('development_id', developmentId);
+  if (!data?.length) return;
+  const order = BUILDING_STAGES.map(([k]) => k as string);
+  const least = Math.min(...data.map((b: Row) => Math.max(0, order.indexOf(cleanStage(b.stage)))));
+  await client.from('developments').update({ stage: order[least] }).eq('id', developmentId);
+}
+
 export async function createBuilding(developmentId: string, input: Record<string, unknown>) {
   const { data, error } = await (await db()).from('buildings')
     .insert({ ...buildingRow(input), development_id: developmentId }).select('*').single();
   if (error) throw error;
+  if ('stage' in input) await syncDevelopmentStage(developmentId);
   return mapBuilding(data);
 }
 
 export async function updateBuilding(id: string, input: Record<string, unknown>) {
   const { data, error } = await (await db()).from('buildings').update(buildingRow(input)).eq('id', id).select('*').maybeSingle();
   if (error) throw error;
+  if (data && 'stage' in input) await syncDevelopmentStage(data.development_id);
   return data ? mapBuilding(data) : null;
 }
 
 /** Квартири дому лишаються в ЖК — посилання на дім просто обнуляється */
 export async function deleteBuilding(id: string) {
+  const { data: was } = await (await db()).from('buildings').select('development_id').eq('id', id).maybeSingle();
   const { error, count } = await (await db()).from('buildings').delete({ count: 'exact' }).eq('id', id);
   if (error) throw error;
+  await syncDevelopmentStage(was?.development_id);
   return (count ?? 0) > 0;
 }
 
