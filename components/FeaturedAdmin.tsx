@@ -248,6 +248,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         {managing && (
           <DevelopmentManager key={managing.id} initial={managing} section="overview" isAdmin
             notice={<OnBehalfNote owner={owners[managing.agentId]} />}
+            companyHref={managing.developer ? `/admin?tab=companies&q=${encodeURIComponent(managing.developer)}` : undefined}
             onClose={() => { setManaging(null); load(); }} onDeleted={() => { setManaging(null); load(); }}
             onUnitsAdded={() => {}} />
         )}

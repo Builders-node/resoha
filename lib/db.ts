@@ -1429,6 +1429,16 @@ export async function adminListCompanies(): Promise<(Developer & { ownerName: st
   }));
 }
 
+/** Скільки обʼєктів у кожному ЖК — для чипів «N units» у кабінеті (компанія › проект › обʼєкт) */
+export async function unitCountsByDevelopment(ids: string[]): Promise<Record<string, number>> {
+  if (!ids.length) return {};
+  const { data, error } = await (await db()).from('listings').select('development_id').in('development_id', ids).limit(20000);
+  if (error) return {};
+  const out: Record<string, number> = {};
+  (data ?? []).forEach((r: Row) => { out[r.development_id] = (out[r.development_id] ?? 0) + 1; });
+  return out;
+}
+
 /** Хто веде ЖК (agent_id) — ім'я для колонки «Owner» в адмінці */
 export async function adminDevelopmentOwners(devs: { agentId: string }[]) {
   return Object.fromEntries(await ownerNames(devs.map((d) => d.agentId)));
