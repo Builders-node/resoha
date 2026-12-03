@@ -99,6 +99,15 @@ export default function Sidebar({ session }: { session: Session | null }) {
           </Link>
         ))}
 
+        {/* кабінет ріелтора, агенції й забудовника: на ПК — окремий пункт рейки (профіль більше не вкладка кабінету);
+            на телефоні розділи кабінету — у хабі «Profile» (/menu) */}
+        {isAgent && (
+          <Link href="/agent" className={`desk-only ${pathname === '/agent' ? 'is-active' : ''}`}>
+            <span className="sidebar__ico"><Icon name="briefcase" size={22} /></span>
+            <span className="sidebar__cap">{t('Dashboard')}</span>
+          </Link>
+        )}
+
         {inCabinet && (cab?.developer ? CAB_BAR_DEV : CAB_BAR).map((c) => (
           <button key={c.tab} type="button" onClick={() => goTab(c.tab)}
             className={`sidelink mob-only ${c.tab === 'new' ? 'sidelink--add' : ''} ${cab?.tab === c.tab ? 'is-active' : ''}`}>
@@ -143,6 +152,11 @@ export default function Sidebar({ session }: { session: Session | null }) {
       {menu && session && (
         <div className="me-menu-wrap" onClick={(e) => e.target === e.currentTarget && setMenu(false)}>
           <div className="me-menu" role="menu">
+            {isAgent && (
+              <Link className="sheet__item" href="/agent" onClick={() => setMenu(false)}>
+                <Icon name="briefcase" size={19} /> {t('Dashboard')}
+              </Link>
+            )}
             <Link className="sheet__item" href={lp('/profile')} onClick={() => setMenu(false)}>
               <Icon name="sliders" size={19} /> {t('Settings')}
             </Link>
