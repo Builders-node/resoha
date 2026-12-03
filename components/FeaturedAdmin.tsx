@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePaged } from './usePaged';
 import RowActions, { type RowAction } from './RowActions';
+import { usePins } from './usePins';
 import Icon from './Icon';
 import Photo from './Photo';
 import { toast } from './Toaster';
@@ -136,12 +137,13 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
     className: 'star-btn', onClick: () => toggle(it),
   });
 
-  // таблиця ЖК: вкладка, пошук і сторінки (хук — до раннього return)
+  // таблиця ЖК: вкладка, пошук і сторінки (хук — до раннього return); закріплені ЖК — нагорі
+  const pins = usePins('development');
   const devTerm = q.trim().toLowerCase();
   const is = (d: AdminDevelopment, v: string) =>
-    v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
-  const shown = devs.filter((d) => is(d, state)).filter((d) => !devTerm
-    || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm)));
+    v === 'pinned' ? pins.isPinned(d.id) : v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
+  const shown = pins.pinFirst(devs.filter((d) => is(d, state)).filter((d) => !devTerm
+    || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm))), (d) => d.id);
   const pgDevs = usePaged(shown, `${state}|${q}`);
 
   if (busy) return <SkPanel />;
@@ -155,8 +157,9 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
           Every development and its buildings. Tap the star to put one on the home page; the order is set on the Featured tab.
         </p>
         <div className="crm-tabs adm-tabs" role="tablist">
-          {[['all', 'All'], ['featured', 'On the home page'], ['hidden', 'Hidden']].map(([v, label]) => {
-            const n = devs.filter((d) => is(d, v)).length;
+          {[['all', 'All'], ['pinned', 'Pinned'], ['featured', 'On the home page'], ['hidden', 'Hidden']].map(([v, label]) => {
+            const n = v === 'all' ? devs.length : devs.filter((d) => is(d, v)).length;
+            if (v === 'pinned' && !n && state !== v) return null;
             return (
               <button key={v} type="button" role="tab" aria-selected={state === v}
                 className={`crm-tab ${state === v ? 'is-on' : ''} ${n === 0 ? 'is-zero' : ''}`} onClick={() => setState(v)}>
@@ -186,7 +189,10 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                           <div className="adm-obj">
                             <Photo className="thumb adm-thumb" src={it.photo} label="" />
                             <div>
-                              <Link href={it.href} target="_blank" className="adm-obj__name">{d.name}</Link>
+                              <Link href={it.href} target="_blank" className="adm-obj__name">
+                                {d.name}
+                                {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-hidden={false} role="img" aria-label="Pinned" />}
+                              </Link>
                               <div className="tiny muted">
                                 {[d.developer, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
                               </div>
@@ -200,7 +206,11 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                           {d.featured && <span className="pill pill--ink">Featured</span>}
                         </td>
                         <td className="td--act">
-                          <RowActions actions={[star(it), { label: 'Open development page', icon: 'eye', href: it.href }]} />
+                          <RowActions actions={[
+                            star(it),
+                            { label: pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top', icon: 'pushpin', on: pins.isPinned(d.id), onClick: () => pins.toggle(d.id) },
+                            { label: 'Open development page', icon: 'eye', href: it.href },
+                          ]} />
                         </td>
                       </tr>
                       {/* доми ЖК — підрядками під ним, зі своєю зіркою */}

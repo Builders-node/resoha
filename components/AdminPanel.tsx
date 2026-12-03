@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import RowActions from './RowActions';
+import { usePins } from './usePins';
 import ConfirmAction, { type Ask } from './ConfirmAction';
 import Icon from './Icon';
 import ListingForm from './ListingForm';
@@ -103,6 +104,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   const [users, setUsers] = useState<Agent[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [log, setLog] = useState<AdminLogEntry[]>([]);
+  // агенції, які цей адмін закріпив — нагорі таблиці й на вкладці «Pinned»
+  const agencyPins = usePins('agency');
   const [logOpen, setLogOpen] = useState<AdminLogEntry | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -175,7 +178,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   // «Handled» — будь-яка стадія воронки після new (міграція 0053)
   const leadIs = (l: Lead, st: string) => (st === 'new' ? l.status === 'new' : st === 'done' ? l.status !== 'new' : true);
   const agencyIs = ({ agency }: AgencyRowData, st: string) =>
-    st === 'verified' ? agency.verified : st === 'unverified' ? !agency.verified : true;
+    st === 'pinned' ? agencyPins.isPinned(agency.id)
+      : st === 'verified' ? agency.verified : st === 'unverified' ? !agency.verified : true;
 
   const filteredListings = useMemo(() => listings.filter((l) => {
     if (!listingIs(l, state)) return false;
@@ -184,7 +188,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   }), [listings, state, q, ownerOf, listingIs]);
   const filteredUsers = users.filter((u) => userIs(u, state) && has([u.name, u.email, u.agency], q));
   const filteredLeads = leads.filter((l) => leadIs(l, state) && has([l.name, l.phone, l.email, l.listingTitle, l.agentName], q));
-  const filteredAgencies = agencies.filter((x) => agencyIs(x, state) && has([x.agency.name, x.agency.email, x.agency.phone], q));
+  const filteredAgencies = agencyPins.pinFirst(
+    agencies.filter((x) => agencyIs(x, state) && has([x.agency.name, x.agency.email, x.agency.phone], q)), (x) => x.agency.id);
 
   /** Пошук + чипи зі лічильниками замість селекта: видно всі стани й скільки в кожному. */
   function toolbar<T>(placeholder: string, list: T[], is: (x: T, st: string) => boolean,
@@ -578,6 +583,7 @@ export default function AdminPanel({ session }: { session: Session }) {
           <div className="panel adm-panel">
             {toolbar('Search by name, email or phone…', agencies, agencyIs, [
               { v: 'all', label: 'All' },
+              { v: 'pinned', label: 'Pinned', hideEmpty: true },
               { v: 'verified', label: 'Verified' },
               { v: 'unverified', label: 'Unverified' },
             ])}
@@ -599,6 +605,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                             <div>
                               <Link href={`/agency/${agency.id}`} className="adm-obj__name">
                                 {agency.name}{agency.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}
+                                {agencyPins.isPinned(agency.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-hidden={false} role="img" aria-label="Pinned" />}
                               </Link>
                               <div className="tiny muted">{agency.email || 'no email'} · joined {fmtDate(agency.createdAt)}</div>
                             </div>
@@ -611,6 +618,10 @@ export default function AdminPanel({ session }: { session: Session }) {
                         </td>
                         <td className="td--act">
                           <RowActions actions={[
+                            {
+                              label: agencyPins.isPinned(agency.id) ? 'Unpin' : 'Pin to the top', icon: 'pushpin', on: agencyPins.isPinned(agency.id),
+                              onClick: () => agencyPins.toggle(agency.id),
+                            },
                             { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}` },
                             {
                               label: agency.verified ? 'Remove verification…' : 'Verify…', icon: 'verified', on: agency.verified,
