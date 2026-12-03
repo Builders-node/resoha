@@ -351,6 +351,7 @@ export default async function PropertyPage({ params, searchParams }: {
                     </span>
                   </div>
 
+                  <section className="land__sec">
                   <h4 className="land__sub">{t('The lot in numbers')}</h4>
                   <div className="land__stats">
                     {n.acres > 0 && (
@@ -414,7 +415,9 @@ export default async function PropertyPage({ params, searchParams }: {
                       <span className="tiny muted">{t('Straight line; roads are longer.')}</span>
                     </div>
                   </div>
+                  </section>
 
+                  <section className="land__sec">
                   <h4 className="land__sub">{t('Checked on the ground')}</h4>
                   <div className="land__rows">
                     {LAND_FIELDS.map((f) => {
@@ -424,13 +427,14 @@ export default async function PropertyPage({ params, searchParams }: {
                         <div key={f.key} className={`land__row land__row--${state}`}>
                           <span className="land__k">{t(f.label)}</span>
                           <span className="land__v">
-                            {state === 'ok' && <Icon name="check" size={20} />}
+                            {state === 'ok' && <Icon name="check" size={16} />}
                             {t(landLabel(f, value))}
                           </span>
                         </div>
                       );
                     })}
                   </div>
+                  </section>
                   <div className="land__foot">
                     <a className="btn btn--ghost" href={lp(`/listings/${listing.id}/report`)} target="_blank" rel="noreferrer">
                       <Icon name="link" size={16} /> {t('Download land report (PDF)')}
