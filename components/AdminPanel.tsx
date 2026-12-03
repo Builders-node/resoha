@@ -101,6 +101,7 @@ export default function AdminPanel({ session }: { session: Session }) {
   const [users, setUsers] = useState<Agent[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [log, setLog] = useState<AdminLogEntry[]>([]);
+  const [logOpen, setLogOpen] = useState<AdminLogEntry | null>(null);
   const [busy, setBusy] = useState(false);
 
   // пошук і фільтри живуть на клієнті: списки й так приходять цілком
@@ -799,7 +800,8 @@ export default function AdminPanel({ session }: { session: Session }) {
                   <thead><tr><th>Action</th><th>Target</th><th className="adm-col">Reason</th><th>Who</th><th>When</th></tr></thead>
                   <tbody>
                     {pgLog.rows.map((e) => (
-                      <tr key={e.id}>
+                      <tr key={e.id} className="is-click" tabIndex={0} title="Show details"
+                        onClick={() => setLogOpen(e)} onKeyDown={(k) => k.key === 'Enter' && setLogOpen(e)}>
                         <td data-label="Action"><span className="pill pill--off">{e.action}</span></td>
                         <td data-label="Target"><b>{e.targetName || e.targetId?.slice(0, 8) || '—'}</b></td>
                         <td data-label="Reason" className="adm-col small muted adm-msg"><span>{e.reason ? `“${e.reason}”` : '—'}</span></td>
@@ -812,12 +814,90 @@ export default function AdminPanel({ session }: { session: Session }) {
                 {pgLog.pager}
               </>
             )}
+            {logOpen && <LogDetails entry={logOpen} onClose={() => setLogOpen(null)} />}
           </div>
         )}
       </div>
 
       <ConfirmAction ask={ask} onClose={() => setAsk(null)} />
     </div>
+  );
+}
+
+/* ---------- журнал: деталі запису (лише читання, журнал не редагується) ---------- */
+
+const LOG_KIND: Record<string, string> = {
+  listing: 'Listing', profile: 'Profile', agency: 'Agency', review: 'Review', development: 'Development',
+  building: 'Building', campaign: 'Promotion', report: 'Report', site: 'Site settings', developer: 'Developer',
+  settings: 'Setting', plan: 'Plan',
+};
+const LOG_VERB: Record<string, string> = {
+  feature: 'featured', unfeature: 'removed from featured', verify: 'verified', unverify: 'verification removed',
+  on: 'turned on', off: 'turned off', block: 'blocked', unblock: 'unblocked', hide: 'hidden', unhide: 'shown again',
+  delete: 'deleted', remove: 'removed', approve: 'approved', reject: 'rejected', resolve: 'resolved', dismiss: 'dismissed',
+  publish: 'published', unpublish: 'unpublished', edit: 'edited', update: 'updated', role: 'role changed',
+  restore: 'restored', suspend: 'suspended', grant_admin: 'made admin', revoke_admin: 'admin rights removed',
+  create: 'created', refund: 'refunded', grant: 'granted', revoke: 'revoked', override: 'limit override set',
+  override_clear: 'limit override cleared', limits_on: 'limits turned on', limits_off: 'limits turned off',
+};
+/** «listing.feature» → «Listing featured»; невідоме — як є */
+const logTitle = (e: AdminLogEntry) => {
+  const [kind, ...rest] = e.action.split('.');
+  const verb = rest.join('.');
+  const k = LOG_KIND[kind] ?? LOG_KIND[e.targetKind];
+  return k && LOG_VERB[verb] ? `${k} ${LOG_VERB[verb]}` : e.action;
+};
+/** Публічна сторінка цілі, якщо вона адресується за id */
+const logHref = (e: AdminLogEntry) => {
+  if (!e.targetId) return null;
+  switch (e.targetKind as string) {
+    case 'listing': return `/listings/${e.targetId}`;
+    case 'profile': return `/agents/${e.targetId}`;
+    case 'agency': return `/agency/${e.targetId}`;
+    default: return null;
+  }
+};
+const fmtFull = (iso: string) => new Intl.DateTimeFormat('en-US', {
+  weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  timeZone: 'America/Tegucigalpa', timeZoneName: 'short',
+}).format(new Date(iso));
+
+function LogDetails({ entry: e, onClose }: { entry: AdminLogEntry; onClose: () => void }) {
+  const href = logHref(e);
+  const copy = (v: string) => navigator.clipboard?.writeText(v).then(() => toast('Copied'), () => {});
+  return (
+    <AdminModal title={logTitle(e)} sub={fmtFull(e.createdAt)} onClose={onClose}>
+      <dl className="log-dl">
+        <div><dt>Action</dt><dd><span className="pill pill--off">{e.action}</span></dd></div>
+        <div>
+          <dt>Target</dt>
+          <dd>
+            <b>{e.targetName || '—'}</b>
+            <span className="small muted">{LOG_KIND[e.targetKind] ?? e.targetKind}</span>
+            {href && <Link href={href} className="link-under small" target="_blank">Open page</Link>}
+          </dd>
+        </div>
+        {e.targetId && (
+          <div>
+            <dt>Target ID</dt>
+            <dd className="log-dl__id">
+              <code>{e.targetId}</code>
+              <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={() => copy(e.targetId!)} title="Copy ID" aria-label="Copy ID">
+                <Icon name="copy" size={16} />
+              </button>
+            </dd>
+          </div>
+        )}
+        <div><dt>Reason</dt><dd className="log-dl__text">{e.reason || <span className="muted">No reason given</span>}</dd></div>
+        <div><dt>Who</dt><dd>{e.actorName || 'admin'}</dd></div>
+        <div><dt>When</dt><dd>{fmtFull(e.createdAt)}</dd></div>
+        <div><dt>Entry ID</dt><dd className="log-dl__id"><code>{e.id}</code></dd></div>
+      </dl>
+      <p className="small muted log-dl__note">The log is append-only: entries can't be edited or removed.</p>
+      <div className="adm-modal__foot">
+        <button type="button" className="btn btn--primary" onClick={onClose}>Close</button>
+      </div>
+    </AdminModal>
   );
 }
 
