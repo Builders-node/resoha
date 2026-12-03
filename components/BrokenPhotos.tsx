@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { CheckResult } from '@/lib/photoCheck';
+import { ask } from './Confirm';
 
 /**
  * Кнопка в адмінці: перевіряє всі фото з чужих сайтів (оголошення, ЖК, логотипи забудовників)
@@ -38,7 +39,7 @@ export default function BrokenPhotos() {
 
   async function prune() {
     const urls = s.bad.filter((b) => b.status === 'dead').map((b) => b.url);
-    if (!urls.length || !confirm(`Remove ${urls.length} broken photo links from the site?`)) return;
+    if (!urls.length || !await ask(`Remove ${urls.length} broken photo links from the site?`)) return;
     setS((x) => ({ ...x, running: true, error: '' }));
     try {
       const d = await post({ prune: urls });

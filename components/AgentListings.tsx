@@ -62,19 +62,19 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
         <h2>{t('Listings')} <span className="agent-list__count">{listings.length}</span></h2>
       </div>
 
+      {deals.length > 1 && (
+        <div className="crm-tabs" role="tablist" aria-label={t('Deal')}>
+          {(['', ...deals] as const).map((d) => (
+            <button key={d || 'all'} type="button" role="tab" aria-selected={deal === d}
+              className={`crm-tab${deal === d ? ' is-on' : ''}`}
+              onClick={() => { setDeal(d); if (type && !byDeal(d).some((l) => l.type === type)) setTypeRaw(''); }}>
+              {d ? t(d === 'sale' ? 'For sale' : 'For rent') : t('All')}
+              <span className="crm-tab__n">{byDeal(d).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="agent-list__bar">
-        {deals.length > 1 && (
-          <div className="chip-row" role="tablist" aria-label={t('Deal')}>
-            {(['', ...deals] as const).map((d) => (
-              <button key={d || 'all'} type="button" role="tab" aria-selected={deal === d}
-                className={`chip-btn${deal === d ? ' is-on' : ''}`}
-                onClick={() => { setDeal(d); if (type && !byDeal(d).some((l) => l.type === type)) setTypeRaw(''); }}>
-                {d ? t(d === 'sale' ? 'For sale' : 'For rent') : t('All')}
-                <span className="agent-list__n">{byDeal(d).length}</span>
-              </button>
-            ))}
-          </div>
-        )}
         {types.length > 1 && (
           <div className="chip-row agent-list__types">
             <button type="button" className={`chip-btn${!type ? ' is-on' : ''}`} onClick={() => setType('')}>{t('All types')}</button>

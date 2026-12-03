@@ -4,6 +4,7 @@ import { googleTranslateUrl } from './ListingDescription';
 import { useT } from './LangProvider';
 import { toast } from './Toaster';
 import { assist, setFieldValue, useAssistAvailable } from './useAssist';
+import { ask } from './Confirm';
 
 /**
  * Поле «Description (Spanish)» у формі оголошення. Кнопка лише відкриває Google Translate
@@ -19,7 +20,7 @@ export default function DescriptionEs({ defaultValue }: { defaultValue?: string 
     const en = ref.current?.form?.elements.namedItem('text');
     const text = en instanceof HTMLTextAreaElement ? en.value.trim() : '';
     if (!text) return toast(t('Write the English description first'));
-    if (ref.current?.value.trim() && !confirm(t('Replace the Spanish description with a new translation?'))) return;
+    if (ref.current?.value.trim() && !await ask(t('Replace the Spanish description with a new translation?'))) return;
     setBusy(true);
     const d = await assist({ mode: 'translate', to: 'es', text });
     setBusy(false);

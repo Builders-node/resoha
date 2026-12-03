@@ -69,3 +69,14 @@ export function TableFoot({ total, page, count, per, onGo, onPer }: {
     </div>
   );
 }
+
+/**
+ * Те саме, що usePaged, але компонентом — для таблиць усередині умовного рендеру, де хук не викличеш.
+ * children отримує рядки сторінки й номер першого рядка (для колонки «#»).
+ */
+export function Paged<T>({ list, resetKey = '', children }: {
+  list: T[]; resetKey?: string; children: (rows: T[], offset: number) => React.ReactNode;
+}) {
+  const { rows, pager, page, per } = usePaged(list, resetKey);
+  return <>{children(rows, (page - 1) * per)}{pager}</>;
+}

@@ -436,10 +436,10 @@ function LayoutModal({ l, all, t, buildings, dev, agent, me, favIds, levelPlans,
                 <>
                   <h3 className="lm__h">{t('Floor plan')}</h3>
                   {planFloors.length > 1 && (
-                    <div className="lm__tabs" role="tablist">
+                    <div className="crm-tabs" role="tablist">
                       {planFloors.map((f) => (
                         <button key={f} type="button" role="tab" aria-selected={f === lvl}
-                          className={`lay__chip${f === lvl ? ' is-on' : ''}`} onClick={() => setLvl(f)}>{t('Floor {n}', { n: f })}</button>
+                          className={`crm-tab${f === lvl ? ' is-on' : ''}`} onClick={() => setLvl(f)}>{t('Floor {n}', { n: f })}</button>
                       ))}
                     </div>
                   )}
