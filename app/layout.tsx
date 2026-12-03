@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import ConfirmHost from '@/components/Confirm';
+import ModalMotion from '@/components/ModalMotion';
 import Toaster from '@/components/Toaster';
 import Motion from '@/components/Motion';
 import AuthModal from '@/components/AuthModal';
@@ -81,6 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <Toaster />
         <ConfirmHost />
+        <ModalMotion />
         <LangHint />
         <Motion />
         {/* useSearchParams усередині — тому власна межа Suspense */}

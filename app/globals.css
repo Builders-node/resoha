@@ -4511,3 +4511,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .adm-modal .calc__card{padding:16px 20px}
 @media (max-width:900px){ .adm-modal .calc.yield .calc__grid > .calc__card:last-child{order:-1} }
 @media (max-width:560px){ .lpc__card{padding:14px 16px} .lpc__chev{display:none} }
+
+/* ===== Движение модалок и листов (DESIGN.md, раздел 4) =====
+   Открытие: фон проявляется, окно мягко поднимается; на телефоне полноэкранная модалка и нижний лист
+   выезжают снизу, как в iOS/Android. Закрытие — обратное движение на копии (components/ModalMotion.tsx). */
+.sheet-wrap{animation:modal-fade var(--dur) ease-out}
+.sheet-wrap > .sheet{animation:sheet-up .36s cubic-bezier(.1,.9,.2,1)}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+@keyframes sheet-down{to{transform:translateY(100%)}}
+@keyframes modal-out{to{opacity:0}}
+@keyframes modal-drop{to{opacity:0;transform:translateY(10px) scale(.98)}}
+@media (max-width:860px){
+  .modal.is-open .modal__box:not(.modal__box--sm){animation:sheet-up .36s cubic-bezier(.1,.9,.2,1)}
+}
+.modal.is-open.is-closing,.sheet-wrap.is-closing{animation:modal-out .2s ease-in forwards;pointer-events:none}
+.modal.is-open.is-closing .modal__box{animation:modal-drop .2s ease-in forwards}
+.sheet-wrap.is-closing > .sheet{animation:sheet-down .24s cubic-bezier(.4,0,1,1) forwards}
+@media (max-width:860px){
+  .modal.is-open.is-closing .modal__box:not(.modal__box--sm){animation:sheet-down .24s cubic-bezier(.4,0,1,1) forwards}
+  .modal.is-open.is-closing{animation-duration:.24s}
+}
