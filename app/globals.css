@@ -3949,3 +3949,17 @@ a.adm-obj__name:hover{color:var(--orange)}
 .prop__acts .cmp-btn.btn--ghost{background:var(--chip);border-color:transparent}
 .prop__acts .cmp-btn.btn--ghost:hover{background:var(--chip-hover)}
 @media (max-width:560px){ .in-dev__n{display:none} }
+
+/* ═════ Порожній стан (DESIGN.md §11): біла плитка з іконкою поверх двох нахилених «карток-привидів»,
+   як стос карток у референсах; на білій сторінці — сіра плашка, на сірій плашці — без фону ═════ */
+.empty--state{background:var(--panel);border-radius:var(--radius-xl);padding:48px 24px}
+:is(.panel,.adm-sec,.pf-sec,.modal__box) .empty--state{background:none;border-radius:0;padding:40px 16px}
+.empty__art{position:relative;width:64px;height:64px;margin:0 auto 20px}
+.empty__badge{position:relative;z-index:1;width:64px;height:64px;border-radius:var(--radius-lg);background:var(--bg);
+  color:var(--ink-2);box-shadow:var(--shadow-soft);margin:0}
+.empty__badge svg{width:28px;height:28px}
+.empty__ghost{position:absolute;inset:6px;border-radius:var(--radius-lg);background:var(--bg);opacity:.75;box-shadow:var(--shadow-soft)}
+.empty__ghost--l{transform:translate(-22px,6px) rotate(-14deg)}
+.empty__ghost--r{transform:translate(22px,6px) rotate(14deg)}
+.empty__title{font-size:16px;font-weight:600}
+.empty__text{font-size:13px}
