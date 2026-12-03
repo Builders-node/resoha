@@ -8,6 +8,7 @@ import { toast } from './Toaster';
 import type { AuthMode as Mode, AuthView } from '@/lib/auth-modal';
 import { useT } from './LangProvider';
 import { gaEvent } from '@/lib/gtag';
+import { queueWelcome } from '@/lib/onboarding';
 
 /** Форми входу живуть у модалці (AuthModal): перемикання між ними — без переходу на іншу сторінку. */
 type InModal = {
@@ -128,6 +129,8 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onDone }: In
     if (data.pendingConfirmation) { setPending(data.email); return; }
     if (data.warning) toast(data.warning);
     else toast(t(mode === 'agency' ? 'Agency created' : 'Account created'));
+    // перші кроки — модалка онбордингу поверх сторінки, куди людина потрапить
+    queueWelcome(mode);
     // покупець лишається там, де був; ріелтору одразу потрібен кабінет
     onDone(mode === 'buyer' ? undefined : '/agent');
   }

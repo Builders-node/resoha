@@ -99,7 +99,8 @@ const PATHS: Record<string, React.ReactNode> = {
   compare: <><rect x="3.6" y="4.4" width="7" height="15.2" rx="1.6" /><rect x="13.4" y="4.4" width="7" height="15.2" rx="1.6" /><path d="M6 9h2.2M6 12.6h2.2M15.8 9H18M15.8 12.6H18" /></>,
 };
 
-type Props = SVGProps<SVGSVGElement> & { name: keyof typeof PATHS | string; size?: number };
+export type IconName = keyof typeof PATHS;
+type Props = SVGProps<SVGSVGElement> & { name: IconName | string; size?: number };
 
 export default function Icon({ name, size = 20, ...rest }: Props) {
   const path = PATHS[name];
