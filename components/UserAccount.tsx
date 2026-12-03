@@ -11,7 +11,6 @@ import { fmtDate } from '@/lib/format';
 import { intlLocale } from '@/lib/i18n';
 import { fmtVisit } from '@/lib/visits';
 import type { Lead, Listing, SavedSearch, Session } from '@/lib/types';
-import Avatar from './Avatar';
 import TabStrip from './TabStrip';
 import { useLang, useT } from './LangProvider';
 import { SkCards, SkRows } from './Skeleton';
@@ -85,19 +84,7 @@ export default function UserAccount({ session, user, initialTab }: {
       </TabStrip>
 
       <div>
-        {tab !== 'profile' && <div className="profile-head">
-          <Avatar src={avatar} name={me.name} />
-          <div>
-            <h2>{me.name}</h2>
-            <div className="muted">{[user.email, me.phone].filter(Boolean).join(' · ')}</div>
-            <div className="small muted" style={{ marginTop: 4 }}>
-              {session.role === 'agent'
-                ? <>{t('Saved homes and searches')} · <Link href="/agent" className="link-accent">{t('Agent dashboard')}</Link></>
-                : t('Buyer account')}
-            </div>
-          </div>
-          <Link className="btn btn--primary" href="/listings" style={{ marginLeft: 'auto' }}>{t('Browse listings')}</Link>
-        </div>}
+        {/* «Збережене» — лише збережене: ім'я, пошта й телефон живуть у профілі, переходи до каталогу — у порожніх станах */}
 
         {tab === 'fav' && (
           loading ? <SkCards n={3} cols={3} /> :

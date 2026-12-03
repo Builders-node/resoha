@@ -185,7 +185,7 @@ function initials(name: string) {
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
 }
 
-function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
+export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
   dev: Developer | null;
   /** усередині AdminModal: без власної панелі й заголовка, кнопки — у футері вікна */
   modal?: boolean;
