@@ -24,6 +24,7 @@ import { ES_ONBOARDING } from './es/onboarding';
 import { ES_CLAIM } from './es/claim';
 import { ES_B2B } from './es/b2b';
 import { ES_BUSINESS } from './es/business';
+import { ES_DEVELOPER_PAGE } from './es/developerPage';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -54,4 +55,5 @@ export const ES: Record<string, string> = {
   ...ES_ONBOARDING,
   ...ES_CLAIM,
   ...ES_BUSINESS,
+  ...ES_DEVELOPER_PAGE,
 };
