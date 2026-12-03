@@ -767,16 +767,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   background:var(--orange-soft);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
 .invite__code{font-size:24px;font-weight:900;letter-spacing:.12em;margin:4px 0 6px}
 .team-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.team-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-.team-row{width:100%;font:inherit;color:inherit;text-align:left;background:#fff;cursor:pointer}
-.team-row:hover{background:var(--bg-soft)}
-.team-row.is-active{border-color:var(--ink);background:var(--bg-soft)}
-.team-row__chev{flex:none;transition:transform var(--dur) var(--ease)}
-.team-row:not(.is-active) .team-row__chev{transform:rotate(-90deg)}
-.team-row.is-open .team-row__chev{transform:rotate(180deg)}
+.team-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg)}
+.team-row.is-active{box-shadow:var(--shadow-soft)}
+.team-row:not(.is-active){background:transparent;border:1px solid var(--line)}
 .team-row__dot{width:14px;height:14px;border-radius:50%;flex:none}
-.team-row__name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.team-row__act{margin-left:auto}
+.team-row__txt{display:flex;flex-direction:column;min-width:0}
+.team-row__name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-row__acts{margin-left:auto;display:flex;gap:8px;align-items:center}
 .team-switch{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:#fff;max-width:220px}
 .switch-inline{flex-direction:row !important;gap:24px;flex-wrap:wrap}
 .switch-inline label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)}
@@ -3989,3 +3986,111 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .agent-list__bar .crm-tabs{max-width:100%;overflow-x:auto}
 }
 .agent-list__bar .crm-tabs{margin:0}
+/* години показів у кабінеті — один рядок-підсумок, форма відкривається в модалці */
+.vh-sum{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:12px}
+.dash .panel.vh-sum{padding:16px 20px}
+.vh-sum__ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--ink-2);display:grid;place-items:center}
+.vh-sum__txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.vh-sum__txt b{font-weight:600}
+.vh-sum .btn{background:var(--bg)}
+.vh-sum .btn:hover{background:var(--chip)}
+/* ═════ Аналітика (DESIGN.md §0.2): період і «Мої / агенція» — сегменти, KPI — сірі плитки,
+   поради — білі рядки з м'якою іконкою на сірій плашці ═════ */
+.an-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.an-filters .crm-tabs{margin:0}
+.an-top{align-items:center;margin-bottom:16px}
+.an-top h3{font-weight:600}
+.an-kpi{background:var(--panel);box-shadow:none;border-radius:var(--radius-xl);padding:18px 18px 14px;gap:6px}
+.an-kpi > .small{color:var(--ink-2)}
+.dash .panel .an-kpi{background:var(--bg);box-shadow:var(--shadow-soft);border-radius:var(--radius-lg)}
+.an-insights h4{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+.an-insights h4 svg{color:var(--ink-2)}
+.an-insights ul{gap:8px;margin-top:14px}
+.an-ins{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:12px 14px;align-items:center;font-size:15px}
+.an-ins__ico{width:32px;height:32px;border-radius:10px;font-size:0}
+.an-ins--good .an-ins__ico{background:var(--ok-bg);color:var(--ok)}
+.an-ins--warn .an-ins__ico{background:var(--bad-bg);color:var(--bad)}
+.an-ins--info .an-ins__ico{background:var(--bg-soft);color:var(--ink-2)}
+/* просування: на сторінці — картка з кнопкою, покупка — модалка по кроках (DESIGN.md §10, §13) */
+.promo-cta{display:flex;gap:12px;align-items:center}
+.promo-buy .promo__head{margin-bottom:16px}
+.promo-wiz{display:grid;gap:16px;padding-bottom:8px}
+.promo-wiz__bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.promo-wiz__bar i{height:4px;border-radius:999px;background:var(--chip)}
+.promo-wiz__bar i.is-on{background:var(--ink)}
+.promo-wiz .promo__body > b{display:none}
+.promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg){box-shadow:none}
+.promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg):hover{background:var(--bg-soft)}
+.promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg).is-on{background:var(--chip)}
+.promo-wiz .promo-pick__search .input{background:var(--bg-soft)}
+.promo-wiz .crm-tabs{background:var(--chip)}
+
+/* ---- Plan: метри і тарифи — білі картки на сірій плашці (03.12.2026) ---- */
+.plan-meters{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plan-meter{background:var(--bg);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:10px}
+.plan-meter__top{margin:0;align-items:baseline}
+.plan-meter__top .small{color:var(--ink-2);font-weight:500}
+.plan-meter__top b{font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.plan-meter__bar{height:6px;border-radius:999px;background:var(--chip)}
+.plan-meter__bar span{border-radius:999px}
+.plan-head{gap:8px}
+.plan-head .crm-tabs{margin:0}
+.plan-cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan-card{border:0;background:var(--bg);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-soft);gap:10px}
+.plan-card.is-current{border:0;box-shadow:var(--shadow-soft),inset 0 0 0 1px var(--line-strong)}
+.plan-card__top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.plan-card__name{font-size:18px;font-weight:600}
+.plan-card__price{font-size:30px;font-weight:500;letter-spacing:-.04em}
+.plan-card__price .small{letter-spacing:0;font-weight:500}
+.plan-card__list{gap:8px;color:var(--ink)}
+.plan-card__list li{gap:8px}
+.plan-card__list li svg{color:var(--ink-2)}
+.plan-card__list b{font-weight:600}
+@media (max-width:860px){.plan-head h3{flex-basis:100%}}
+
+/* ---- Профіль: картка з аватаркою — зверху на всю ширину, як шапка на інших вкладках (03.12.2026) ---- */
+.pf{grid-template-columns:minmax(0,1fr);gap:16px}
+.pf-card{position:static;grid-template-columns:auto minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;
+  column-gap:20px;row-gap:4px;padding:24px}
+.pf-card > *{grid-column:2}
+.pf-card > :first-child{grid-column:1;grid-row:1 / span 4;align-self:center}
+.pf-card__name{margin:0}
+.pf-card__badge{margin:4px 0 0}
+.pf-card__facts{margin:6px 0 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.pf-card__out{grid-column:3;grid-row:1 / span 4;align-self:center;margin:0}
+.pf-card .avatar-pick--big,.pf-card .avatar-pick--big .ava{width:88px;height:88px}
+@media (max-width:1100px) and (min-width:761px){ .pf{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:560px){
+  .pf-card{grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:20px}
+  .pf-card .avatar-pick--big,.pf-card .avatar-pick--big .ava{width:64px;height:64px}
+  .pf-card__name{font-size:20px}
+  .pf-card__out{grid-column:1 / -1;grid-row:auto;margin-top:10px}
+}
+
+/* ---- Редактор оголошення в стилі «сіра плашка — білі картки» (03.12.2026) ---- */
+.lf__steps{background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.lf__step{background:transparent;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:500}
+.lf__step:hover{background:transparent;color:var(--ink)}
+.lf__step.is-on{background:var(--bg);color:var(--ink);font-weight:600}
+.lf__num{background:var(--bg);font-weight:600}
+.lf__step.is-on .lf__num{background:var(--ink);color:var(--bg)}
+.lf__step.is-on .lf__count{background:var(--orange-soft);color:var(--orange-ink)}
+.lf__kicker{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.lf__opt{border:1px solid var(--line-strong);background:transparent;font-weight:500}
+.lf__opt:hover{border-color:var(--ink-3)}
+.lf__opt.is-on{border-color:transparent;background:var(--bg);color:var(--ink);font-weight:600;box-shadow:var(--shadow-soft)}
+.lf__opt.is-on svg{color:var(--orange)}
+.lf__check{border:1px solid var(--line-strong);font-weight:500}
+.lf__check:has(input:checked){border-color:transparent;background:var(--bg);box-shadow:var(--shadow-soft)}
+.lf__quality{border:0;border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow-soft)}
+.lf__quality summary{font-weight:600}
+.lf__quality .q-meter{background:var(--chip);border-radius:999px}
+.lf__quality .q-meter__fill{border-radius:999px}
+/* липкий низ — частина сірої плашки до самого краю, без білої смуги */
+.dash .panel.lf .lf__bar{background:var(--panel);border-top:1px solid var(--line);margin:32px -24px -24px;padding:16px 24px 24px;
+  border-radius:0 0 var(--radius-xl) var(--radius-xl)}
+.dash .panel.lf--edit .lf__bar{margin-right:0;border-radius:0 0 0 var(--radius-xl)}
+.dash .panel.lf .lf__bar > .btn--ghost{background:var(--bg)}
+@media (max-width:860px){
+  .dash .panel.lf .lf__bar,.dash .panel.lf--edit .lf__bar{margin:24px -16px -16px;padding:12px 16px 16px;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+}
