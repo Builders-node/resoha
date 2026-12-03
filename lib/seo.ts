@@ -379,7 +379,7 @@ export function developerLd(d: Developer, projects: Pick<Development, 'slug' | '
     ...(d.founded ? { foundingDate: String(d.founded) } : {}),
     ...(d.phone ? { telephone: d.phone } : {}),
     ...(d.email ? { email: d.email } : {}),
-    ...(site ? { sameAs: [site] } : {}),
+    ...((site || Object.keys(d.socials ?? {}).length) ? { sameAs: [site, ...Object.values(d.socials ?? {})].filter(Boolean) } : {}),
     ...(served.length ? { areaServed: served } : {}),
   };
   if (!projects.length) return [org];

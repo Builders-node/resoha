@@ -260,6 +260,8 @@ export interface Development {
   offer: DevelopmentOffer;
   /** Вкладка «Resident guide»: що є в будинку, спільнота, здоровʼя (міграція 0086). Немає — вкладку не показуємо. */
   guide?: DevGuide | null;
+  /** «Important information» під статусом продажів (0087) */
+  notice: string;
 }
 
 export type GuideAmenity = { icon: string; name: string; level?: string; hours: string; note?: string };
@@ -286,7 +288,16 @@ export interface Developer {
   ownerId: string | null;
   verified: boolean;
   createdAt: string;
+  /** 0087: обкладинка VIP-шапки, гасло, офіційні сторінки, рівень сторінки (лише адмін) */
+  cover: string;
+  tagline: string;
+  socials: DeveloperSocials;
+  pageTier: 'auto' | 'basic' | 'vip';
 }
+
+export const SOCIAL_KEYS = ['facebook', 'instagram', 'tiktok', 'youtube', 'linkedin'] as const;
+export type SocialKey = (typeof SOCIAL_KEYS)[number];
+export type DeveloperSocials = Partial<Record<SocialKey, string>>;
 
 /** Документ ЖК: право на землю, дозвіл, акт введення тощо */
 export interface DevelopmentDocument {

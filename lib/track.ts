@@ -43,7 +43,7 @@ export function sourceOf(referer: string | null, host: string | null, utm?: stri
 export const deviceOf = (ua: string) => (/mobi|android|iphone|ipad|ipod/i.test(ua) ? 'mobile' : 'desktop');
 
 /** Відвідувач = хеш адреси + браузера + дня: унікальних рахуємо, людей не стежимо. */
-function visitorOf(h: Headers): string {
+export function visitorOf(h: Headers): string {
   const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || '';
   const day = new Date().toISOString().slice(0, 10);
   return createHash('sha256').update(`${ip}|${h.get('user-agent') ?? ''}|${day}`).digest('hex').slice(0, 32);

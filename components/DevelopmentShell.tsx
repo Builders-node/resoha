@@ -44,7 +44,7 @@ export default async function DevelopmentShell({ ctx, active, title, top, wide, 
   // зведення по домах: «1 delivered · 2 under construction»
   const stageCounts = BUILDING_STAGES.map(([k]) => [k, buildings.filter((b) => b.stage === k).length] as const)
     .filter(([, n]) => n > 0).reverse();
-  const statusBox = stageCounts.length > 0 || buildings.length > 0 ? (
+  const statusBox = stageCounts.length > 0 || buildings.length > 0 || dev.notice ? (
     <ul className="feat__status">
       <li><Icon name="verified" size={18} /> {t(salesLabel(dev.sales))}</li>
       {stageCounts.map(([k, n]) => (
@@ -53,6 +53,11 @@ export default async function DevelopmentShell({ ctx, active, title, top, wide, 
           {t(n === 1 ? '1 building' : '{n} buildings', { n })} · {t(stageLabel(k)).toLowerCase()}
         </li>
       ))}
+      {/* «Important information» від забудовника (0087) — окремим рядком під лінією */}
+      {dev.notice && (
+        <li className="feat__notice"><Icon name="info" size={18} />
+          <span><b>{t('Important information')}</b><span className="small muted">{dev.notice}</span></span></li>
+      )}
     </ul>
   ) : null;
 
