@@ -474,15 +474,15 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
 
   const filters = (
     <div className="an-filters">
-      <div className="chip-row">
+      <div className="crm-tabs" role="tablist" aria-label={t('Period')}>
         {[7, 30, 90].map((d) => (
-          <button key={d} className={`chip-btn ${days === d ? 'is-on' : ''}`} onClick={() => setDays(d)}>{d} days</button>
+          <button key={d} type="button" role="tab" aria-selected={days === d} className={`crm-tab ${days === d ? 'is-on' : ''}`} onClick={() => setDays(d)}>{t('{n} days', { n: d })}</button>
         ))}
       </div>
       {isOwner && (
-        <div className="chip-row">
-          <button className={`chip-btn ${scope === 'own' ? 'is-on' : ''}`} onClick={() => setScope('own')}>{t('Mine')}</button>
-          <button className={`chip-btn ${scope === 'agency' ? 'is-on' : ''}`} onClick={() => setScope('agency')}>{agencyName ?? t('Whole agency')}</button>
+        <div className="crm-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={scope === 'own'} className={`crm-tab ${scope === 'own' ? 'is-on' : ''}`} onClick={() => setScope('own')}>{t('Mine')}</button>
+          <button type="button" role="tab" aria-selected={scope === 'agency'} className={`crm-tab ${scope === 'agency' ? 'is-on' : ''}`} onClick={() => setScope('agency')}>{agencyName ?? t('Whole agency')}</button>
         </div>
       )}
     </div>
@@ -538,8 +538,8 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
           <ul>
             {data.insights.map((i) => (
               <li key={i.text} className={`an-ins an-ins--${i.tone}`}>
-                <span className="an-ins__ico">{i.tone === 'good' ? '▲' : i.tone === 'warn' ? '!' : 'i'}</span>
-                {i.tpl ? t(i.tpl, { ...i.vars, ...(i.vars?.day ? { day: t(String(i.vars.day)) } : {}) }) : i.text}
+                <span className="an-ins__ico"><Icon name={i.tone === 'good' ? 'trendUp' : i.tone === 'warn' ? 'warning' : 'info'} size={18} /></span>
+                <span>{i.tpl ? t(i.tpl, { ...i.vars, ...(i.vars?.day ? { day: t(String(i.vars.day)) } : {}) }) : i.text}</span>
               </li>
             ))}
           </ul>

@@ -3989,3 +3989,28 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .agent-list__bar .crm-tabs{max-width:100%;overflow-x:auto}
 }
 .agent-list__bar .crm-tabs{margin:0}
+/* години показів у кабінеті — один рядок-підсумок, форма відкривається в модалці */
+.vh-sum{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:12px}
+.dash .panel.vh-sum{padding:16px 20px}
+.vh-sum__ico{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--ink-2);display:grid;place-items:center}
+.vh-sum__txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.vh-sum__txt b{font-weight:600}
+.vh-sum .btn{background:var(--bg)}
+.vh-sum .btn:hover{background:var(--chip)}
+/* ═════ Аналітика (DESIGN.md §0.2): період і «Мої / агенція» — сегменти, KPI — сірі плитки,
+   поради — білі рядки з м'якою іконкою на сірій плашці ═════ */
+.an-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.an-filters .crm-tabs{margin:0}
+.an-top{align-items:center;margin-bottom:16px}
+.an-top h3{font-weight:600}
+.an-kpi{background:var(--panel);box-shadow:none;border-radius:var(--radius-xl);padding:18px 18px 14px;gap:6px}
+.an-kpi > .small{color:var(--ink-2)}
+.dash .panel .an-kpi{background:var(--bg);box-shadow:var(--shadow-soft);border-radius:var(--radius-lg)}
+.an-insights h4{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+.an-insights h4 svg{color:var(--ink-2)}
+.an-insights ul{gap:8px;margin-top:14px}
+.an-ins{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:12px 14px;align-items:center;font-size:15px}
+.an-ins__ico{width:32px;height:32px;border-radius:10px;font-size:0}
+.an-ins--good .an-ins__ico{background:var(--ok-bg);color:var(--ok)}
+.an-ins--warn .an-ins__ico{background:var(--bad-bg);color:var(--bad)}
+.an-ins--info .an-ins__ico{background:var(--bg-soft);color:var(--ink-2)}

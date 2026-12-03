@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { toast } from './Toaster';
+import AdminModal from './AdminModal';
+import Icon from './Icon';
 import { useT } from './LangProvider';
 import { WEEKDAYS, type WeekSchedule } from '@/lib/visits';
 import { DEFAULT_VIEWING_SCHEDULE } from '@/lib/viewings';
@@ -21,6 +23,7 @@ export default function ViewingHoursSettings() {
   const [enabled, setEnabled] = useState(true);
   const [custom, setCustom] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/profile/viewing-hours', { cache: 'no-store' })
@@ -53,11 +56,35 @@ export default function ViewingHoursSettings() {
     setEnabled(d.enabled !== false);
     setCustom(Boolean(d.custom));
     toast(t('Viewing hours saved'));
+    setOpen(false);
   }
 
+  // коротко: «Mon–Sat 9:00–17:00» або по днях, якщо години різні; редагування — у модалці (DESIGN.md §13)
+  const summary = (() => {
+    if (!enabled || !week.some((d) => d.on)) return t('Online booking is off');
+    const groups: { from: number; to: number; open: string; close: string }[] = [];
+    week.forEach((d, i) => {
+      if (!d.on) return;
+      const g = groups[groups.length - 1];
+      if (g && g.to === i - 1 && g.open === d.open && g.close === d.close) g.to = i;
+      else groups.push({ from: i, to: i, open: d.open, close: d.close });
+    });
+    return groups.map((g) => `${t(WEEKDAYS[g.from])}${g.to > g.from ? `–${t(WEEKDAYS[g.to])}` : ''} ${g.open}–${g.close}`).join(' · ');
+  })();
+
   return (
-    <form className="panel" onSubmit={save} style={{ marginBottom: 20 }}>
-      <h3 style={{ marginBottom: 6 }}>{t('Viewing hours')}</h3>
+    <>
+      <div className="panel vh-sum">
+        <span className="vh-sum__ico"><Icon name="calendar" size={20} /></span>
+        <div className="vh-sum__txt">
+          <b>{t('Viewing hours')}</b>
+          <span className="small muted">{summary}{!custom && enabled ? ` · ${t('default')}` : ''}</span>
+        </div>
+        <button type="button" className="btn btn--sm" onClick={() => setOpen(true)}>{t('Edit')}</button>
+      </div>
+      {open && (
+        <AdminModal title={t('Viewing hours')} onClose={() => setOpen(false)}>
+    <form onSubmit={save}>
       <p className="small muted" style={{ margin: '0 0 14px' }}>
         {t('Buyers pick a free 30-minute slot for a viewing right on your resale listings. You get the booking as an enquiry and by email or Telegram; the buyer gets a calendar invite and reminders.')}
         {!custom && enabled && ` ${t('You have not set your own hours yet, so buyers see Mon–Sat 9:00–17:00.')}`}
@@ -89,7 +116,13 @@ export default function ViewingHoursSettings() {
       <p className="tiny muted" style={{ margin: '10px 0 14px' }}>
         {t('Honduras time. A slot you are already booked for, on any of your listings, disappears for other buyers.')}
       </p>
-      <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
+      <div className="adm-modal__foot">
+        <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>{t('Cancel')}</button>
+        <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
+      </div>
     </form>
+        </AdminModal>
+      )}
+    </>
   );
 }
