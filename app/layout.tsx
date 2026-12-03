@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import ConfirmHost from '@/components/Confirm';
@@ -12,6 +12,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 import Clarity from '@/components/Clarity';
 import GaSignup from '@/components/GaSignup';
 import LangHint from '@/components/LangHint';
+import ServiceWorker from '@/components/ServiceWorker';
 import { graph, organizationLd, websiteLd } from '@/lib/seo';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import LangProvider from '@/components/LangProvider';
@@ -32,6 +33,15 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
+// viewport-fit=cover — щоб env(safe-area-inset-*) працював: нижня панель і липкі футери модалок
+// на iPhone відступають від смуги «додому». Біла смуга статусу — як фон сайту.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ffffff',
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const t = makeT(lang);
@@ -41,6 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('Homes, condos, rentals and land for sale across Honduras: Roatán and the Bay Islands, Tegucigalpa and San Pedro Sula. Listings from local agencies, a land passport on every lot and direct WhatsApp contact with agents.'),
     openGraph: { siteName: SITE_NAME, type: 'website', locale: OG_LOCALE[lang] },
     twitter: { card: 'summary_large_image' },
+    // iOS: «На екран Додому» відкриває сайт окремим вікном зі світлою смугою статусу
+    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: 'default' },
     // тег підтвердження сайту для AdSense; сама реклама — лише в блозі й гайдах (lib/ads.ts)
     ...(ADSENSE_CLIENT ? { other: { 'google-adsense-account': ADSENSE_CLIENT } } : {}),
     // код із Bing Webmaster Tools (спосіб «HTML Meta Tag»): без змінної тег не виводимо
@@ -72,6 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <GoogleAnalytics />
         <GaSignup />
         <Clarity />
+        <ServiceWorker />
       </body>
     </html>
   );

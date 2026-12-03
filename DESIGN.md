@@ -508,6 +508,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   в обоих футерах; белые с рамкой `--line` в `.footer`, тёмные в `.lp-foot`. Ссылки — `SOCIAL_LINKS` в `lib/site.ts`,
   они же идут в `sameAs` разметки Organization.
 
+- **Приложение с главного экрана (PWA).** `app/manifest.ts` — `display: standalone`, фон и `theme_color` белые
+  (`--bg`), иконки `icon-192/512` годятся и как maskable (знак в центре, плитка оранжевая на весь квадрат).
+  `viewport-fit=cover` в `app/layout.tsx` — всё, что прилипает к низу экрана на телефоне, отступает на
+  `env(safe-area-inset-bottom)`. Без сети `public/sw.js` показывает `public/offline.html` — `EmptyState` в статике
+  (токены переписаны вручную: Next там нет), EN/ES. Данные и страницы сервис-воркер не кеширует.
+
 ---
 
 ## 15. Админка (`/admin`)
