@@ -984,4 +984,12 @@ export const ES_CABINET: Record<string, string> = {
   'Link': 'Enlace',
   'One line per tip: nearest clinic, emergency number…': 'Un consejo por línea: clínica más cercana, número de emergencia…',
   'Shown on the Resident guide tab of the project page. Leave everything empty to hide the tab.': 'Se muestra en la pestaña Guía para residentes del proyecto. Deje todo vacío para ocultar la pestaña.',
+  // звʼязки Компанія › Проект › Обʼєкт у кабінеті
+  'project': 'proyecto',
+  'projects': 'proyectos',
+  'unit': 'unidad',
+  'Edit company': 'Editar empresa',
+  'Linked to': 'Vinculado a',
+  'No company — link one': 'Sin empresa: vincule una',
+  'No projects linked yet. Pick this company as the developer when you add or edit a project.': 'Aún no hay proyectos vinculados. Elija esta empresa como desarrolladora al agregar o editar un proyecto.',
 };

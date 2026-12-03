@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createDevelopment, listDevelopments } from '@/lib/db';
+import { createDevelopment, listDevelopments, unitCountsByDevelopment } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import { agencyCan } from '@/lib/teamRoles';
 
@@ -9,7 +9,8 @@ export async function GET(req: Request) {
     const user = await currentUser();
     if (!user || user.role !== 'agent') return NextResponse.json({ items: [] });
     const items = await listDevelopments(agencyCan(user, 'listings') && user.agencyId ? { agencyId: user.agencyId } : { agentId: user.id });
-    return NextResponse.json({ items });
+    // units — скільки обʼєктів у кожному ЖК: чипи звʼязків у кабінеті
+    return NextResponse.json({ items, units: await unitCountsByDevelopment(items.map((d) => d.id)) });
   }
   return NextResponse.json({ items: await listDevelopments() });
 }

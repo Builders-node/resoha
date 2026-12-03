@@ -89,12 +89,6 @@ export default function Sidebar({ session }: { session: Session | null }) {
           <span className="sidebar__word">Hogarli</span>
         </Link>
 
-        {session?.isAdmin && (
-          <Link href="/admin" className={`desk-only ${pathname === '/admin' ? 'is-active' : ''}`}>
-            <span className="sidebar__ico"><Icon name="deed" size={22} /></span>
-            <span className="sidebar__cap">{t('Admin')}</span>
-          </Link>
-        )}
 
         {NAV.map((n) => (
           <Link key={n.cap} href={lp(n.href)}
@@ -157,6 +151,11 @@ export default function Sidebar({ session }: { session: Session | null }) {
             {isAgent && (
               <Link className="sheet__item" href="/agent?tab=plan" onClick={() => setMenu(false)}>
                 <Icon name="wallet" size={19} /> {t('Plan & billing')}
+              </Link>
+            )}
+            {session.isAdmin && (
+              <Link className="sheet__item" href="/admin" onClick={() => setMenu(false)}>
+                <Icon name="deed" size={19} /> {t('Admin panel')}
               </Link>
             )}
             <hr className="me-menu__sep" />

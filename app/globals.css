@@ -4804,6 +4804,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   font-size:13px;font-weight:500;color:var(--ink-2)}
 .co-link b{font-weight:600;color:var(--ink)}
 a.co-link:hover{background:var(--soft-hover);color:var(--ink)}
+button.co-link{border:0;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background var(--dur) var(--ease)}
+button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
+.co-link.is-on{background:var(--chip);color:var(--ink);font-weight:600}
+/* ланцюжок Компанія › Проект › Обʼєкти у вікні ЖК */
+.dev-mgr__chain{align-items:center;gap:6px}
+.dev-mgr__sep{color:var(--ink-3);flex:none}
+/* Кабінет → Company: проекти компанії рядками, клік відкриває проект */
+.co-ctx{margin:0 0 20px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.co-projects{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:var(--radius-lg)}
+.co-projects li + li{border-top:1px solid var(--line)}
+.co-projects__row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;
+  font:inherit;text-align:left;cursor:pointer;color:var(--ink-3);border-radius:var(--radius-lg);transition:background var(--dur) var(--ease)}
+.co-projects__row:hover{background:var(--soft-hover)}
+.co-projects__row .thumb{width:56px;height:42px;flex:none}
+.co-projects__name{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;color:var(--ink)}
+.co-projects__name b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-projects__none{margin:0}
 
 /* Редактор ЖК → Resident guide: зручності й посилання — білі картки на сірій плашці */
 .guide-ed__card{position:relative;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px 56px 16px 16px}

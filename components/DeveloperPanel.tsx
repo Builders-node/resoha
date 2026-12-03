@@ -9,7 +9,9 @@ import PhotoUploader from './PhotoUploader';
 import { toast } from './Toaster';
 import EmbedSnippets from './EmbedSnippets';
 import VerificationCard from './VerificationCard';
-import type { Developer } from '@/lib/types';
+import type { Developer, Development } from '@/lib/types';
+import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
+import { fmtNumber } from '@/lib/format';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { ask } from './Confirm';
@@ -33,6 +35,11 @@ export default function DeveloperPanel() {
   const [verifying, setVerifying] = useState<string | null>(null);
   // закріплені компанії — нагорі списку й на вкладці «Pinned»
   const pins = usePins('developer');
+  // ЖК акаунта й кількість обʼєктів у кожному — щоб показати, що належить компанії
+  const [projects, setProjects] = useState<Development[]>([]);
+  const [unitsOf, setUnitsOf] = useState<Record<string, number>>({});
+  const projectsOf = (id: string) => projects.filter((p) => p.developerId === id);
+  const unitsOfCompany = (id: string) => projectsOf(id).reduce((n, p) => n + (unitsOf[p.id] ?? 0), 0);
 
   /** Пошук і фільтр скидають сторінку, щоб не лишитись на порожній 7-й */
   const shown = useMemo(() => {
@@ -46,8 +53,23 @@ export default function DeveloperPanel() {
   const load = useCallback(async () => {
     const d = await fetch('/api/developers?mine=1').then((r) => r.json()).catch(() => ({}));
     setItems(d.items ?? []);
+    const p = await fetch('/api/developments?mine=1').then((r) => r.json()).catch(() => ({}));
+    setProjects(p.items ?? []);
+    setUnitsOf(p.units ?? {});
   }, []);
   useEffect(() => { load(); }, [load]);
+  // «Company» у редакторі ЖК відкриває цю компанію одразу у вікні
+  useEffect(() => {
+    if (!items) return;
+    const pick = () => {
+      const id = takeCabinetOpen('developer');
+      const d = id && items.find((x) => x.id === id);
+      if (d) setEditing(d);
+    };
+    pick();
+    window.addEventListener('cabinet:open', pick);
+    return () => window.removeEventListener('cabinet:open', pick);
+  }, [items]);
 
   if (items === null) return <SkPanel />;
 
@@ -80,7 +102,12 @@ export default function DeveloperPanel() {
     <>
     {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}
     {editing && (
-      <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
+      <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit company')}
+        sub={editing === 'new' ? undefined : editing.name} onClose={() => setEditing(null)}>
+        {editing !== 'new' && (
+          <CompanyLinks dev={editing} projects={projectsOf(editing.id)} unitsOf={unitsOf}
+            onOpenProject={(id) => { setEditing(null); openInCabinet('developments', id); }} />
+        )}
         <DeveloperForm modal dev={editing === 'new' ? null : editing}
           onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
       </AdminModal>
@@ -134,6 +161,9 @@ export default function DeveloperPanel() {
                     {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-label={t('Pinned')} role="img" />}
                   </b>
                   <div className="co-row__meta">
+                    {/* що належить компанії — видно одразу в списку */}
+                    <span>{t(projectsOf(d.id).length === 1 ? '{n} project' : '{n} projects', { n: fmtNumber(projectsOf(d.id).length) })}</span>
+                    <span>{t(unitsOfCompany(d.id) === 1 ? '{n} unit' : '{n} units', { n: fmtNumber(unitsOfCompany(d.id)) })}</span>
                     {site || d.phone
                       ? <>{site && <span>{site}</span>}{d.phone && <span>{d.phone}</span>}</>
                       : <span className="co-row__warn">{t('No contacts yet')}</span>}
@@ -164,6 +194,43 @@ export default function DeveloperPanel() {
     </div>
     <EmbedSnippets companyIds={items.map((d) => d.id)} />
     </>
+  );
+}
+
+/**
+ * Що привʼязано до компанії: чипи «N projects · N units · Open page» і її проекти рядками —
+ * клік відкриває проект у вкладці Projects (ланцюжок Компанія › Проект › Обʼєкт).
+ */
+function CompanyLinks({ dev, projects, unitsOf, onOpenProject }: {
+  dev: Developer; projects: Development[]; unitsOf: Record<string, number>; onOpenProject: (id: string) => void;
+}) {
+  const t = useT();
+  const units = projects.reduce((n, p) => n + (unitsOf[p.id] ?? 0), 0);
+  return (
+    <div className="co-ctx">
+      <div className="co-links">
+        <span className="co-link"><Icon name="crane" size={16} /><b>{fmtNumber(projects.length)}</b> {t(projects.length === 1 ? 'project' : 'projects')}</span>
+        <span className="co-link"><Icon name="home" size={16} /><b>{fmtNumber(units)}</b> {t(units === 1 ? 'unit' : 'units')}</span>
+        <a className="co-link" href={`/developers/${dev.slug}`} target="_blank" rel="noreferrer"><Icon name="eye" size={16} />{t('Open page')}</a>
+      </div>
+      {projects.length ? (
+        <ul className="co-projects">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <button type="button" className="co-projects__row" onClick={() => onOpenProject(p.id)}>
+                <Photo className="thumb" src={p.photos[0]} label="" />
+                <span className="co-projects__name"><b>{p.name}</b>
+                  <span className="small muted">{[p.neighborhood, t(unitsOf[p.id] === 1 ? '{n} unit' : '{n} units', { n: fmtNumber(unitsOf[p.id] ?? 0) })].filter(Boolean).join(' · ')}</span>
+                </span>
+                <Icon name="chevron" size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted co-projects__none">{t('No projects linked yet. Pick this company as the developer when you add or edit a project.')}</p>
+      )}
+    </div>
   );
 }
 

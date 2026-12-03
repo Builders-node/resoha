@@ -25,6 +25,8 @@ import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { planWaitNotice, usePlanGuard } from './PlanLimit';
 import { usePins } from './usePins';
+import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
+import { fmtNumber } from '@/lib/format';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -37,6 +39,8 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
 }) {
   const t = useT();
   const [items, setItems] = useState<Development[] | null>(null);
+  // скільки обʼєктів у кожному ЖК — колонка Units
+  const [unitsOf, setUnitsOf] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<{ dev: Development; section: Section } | 'new' | null>(null);
   // понад ліміт тарифу — спершу вікно з виходами, а не помилка після форми (міграція 0080)
   const guard = usePlanGuard('developer');
@@ -44,8 +48,21 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   const load = useCallback(async () => {
     const d = await fetch('/api/developments?mine=1').then((r) => r.json()).catch(() => ({}));
     setItems(d.items ?? []);
+    setUnitsOf(d.units ?? {});
   }, []);
   useEffect(() => { load(); }, [load]);
+  // проект з картки компанії відкривається одразу у вікні
+  useEffect(() => {
+    if (!items) return;
+    const pick = () => {
+      const id = takeCabinetOpen('developments');
+      const d = id && items.find((x) => x.id === id);
+      if (d) setOpen({ dev: d, section: 'overview' });
+    };
+    pick();
+    window.addEventListener('cabinet:open', pick);
+    return () => window.removeEventListener('cabinet:open', pick);
+  }, [items]);
   // пошук і закріплені ЖК — закріплені нагорі й на своїй вкладці (міграція 0082)
   const pins = usePins('development');
   const [q, setQ] = useState('');
@@ -91,7 +108,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
           <table className="table dev-table">
           <thead>
             <tr>
-              <th>{t('Development')}</th><th>{t('Developer')}</th><th>{t('Area')}</th><th>{t('Status')}</th><th></th>
+              <th>{t('Development')}</th><th>{t('Developer')}</th><th>{t('Units')}</th><th>{t('Area')}</th><th>{t('Status')}</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -111,7 +128,14 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                     {[d.developer, d.neighborhood, t(salesLabel(d.sales)), d.completion].filter(Boolean).join(' · ')}
                   </div>
                 </td>
-                <td className="small dev-table__col" data-label={t('Developer')}>{d.developer || '—'}</td>
+                <td className="small dev-table__col" data-label={t('Developer')}>
+                  {d.developerId
+                    ? <button type="button" className="link-under" onClick={() => openInCabinet('developer', d.developerId!)}>{d.developer}</button>
+                    : (d.developer || '—')}
+                </td>
+                <td className="small dev-table__col" data-label={t('Units')}>
+                  <button type="button" className="link-under" onClick={() => setOpen({ dev: d, section: 'units' })}>{fmtNumber(unitsOf[d.id] ?? 0)}</button>
+                </td>
                 <td className="small dev-table__col" data-label={t('Area')}>{d.neighborhood || '—'}</td>
                 <td className="small dev-table__col" data-label={t('Status')} style={{ whiteSpace: 'nowrap' }}>
                   {t(salesLabel(d.sales))}
@@ -289,8 +313,10 @@ function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreat
 }
 
 /** Сторінка керування одним ЖК: шапка з цифрами, розділи зліва, один розділ за раз. */
-export function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUnitsAdded, isAdmin, notice }: {
+export function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUnitsAdded, isAdmin, notice, companyHref }: {
   initial: Development;
+  /** куди веде чип компанії в адмінці; у кабінеті — вкладка Company з відкритою компанією */
+  companyHref?: string;
   /** плашка над вмістом — адмін править чужий ЖК від імені клієнта */
   notice?: React.ReactNode;
   section: Section;
@@ -347,10 +373,29 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
       sub={[dev.developer, dev.neighborhood, t(salesLabel(dev.sales))].filter(Boolean).join(' · ')}>
       <div className="dev-mgr">
       {notice}
+      {/* ланцюжок Компанія › Проект › Обʼєкти: видно, чий це ЖК і де його обʼєкти */}
+      <nav className="co-links dev-mgr__chain" aria-label={t('Linked to')}>
+        {dev.developerId ? (
+          companyHref
+            ? <Link className="co-link" href={companyHref}><Icon name="briefcase" size={16} />{t('Company')} <b>{dev.developer}</b></Link>
+            : <button type="button" className="co-link" onClick={() => { onClose(); openInCabinet('developer', dev.developerId!); }}>
+                <Icon name="briefcase" size={16} />{t('Company')} <b>{dev.developer}</b>
+              </button>
+        ) : (
+          <button type="button" className="co-link" onClick={() => setSection('overview')}>
+            <Icon name="briefcase" size={16} />{t('No company — link one')}
+          </button>
+        )}
+        <Icon name="chevron" size={16} className="dev-mgr__sep" />
+        <span className="co-link is-on"><Icon name="crane" size={16} />{dev.name}</span>
+        <Icon name="chevron" size={16} className="dev-mgr__sep" />
+        <button type="button" className="co-link" onClick={() => setSection('units')}>
+          <Icon name="home" size={16} /><b>{fmtNumber(units.length)}</b> {t(units.length === 1 ? 'unit' : 'units')}
+        </button>
+      </nav>
       <div className="dev-mgr__head">
         <Photo className="dev-card__img" src={dev.photos[0]} label="" />
         <div className="dev-mgr__stats small">
-          <span><b>{units.length}</b> {t('units')}</span>
           <span><b>{live}</b> {t('live')}</span>
           <span><b>{free}</b> {t('available')}</span>
           <span><b>{buildings.length}</b> {t(buildings.length === 1 ? 'building' : 'buildings')}</span>
