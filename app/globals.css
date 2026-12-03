@@ -4482,3 +4482,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .prog__grid::-webkit-scrollbar,.lm__similar .lay__grid::-webkit-scrollbar{display:none}
   .prog__grid > *,.lm__similar .lay__grid > *{scroll-snap-align:start;min-width:0}
 }
+
+/* паспорт участка на странице объявления: компактная карточка, полный паспорт — в модалке (LandPassportCard) */
+.lpc{margin-top:28px}
+.lpc__card{display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px 20px;border:0;border-radius:var(--radius-lg);
+  background:var(--panel);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background var(--dur) var(--ease)}
+.lpc__card:hover{background:var(--soft-hover)}
+.lpc__ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.lpc__main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.lpc__top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.lpc__title{font-size:16px;font-weight:600}
+.land__score.lpc__score{padding:4px 10px;font-size:12px;font-weight:600}
+.lpc__sub{font-size:13px;color:var(--ink-2)}
+.lpc__facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.lpc__k{color:var(--ink-2)}
+.lpc__more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font-size:13px;color:var(--ink-2)}
+.lpc__more .link-under{color:var(--ink);font-weight:600}
+.lpc__chev{flex:none;margin-top:12px;color:var(--ink-3)}
+.land__print{display:none}
+.adm-modal .land{margin:0;border:0;padding:0;border-radius:0}
+.adm-modal .land__head{justify-content:flex-start;margin-bottom:12px}
+@media print{ .land__print{display:block} }
+@media (max-width:560px){ .lpc__card{padding:14px 16px} .lpc__chev{display:none} }
