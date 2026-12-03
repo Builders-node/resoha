@@ -3339,7 +3339,7 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .home-blog__card{display:grid;grid-template-columns:132px minmax(0,1fr) auto;align-items:center;gap:20px;
   min-height:156px;background:var(--bg-soft);border-radius:var(--radius);overflow:hidden;padding-right:20px;
   transition:background var(--dur) var(--ease)}
-.home-blog__card:hover{background:#ebebf0}
+.home-blog__card:hover{background:var(--chip)}
 .home-blog__card .blog-cover{align-self:stretch}
 .home-blog__card:hover .blog-cover__icon{transform:translate(-50%,-50%) scale(1.08) rotate(-4deg)}
 .home-blog__body{display:flex;flex-direction:column;gap:8px;padding:16px 0}
@@ -3349,7 +3349,11 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .home-blog__go{flex:none}
 @media (max-width:1200px){ .home-blog{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:700px){
-  .home-blog{grid-template-columns:minmax(0,1fr);gap:10px}
+  /* телефон: не довгий стовпчик з 9 карток, а слайдер — по 3 картки в колонці, наступна колонка визирає */
+  .home-blog{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px;
+    overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .home-blog::-webkit-scrollbar{display:none}
+  .home-blog__card{scroll-snap-align:start}
   .home-blog__card{grid-template-columns:96px minmax(0,1fr) auto;min-height:112px;gap:14px;padding-right:14px}
   .home-blog__body{padding:12px 0}
   .home-blog__title{font-size:15px}
