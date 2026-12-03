@@ -564,7 +564,7 @@ function visitIcs(p: Payload, sequence: number) {
 }
 
 /**
- * Акаунт, який завів для людини адмін Hogarli (міграція 0080): одноразове посилання на /claim/<token>.
+ * Акаунт, який завів для людини адмін Hogarli (міграція 0081): одноразове посилання на /claim/<token>.
  * Мову обирає адмін (більшість клієнтів — іспаномовні), тож лист — EN або ES, без змішування.
  */
 function accountInvite(p: Payload): Message {

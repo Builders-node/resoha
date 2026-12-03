@@ -1,4 +1,4 @@
-/** Типи й підписи акаунтів «під ключ» (міграція 0080) — спільні для адмінки й сторінки активації. */
+/** Типи й підписи акаунтів «під ключ» (міграція 0081) — спільні для адмінки й сторінки активації. */
 export type InviteKind = 'agent' | 'agency' | 'developer';
 export type InviteStatus = 'draft' | 'sent' | 'opened' | 'accepted' | 'revoked' | 'expired';
 

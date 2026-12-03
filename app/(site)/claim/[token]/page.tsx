@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Activate your account', robots: { in
 export const dynamic = 'force-dynamic';
 
 /**
- * Посилання з листа «Activate my account»: акаунт, який завів для людини адмін Hogarli (міграція 0080).
+ * Посилання з листа «Activate my account»: акаунт, який завів для людини адмін Hogarli (міграція 0081).
  * Сторінка мовою запрошення — її обрав адмін, коли заводив акаунт.
  */
 export default async function ClaimPage({ params }: { params: Promise<{ token: string }> }) {

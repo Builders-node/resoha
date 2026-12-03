@@ -37,7 +37,7 @@ const yearAhead = () => new Date(Date.now() + 365 * 864e5).toISOString().slice(0
 
 /**
  * Акаунти «під ключ»: адмін заводить ріелтора, агенцію чи забудовника (або бере наявну компанію),
- * а людина активує все одноразовим посиланням із листа. Міграція 0080.
+ * а людина активує все одноразовим посиланням із листа. Міграція 0081.
  */
 export default function AccountsAdmin({ creating, onCreating }: { creating: boolean; onCreating: (v: boolean) => void }) {
   const [data, setData] = useState<Data | null>(null);
@@ -118,7 +118,7 @@ export default function AccountsAdmin({ creating, onCreating }: { creating: bool
           Until then the company stays under your account: switch to the agency team or pick the developer in your
           dashboard to add listings and projects first.
         </p>
-        {data && !data.ready && <p className="adm-warn small">{data.error ?? 'Accounts are not set up on this database yet (migration 0080).'}</p>}
+        {data && !data.ready && <p className="adm-warn small">{data.error ?? 'Accounts are not set up on this database yet (migration 0081).'}</p>}
 
         <div className="crm-tabs adm-tabs" role="tablist">
           {FILTERS.map((f) => {

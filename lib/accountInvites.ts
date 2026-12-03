@@ -4,10 +4,10 @@ import { slugify } from './units';
 import type { AccountInvite, InviteKind, InviteOpen } from './accountInvitesShared';
 
 /**
- * Акаунти «під ключ» (міграція 0080): адмін заводить ріелтора, агенцію чи забудовника, людина
+ * Акаунти «під ключ» (міграція 0081): адмін заводить ріелтора, агенцію чи забудовника, людина
  * активує все одноразовим посиланням /claim/<token>. Права перевіряє сама база (is_admin, пошта).
  */
-const NEEDS_UPDATE = 'This needs the latest database update (migration 0080)';
+const NEEDS_UPDATE = 'This needs the latest database update (migration 0081)';
 const fail = (e: { code?: string; message?: string }) => (missingSchema(e) ? NEEDS_UPDATE : e.message ?? 'Failed');
 
 type Row = Record<string, unknown> & { [k: string]: any }; // eslint-disable-line @typescript-eslint/no-explicit-any

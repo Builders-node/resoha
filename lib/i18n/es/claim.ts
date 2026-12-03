@@ -1,4 +1,4 @@
-/** Іспанські переклади: активація акаунта, який завів адмін (/claim/<token>, міграція 0080). */
+/** Іспанські переклади: активація акаунта, який завів адмін (/claim/<token>, міграція 0081). */
 export const ES_CLAIM: Record<string, string> = {
   'Welcome to Hogarli': 'Bienvenido a Hogarli',
   'Welcome to Hogarli, {name}': 'Bienvenido a Hogarli, {name}',
