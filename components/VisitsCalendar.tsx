@@ -21,24 +21,45 @@ const timeOf = (iso: string) => new Intl.DateTimeFormat('en-GB', {
 const dayTitle = (d: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
   .format(new Date(`${d}T12:00:00Z`));
 
+const monthTitle = (d: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+  .format(new Date(`${d}T12:00:00Z`));
+const firstOfMonth = (d: string) => `${d.slice(0, 8)}01`;
+const addMonths = (d: string, n: number) => {
+  const x = new Date(`${firstOfMonth(d)}T12:00:00Z`);
+  x.setUTCMonth(x.getUTCMonth() + n);
+  return x.toISOString().slice(0, 10);
+};
+const mondayOf = (d: string) => addDays(d, -weekdayOf(d));
+
+type View = 'week' | 'month';
+
 /**
- * Календар візитів відділу продажів на тиждень: хто й коли прийде, на який ЖК, до кого.
+ * Календар візитів відділу продажів на тиждень або місяць: хто й коли прийде, на який ЖК, до кого.
  * Ріелтор бачить свої візити, роль «Leads only», менеджер і власник — усієї команди (RLS заявок).
  * Тут же відмітка «прийшов / не прийшов» і скасування (покупцю піде лист).
  */
 export default function VisitsCalendar({ meId }: { meId: string }) {
   const t = useT();
   const today = officeToday();
-  const [start, setStart] = useState(() => addDays(today, -weekdayOf(today)));
+  const [view, setView] = useState<View>('week');
+  // курсор: понеділок тижня або будь-який день місяця
+  const [cursor, setCursor] = useState(() => mondayOf(today));
   const [items, setItems] = useState<TeamVisit[] | null>(null);
   const [showCancelled, setShowCancelled] = useState(false);
   // «вже минув» рахуємо від моменту завантаження списку
   const [now, setNow] = useState(0);
 
+  // місяць — повні тижні від понеділка до неділі (до 42 днів, API дає до 62)
+  const month = firstOfMonth(cursor);
+  const nextMonth = addMonths(month, 1);
+  const from = view === 'week' ? cursor : mondayOf(month);
+  const to = view === 'week' ? addDays(cursor, 7) : addDays(mondayOf(addDays(nextMonth, -1)), 7);
+
   const load = useCallback(() => {
-    fetch(`/api/visits?from=${start}&to=${addDays(start, 7)}`).then((r) => r.json()).catch(() => ({}))
+    setItems(null);
+    fetch(`/api/visits?from=${from}&to=${to}`).then((r) => r.json()).catch(() => ({}))
       .then((d) => { setItems(d.items ?? []); setNow(Date.now()); });
-  }, [start]);
+  }, [from, to]);
   useEffect(() => { load(); }, [load]);
 
   async function setStatus(v: TeamVisit, status: VisitStatus) {
@@ -51,37 +72,88 @@ export default function VisitsCalendar({ meId }: { meId: string }) {
     load();
   }
 
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const span = Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86400e3);
+  const days = Array.from({ length: span }, (_, i) => addDays(from, i));
+  const inRange = (d: string) => (view === 'week' ? days.includes(d) : d >= month && d < nextMonth);
   const visible = (items ?? []).filter((v) => showCancelled || v.status !== 'cancelled');
   const byDay = (d: string) => visible.filter((v) => officeDayOf(new Date(v.visitAt)) === d);
-  const count = (s: VisitStatus) => (items ?? []).filter((v) => v.status === s && days.includes(officeDayOf(new Date(v.visitAt)))).length;
+  const count = (s: VisitStatus) => (items ?? []).filter((v) => v.status === s && inRange(officeDayOf(new Date(v.visitAt)))).length;
   const past = (v: TeamVisit) => Date.parse(v.visitAt) < now;
+
+  const step = (n: number) => setCursor(view === 'week' ? addDays(cursor, 7 * n) : addMonths(cursor, n));
+  const isCurrent = view === 'week' ? days.includes(today) : month === firstOfMonth(today);
+  const switchView = (v: View) => {
+    if (v === view) return;
+    setView(v);
+    setCursor(v === 'week' ? mondayOf(month === firstOfMonth(today) ? today : month) : firstOfMonth(cursor));
+  };
 
   return (
     <div className="panel vteam">
-      <div className="fgroup__head">
+      <div className="vteam__head">
         <h3>{t('Visits and viewings')}</h3>
-        <div className="chip-row">
-          <button className="chip-btn" onClick={() => setStart(addDays(start, -7))} aria-label={t('Previous week')}><Icon name="arrowLeft" size={16} /></button>
-          <button className={`chip-btn ${days.includes(today) ? 'is-on' : ''}`} onClick={() => setStart(addDays(today, -weekdayOf(today)))}>{t('This week')}</button>
-          <button className="chip-btn" onClick={() => setStart(addDays(start, 7))} aria-label={t('Next week')}><Icon name="arrowRight" size={16} /></button>
+        <div className="crm-tabs" role="tablist" aria-label={t('Calendar view')}>
+          {(['week', 'month'] as const).map((v) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} className={`crm-tab${view === v ? ' is-on' : ''}`}
+              onClick={() => switchView(v)}>{t(v === 'week' ? 'Week' : 'Month')}</button>
+          ))}
         </div>
       </div>
-      <p className="muted small" style={{ margin: '0 0 12px' }}>
-        {dayTitle(days[0])} – {dayTitle(days[6])} · Roatán time ·{' '}
-        {count('booked')} booked · {count('attended')} attended · {count('no_show')} no-show · {count('cancelled')} cancelled
-        {' · '}
-        <label className="tiny"><input type="checkbox" checked={showCancelled} onChange={(e) => setShowCancelled(e.target.checked)} /> show cancelled</label>
-      </p>
+      <div className="vteam__bar">
+        <div className="vteam__nav">
+          <button type="button" className="btn btn--sm btn--icon" onClick={() => step(-1)}
+            aria-label={t(view === 'week' ? 'Previous week' : 'Previous month')} title={t(view === 'week' ? 'Previous week' : 'Previous month')}>
+            <Icon name="arrowLeft" size={16} />
+          </button>
+          <button type="button" className="btn btn--sm btn--icon" onClick={() => step(1)}
+            aria-label={t(view === 'week' ? 'Next week' : 'Next month')} title={t(view === 'week' ? 'Next week' : 'Next month')}>
+            <Icon name="arrowRight" size={16} />
+          </button>
+          <b className="vteam__range">{view === 'week' ? `${dayTitle(days[0])} – ${dayTitle(days[6])}` : monthTitle(month)}</b>
+          {!isCurrent && (
+            <button type="button" className="btn btn--sm" onClick={() => setCursor(view === 'week' ? mondayOf(today) : firstOfMonth(today))}>
+              {t('Today')}
+            </button>
+          )}
+        </div>
+        <span className="small muted vteam__stats">
+          {t('{n} booked', { n: count('booked') })} · {t('{n} attended', { n: count('attended') })} · {t('{n} no-show', { n: count('no_show') })} · {t('{n} cancelled', { n: count('cancelled') })}
+        </span>
+        <label className="vteam__toggle small">
+          <button type="button" role="switch" aria-checked={showCancelled} className={`switch switch--sm${showCancelled ? ' is-on' : ''}`}
+            onClick={() => setShowCancelled(!showCancelled)} />
+          {t('Show cancelled')}
+        </label>
+      </div>
 
-      {items === null ? <SkRows n={3} title={false} /> : (
+      {items === null ? <SkRows n={3} title={false} /> : view === 'month' ? (
+        <div className="vmon" role="grid" aria-label={monthTitle(month)}>
+          {WEEKDAYS.map((w) => <span key={w} className="vmon__wd">{t(w)}</span>)}
+          {days.map((d) => {
+            const list = byDay(d);
+            const out = d < month || d >= nextMonth;
+            return (
+              <button key={d} type="button" className={`vmon__day${out ? ' is-out' : ''}${d === today ? ' is-today' : ''}${list.length ? ' has-visits' : ''}`}
+                onClick={() => { setView('week'); setCursor(mondayOf(d)); }}
+                aria-label={`${dayTitle(d)}: ${list.length ? t('{n} visits', { n: list.length }) : t('No visits')}`}>
+                <span className="vmon__n">{Number(d.slice(8))}</span>
+                {list.slice(0, 3).map((v) => (
+                  <span key={v.id} className={`vmon__ev is-${v.status}`}><b>{timeOf(v.visitAt)}</b> {v.name}</span>
+                ))}
+                {list.length > 3 && <span className="vmon__more">{t('+{n} more', { n: list.length - 3 })}</span>}
+                {list.length > 0 && <span className="vmon__dot">{list.length}</span>}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
         <div className="vteam__week">
           {days.map((d, i) => {
             const list = byDay(d);
             return (
               <section key={d} className={`vteam__day${d === today ? ' is-today' : ''}${list.length ? '' : ' is-empty'}`}>
-                <h4>{t(WEEKDAYS[i])} <span className="muted">{Number(d.slice(8))}</span></h4>
-                {list.length === 0 && <span className="tiny muted">{t('No visits')}</span>}
+                <h4>{t(WEEKDAYS[i])} <span className="vteam__n">{Number(d.slice(8))}</span></h4>
+                {list.length === 0 && <span className="small muted">{t('No visits')}</span>}
                 {list.map((v) => (
                   <article key={v.id} className={`vteam__visit is-${v.status}`}>
                     <div className="vteam__time">
@@ -122,8 +194,8 @@ export default function VisitsCalendar({ meId }: { meId: string }) {
           })}
         </div>
       )}
-      <p className="tiny muted" style={{ marginTop: 12 }}>
-        {t('Buyers get reminders 24 hours and 1 hour before the visit, with a link to move or cancel it. You get the same reminders.')}
+      <p className="small muted vteam__note">
+        {t('Roatán time. Buyers get reminders 24 hours and 1 hour before the visit, with a link to move or cancel it. You get the same reminders.')}
       </p>
     </div>
   );
