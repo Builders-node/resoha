@@ -17,6 +17,7 @@ import { SkPanel } from './Skeleton';
 import { ask } from './Confirm';
 import { usePins } from './usePins';
 import HandoverModal from './HandoverModal';
+import DeveloperHome from './DeveloperHome';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -38,6 +39,9 @@ export default function DeveloperPanel() {
   // ЖК акаунта й кількість обʼєктів у кожному — щоб показати, що належить компанії
   const [projects, setProjects] = useState<Development[]>([]);
   const [unitsOf, setUnitsOf] = useState<Record<string, number>>({});
+  const [freeOf, setFreeOf] = useState<Record<string, number>>({});
+  // чия головна зверху: вибраний застройщик, інакше перший закріплений, інакше перший
+  const [homeId, setHomeId] = useState('');
   const projectsOf = (id: string) => projects.filter((p) => p.developerId === id);
   const unitsOfCompany = (id: string) => projectsOf(id).reduce((n, p) => n + (unitsOf[p.id] ?? 0), 0);
 
@@ -56,15 +60,19 @@ export default function DeveloperPanel() {
     const p = await fetch('/api/developments?mine=1').then((r) => r.json()).catch(() => ({}));
     setProjects(p.items ?? []);
     setUnitsOf(p.units ?? {});
+    setFreeOf(p.free ?? {});
   }, []);
   useEffect(() => { load(); }, [load]);
   // «Company» у редакторі ЖК відкриває цю компанію одразу у вікні
   useEffect(() => {
     if (!items) return;
     const pick = () => {
-      const id = takeCabinetOpen('developer');
-      const d = id && items.find((x) => x.id === id);
-      if (d) setEditing(d);
+      const o = takeCabinetOpen('developer');
+      const d = o && items.find((x) => x.id === o.id);
+      if (!d) return;
+      // «Developer» у редакторі проекту — головна цього застройщика й одразу вікно правки
+      setHomeId(d.id);
+      setEditing(d);
     };
     pick();
     window.addEventListener('cabinet:open', pick);
@@ -98,8 +106,12 @@ export default function DeveloperPanel() {
     if (res.ok) load();
   }
 
+  const home = items.find((d) => d.id === homeId) ?? items.find((d) => pins.isPinned(d.id)) ?? items[0];
+
   return (
     <>
+    <DeveloperHome developers={pins.pinFirst(items, (d) => d.id)} dev={home} onSelect={setHomeId}
+      projects={projectsOf(home.id)} unitsOf={unitsOf} freeOf={freeOf} onEdit={() => setEditing(home)} />
     {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}
     {editing && (
       <AdminModal title={editing === 'new' ? t('New developer') : t('Edit developer')}
@@ -156,7 +168,7 @@ export default function DeveloperPanel() {
                 </span>
                 <div className="co-row__info">
                   <b className="co-row__name">
-                    <span>{d.name}</span>
+                    <button type="button" className="co-row__pick" onClick={() => { setHomeId(d.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{d.name}</button>
                     {d.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                     {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-label={t('Pinned')} role="img" />}
                   </b>
