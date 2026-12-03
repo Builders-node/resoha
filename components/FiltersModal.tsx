@@ -105,7 +105,7 @@ export default function FiltersModal({
 
   const showPrice = (v: number) => `${money.symbol}${fmtNumber(Math.round(money.fromUsd(v)))}`;
   const parsePrice = (raw: string) => {
-    const n = Number(raw.replace(/[^\d.]/g, ''));
+    const n = Number(raw.replace(/\D/g, ''));
     if (!n) return '';
     return String(Math.round(money.toUsd(n)));
   };
@@ -153,10 +153,10 @@ export default function FiltersModal({
                 </div>
               </div>
               <div className="range-inputs">
-                <input className="input" value={showPrice(lo)}
+                <input className="input" inputMode="numeric" value={showPrice(lo)}
                   onChange={(e) => set({ priceMin: parsePrice(e.target.value) })} />
                 <span>—</span>
-                <input className="input" value={`${showPrice(hi)}${hi >= price.max ? ' +' : ''}`}
+                <input className="input" inputMode="numeric" value={`${showPrice(hi)}${hi >= price.max ? ' +' : ''}`}
                   onChange={(e) => set({ priceMax: parsePrice(e.target.value) })} />
               </div>
               <RangeSlider
@@ -252,10 +252,10 @@ export default function FiltersModal({
               <div className="fgroup">
                 <h5>{t('Interior size, ft²')}</h5>
                 <div className="range-inputs">
-                  <input className="input" value={`${fmtNumber(sqLo)} ft²`}
+                  <input className="input" inputMode="numeric" value={`${fmtNumber(sqLo)} ft²`}
                     onChange={(e) => set({ sqftMin: e.target.value.replace(/\D/g, '') })} />
                   <span>—</span>
-                  <input className="input" value={`${fmtNumber(sqHi)} ft²`}
+                  <input className="input" inputMode="numeric" value={`${fmtNumber(sqHi)} ft²`}
                     onChange={(e) => set({ sqftMax: e.target.value.replace(/\D/g, '') })} />
                 </div>
                 <RangeSlider
@@ -273,10 +273,10 @@ export default function FiltersModal({
               <div className="fgroup">
                 <h5>{t('Lot size, acres')}</h5>
                 <div className="range-inputs">
-                  <input className="input" value={t('{n} ac', { n: lotLo })}
+                  <input className="input" inputMode="decimal" value={t('{n} ac', { n: lotLo })}
                     onChange={(e) => set({ lotMin: e.target.value.replace(/[^\d.]/g, '') })} />
                   <span>—</span>
-                  <input className="input" value={t('{n} ac', { n: lotHi })}
+                  <input className="input" inputMode="decimal" value={t('{n} ac', { n: lotHi })}
                     onChange={(e) => set({ lotMax: e.target.value.replace(/[^\d.]/g, '') })} />
                 </div>
                 <RangeSlider

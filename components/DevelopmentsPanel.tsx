@@ -26,6 +26,7 @@ import { ask } from './Confirm';
 import { planWaitNotice, usePlanGuard } from './PlanLimit';
 import { usePins } from './usePins';
 import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
+import DeveloperSelect from './DeveloperSelect';
 import { fmtNumber } from '@/lib/format';
 
 /**
@@ -247,11 +248,8 @@ function useDeveloperPicker(dev: Development | null, preset = '') {
 
   const field = (
     <div className="field"><label>{t('Developer')}</label>
-      <select className="input" value={developerId} onChange={(e) => setDeveloperId(e.target.value)}>
-        <option value="">— {t('Not specified')} —</option>
-        {developers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        <option value="new">{t('+ Add a new developer…')}</option>
-      </select>
+      <DeveloperSelect developers={developers} value={developerId} onChange={setDeveloperId}
+        onNew={() => setDeveloperId('new')} label={t('Developer')} />
       {developerId === 'new' && (
         <input className="input" style={{ marginTop: 8 }} maxLength={120} autoFocus value={newDeveloper}
           onChange={(e) => setNewDeveloper(e.target.value)} placeholder={t('Company name')} />
