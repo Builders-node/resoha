@@ -12,7 +12,8 @@ import { cleanSchedule } from './visits';
 import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
-import type { DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import { SOCIAL_KEYS } from './types';
+import type { DeveloperSocials, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
@@ -646,7 +647,7 @@ const mapDevelopment = (r: Row): Development => ({
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
   // до міграцій 0084/0086 колонок немає
   guide: cleanGuide(r.guide),
-  promoFlags: r.promo_flags ?? [], offer: cleanOffer(r.offer),
+  promoFlags: r.promo_flags ?? [], offer: cleanOffer(r.offer), notice: r.notice ?? '',
 });
 
 /** Спецпропозиція з форми чи з бази — лише відомі поля й розумна довжина. */
@@ -720,6 +721,7 @@ function developmentRow(input: Record<string, unknown>): Row {
   if (input.payment !== undefined) row.payment = String(input.payment).trim().slice(0, 2000);
   if (input.finance !== undefined) row.finance = cleanFinance(input.finance);
   if (input.offer !== undefined) row.offer = cleanOffer(input.offer);
+  if (typeof input.notice === 'string') row.notice = input.notice.trim().slice(0, 400);
   if (input.amenities !== undefined) row.amenities = splitList(input.amenities);
   if (input.floors !== undefined) row.floors = intOrNull(input.floors);
   if (input.hoa !== undefined) row.hoa = intOrNull(input.hoa);
@@ -775,6 +777,12 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
     if (!Object.keys(row).length) throw new Error('Special offers need a database update (migration 0084)');
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
+  // до міграції 0087 примітки «Important information» немає
+  if (error && 'notice' in row && /notice/.test(error.message ?? '')) {
+    delete row.notice;
+    if (!Object.keys(row).length) throw new Error('Important information needs a database update (migration 0087)');
+    ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
+  }
   if (error && 'schedule' in row && /schedule/.test(error.message ?? '')) {
     delete row.schedule;
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
@@ -804,7 +812,60 @@ const mapDeveloper = (r: Row): Developer => ({
   id: r.id, slug: r.slug, name: r.name, logo: r.logo ?? '', about: r.about ?? '', website: r.website ?? '',
   phone: r.phone ?? '', email: r.email ?? '', founded: r.founded ?? null, ownerId: r.owner_id ?? null,
   verified: !!r.verified, createdAt: r.created_at,
+  cover: r.cover ?? '', tagline: r.tagline ?? '', socials: cleanSocials(r.socials),
+  pageTier: r.page_tier === 'vip' || r.page_tier === 'basic' ? r.page_tier : 'auto',
 });
+
+/** Офіційні сторінки: лише https-посилання на відомі мережі */
+function cleanSocials(v: unknown): DeveloperSocials {
+  const src = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+  const out: DeveloperSocials = {};
+  for (const k of SOCIAL_KEYS) {
+    const raw = String(src[k] ?? '').trim();
+    if (!raw) continue;
+    const url = safeUrl(/^[a-z]+:/i.test(raw) ? raw : `https://${raw}`);
+    if (url) out[k] = url.slice(0, 300);
+  }
+  return out;
+}
+
+/** VIP-сторінка забудовника (0087): тариф Proyecto Pro / Ventas або рішення адміна. До міграції — ні. */
+export async function developerVip(id: string): Promise<boolean> {
+  const { data, error } = await (await db()).rpc('developer_vip', { p_id: id });
+  return !error && data === true;
+}
+
+/** Новини всіх ЖК забудовника — для його сторінки, свіжі першими */
+export async function listNewsFor(developmentIds: string[], limit = 12): Promise<DevelopmentNews[]> {
+  if (!developmentIds.length) return [];
+  const { data, error } = await (await db()).from('development_news').select('*')
+    .in('development_id', developmentIds).order('published_on', { ascending: false }).limit(limit);
+  if (error) return [];
+  return (data ?? []).map(mapNews);
+}
+
+/** Доми кількох ЖК одним запитом — зведення «здано / будується» на сторінці забудовника */
+export async function listBuildingsFor(developmentIds: string[]): Promise<Building[]> {
+  if (!developmentIds.length) return [];
+  const { data, error } = await (await db()).from('buildings').select('*').in('development_id', developmentIds);
+  if (error) return [];
+  return (data ?? []).map(mapBuilding);
+}
+
+/** Голос «ціни правильні / ні» під таблицею ЖК (0087) */
+export async function voteDevelopment(developmentId: string, ok: boolean, visitor: string) {
+  await (await db()).rpc('development_vote', { p_development: developmentId, p_ok: ok, p_visitor: visitor });
+}
+
+/** Зведення голосів за 90 днів — для власника ЖК у кабінеті; RLS пускає лише власника й адміна */
+export async function developmentFeedback(developmentId: string): Promise<{ ok: number; wrong: number }> {
+  const since = new Date(Date.now() - 90 * 864e5).toISOString();
+  const { data, error } = await (await db()).from('development_feedback').select('ok')
+    .eq('development_id', developmentId).gte('created_at', since).limit(5000);
+  if (error) return { ok: 0, wrong: 0 };
+  const rows = data ?? [];
+  return { ok: rows.filter((r: Row) => r.ok).length, wrong: rows.filter((r: Row) => !r.ok).length };
+}
 
 /** До міграції 0042 таблиці немає — тоді список просто порожній */
 export async function listDevelopers(opts: { ownerId?: string } = {}): Promise<Developer[]> {
@@ -836,6 +897,11 @@ function developerRow(input: Record<string, unknown>): Row {
     const y = intOrNull(input.founded);
     row.founded = y && y >= 1900 && y <= 2100 ? y : null;
   }
+  if (input.cover !== undefined) row.cover = String(input.cover ?? '').trim().slice(0, 500);
+  if (typeof input.tagline === 'string') row.tagline = input.tagline.trim().slice(0, 80);
+  if (input.socials !== undefined) row.socials = cleanSocials(input.socials);
+  // рівень сторінки — лише адмін (решту відсіче тригер developers_guard)
+  if (input.pageTier === 'auto' || input.pageTier === 'basic' || input.pageTier === 'vip') row.page_tier = input.pageTier;
   return row;
 }
 
@@ -859,7 +925,14 @@ export async function updateDeveloper(id: string, input: Record<string, unknown>
   const row = developerRow(input);
   if (row.name === '') delete row.name;
   if (!Object.keys(row).length) return getDeveloper(id);
-  const { data, error } = await (await db()).from('developers').update(row).eq('id', id).select('*').maybeSingle();
+  const client = await db();
+  let { data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle();
+  // до міграції 0087 обкладинки, гасла й соцмереж немає — решту зберігаємо
+  if (error && /cover|tagline|socials|page_tier/.test(error.message ?? '')) {
+    delete row.cover; delete row.tagline; delete row.socials; delete row.page_tier;
+    if (!Object.keys(row).length) throw new Error('Cover, tagline and social pages need a database update (migration 0087)');
+    ({ data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle());
+  }
   if (error) throw error;
   if (data) pingDeveloper(data.slug);
   return data ? mapDeveloper(data) : null;

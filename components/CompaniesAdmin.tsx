@@ -151,7 +151,7 @@ export default function CompaniesAdmin() {
             <span className="co-link"><Icon name="home" size={16} /><b>{fmtNumber(editing.units)}</b> {editing.units === 1 ? 'unit' : 'units'}</span>
             <Link className="co-link" href={`/developers/${editing.slug}`} target="_blank"><Icon name="eye" size={16} />Open page</Link>
           </div>
-          <DeveloperForm modal dev={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
+          <DeveloperForm modal admin dev={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
         </AdminModal>
       )}
       {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}

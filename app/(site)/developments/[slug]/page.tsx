@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import DevPaymentCalc from '@/components/DevPaymentCalc';
+import DevInfoVote from '@/components/DevInfoVote';
 import dynamic from 'next/dynamic';
 import DevelopmentBuildings from '@/components/DevelopmentBuildings';
 import DevelopmentChess from '@/components/DevelopmentChess';
@@ -127,8 +128,9 @@ export default async function DevelopmentPage({ params, searchParams }: {
           {units.length > 0 && <Link className="dev__more" href={`${base}/layouts`}>{t('Layouts')} →</Link>}
         </div>
         <DevelopmentUnits units={units}
-          buildings={buildings.length > 1 ? Object.fromEntries(buildings.map((b) => [b.id, b.name])) : undefined} developer={dev.developer} developerHref={dev.developerId ? `/developers/${company?.slug ?? dev.developerId}` : undefined} developerVerified={!!company?.verified} completion={dev.completion} sales={dev.sales}
+          buildings={buildings.length > 1 ? Object.fromEntries(buildings.map((b) => [b.id, b.name])) : undefined} developer={dev.developer} developerHref={dev.developerId ? `/developers/${company?.slug ?? dev.developerId}` : undefined} developerVerified={!!company?.verified} developerLogo={company?.logo || undefined} completion={dev.completion} sales={dev.sales}
           contactHref="#contact" />
+        {units.length > 0 && <DevInfoVote developmentId={dev.id} />}
         <ul className="dev__facts">
           {dev.website && (
             <li><a href={dev.website} target="_blank" rel="noopener noreferrer nofollow">
@@ -219,9 +221,40 @@ export default async function DevelopmentPage({ params, searchParams }: {
         </section>
       )}
 
-      {(dev.payment || dev.finance.downPct !== null || dev.finance.months !== null) && (
-        <section className="dev">
-          <h2 className="dev__title">{t('Payment plan')}</h2>
+      {(dev.payment || dev.finance.downPct !== null || dev.finance.months !== null || dev.finance.banks.length > 0) && (
+        <section className="dev" id="financing">
+          <h2 className="dev__title">{t('Financing')}</h2>
+          {/* «Умови фінансування» як у LUN: що є і чого немає — трьома картками */}
+          <ul className="fin-cards">
+            {(() => {
+              const f = dev.finance;
+              const plan = f.months !== null || f.downPct !== null || !!dev.payment;
+              const bits = [
+                f.months ? t('{n} months', { n: f.months }) : '',
+                f.downPct !== null ? t('down payment from {n}%', { n: f.downPct }) : '',
+                f.rate === 0 ? t('interest-free') : f.rate ? t('{n}% a year', { n: f.rate }) : '',
+              ].filter(Boolean).join(' · ');
+              return (
+                <>
+                  <li className={plan ? 'is-on' : undefined}>
+                    <b>{t('Payment plan from the developer')}</b>
+                    <span className="small muted">{plan ? bits || t('Available — see the steps below') : t('Not available')}</span>
+                  </li>
+                  <li className={f.banks.length ? 'is-on' : undefined}>
+                    <b>{t('Bank mortgage')}</b>
+                    <span className="small muted">{f.banks.length ? f.banks.join(', ') : t('No partner banks named')}</span>
+                  </li>
+                  {offerLive(dev.offer) && (
+                    <li className="is-on">
+                      <b>{dev.offer.title}</b>
+                      <span className="small muted">{dev.offer.until ? t('Valid until {date}', { date: fmtDay(dev.offer.until, lang) }) : t('Special offer')}</span>
+                    </li>
+                  )}
+                </>
+              );
+            })()}
+          </ul>
+          {(dev.payment || dev.finance.downPct !== null || dev.finance.months !== null) && <h3 className="dev__sub">{t('Payment plan')}</h3>}
           {(dev.finance.downPct !== null || dev.finance.months !== null) && (
             <DevPaymentCalc finance={dev.finance}
               prices={units.filter((u) => u.deal === 'sale' && (u.status === 'available' || u.status === 'reserved')).map((u) => u.price)} />

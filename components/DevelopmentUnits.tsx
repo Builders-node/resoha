@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import VerifiedBadge from './VerifiedBadge';
-import { fmtNumber } from '@/lib/format';
+import { fmtNumber, photoUrl } from '@/lib/format';
 import { SQFT_PER_M2, groupUnits, salesLabel, statusLabel, toM2, type SalesStatus } from '@/lib/units';
 import type { Deal, Listing } from '@/lib/types';
 import { getLp, getT } from '@/lib/i18n/server';
@@ -15,7 +15,7 @@ const m2 = (n: number) => String(Math.round(n * 10) / 10);
  * рядок на тип квартир із діапазонами, а по кліку — список квартир із посиланнями.
  * Окремо для продажу й оренди. Без клієнтського JS: розкриття тримає <details>.
  */
-export default async function DevelopmentUnits({ units, buildings, developer, developerHref, developerVerified = false, completion, sales, contactHref }: {
+export default async function DevelopmentUnits({ units, buildings, developer, developerHref, developerVerified = false, developerLogo, completion, sales, contactHref }: {
   units: Listing[];
   /** id → назва дому; лише коли домів кілька — тоді в таблиці зʼявляється колонка «Building» */
   buildings?: Record<string, string>;
@@ -24,6 +24,8 @@ export default async function DevelopmentUnits({ units, buildings, developer, de
   developerHref?: string;
   /** у компанії значок «перевірено» за документами (0075) */
   developerVerified?: boolean;
+  /** логотип компанії перед «Project by», як у LUN */
+  developerLogo?: string;
   completion: string;
   sales: SalesStatus;
   contactHref: string;
@@ -41,7 +43,8 @@ export default async function DevelopmentUnits({ units, buildings, developer, de
   return (
     <div className="dev__box">
       <div className="dev__boxhead">
-        <span className="muted">
+        <span className="muted dev__byline">
+          {developer && developerLogo && <img className="dev__bylogo" src={photoUrl(developerLogo)} alt="" />}
           {developer ? <>{t('Project by')} {developerHref
             ? <Link href={developerHref}><b className="dev__by">{developer}</b></Link>
             : <b className="dev__by">{developer}</b>}

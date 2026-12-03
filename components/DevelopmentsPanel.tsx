@@ -340,6 +340,11 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
     setBuildings(d.items ?? []);
   }, [dev.id]);
   useEffect(() => { loadUnits(); loadBuildings(); }, [loadUnits, loadBuildings]);
+  // голоси покупців «ціни правильні?» за 90 днів (0087)
+  const [votes, setVotes] = useState<{ ok: number; wrong: number }>({ ok: 0, wrong: 0 });
+  useEffect(() => {
+    fetch(`/api/developments/${dev.id}/feedback`).then((r) => r.json()).then(setVotes).catch(() => {});
+  }, [dev.id]);
 
   /** Зберегти частину полів ЖК — кожен розділ шле лише свої */
   async function patch(fields: Record<string, unknown>, done = t('Saved')) {
@@ -399,6 +404,11 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
           <span><b>{live}</b> {t('live')}</span>
           <span><b>{free}</b> {t('available')}</span>
           <span><b>{buildings.length}</b> {t(buildings.length === 1 ? 'building' : 'buildings')}</span>
+          {votes.wrong > 0 && (
+            <span className="pill pill--warn" title={t('Buyers who said the prices look out of date, last 90 days')}>
+              {t(votes.wrong === 1 ? '1 buyer says prices are out of date' : '{n} buyers say prices are out of date', { n: votes.wrong })}
+            </span>
+          )}
           {!dev.active && dev.planWait && <span className="pill pill--warn">{t('Waiting for plan')}</span>}
         </div>
         <div className="dev-mgr__acts">
@@ -573,6 +583,12 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
             <input className="input" name="offerUntil" type="date" defaultValue={dev.offer.until} />
             <span className="tiny muted">{t('After this date the offer is hidden. Leave empty for no end date.')}</span></div>
         </div>
+      </Card>
+      {/* «Important information» під статусом продажів на сторінці ЖК (0087) */}
+      <Card title={t('Important information')}
+        note={t('A short note buyers see under the sales status: which sections are delivered, what is delayed, what to check. Leave empty to hide.')}>
+        <textarea className="input" name="notice" rows={3} maxLength={400} defaultValue={dev.notice} aria-label={t('Important information')}
+          placeholder={t('Buildings A and B are delivered; works continue on building C.')} />
       </Card>
       <Card title={t('Delete development')} note={t('Its units stay as separate listings.')}
         action={<button type="button" className="btn btn--danger btn--sm" onClick={onDelete}><Icon name="trash" size={16} /> {t('Delete')}</button>}>
