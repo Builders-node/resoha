@@ -17,12 +17,12 @@ export default function StickyContactBar({ waHref, telHref, visitHref, onWhatsAp
   return (
     <div className="mbar no-print" role="region" aria-label={t('Contact the agent')}>
       {waHref && (
-        <a className="mbar__btn mbar__btn--wa" href={waHref} target="_blank" rel="noreferrer" onClick={onWhatsApp}>
+        <a className="mbar__btn mbar__btn--wa" href={waHref} target="_blank" rel="noreferrer" onClick={onWhatsApp} aria-label="WhatsApp">
           <WhatsAppMark /> <span>WhatsApp</span>
         </a>
       )}
       {telHref && (
-        <a className="mbar__btn" href={telHref} onClick={onCall}>
+        <a className="mbar__btn" href={telHref} onClick={onCall} aria-label={t('Call')}>
           <Icon name="phone" size={20} /> <span>{t('Call')}</span>
         </a>
       )}
