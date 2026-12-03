@@ -3957,3 +3957,35 @@ a.adm-obj__name:hover{color:var(--orange)}
 /* сторінка агенції: вкладки «Усі / Продаж / Оренда» над сіткою, сторінки — посиланнями */
 .agency-tabs{margin:0 0 20px}
 a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoration:none}
+/* ═════ Сторінка агента (DESIGN.md §0.2): сіра плашка без градієнта, факти — білі картки всередині ═════ */
+.agent-hero{background:var(--panel);border-radius:var(--radius-xl);margin-top:24px}
+.agent-hero::before{content:none}
+.agent-hero__main{align-items:center;padding:28px 28px 24px}
+.agent-hero__ava .org__avatar{width:112px;height:112px;border:0}
+.agent-hero__badge{color:var(--orange);background:var(--bg);box-shadow:var(--shadow-soft);width:30px;height:30px;right:2px;bottom:2px}
+.agent-hero__kicker{background:var(--bg);color:var(--ink-2);text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;padding:4px 10px;margin-bottom:8px}
+.agent-hero h1{font-weight:600}
+.agent-hero__meta{font-weight:500;margin-top:6px}
+.top-pill{background:var(--bg);color:var(--ink);font-weight:500}
+.top-pill svg{color:var(--orange)}
+.agent-hero .btn--ghost{background:var(--bg);border-color:transparent}
+.agent-hero .btn--ghost:hover{background:var(--chip)}
+.agent-hero__facts{background:none;border-top:0;gap:12px;padding:0 12px 12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.agent-hero__fact,.agent-hero__fact:first-child{background:var(--bg);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px 20px;min-width:0}
+.agent-hero__fact dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.agent-hero__fact dd{font-weight:400;margin-top:12px}
+.agent-hero__place{font-weight:500}
+/* список об'єктів: вкладки і сортування — в один ряд, типи — під ними */
+.agent-list .section__head{margin-bottom:16px}
+.agent-list__bar{margin:0 0 16px;gap:12px}
+.agent-list__sort .input{background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:500;padding:8px 12px}
+.agent-list__types-row{margin:0 0 20px}
+.agent-list__types-row:empty{display:none}
+@media (max-width:860px){
+  .agent-hero{margin-top:16px}
+  .agent-hero__main{padding:24px 16px 16px}
+  .agent-hero__facts{grid-template-columns:repeat(2,1fr);gap:8px;padding:0 8px 8px}
+  .agent-hero__fact,.agent-hero__fact:nth-child(-n+2),.agent-hero__fact:nth-child(even){border:0;padding:12px 14px}
+  .agent-list__bar .crm-tabs{max-width:100%;overflow-x:auto}
+}
+.agent-list__bar .crm-tabs{margin:0}
