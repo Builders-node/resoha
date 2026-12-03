@@ -517,7 +517,7 @@ export default async function PropertyPage({ params, searchParams }: {
 
           {/* дохідність здачі: для житла на продаж — подобова оренда мінус HOA, керування й податки */}
           {listing.deal === 'sale' && listing.price > 0 && (listing.type === 'condo' || listing.type === 'house') && (
-            <RentalYieldCalculator price={listing.price} hoa={listing.hoa} island={listing.island} house={listing.type === 'house'} />
+            <RentalYieldCalculator compact price={listing.price} hoa={listing.hoa} island={listing.island} house={listing.type === 'house'} />
           )}
 
           {/* Місця поблизости — їх додає ріелтор у формі; точки з координатами є й на карті нижче */}

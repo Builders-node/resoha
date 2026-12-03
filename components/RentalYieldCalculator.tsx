@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useId, useMemo, useState } from 'react';
 import Icon from './Icon';
+import AdminModal from './AdminModal';
 import { useT } from './LangProvider';
 import { useMoney } from './CurrencyProvider';
 import { regionByName } from '@/lib/regions';
@@ -13,10 +14,13 @@ const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('en-US'
  * Калькулятор дохідності здачі: ставка за ніч × завантаження (або місячна оренда)
  * мінус керування, платформа, HOA, комуналка, страховка й податки. Суми — у валюті показу,
  * рахуємо в доларах. editablePrice — для окремої сторінки, де ціни оголошення немає.
+ * compact — на сторінці обʼєкта: картка з підсумком (як паспорт ділянки), повний калькулятор
+ * відкривається в модалці (на телефоні — на весь екран); стан спільний, тож правки видно в картці.
  */
-export default function RentalYieldCalculator({ price, hoa = 0, island = '', house = false, editablePrice = false, id: anchor = 'yield' }: {
-  price: number; hoa?: number; island?: string; house?: boolean; editablePrice?: boolean; id?: string;
+export default function RentalYieldCalculator({ price, hoa = 0, island = '', house = false, editablePrice = false, compact = false, id: anchor = 'yield' }: {
+  price: number; hoa?: number; island?: string; house?: boolean; editablePrice?: boolean; compact?: boolean; id?: string;
 }) {
+  const [open, setOpen] = useState(false);
   const t = useT();
   const money = useMoney();
   const uid = useId();
@@ -58,9 +62,7 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
     </button>
   );
 
-  return (
-    <section className="calc yield" id={anchor}>
-      <h3 className="prop__h">{t('Rental income calculator')}</h3>
+  const body = (
       <div className="calc__grid">
         <div className="calc__card">
           <div className="chip-row calc__presets" role="group" aria-label={t('Rental type')}>
@@ -130,6 +132,50 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
           </p>
         </div>
       </div>
-    </section>
+  );
+
+  if (!compact) {
+    return (
+      <section className="calc yield" id={anchor}>
+        <h3 className="prop__h">{t('Rental income calculator')}</h3>
+        {body}
+      </section>
+    );
+  }
+
+  const kind = t(v.mode === 'nightly' ? 'Holiday rental' : 'Long-term rental');
+  const tone = r.netYield < 0 ? 'bad' : r.netYield >= 0.05 ? 'ok' : 'off';
+  return (
+    <>
+      <section className="lpc yield-card" id={anchor}>
+        <button type="button" className="lpc__card" onClick={() => setOpen(true)} aria-haspopup="dialog">
+          <span className="lpc__ico"><Icon name="chart" size={20} /></span>
+          <span className="lpc__main">
+            <span className="lpc__top">
+              <b className="lpc__title">{t('Rental income')}</b>
+              <span className={`pill pill--${tone}`}>{t('Net yield')} {pct(r.netYield)}</span>
+            </span>
+            <span className="lpc__sub">{t('{kind}: an estimate with HOA, management and taxes', { kind })}</span>
+            <span className="lpc__facts">
+              <span><span className="lpc__k">{t('Revenue per year')}</span> <b>{money.amount(Math.round(r.gross))}</b></span>
+              <span><span className="lpc__k">{t('Net per month')}</span> <b>{money.amount(Math.round(r.net / 12))}</b></span>
+              {Number.isFinite(r.payback) && r.payback > 0 && (
+                <span><span className="lpc__k">{t('Payback')}</span> <b>{t('{n} years', { n: Math.round(r.payback * 10) / 10 })}</b></span>
+              )}
+            </span>
+            <span className="lpc__more">
+              {t('Change the rate, occupancy and costs')}
+              <span className="link-under">{t('Open calculator')}</span>
+            </span>
+          </span>
+          <Icon name="chevron" size={16} className="lpc__chev" />
+        </button>
+      </section>
+      {open && (
+        <AdminModal wide title={t('Rental income calculator')} sub={kind} onClose={() => setOpen(false)}>
+          <div className="calc yield">{body}</div>
+        </AdminModal>
+      )}
+    </>
   );
 }
