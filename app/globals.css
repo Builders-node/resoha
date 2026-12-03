@@ -4275,3 +4275,18 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .an-zero{color:var(--ink-3)}
 @media (max-width:860px){ .an-devt__bar{display:none} .an-devt__views{width:auto} }
 .an-devt td:last-child{white-space:nowrap}
+
+/* Адмінка → журнал: рядок відкриває деталі в модалці (лише читання) */
+.adm-table tr.is-click{cursor:pointer}
+.adm-table tr.is-click:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.log-dl{margin:0;background:var(--panel);border-radius:var(--radius-lg);padding:4px 16px}
+.log-dl > div{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.log-dl > div:last-child{border-bottom:0}
+.log-dl dt{font-size:13px;font-weight:500;color:var(--ink-2)}
+.log-dl dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.log-dl__text{white-space:pre-wrap;word-break:break-word}
+.log-dl__id{align-items:center!important}
+.log-dl__id code{font-size:13px;color:var(--ink-2);word-break:break-all}
+.log-dl__id .btn--icon{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;background:var(--bg);border:0}
+.log-dl__note{margin:12px 0 16px}
+@media (max-width:560px){ .log-dl > div{grid-template-columns:1fr;gap:4px} }
