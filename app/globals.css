@@ -4502,6 +4502,41 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .land__print{display:none}
 .adm-modal .land{margin:0;border:0;padding:0;border-radius:0}
 .adm-modal .land__head{justify-content:flex-start;margin-bottom:12px}
+/* паспорт ділянки в модалці — стиль розділу 0.2: сірі плашки, всередині білі картки, статуси пастельними пілюлями */
+.adm-modal .land__head{margin-bottom:16px}
+.adm-modal .land__score{padding:4px 10px;font-size:12px;font-weight:500}
+.adm-modal .land__score small{font-size:12px;font-weight:500;opacity:1}
+.adm-modal .land__score--ok{background:var(--ok-bg);color:var(--ok)}
+.adm-modal .land__score--warn{background:var(--warn-bg);color:var(--warn)}
+.adm-modal .land__score--bad{background:var(--bad-bg);color:var(--bad)}
+.adm-modal .land__score--muted{background:var(--chip);color:var(--ink-2)}
+.adm-modal .land__sec{background:var(--panel);border-radius:var(--radius-xl);padding:20px 24px 24px}
+.adm-modal .land__sec + .land__sec{margin-top:12px}
+.adm-modal .land__sub,.adm-modal .land__head + .land__sec .land__sub{margin:0 0 12px;font-size:16px;font-weight:600}
+.adm-modal .land__stat{border:0;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px}
+.adm-modal .land__stat .land__k{font-size:12px;font-weight:500;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.adm-modal .land__stat b{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.adm-modal .land__stat .small{font-size:13px;color:var(--ink-2)}
+.adm-modal .land__stat--ok b{color:var(--ok)}
+.adm-modal .land__stat--warn b{color:var(--warn)}
+.adm-modal .land__up{color:var(--bad);font-weight:500}
+.adm-modal .land__down{color:var(--ok);font-weight:500}
+.adm-modal .land__dist li,.adm-modal .land__dist b{font-size:13px}
+.adm-modal .land__dist b{font-weight:500}
+.adm-modal .land__rows{display:block;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:4px 16px}
+.adm-modal .land__row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;
+  border:0;border-radius:0;background:none;border-top:1px solid var(--line)}
+.adm-modal .land__row:first-child{border-top:0}
+.adm-modal .land__row .land__k{font-size:15px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0}
+.adm-modal .land__v{flex:none;gap:4px;font-size:13px;font-weight:500;text-align:right}
+.adm-modal .land__row--na .land__v{color:var(--ink-3);font-weight:500}
+.adm-modal .land__row--info .land__v{color:var(--ink-2)}
+.adm-modal .land__row--ok .land__v,.adm-modal .land__row--bad .land__v{padding:4px 10px;border-radius:999px;font-size:12px}
+.adm-modal .land__row--ok .land__v{background:var(--ok-bg);color:var(--ok)}
+.adm-modal .land__row--bad .land__v{background:var(--bad-bg);color:var(--bad)}
+.adm-modal .land__foot{margin-top:20px}
+.adm-modal .land__foot .tiny{color:var(--ink-3)}
+@media (max-width:860px){ .adm-modal .land__sec{padding:16px} .adm-modal .land__stats{grid-template-columns:minmax(0,1fr)} }
 @media print{ .land__print{display:block} }
 /* калькулятор дохідності на сторінці обʼєкта: та сама картка .lpc, повний калькулятор — у модалці;
    у модалці на телефоні підсумок іде першим, поля — під ним */
