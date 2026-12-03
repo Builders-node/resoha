@@ -64,4 +64,15 @@ export const ES_BILLING: Record<string, string> = {
   'Plans are being set up — check back soon.': 'Estamos preparando los planes, vuelve pronto.',
   'Your plan is active. Thank you!': 'Tu plan está activo. ¡Gracias!',
   'Payment is processing — your plan will switch in a minute.': 'El pago se está procesando; tu plan cambiará en un minuto.',
+  // тарифи забудовника за проєкт (0076)
+  'One project with prices, unit grid and layouts. Enquiries reach your WhatsApp the moment they arrive, plus a monthly report.':
+    'Un proyecto con precios, tablero de unidades y planos. Las consultas llegan a tu WhatsApp al instante, y cada mes recibes un informe.',
+  'Everything in Proyecto, plus a featured project all month, a homepage spot and news to everyone who follows the project.':
+    'Todo lo de Proyecto, más el proyecto destacado todo el mes, un lugar en la portada y noticias a todos los que siguen el proyecto.',
+  'Hogarli runs sales for the project: lead handling, viewings, reports. Six months minimum, set up by our team.':
+    'Hogarli gestiona las ventas del proyecto: atención de consultas, visitas e informes. Mínimo seis meses, lo configura nuestro equipo.',
+  'Priced per project, −{pct}% from project {n}': 'Precio por proyecto, −{pct}% desde el proyecto {n}',
+  'project per month': 'proyecto al mes',
+  '{sum} for your {n} projects': '{sum} por tus {n} proyectos',
+  'Update for {n} projects': 'Actualizar a {n} proyectos',
 };

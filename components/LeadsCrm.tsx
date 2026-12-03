@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
-import { LEAD_STAGES, LOST_REASONS, leadStageLabel, leadsCsv, stageTone } from '@/lib/leadFunnel';
+import { LEAD_STAGES, LOST_REASONS, leadCode, leadStageLabel, leadsCsv, stageTone } from '@/lib/leadFunnel';
 import { contactPrefShort, fmtVisit } from '@/lib/visits';
 import type { Agent, Lead, LeadEvent, LeadStatus } from '@/lib/types';
 import { useT } from './LangProvider';
@@ -81,7 +81,7 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
       if (object && object !== (l.developmentSlug ? `d:${l.developmentSlug}` : `l:${l.listingId}`)) return false;
       if (period && Date.parse(l.createdAt) < since) return false;
       if (needle) {
-        const hay = [l.name, l.email, l.message, l.listingTitle, l.developmentName, l.lostReason].join(' ').toLowerCase();
+        const hay = [l.name, l.email, l.message, l.listingTitle, l.developmentName, l.lostReason, leadCode(l.id)].join(' ').toLowerCase();
         const phoneHit = digits.length >= 3 && l.phone.replace(/[^\d]/g, '').includes(digits);
         if (!hay.includes(needle) && !phoneHit) return false;
       }
@@ -266,7 +266,10 @@ function LeadRow({ lead: l, meId, meName, agentName, canAssign, members, expande
           {l.agentId !== meId && <div className="tiny muted">{t('agent: {name}', { name: agentName(l.agentId) })}</div>}
         </div>
 
-        <div className="crm-row__date small muted">{fmtDate(l.createdAt)}</div>
+        <div className="crm-row__date small muted">
+          {fmtDate(l.createdAt)}
+          <div className="tiny" title={t('Hogarli code: the buyer names it at the sales office')}>{leadCode(l.id)}</div>
+        </div>
 
         <div className="crm-row__stage">
           <select className={`crm-stage ${stageTone(l.status)}`} value={l.status} aria-label={t('Stage')}

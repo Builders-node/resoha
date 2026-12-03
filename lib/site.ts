@@ -19,6 +19,12 @@ export const LEGAL_UPDATED = '30 November 2026';
 
 export const SITE_NAME = 'Hogarli';
 
+/** Сторінки Hogarli в соцмережах: іконки у футерах і sameAs в Organization (schema.org). */
+export const SOCIAL_LINKS: { name: string; icon: string; url: string }[] = [
+  { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/hogarli' },
+  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/hogarli/' },
+];
+
 /** Шлях для редиректу після входу: лише всередині сайту, щоб ?next= не вів на чужий домен. */
 export function safePath(v: string | null | undefined, fallback = '/') {
   return v && v.startsWith('/') && !v.startsWith('//') && !v.includes('\\') ? v : fallback;

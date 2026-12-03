@@ -1,6 +1,12 @@
 import type { Lead, LeadStatus } from './types';
 
 /**
+ * Код заявки Hogarli (HG-XXXXXX): іде забудовнику в листі й покупцю в підтвердженні.
+ * Покупець називає його у відділі продажів — так угоду видно як продаж із сайту.
+ */
+export const leadCode = (id: unknown) => (id ? `HG-${String(id).replace(/-/g, '').slice(0, 6).toUpperCase()}` : '');
+
+/**
  * Воронка заявки (міграція 0053): нова → звʼязались → перегляд → пропозиція → угода,
  * або програна з причиною. Порядок тут — порядок колонок і фільтра в кабінеті.
  */
@@ -40,10 +46,10 @@ function cell(v: unknown) {
 
 /** CSV заявок для Excel / Google Sheets. BOM — щоб Excel не ламав кирилицю й іспанські літери. */
 export function leadsCsv(leads: Lead[], agentName: (id: string) => string) {
-  const head = ['Date', 'Name', 'Phone', 'Email', 'Stage', 'Lost reason', 'Channel', 'Listing', 'Development',
+  const head = ['Date', 'Code', 'Name', 'Phone', 'Email', 'Stage', 'Lost reason', 'Channel', 'Listing', 'Development',
     'Agent', 'Visit', 'Message'];
   const rows = leads.map((l) => [
-    l.createdAt, l.name, l.phone, l.email, leadStageLabel(l.status), l.lostReason, l.channel,
+    l.createdAt, leadCode(l.id), l.name, l.phone, l.email, leadStageLabel(l.status), l.lostReason, l.channel,
     l.listingTitle, l.developmentName, agentName(l.agentId), l.visitAt ?? '', l.message,
   ]);
   return '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');

@@ -826,6 +826,19 @@ export const ES_CONTENT: Record<string, string> = {
   'Yes. Tegucigalpa is outside the coastal and border strip where the constitution limits foreign ownership, so foreigners can generally buy in their own name. Have a Honduran attorney check the title before you pay a deposit.': 'Sí. Tegucigalpa está fuera de la franja costera y fronteriza donde la Constitución limita la propiedad extranjera, así que en general los extranjeros pueden comprar a su nombre. Pida a un abogado hondureño que verifique el título antes de pagar un depósito.',
   'Which airport serves Tegucigalpa?': '¿Qué aeropuerto sirve a Tegucigalpa?',
   'Most international flights use Palmerola International Airport (XPL) near Comayagua, about an hour by road. Toncontín (TGU) in the city handles mainly domestic and regional flights.': 'La mayoría de los vuelos internacionales usan el Aeropuerto Internacional de Palmerola (XPL), cerca de Comayagua, a una hora por carretera. Toncontín (TGU), en la ciudad, atiende sobre todo vuelos nacionales y regionales.',
+  'La Ceiba is a Caribbean port city in Atlántida, between the sea and the Pico Bonito mountains: family homes in gated residenciales, a local airport and the ferry to Roatán and Utila.': 'La Ceiba es una ciudad portuaria del Caribe en Atlántida, entre el mar y la montaña del Pico Bonito: casas familiares en residenciales cerradas, aeropuerto y ferri a Roatán y Utila.',
+  'Honduran families, buyers who want the coast for less, people who commute to the Bay Islands': 'Familias hondureñas, quien busca la costa a menor precio, quien viaja seguido a las Islas de la Bahía',
+  'La Ceiba lies on the Caribbean coast in the department of Atlántida, with the Pico Bonito National Park rising behind it and the Cangrejal River on its eastern edge. Golosón International Airport (LCE) has short flights to Roatán, Utila and Guanaja, and the ferry from the Muelle de Cabotaje reaches Roatán and Utila.': 'La Ceiba está en la costa caribe, en el departamento de Atlántida, con el Parque Nacional Pico Bonito a sus espaldas y el río Cangrejal al este. El Aeropuerto Internacional Golosón (LCE) tiene vuelos cortos a Roatán, Utila y Guanaja, y el ferri sale del Muelle de Cabotaje hacia Roatán y Utila.',
+  'Most property is houses in gated residenciales and older colonias. The central barrios such as La Isla and El Imán are close to the beach and the Zona Viva; newer residenciales spread east along the road to Jutiapa and towards Sambo Creek.': 'La mayoría de las propiedades son casas en residenciales cerradas y colonias más antiguas. Los barrios céntricos como La Isla y El Imán están cerca de la playa y de la Zona Viva; las residenciales más nuevas se extienden al este por la carretera a Jutiapa y hacia Sambo Creek.',
+  'Coastal living at mainland prices.': 'Vida en la costa a precios de tierra firme.',
+  'The main gateway to the Bay Islands by air and by ferry.': 'La principal puerta a las Islas de la Bahía, por aire y por ferri.',
+  'Pico Bonito, the Cangrejal River and beaches such as Sambo Creek close by.': 'El Pico Bonito, el río Cangrejal y playas como Sambo Creek muy cerca.',
+  'Heavy rain from October to January can flood low streets. Ask how the property came through recent storms.': 'Las lluvias fuertes de octubre a enero pueden inundar las calles bajas. Pregunte cómo pasó la propiedad las últimas tormentas.',
+  'La Ceiba is within 40 km of the coast, where the constitution limits foreign ownership; see [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan) for how the rules work.': 'La Ceiba está dentro de los 40 km de la costa, donde la constitución limita la propiedad de extranjeros; vea [¿pueden los extranjeros comprar en Roatán?](/guides/can-foreigners-buy-property-in-roatan) para entender las reglas.',
+  'How do I get from La Ceiba to Roatán?': '¿Cómo llego de La Ceiba a Roatán?',
+  'By ferry from the Muelle de Cabotaje, about an hour and a half, or by a short flight from Golosón International Airport (LCE).': 'En ferri desde el Muelle de Cabotaje, en una hora y media aproximadamente, o en un vuelo corto desde el Aeropuerto Internacional Golosón (LCE).',
+  'How do I find property in La Ceiba on Hogarli?': '¿Cómo encuentro propiedades en La Ceiba en Hogarli?',
+  'Choose La Ceiba in the city filter on the listings map, or use the links on this page. Every listing links back to its source.': 'Elija La Ceiba en el filtro de ciudad del mapa de anuncios o use los enlaces de esta página. Cada anuncio enlaza a su fuente.',
   /* ---------- Короткі <title> для видачі (seoTitle) ---------- */
   'Can foreigners buy property in Roatán? The 3,000 m² rule': '¿Pueden los extranjeros comprar en Roatán? La regla de 3,000 m²',
   'Roatán rental income: Airbnb occupancy and yields in 2026': 'Alquiler en Roatán: ocupación de Airbnb y rendimientos 2026',
@@ -1378,4 +1391,95 @@ export const ES_CONTENT: Record<string, string> = {
     "Antes de decidir, guarde la referencia, sus notas fechadas y las preguntas que esperan respuesta. Confirme disponibilidad y condiciones directamente con el anunciante. Ni el nombre de la zona ni una fotografía en línea comprueban el estado o la disponibilidad de un inmueble.",
   "Start with the current [Sandy Bay listings and area page](/areas/sandy-bay) and [French Harbour area collection](/areas/french-harbour). Keep the same property type and deal in mind, then select the homes or lots worth investigating further. If neither location fits, the [all-island area guide](/guides/best-areas-to-live-in-roatan) provides a broader starting point.":
     "Empiece por los [anuncios y la página de Sandy Bay](/areas/sandy-bay) y la [colección de French Harbour](/areas/french-harbour), usando el mismo tipo de propiedad y operación. Después elija qué viviendas o lotes vale la pena investigar. Si ninguna ubicación encaja, la [guía de zonas de toda la isla](/guides/best-areas-to-live-in-roatan) ofrece un punto de partida más amplio.",
+  /* ---------- Гайд: buying-property-in-honduras-from-the-us ---------- */
+  "Buying a home in Honduras from the US: a step-by-step guide":
+    "Comprar casa en Honduras desde EE. UU.: guía paso a paso",
+  "Buying a home in Honduras from the US: step by step":
+    "Comprar casa en Honduras desde EE. UU.: paso a paso",
+  "Buying from the US":
+    "Comprar desde EE. UU.",
+  "How Hondurans and Americans living in the US can buy a home in Honduras without moving back: title checks, power of attorney with an apostille, safe wire transfers and financing.":
+    "Cómo comprar casa en Honduras viviendo en Estados Unidos sin regresar al país: revisión del título, poder con apostilla, transferencias seguras y financiamiento.",
+  "Yes, you can buy a home in Honduras while living in the United States. Shortlist and tour the property by video, have an independent Honduran attorney check the title at the Instituto de la Propiedad, sign through a special power of attorney (poder especial) made at a Honduran consulate or before a US notary with an apostille, and pay only by bank transfer to an account that matches the contract. Never send cash or a deposit before the title has been checked.":
+    "Sí, puede comprar casa en Honduras viviendo en Estados Unidos. Seleccione y recorra la propiedad por videollamada, pida a un abogado hondureño independiente que revise el título en el Instituto de la Propiedad, firme mediante un poder especial otorgado en un consulado de Honduras o ante un notario de EE. UU. con apostilla, y pague solo por transferencia bancaria a una cuenta que coincida con el contrato. No envíe efectivo ni anticipos antes de revisar el título.",
+  "Honduras is a party to the Hague Apostille Convention (in force for Honduras since 30 September 2004), so a US notarised document with an apostille is accepted without consular legalisation.":
+    "Honduras es parte del Convenio de La Haya sobre la Apostilla (vigente para Honduras desde el 30 de septiembre de 2004): un documento notariado en EE. UU. con apostilla se acepta sin legalización consular.",
+  "The person who signs the deed for you needs a special power of attorney that names the property and what they may do.":
+    "Quien firme la escritura por usted necesita un poder especial que identifique la propiedad y lo que puede hacer.",
+  "Most purchases are paid in cash or through developer payment plans; bank mortgages from abroad are limited.":
+    "La mayoría de las compras se pagan de contado o con planes de pago del desarrollador; los créditos bancarios desde el exterior son limitados.",
+  "In 2024 BANHPROVI offered social-housing credit to Hondurans in the US at a reported 4% over 30 years; check the current terms before you plan around them.":
+    "En 2024 BANHPROVI ofreció crédito de vivienda social a hondureños en EE. UU., según la prensa al 4% y a 30 años; confirme las condiciones vigentes antes de contar con él.",
+  "**Short answer:** Tour every shortlisted home by live video, and if possible have someone you trust visit it in person. A relative's visit is useful, but it is not a title check.":
+    "**Respuesta breve:** Recorra cada opción por videollamada en vivo y, si puede, pida a alguien de confianza que la visite. La visita de un familiar ayuda, pero no sustituye la revisión del título.",
+  "Ask the agent or developer for a live video call, not only recorded clips. Ask them to show the street, the entrance, water and power connections, and the view from the windows. Save the date of each call and the listing reference.":
+    "Pida al agente o desarrollador una videollamada en vivo, no solo videos grabados. Pídales que muestren la calle, la entrada, las conexiones de agua y luz y la vista desde las ventanas. Anote la fecha de cada llamada y la referencia del anuncio.",
+  "If a family member helps you, agree in writing what they may and may not do. Many diaspora purchases go wrong because money is sent to a relative who then pays the seller without documents.":
+    "Si un familiar le ayuda, acuerde por escrito qué puede y qué no puede hacer. Muchas compras desde el exterior salen mal porque el dinero se envía a un familiar que paga al vendedor sin documentos.",
+  "1. Decide who will be your eyes on the ground":
+    "1. Decida quién verá la propiedad por usted",
+  "**Short answer:** Hire your own Honduran attorney and notary, not the seller's, and ask for a written title report from the Instituto de la Propiedad before any deposit.":
+    "**Respuesta breve:** Contrate a su propio abogado y notario hondureño, no al del vendedor, y pida un informe escrito del título en el Instituto de la Propiedad antes de cualquier anticipo.",
+  "The report should confirm who the registered owner is, the size and boundaries of the property, and whether there are mortgages, liens or court orders on it. Our guide on [how to check a land title](/guides/how-to-check-land-title-in-roatan) lists the documents to ask for; the same checks apply in San Pedro Sula and Tegucigalpa.":
+    "El informe debe confirmar quién es el propietario registrado, el tamaño y los linderos del inmueble, y si tiene hipotecas, gravámenes u órdenes judiciales. Nuestra guía sobre [cómo revisar un título](/guides/how-to-check-land-title-in-roatan) enumera los documentos que debe pedir; las mismas revisiones aplican en San Pedro Sula y Tegucigalpa.",
+  "If you are a US citizen without Honduran nationality and the property is on the coast or the Bay Islands, read [the 3,000 m² rule for foreigners](/guides/can-foreigners-buy-property-in-roatan) first.":
+    "Si es ciudadano estadounidense sin nacionalidad hondureña y la propiedad está en la costa o en las Islas de la Bahía, lea primero [la regla de los 3,000 m² para extranjeros](/guides/can-foreigners-buy-property-in-roatan).",
+  "2. Check the title before you pay anything":
+    "2. Revise el título antes de pagar",
+  "**Short answer:** You do not have to fly to Honduras to sign. Give a special power of attorney (poder especial) to your attorney or a trusted person, made either at a Honduran consulate or before a US notary and then apostilled.":
+    "**Respuesta breve:** No necesita viajar a Honduras para firmar. Otorgue un poder especial a su abogado o a una persona de confianza, en un consulado de Honduras o ante un notario de EE. UU. y luego apostillado.",
+  "**At a Honduran consulate:** the consulate formalises the power of attorney and it can be used in Honduras. Book an appointment in advance.":
+    "**En un consulado de Honduras:** el consulado formaliza el poder y puede usarse en Honduras. Pida cita con anticipación.",
+  "**Before a US notary:** sign in front of a notary, then get an apostille from the Secretary of State of the state where it was notarised. Honduras accepts apostilled documents because it is a party to the Hague Apostille Convention.":
+    "**Ante un notario de EE. UU.:** firme frente a un notario y luego obtenga la apostilla en la Secretaría de Estado del estado donde se notarizó. Honduras acepta documentos apostillados porque es parte del Convenio de La Haya sobre la Apostilla.",
+  "**Translation:** a document in English will need an official Spanish translation in Honduras. Ask your attorney whether to draft it in Spanish from the start.":
+    "**Traducción:** un documento en inglés necesitará traducción oficial al español en Honduras. Pregunte a su abogado si conviene redactarlo en español desde el inicio.",
+  "Ask your Honduran attorney to draft the text before you sign. Limit the power to this one property, this price and a fixed period, and do not give a general power over all your assets.":
+    "Pida a su abogado hondureño que redacte el texto antes de firmar. Limite el poder a esta propiedad, este precio y un plazo determinado, y no otorgue un poder general sobre todos sus bienes.",
+  "3. Sign from the US with a power of attorney":
+    "3. Firme desde EE. UU. con un poder",
+  "**Short answer:** Pay by bank wire to an account in the name of the seller or the developer's company, exactly as it appears in the contract, and confirm the account details by phone before every transfer.":
+    "**Respuesta breve:** Pague por transferencia bancaria a una cuenta a nombre del vendedor o de la empresa desarrolladora, tal como aparece en el contrato, y confirme los datos por teléfono antes de cada envío.",
+  "Do not pay into personal accounts of agents or relatives, and never pay in cash.":
+    "No pague a cuentas personales de agentes ni de familiares, y nunca pague en efectivo.",
+  "Fraudsters copy emails and send new bank details. If the account changes, stop and call the seller on a number you already know.":
+    "Los estafadores copian correos y envían datos bancarios nuevos. Si la cuenta cambia, deténgase y llame al vendedor a un número que ya conozca.",
+  "Keep every wire receipt and a signed receipt from the seller. Your notary needs them for the deed, and you will need them later to prove where the money came from.":
+    "Guarde cada comprobante de transferencia y un recibo firmado por el vendedor. Su notario los necesita para la escritura y usted los necesitará después para demostrar el origen de los fondos.",
+  "For a new build, tie each payment to a construction stage you can see on video. Read [questions to ask a developer before buying off-plan](/blog/buying-off-plan-in-honduras-questions-for-the-developer).":
+    "En un proyecto nuevo, vincule cada pago a una etapa de obra que pueda ver por video. Lea [qué preguntar al desarrollador antes de comprar en planos](/blog/buying-off-plan-in-honduras-questions-for-the-developer).",
+  "4. Send money safely":
+    "4. Envíe el dinero de forma segura",
+  "**Short answer:** Most buyers living abroad pay cash, save toward a developer payment plan, or use a Honduran public housing credit. Confirm current terms directly with the lender.":
+    "**Respuesta breve:** La mayoría de los compradores en el exterior paga de contado, ahorra con un plan de pago del desarrollador o usa un crédito público de vivienda hondureño. Confirme las condiciones vigentes directamente con quien presta.",
+  "BANHPROVI, the Honduran state housing bank, has visited US cities with consular teams to take applications from Hondurans living there. In November 2024 La Prensa reported social-housing loans at 4% over 30 years, with requirements such as an ID or passport, an appraisal and six months of bank statements or pay slips. Terms and requirements change, so ask BANHPROVI or a participating bank before you choose a home based on them.":
+    "BANHPROVI, el banco estatal de vivienda de Honduras, ha visitado ciudades de EE. UU. con equipos consulares para recibir solicitudes de hondureños que viven allá. En noviembre de 2024 La Prensa informó de créditos de vivienda social al 4% y a 30 años, con requisitos como DNI o pasaporte, un avalúo y seis meses de estados de cuenta o comprobantes de pago. Las condiciones cambian, así que consulte a BANHPROVI o a un banco participante antes de elegir una vivienda en función de ellas.",
+  "Developers in San Pedro Sula and Tegucigalpa often accept a down payment in instalments during construction, with the balance financed by a bank at handover. Ask for the payment schedule in writing and what happens to your money if the project is delayed.":
+    "Los desarrolladores en San Pedro Sula y Tegucigalpa suelen aceptar la prima en cuotas durante la construcción y el saldo con un banco a la entrega. Pida el calendario de pagos por escrito y qué pasa con su dinero si el proyecto se atrasa.",
+  "5. Financing from abroad":
+    "5. Financiamiento desde el exterior",
+  "A low price and pressure to pay a deposit today, before you have the title report.":
+    "Un precio bajo y presión para pagar un anticipo hoy, antes de tener el informe del título.",
+  "A seller who signs through a power of attorney you have not verified with the notary who issued it.":
+    "Un vendedor que firma con un poder que usted no ha verificado con el notario que lo otorgó.",
+  "Facebook listings with no company, no address and photos that also appear elsewhere.":
+    "Anuncios de Facebook sin empresa, sin dirección y con fotos que aparecen en otros sitios.",
+  "A contract with no description of the property's registry number or boundaries.":
+    "Un contrato sin el número de registro ni los linderos de la propiedad.",
+  "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/listings?deal=sale) on Hogarli and contact the developer or agent directly from the listing.":
+    "Encontrará más señales de alerta en [cómo detectar estafas inmobiliarias en Honduras](/blog/how-to-spot-property-scams-in-honduras). Cuando esté listo, vea [proyectos nuevos](/developments) y [casas en venta](/listings?deal=sale) en Hogarli y contacte al desarrollador o agente directamente desde el anuncio.",
+  "6. Avoid the common traps":
+    "6. Evite las trampas comunes",
+  "Can I buy a house in Honduras without travelling there?":
+    "¿Puedo comprar una casa en Honduras sin viajar?",
+  "Yes. You can tour the home by video, have your own attorney check the title, sign through a special power of attorney made at a Honduran consulate or apostilled in the US, and pay by bank transfer. Many buyers visit once before closing, but it is not required.":
+    "Sí. Puede recorrer la vivienda por video, pedir a su propio abogado que revise el título, firmar mediante un poder especial otorgado en un consulado de Honduras o apostillado en EE. UU., y pagar por transferencia bancaria. Muchos compradores visitan una vez antes de cerrar, pero no es obligatorio.",
+  "Is an apostille valid in Honduras?":
+    "¿La apostilla es válida en Honduras?",
+  "Yes. Honduras has been a party to the Hague Apostille Convention since 2004, so a US document with an apostille from the state Secretary of State does not need further legalisation. A Spanish translation may still be required.":
+    "Sí. Honduras es parte del Convenio de La Haya sobre la Apostilla desde 2004, así que un documento de EE. UU. con apostilla de la Secretaría de Estado no necesita otra legalización. Aun así puede requerir traducción al español.",
+  "Can Hondurans in the US get a mortgage for a home in Honduras?":
+    "¿Los hondureños en EE. UU. pueden obtener un crédito de vivienda en Honduras?",
+  "Some can. BANHPROVI has offered social-housing credit to Hondurans living in the US, and some developers work with local banks for the balance at handover. Requirements usually include proof of income and an appraisal; confirm the current terms with the lender.":
+    "Algunos sí. BANHPROVI ha ofrecido crédito de vivienda social a hondureños en EE. UU., y algunos desarrolladores trabajan con bancos locales para el saldo a la entrega. Los requisitos suelen incluir comprobantes de ingresos y un avalúo; confirme las condiciones vigentes con quien presta.",
 };

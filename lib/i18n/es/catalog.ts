@@ -619,6 +619,7 @@ export const ES_CATALOG: Record<string, string> = {
   'City centre': 'Centro de la ciudad',
   'Airport (SAP)': 'Aeropuerto (SAP)',
   'Airport (TGU)': 'Aeropuerto (TGU)',
+  'Airport (LCE)': 'Aeropuerto (LCE)',
   '{what}: {n} listings with photos, prices and a map. Contact local agencies directly on WhatsApp.': '{what}: {n} anuncios con fotos, precios y mapa. Contacte a las agencias locales directamente por WhatsApp.',
   'Price cut {n}%': 'Rebaja {n}%',
   'Hi! I am looking for a property and found nothing on the site. What I need:': '¡Hola! Busco una propiedad y no encontré nada en el sitio. Lo que necesito:',

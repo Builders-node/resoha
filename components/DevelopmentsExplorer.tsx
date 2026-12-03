@@ -1,21 +1,34 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Icon from './Icon';
 import Photo from './Photo';
+import DevFiltersModal, { EMPTY_DEV_FILTERS, type DevFilters } from './DevFiltersModal';
 import type { Pin } from './MapView';
 import { useT } from './LangProvider';
 import { SALES_STATUSES } from '@/lib/units';
 import { useMoney } from './CurrencyProvider';
 import { useLp } from './useLp';
+import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
+
+/** Що памʼятаємо, щоб «Назад» зі сторінки ЖК повертав той самий вид */
+type Snapshot = {
+  city: string; f: DevFilters; sales: string; q: string; mobileView: 'list' | 'map';
+  cam: MapCam | null; listTop: number; winTop: number;
+};
 
 /** ЖК для списку й карти: усе пораховано на сервері. */
 export type DevItem = {
   id: string; slug: string; name: string; developer: string; neighborhood: string; city: string;
   completion: string; photo?: string; featured: boolean; sales: string; salesKey: string;
   units: number; from: string | null; fromValue: number | null; lat: number; lng: number;
+  /** розстрочка від забудовника; без відсотків — ставка 0 */
+  plan: boolean; interestFree: boolean;
 };
+
+/** Сторінка міста (/developments/city/…): місто вже вибране, свій заголовок і вступ для пошуковиків. */
+export type DevCityIntro = { city: string; title: string; intro: string };
 
 /** Рік здачі з довільного рядка забудовника: «Q3 2027», «2026», «Ready» → 2027 / 2026 / null */
 const yearOf = (completion: string) => Number(completion.match(/20\d\d/)?.[0]) || null;
@@ -29,14 +42,18 @@ function MapLoading() {
 const MapView = dynamic(() => import('./MapView'), { ssr: false, loading: () => <MapLoading /> });
 
 /** Сторінка новобудов: ліворуч картки ЖК, праворуч карта з їхніми пінами — як у пошуку. */
-export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] }) {
+export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks = [] }: {
+  items: DevItem[]; cityPage?: DevCityIntro;
+  /** посилання на сторінки міст під заголовком — і людям, і пошуковикам */
+  cityLinks?: { href: string; label: string }[];
+}) {
   const lp = useLp();
   const t = useT();
   const money = useMoney();
-  const [year, setYear] = useState('');
-  const [city, setCity] = useState('');
-  const [area, setArea] = useState('');
-  const [cap, setCap] = useState('');
+  const [city, setCity] = useState(cityPage?.city ?? '');
+  // Completion / Area / Price — у модалці «Filters», як у каталозі
+  const [f, setF] = useState<DevFilters>(EMPTY_DEV_FILTERS);
+  const [modal, setModal] = useState(false);
   const [sales, setSales] = useState('');
   const [q, setQ] = useState('');
 
@@ -45,19 +62,76 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const areas = useMemo(() => [...new Set(all.filter((d) => !city || d.city === city)
     .map((d) => d.neighborhood).filter(Boolean))].sort(), [all, city]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const items = useMemo(() => all.filter((d) =>
+  const match = useCallback((d: DevItem, { year, area, cap, pay }: DevFilters) =>
     words.every((w) => `${d.name} ${d.developer} ${d.neighborhood} ${d.city}`.toLowerCase().includes(w))
     && (!city || d.city === city)
     && (!year || (year === 'ready' ? (yearOf(d.completion) ?? 0) <= new Date().getFullYear() && Boolean(yearOf(d.completion)) : yearOf(d.completion) === Number(year)))
     && (!area || d.neighborhood === area)
     && (!cap || (d.fromValue !== null && d.fromValue <= Number(cap)))
+    && (!pay || (pay === 'zero' ? d.interestFree : d.plan))
     && (!sales || d.salesKey === sales),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [all, city, year, area, cap, sales, q]);
-  const filtered = Boolean(city || year || area || cap || sales || q);
-  const reset = () => { setCity(''); setYear(''); setArea(''); setCap(''); setSales(''); setQ(''); };
+  [city, sales, q]);
+  const items = useMemo(() => all.filter((d) => match(d, f)), [all, match, f]);
+  const inModal = [f.year, f.area, f.cap, f.pay].filter(Boolean).length;
+  const filtered = Boolean((city && city !== cityPage?.city) || sales || q || inModal);
+  const reset = () => { setCity(cityPage?.city ?? ''); setF(EMPTY_DEV_FILTERS); setSales(''); setQ(''); };
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
+
+  /*
+   * Повернулись «Назад» зі сторінки ЖК — фільтри, режим «Карта / Список»,
+   * положення карти й прокрутка такі, як були. Карту монтуємо після цього,
+   * щоб вона одразу стала на збережене місце.
+   */
+  const viewKey = useRef('');
+  const camRef = useRef<MapCam | null>(null);
+  const [savedCam, setSavedCam] = useState<MapCam | null>(null);
+  const [boot, setBoot] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollTo = useRef<{ list: number; win: number } | null>(null);
+  useLayoutEffect(() => {
+    viewKey.current = `devs:${window.location.pathname}`;
+    const snap = restoreView<Snapshot>(viewKey.current);
+    if (snap) {
+      setCity(snap.city); setF({ ...EMPTY_DEV_FILTERS, ...snap.f }); setSales(snap.sales); setQ(snap.q); setMobileView(snap.mobileView);
+      setSavedCam(snap.cam);
+      camRef.current = snap.cam;
+      scrollTo.current = { list: snap.listTop, win: snap.winTop };
+    }
+    setBoot(true);
+  }, []);
+  useEffect(() => {
+    const to = scrollTo.current;
+    if (!boot || !to) return;
+    scrollTo.current = null;
+    requestAnimationFrame(() => {
+      if (listRef.current) listRef.current.scrollTop = to.list;
+      if (to.win) window.scrollTo(0, to.win);
+    });
+  }, [boot]);
+  const snapRef = useRef<Pick<Snapshot, 'city' | 'f' | 'sales' | 'q' | 'mobileView'> | null>(null);
+  useEffect(() => { snapRef.current = { city, f, sales, q, mobileView }; });
+  const scrollRef = useRef({ list: 0, win: 0 });
+  useEffect(() => {
+    if (!boot) return;
+    const onWin = () => { scrollRef.current.win = window.scrollY; };
+    window.addEventListener('scroll', onWin, { passive: true });
+    const flush = () => {
+      if (snapRef.current && viewKey.current) {
+        saveView<Snapshot>(viewKey.current, {
+          ...snapRef.current, cam: camRef.current, listTop: scrollRef.current.list, winTop: scrollRef.current.win,
+        });
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('scroll', onWin);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [boot]);
+  const onView = useCallback((cam: MapCam) => { camRef.current = cam; }, []);
 
   useEffect(() => {
     if (mobileView !== 'map') return;
@@ -88,7 +162,8 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   return (
     <>
       <div className={`split split--${mobileView}`}>
-        <div className="split__list">
+        <div className="split__list" ref={listRef}
+          onScroll={(e) => { scrollRef.current.list = e.currentTarget.scrollTop; }}>
           {/* Шапка як у каталозі: місто й пошук в одному полі, під ним — статус продажу чипами
               і решта фільтрів такими ж чипами-селектами; далі заголовок і лічильник. */}
           <div className="filters">
@@ -97,7 +172,7 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <label className="fbar__city">
                   <Icon name="pin" size={18} />
                   <select className="fbar__sel" value={city} aria-label={t('City')}
-                    onChange={(e) => { setCity(e.target.value); setArea(''); }}>
+                    onChange={(e) => { setCity(e.target.value); setF((v) => ({ ...v, area: '' })); }}>
                     <option value="">{t('All cities')}</option>
                     {cities.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -105,6 +180,11 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <input className="fbar__q" type="search" placeholder={t('Development, developer, area…')} aria-label={t('Search')}
                   value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
+              <button type="button" className={`fbtn ${inModal > 0 ? 'is-on' : ''}`} onClick={() => setModal(true)}
+                aria-label={t('Filters')}>
+                <Icon name="sliders" size={18} /> <span className="fbtn__t">{t('Filters')}</span>
+                {inModal > 0 && <span className="fbtn__n">{inModal}</span>}
+              </button>
             </div>
           </div>
 
@@ -114,35 +194,48 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                 <button key={k} type="button" className={`chip-btn qchip ${sales === k ? 'is-on' : ''}`} aria-pressed={sales === k}
                   onClick={() => setSales(sales === k ? '' : k)}>{t(label)}</button>
               ))}
-              <span className="qrow__sep" aria-hidden="true" />
-              <select className={`chip-btn qchip qsel ${year ? 'is-on' : ''}`} value={year} aria-label={t('Completion')}
-                onChange={(e) => setYear(e.target.value)}>
-                <option value="">{t('Completion')}</option>
-                <option value="ready">{t('Completed')}</option>
-                {years.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <select className={`chip-btn qchip qsel ${area ? 'is-on' : ''}`} value={area} aria-label={t('Area')}
-                onChange={(e) => setArea(e.target.value)}>
-                <option value="">{t('Area')}</option>
-                {areas.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-              <select className={`chip-btn qchip qsel ${cap ? 'is-on' : ''}`} value={cap} aria-label={t('Prices from')}
-                onChange={(e) => setCap(e.target.value)}>
-                <option value="">{t('Price')}</option>
-                {PRICE_CAPS.map((p) => <option key={p} value={p}>{t('under {price}', { price: money.amount(p) })}</option>)}
-              </select>
               {filtered && <button type="button" className="fchip fchip--reset" onClick={reset}>{t('Clear all')}</button>}
             </div>
           )}
 
-          <h1 className="list-title">{t('New developments')}</h1>
+          {inModal > 0 && (
+            <div className="fchips">
+              {f.year && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, year: '' })}>
+                  {f.year === 'ready' ? t('Completed') : f.year} <Icon name="close" size={13} />
+                </button>
+              )}
+              {f.area && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, area: '' })}>
+                  {f.area} <Icon name="close" size={13} />
+                </button>
+              )}
+              {f.pay && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, pay: '' })}>
+                  {f.pay === 'zero' ? t('Interest-free plan') : t('Developer payment plan')} <Icon name="close" size={13} />
+                </button>
+              )}
+              {f.cap && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, cap: '' })}>
+                  {t('under {price}', { price: money.amount(Number(f.cap)) })} <Icon name="close" size={13} />
+                </button>
+              )}
+            </div>
+          )}
+
+          <h1 className="list-title">{cityPage ? cityPage.title : t('New developments')}</h1>
           <p className="list-sub">
-            {t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
+            {cityPage ? cityPage.intro : t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
             <Link className="link-accent" href={lp('/developers')}>{t('Browse developers')}</Link>
           </p>
+          {cityLinks.length > 0 && (
+            <nav className="chip-row" aria-label={t('New developments by city')} style={{ marginBottom: 12 }}>
+              {cityLinks.map((c) => <Link key={c.href} className="chip-btn" href={lp(c.href)}>{c.label}</Link>)}
+            </nav>
+          )}
           {all.length > 0 && (
             <div className="list-meta">
-              <span className="list-meta__count">{t('{n} developments', { n: items.length })}</span>
+              <span className="list-meta__count">{t(items.length === 1 ? '{n} development' : '{n} developments', { n: items.length })}</span>
             </div>
           )}
           {!all.length && <p className="muted">{t('No developments listed yet.')}</p>}
@@ -177,7 +270,9 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
         </div>
 
         <div className="split__map">
-          <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer />
+          {boot
+            ? <MapView items={pins} activeId={activeId} onSelect={onSelect} onHover={setActiveId} layer view={savedCam} onView={onView} />
+            : <MapLoading />}
         </div>
       </div>
 
@@ -189,6 +284,10 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
         {mobileView === 'list' ? t('Map') : t('List')}
         <Icon name={mobileView === 'list' ? 'map' : 'list'} size={18} />
       </button>
+
+      <DevFiltersModal open={modal} value={f} years={years} areas={areas} caps={PRICE_CAPS}
+        count={(draft) => all.filter((d) => match(d, draft)).length}
+        onApply={setF} onClose={() => setModal(false)} />
     </>
   );
 }

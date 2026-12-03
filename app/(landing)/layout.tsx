@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SocialLinks from '@/components/SocialLinks';
 import Logo from '@/components/Logo';
 import Icon from '@/components/Icon';
 import LangSwitch from '@/components/LangSwitch';
@@ -50,6 +51,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <p className="small">
                 {t('Property in Honduras: Roatán and the Bay Islands, San Pedro Sula and Tegucigalpa. Every listing links back to the agency that holds it.')}
               </p>
+              <SocialLinks />
             </div>
             <nav className="lp-foot__col small" aria-label={t('Learn')}>
               <b>{t('Learn')}</b>

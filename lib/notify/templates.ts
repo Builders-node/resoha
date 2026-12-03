@@ -1,6 +1,7 @@
 import { buildIcs, seqNow, visitEvent, visitUid } from '../ics';
 import { SITE_NAME, SITE_URL } from '../site';
 import { fmtVisit } from '../visits';
+import { leadCode } from '../leadFunnel';
 import { KIND_LABEL, PROMO_PRODUCTS, isPromoProduct, type PromoKind } from '../promoShared';
 
 /**
@@ -80,6 +81,27 @@ function footer(kind: 'agent' | 'alerts' | 'transactional', unsub?: string | nul
 const guestFooter = (token: string) => esc('You get this because you subscribed to this search on Hogarli.')
   + ` <a href="${esc(`${SITE_URL}/search-alert?a=stop&t=${encodeURIComponent(token)}`)}" style="color:#999">Unsubscribe</a>`;
 
+/**
+ * Номер для wa.me: лише цифри; 8-значний гондураський без коду країни — з +504.
+ * Порожній рядок — номера немає або він закороткий.
+ */
+export function waNumber(phone: unknown): string {
+  const d = String(phone ?? '').replace(/\D/g, '');
+  if (d.length === 8) return `504${d}`;
+  return d.length >= 10 ? d : '';
+}
+
+
+/** Кнопка «Відповісти у WhatsApp» з готовим першим повідомленням іспанською (більшість покупців — з Гондурасу). */
+function waReply(p: Payload, c?: Card): string {
+  const n = waNumber(p.phone);
+  if (!n) return '';
+  const first = String(p.name ?? '').trim().split(/\s+/)[0];
+  const about = c?.development || c?.title || 'la propiedad';
+  const text = `Hola${first ? ` ${first}` : ''}, gracias por su consulta sobre ${about} en Hogarli. ¿Cuándo le queda bien conversar?`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
+
 const plain = (lines: (string | false | undefined | null)[]) => lines.filter(Boolean).join('\n');
 
 export function render(kind: string, p: Payload, unsub?: string | null): Message | null {
@@ -90,9 +112,12 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       // без ЖК — перегляд вторинки з ріелтором (0069), а не візит у відділ продажів
       const viewing = visit && !c.development;
       const subject = visit ? `${viewing ? 'Viewing' : 'Visit'} booked: ${p.name} · ${fmtVisit(p.visitAt)}` : `New enquiry: ${c.title}`;
+      const wa = waReply(p, c);
+      const code = leadCode(p.id);
       const details: [string, unknown][] = [
         ['From', p.name], ['Phone', p.phone], ['Email', p.email],
         ['Channel', viewing ? 'Viewing booked online' : CHANNEL[p.channel] ?? p.channel],
+        ['Lead code', code],
         ['Visit', visit ? when(p.visitAt) : ''], ['Interested in', (p.interests ?? []).join(', ')],
         ['Prefers', p.contactVia], ['Message', p.message],
       ];
@@ -100,10 +125,12 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
         subject,
         html: layout(`<p style="margin:0 0 12px"><b>${viewing ? 'A buyer booked a viewing of this property. Confirm the time with them.' : visit ? 'A buyer booked a visit to your sales office.' : 'A buyer sent an enquiry.'}</b> Reply quickly: most buyers contact two or three agents.</p>`
           + `<table style="border-collapse:collapse;font-size:14px">${rows(details)}</table>`
+          + (wa ? `<p style="margin:16px 0 0">${button(wa, 'Reply on WhatsApp')}</p>` : '')
           + cardHtml(c, 'Open listing') + button(dashboard, 'Open enquiries'), footer('agent', unsub)),
-        text: plain([subject, '', ...details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '', listingUrl(c), dashboard]),
+        text: plain([subject, '', ...details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '', wa && `Reply on WhatsApp: ${wa}`, listingUrl(c), dashboard]),
         telegram: plain([viewing ? 'Viewing booked' : visit ? 'Visit booked' : 'New enquiry', c.title, `${p.name} · ${p.phone}`,
-          p.email, visit && when(p.visitAt), p.message && `“${String(p.message).slice(0, 300)}”`, listingUrl(c)]),
+          p.email, visit && when(p.visitAt), p.message && `“${String(p.message).slice(0, 300)}”`, code && `Code ${code}`,
+          wa && `WhatsApp: ${wa}`, listingUrl(c)]),
       };
     }
     case 'lead_remind_agent': {
@@ -127,7 +154,9 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const viewing = visit && !c.development;
       const subject = visit ? `Your ${viewing ? 'viewing' : 'visit'} is booked: ${fmtVisit(p.visitAt)}`
         : subscribed ? `You’re subscribed to ${c.development || c.title} updates` : `We sent your enquiry: ${c.title}`;
-      const contacts: [string, unknown][] = [['Agent', a.name], ['Phone', a.phone], ['WhatsApp', a.whatsapp], ['Visit', visit ? when(p.visitAt) : '']];
+      const contacts: [string, unknown][] = [['Agent', a.name], ['Phone', a.phone], ['WhatsApp', a.whatsapp], ['Visit', visit ? when(p.visitAt) : ''],
+        // код Hogarli: назвати його відділу продажів — так ми бачимо, що угода прийшла із сайту
+        ['Your Hogarli code', subscribed ? '' : leadCode(p.id)]];
       const manage = visit && p.manageToken ? manageUrl(p.manageToken) : '';
       return {
         subject,
@@ -359,6 +388,65 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
           + (p.body ? `<p style="margin:0 0 16px;white-space:pre-line">${esc(p.body)}</p>` : '')
           + button(url, `Open ${p.development} news`), footer('alerts', unsub)),
         text: plain([subject, '', p.body, '', url]),
+        telegram: '',
+      };
+    }
+    case 'dev_month_report': {
+      // щомісячний звіт забудовнику по кожному ЖК (0077) — його пересилають власнику компанії
+      const list = (Array.isArray(p.projects) ? p.projects : []) as Payload[];
+      const total = (k: string) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
+      const delta = (now: number, prev: number) => (prev > 0 ? ` (${now >= prev ? '+' : ''}${Math.round(((now - prev) / prev) * 100)}%)` : '');
+      const SOURCE: Record<string, string> = { internal: 'Hogarli search', direct: 'Direct and shared links', search: 'Google', social: 'Social media', other: 'Other sites' };
+      const subject = `Your month on ${SITE_NAME}: ${total('views')} views, ${total('leads')} enquiries`;
+      const block = (x: Payload) => {
+        const sources = Object.entries((x.sources ?? {}) as Record<string, number>).sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `${SOURCE[k] ?? k} ${v}`).join(', ');
+        const details: [string, unknown][] = [
+          ['Views', `${Number(x.views) || 0}${delta(Number(x.views) || 0, Number(x.viewsPrev) || 0)}`],
+          ['Phone and WhatsApp taps', Number(x.contacts) || 0],
+          ['Enquiries', `${Number(x.leads) || 0}${delta(Number(x.leads) || 0, Number(x.leadsPrev) || 0)}`],
+          ['Sales office visits booked', Number(x.visits) || ''],
+          ['Marked as sold', Number(x.deals) || ''],
+          ['Following the project', Number(x.followers) || ''],
+          ['Where views came from', sources],
+          ['Among projects in ' + String(x.city || 'the city'), Number(x.cityTotal) > 1
+            ? `#${x.cityRank} of ${x.cityTotal} by views (average ${x.cityAvg})` : ''],
+        ];
+        return { title: String(x.name), url: `${SITE_URL}/developments/${encodeURIComponent(String(x.slug ?? ''))}`, details };
+      };
+      const blocks = list.map(block);
+      const tip = total('leads') === 0
+        ? 'No enquiries this month. Projects with prices, a payment plan and fresh construction photos get most of the enquiries on Hogarli.'
+        : 'Reply to new enquiries within an hour: buyers usually contact two or three projects.';
+      return {
+        subject,
+        html: layout(`<p style="margin:0 0 12px"><b>${esc(p.from)} – ${esc(p.to)}</b></p>`
+          + blocks.map((b) => `<div style="border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0">`
+            + `<div style="font-weight:700;font-size:16px;margin-bottom:8px"><a href="${esc(b.url)}" style="color:#111">${esc(b.title)}</a></div>`
+            + `<table style="border-collapse:collapse;font-size:14px">${rows(b.details)}</table></div>`).join('')
+          + `<p style="margin:12px 0 16px">${esc(tip)}</p>`
+          + button(`${SITE_URL}/agent?tab=analytics`, 'Open analytics'), footer('agent', unsub)),
+        text: plain([subject, `${p.from} – ${p.to}`, '', ...blocks.flatMap((b) => [b.title,
+          ...b.details.filter(([, v]) => v !== '').map(([k, v]) => `  ${k}: ${v}`), b.url, '']), tip, `${SITE_URL}/agent?tab=analytics`]),
+        telegram: '',
+      };
+    }
+    case 'dev_price_alert': {
+      // ціни знизились або зʼявились нові квартири в ЖК, за яким людина стежить (0077)
+      const url = `${SITE_URL}/developments/${encodeURIComponent(String(p.slug ?? ''))}`;
+      const drops = (Array.isArray(p.drops) ? p.drops : []).slice(0, 5) as Payload[];
+      const fresh = Number(p.fresh) || 0;
+      const subject = drops.length
+        ? `${p.development}: lower prices on ${drops.length} ${drops.length === 1 ? 'unit' : 'units'}`
+        : `${p.development}: ${fresh} new ${fresh === 1 ? 'unit' : 'units'} for sale`;
+      const lines: [string, unknown][] = drops.map((d) => [String(d.title), `${usd.format(Number(d.oldPrice) || 0)} → ${usd.format(Number(d.price) || 0)}`]);
+      return {
+        subject,
+        html: layout(`<p style="margin:0 0 12px">News from <b>${esc(p.development)}</b>, a project you follow.</p>`
+          + (lines.length ? `<table style="border-collapse:collapse;font-size:14px">${rows(lines)}</table>` : '')
+          + (fresh ? `<p style="margin:12px 0">${fresh} new ${fresh === 1 ? 'unit is' : 'units are'} now for sale.</p>` : '')
+          + `<p style="margin:16px 0 0">${button(url, `Open ${p.development}`)}</p>`, footer('alerts', unsub)),
+        text: plain([subject, '', ...lines.map(([k, v]) => `${k}: ${v}`), fresh ? `${fresh} new units for sale` : '', '', url]),
         telegram: '',
       };
     }
