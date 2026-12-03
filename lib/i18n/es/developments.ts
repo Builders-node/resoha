@@ -209,4 +209,10 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
     'Torres de apartamentos y residenciales cerrados en San Pedro Sula, con precios, disponibilidad y planes de pago del desarrollador.',
   'New apartment buildings and residential projects in Tegucigalpa, with prices, completion dates and developer payment plans.':
     'Edificios de apartamentos y residenciales nuevos en Tegucigalpa, con precios, fechas de entrega y planes de pago del desarrollador.',
+  // стадія ЖК цілком (0078)
+  'Ready to move in': 'Listo para habitar',
+  'Construction stage': 'Etapa de construcción',
+  'Built, %': 'Avance de obra, %',
+  'The whole project; buildings keep their own stage.': 'Del proyecto completo; cada edificio conserva su propia etapa.',
+  'Shown while under construction. Leave empty if unknown.': 'Se muestra mientras está en construcción. Déjalo vacío si no lo sabes.',
 };

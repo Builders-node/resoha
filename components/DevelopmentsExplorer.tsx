@@ -7,7 +7,8 @@ import Photo from './Photo';
 import DevFiltersModal, { EMPTY_DEV_FILTERS, type DevFilters } from './DevFiltersModal';
 import type { Pin } from './MapView';
 import { useT } from './LangProvider';
-import { SALES_STATUSES } from '@/lib/units';
+import { SALES_STATUSES, STAGE_GROUPS, stageGroup, stageLabel } from '@/lib/units';
+import StageTrack from './StageTrack';
 import { useMoney } from './CurrencyProvider';
 import { useLp } from './useLp';
 import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
@@ -22,6 +23,8 @@ type Snapshot = {
 export type DevItem = {
   id: string; slug: string; name: string; developer: string; neighborhood: string; city: string;
   completion: string; photo?: string; featured: boolean; sales: string; salesKey: string;
+  /** стадія ЖК цілком і готовність, % (0078) */
+  stage: string; progress: number | null;
   units: number; from: string | null; fromValue: number | null; lat: number; lng: number;
   /** розстрочка від забудовника; без відсотків — ставка 0 */
   plan: boolean; interestFree: boolean;
@@ -33,6 +36,7 @@ export type DevCityIntro = { city: string; title: string; intro: string };
 /** Рік здачі з довільного рядка забудовника: «Q3 2027», «2026», «Ready» → 2027 / 2026 / null */
 const yearOf = (completion: string) => Number(completion.match(/20\d\d/)?.[0]) || null;
 const PRICE_CAPS = [150000, 250000, 500000, 1000000];
+const STAGE_BADGE = { ready: 'badge--ok', building: 'badge--accent', planned: '' } as const;
 
 function MapLoading() {
   const t = useT();
@@ -62,18 +66,23 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
   const areas = useMemo(() => [...new Set(all.filter((d) => !city || d.city === city)
     .map((d) => d.neighborhood).filter(Boolean))].sort(), [all, city]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const match = useCallback((d: DevItem, { year, area, cap, pay }: DevFilters) =>
+  const match = useCallback((d: DevItem, { year, area, cap, pay, stage }: DevFilters) =>
     words.every((w) => `${d.name} ${d.developer} ${d.neighborhood} ${d.city}`.toLowerCase().includes(w))
     && (!city || d.city === city)
     && (!year || (year === 'ready' ? (yearOf(d.completion) ?? 0) <= new Date().getFullYear() && Boolean(yearOf(d.completion)) : yearOf(d.completion) === Number(year)))
     && (!area || d.neighborhood === area)
     && (!cap || (d.fromValue !== null && d.fromValue <= Number(cap)))
     && (!pay || (pay === 'zero' ? d.interestFree : d.plan))
+    && (!stage || stageGroup(d.stage) === stage)
     && (!sales || d.salesKey === sales),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [city, sales, q]);
   const items = useMemo(() => all.filter((d) => match(d, f)), [all, match, f]);
-  const inModal = [f.year, f.area, f.cap, f.pay].filter(Boolean).length;
+  const inModal = [f.year, f.area, f.cap, f.pay, f.stage].filter(Boolean).length;
+  const stageText = useCallback((d: DevItem) => {
+    const g = stageGroup(d.stage);
+    return g === 'building' && d.progress !== null ? `${t('Under construction')} · ${d.progress}%` : t(STAGE_GROUPS.find(([k]) => k === g)![1]);
+  }, [t]);
   const filtered = Boolean((city && city !== cityPage?.city) || sales || q || inModal);
   const reset = () => { setCity(cityPage?.city ?? ''); setF(EMPTY_DEV_FILTERS); setSales(''); setQ(''); };
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -150,9 +159,9 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
       meta: [d.neighborhood, t('{n} units', { n: d.units }), d.completion].filter(Boolean).join(' · '),
       price: d.from ? t('From {price}', { price: d.from }) : '',
       photo: d.photo,
-      badge: t(d.sales),
+      badge: stageText(d),
     },
-  })), [items, t]);
+  })), [items, t, stageText]);
 
   const onSelect = useCallback((id: string) => {
     setActiveId(id);
@@ -210,6 +219,11 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
                   {f.area} <Icon name="close" size={13} />
                 </button>
               )}
+              {f.stage && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, stage: '' })}>
+                  {t(STAGE_GROUPS.find(([k]) => k === f.stage)?.[1] ?? '')} <Icon name="close" size={13} />
+                </button>
+              )}
               {f.pay && (
                 <button type="button" className="fchip" onClick={() => setF({ ...f, pay: '' })}>
                   {f.pay === 'zero' ? t('Interest-free plan') : t('Developer payment plan')} <Icon name="close" size={13} />
@@ -257,12 +271,14 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
                 <div className="card__badges">
                   {d.featured && <span className="badge badge--featured"><Icon name="star" size={12} /> {t('Featured')}</span>}
                   <span className="badge badge--brand">{t(d.sales)}</span>
+                  <span className={`badge ${STAGE_BADGE[stageGroup(d.stage)]}`.trim()}>{stageText(d)}</span>
                 </div>
                 <div className="ov__b">
                   {d.developer && <div className="ov__agency">{d.developer}</div>}
                   <div className="ov__title">{d.name}</div>
                   <div className="ov__meta">{d.neighborhood} · {t('{n} units', { n: d.units })}{d.completion && ` · ${d.completion}`}</div>
                   {d.from && <div className="ov__price">{t('From {price}', { price: d.from })}</div>}
+                  <div className="ov__stage"><StageTrack stage={d.stage} label={t(stageLabel(d.stage))} /></div>
                 </div>
               </Link>
             ))}

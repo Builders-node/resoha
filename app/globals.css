@@ -3672,3 +3672,9 @@ a.adm-obj__name:hover{color:var(--orange)}
 .lf-card{border:1px solid var(--line);transition:border-color var(--dur) var(--ease)}
 .lf-card:hover,.lay__card:hover,.lay__card:focus-visible,.bld-admin__card:hover{border-color:var(--ink)}
 .mbar{border-top:1px solid var(--line)}
+
+/* стадія ЖК у картці каталогу та в характеристиках сторінки ЖК (0078) */
+.bld__track--light i{background:var(--line)}
+.bld__track--light i::before{background:var(--line)}
+.ov__stage{margin-top:8px;max-width:220px}
+.spec .bld__track{margin-top:8px}
