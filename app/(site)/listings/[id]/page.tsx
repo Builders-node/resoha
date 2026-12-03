@@ -9,7 +9,6 @@ import dynamic from 'next/dynamic';
 import AgentContact from '@/components/AgentContact';
 import FavButton from '@/components/FavButton';
 import CompareButton from '@/components/CompareButton';
-import BackButton from '@/components/BackButton';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import ListingCard from '@/components/ListingCard';
@@ -237,7 +236,6 @@ export default async function PropertyPage({ params, searchParams }: {
         </div>
       )}
       <div className="gallery-wrap page-top">
-        <BackButton fallback={`/listings?deal=${listing.deal}`} />
         <Gallery photos={listing.photos} title={listing.title} />
       </div>
 

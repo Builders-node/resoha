@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { localized, metaDescription } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import BackButton from '@/components/BackButton';
 import Icon from '@/components/Icon';
 import AgentReviews from '@/components/AgentReviews';
 import AgentListings from '@/components/AgentListings';
@@ -84,7 +83,6 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="wrap">
       <JsonLd data={graph(agentLd(agent, agency, areas))} />
-      <div className="crumbs small muted"><BackButton variant="inline" fallback="/" /></div>
 
       <header className="agent-hero">
         <div className="agent-hero__main">

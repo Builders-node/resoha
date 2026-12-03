@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import BackButton from '@/components/BackButton';
 import Icon from '@/components/Icon';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import ListingCard from '@/components/ListingCard';
@@ -85,7 +84,6 @@ export default async function AgencyPage({ params, searchParams }: {
   return (
     <div className="wrap">
       <JsonLd data={graph(agencyLd(agency, team, areas, about), breadcrumbLd(crumbs))} />
-      <div className="crumbs small muted"><BackButton variant="inline" fallback="/" /></div>
 
       <header className="org" style={{ background: agency.brand }}>
         <div className="org__mono">{agency.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</div>
