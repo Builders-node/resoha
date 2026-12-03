@@ -3871,6 +3871,8 @@ a.adm-obj__name:hover{color:var(--orange)}
 .crm-tab.is-on{font-weight:500}
 .map-pop-wrap .maplibregl-popup-content,.me-menu,.lay__pop{border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-float)}
 .row-menu__pop{border:0;border-radius:var(--radius-lg)}
+/* меню «⋯» на ПК — у body з position:fixed, щоб картка таблиці з overflow його не обрізала */
+.row-menu__pop.row-menu__pop--float{position:fixed;right:auto;z-index:2100}
 @media (max-width:860px){
   .panel,.agent-card,.auth__card,.stat{border-radius:var(--radius-lg)}
 }
