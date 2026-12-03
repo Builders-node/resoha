@@ -58,7 +58,7 @@ export default function AccountSwitcher({ onDone, showAdd = true }: {
 
   return (
     <div className="acc-list">
-      {!showAdd && <div className="tiny muted" style={{ fontWeight: 700 }}>Continue as</div>}
+      {!showAdd && <div className="acc-list__cap">Continue as</div>}
       {accounts.map((a) => (
         <button key={a.id} type="button" className="acc-item" disabled={busy} onClick={() => switchTo(a)}>
           <Avatar src={a.avatar} name={a.name} className="acc-item__ava" />
