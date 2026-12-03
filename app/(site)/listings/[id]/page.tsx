@@ -250,8 +250,18 @@ export default async function PropertyPage({ params, searchParams }: {
                 {listing.address && <>{listing.address} · </>}{listing.neighborhood}, {listing.island}, {t(departmentLabel(listing.island))}
               </p>
               {listing.development && (
-                <Link href={lp(`/developments/${listing.development.slug}`)} className="in-dev">
-                  <Icon name="building" size={16} /> {t('Unit in')} <b>{listing.development.name}</b> · {t('see all units')}
+                <Link href={lp(`/developments/${listing.development.slug}`)} className="in-dev" title={t('see all units')}>
+                  <span className="in-dev__ph">
+                    {dev?.photos?.[0]
+                      ? <img src={dev.photos[0]} alt="" loading="lazy" />
+                      : <Icon name="building" size={20} />}
+                  </span>
+                  <span className="in-dev__txt">
+                    <span className="in-dev__k">{t('Unit in')}</span>
+                    <b>{listing.development.name}</b>
+                  </span>
+                  {devAll.length > 1 && <span className="in-dev__n">{t('{n} units', { n: devAll.length })}</span>}
+                  <Icon name="chevron" size={16} className="in-dev__chev" />
                 </Link>
               )}
             </div>
