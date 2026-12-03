@@ -222,9 +222,10 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
               <span className="promo__num">1</span>
               <div className="promo__body">
                 <b>{t('What to promote')}</b>
-                <div className="chip-row" style={{ margin: '10px 0' }}>
+                <div className="crm-tabs promo__kinds" role="tablist">
                   {kinds.map((k) => (
-                    <button key={k} type="button" className={`chip-btn with-ico ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>
+                    <button key={k} type="button" role="tab" aria-selected={kind === k}
+                      className={`crm-tab with-ico ${kind === k ? 'is-on' : ''}`} onClick={() => setKind(k)}>
                       <Icon name={KIND_ICON[k]} size={16} /> {t(KIND_LABEL[k])}
                     </button>
                   ))}
