@@ -106,4 +106,76 @@ export const ES_MARKETING: Record<string, string> = {
   'Top agent of the month': 'Top agente del mes',
   'Find my listings on Hogarli': 'Encuentre mis propiedades en Hogarli',
   '{n} listings · {s}/100 points': '{n} anuncios · {s}/100 puntos',
+  /* Rankings de agencias y desarrolladores, archivo (0084) */
+  'Activity, {n} points.': 'Actividad, {n} puntos.',
+  'Agencies with at least one published listing join the ranking automatically.':
+    'Las agencias con al menos un anuncio publicado entran al ranking automáticamente.',
+  Archive: 'Archivo',
+  'Average points': 'Puntos promedio',
+  'Best place': 'Mejor puesto',
+  'Construction updates': 'Avance de obra',
+  'Construction updates, {n} points.': 'Avance de obra, {n} puntos.',
+  'Developers with at least one published development join the ranking automatically.':
+    'Los desarrolladores con al menos un proyecto publicado entran al ranking automáticamente.',
+  'Documents, {n} points.': 'Documentos, {n} puntos.',
+  'Earlier months and years': 'Meses y años anteriores',
+  'Every month Hogarli ranks the agencies that make buying easier: complete listings, fast replies, happy buyers and fresh listings.':
+    'Cada mes Hogarli clasifica a las agencias que facilitan la compra: anuncios completos, respuestas rápidas, compradores satisfechos y anuncios nuevos.',
+  'Every month Hogarli ranks the developers who are open with buyers: complete project pages, fast replies, verified documents and monthly construction photos.':
+    'Cada mes Hogarli clasifica a los desarrolladores que son transparentes con los compradores: páginas de proyecto completas, respuestas rápidas, documentos verificados y fotos mensuales de la obra.',
+  'Every monthly and yearly ranking of agents, agencies and developers on Hogarli, saved month by month.':
+    'Todos los rankings mensuales y anuales de agentes, agencias y desarrolladores en Hogarli, guardados mes a mes.',
+  'How complete the developments’ pages are: photos, description, units with prices, payment plan, map pin, amenities and completion date.':
+    'Qué tan completas están las páginas de los proyectos: fotos, descripción, unidades con precio, plan de pagos, ubicación en el mapa, amenidades y fecha de entrega.',
+  'Months in the ranking': 'Meses en el ranking',
+  'Months in the top 3': 'Meses en el top 3',
+  'New listings': 'Anuncios nuevos',
+  'New listings published in the month. Full points from {n}.': 'Anuncios nuevos publicados en el mes. Puntaje completo desde {n}.',
+  'Nothing in this ranking yet.': 'Este ranking aún está vacío.',
+  'On the 1st of every month the ranking is frozen and saved to the archive, so earlier months never change.':
+    'El día 1 de cada mes el ranking se congela y se guarda en el archivo: los meses anteriores ya no cambian.',
+  'On the 1st of every month the rankings of agents, agencies and developers are frozen and saved here. At the end of the year they add up to the year ranking.':
+    'El día 1 de cada mes los rankings de agentes, agencias y desarrolladores se congelan y se guardan aquí. Al final del año se suman en el ranking anual.',
+  'Page completeness': 'Página completa',
+  'Project pages, {n} points.': 'Páginas de proyecto, {n} puntos.',
+  Ranking: 'Ranking',
+  'Rankings archive': 'Archivo de rankings',
+  'So far: {n} of 12 months. The year closes on January 1.': 'Hasta ahora: {n} de 12 meses. El año se cierra el 1 de enero.',
+  'The archive is empty for now.': 'Por ahora el archivo está vacío.',
+  'The average completeness of all the agency’s listings. Full points from {n} listings.':
+    'El promedio de qué tan completos están todos los anuncios de la agencia. Puntaje completo desde {n} anuncios.',
+  'The average rating of the agency’s agents. Full points from {n} reviews.':
+    'La calificación promedio de los agentes de la agencia. Puntaje completo desde {n} reseñas.',
+  'The first month is saved on the 1st. Until then, see the current ranking.':
+    'El primer mes se guarda el día 1. Mientras tanto, vea el ranking actual.',
+  'The monthly ranking of property developers on Hogarli in Honduras: complete project pages, reply speed, verified documents and construction updates.':
+    'El ranking mensual de desarrolladores inmobiliarios en Hogarli en Honduras: páginas de proyecto completas, rapidez de respuesta, documentos verificados y avance de obra.',
+  'The monthly ranking of real-estate agencies on Hogarli in Honduras: listing quality, reply speed, buyer reviews and new listings.':
+    'El ranking mensual de agencias inmobiliarias en Hogarli en Honduras: calidad de anuncios, rapidez de respuesta, reseñas de compradores y anuncios nuevos.',
+  'The share of developments under construction with new construction photos in the month. Developers with nothing under construction get full points.':
+    'La parte de los proyectos en construcción con fotos nuevas de la obra en el mes. Quien no tiene obras en curso recibe el puntaje completo.',
+  'The share of developments with at least one document checked by Hogarli: land title, permit or completion.':
+    'La parte de los proyectos con al menos un documento revisado por Hogarli: título del terreno, permiso o acta de entrega.',
+  'The share of the month’s enquiries about the developer’s units answered within 24 hours. Counts from {n} enquiries in the month.':
+    'La parte de las consultas del mes sobre las unidades del desarrollador atendidas en 24 horas. Cuenta desde {n} consultas en el mes.',
+  'The share of the month’s enquiries the agency answered within 24 hours. Counts from {n} enquiries in the month.':
+    'La parte de las consultas del mes que la agencia atendió en 24 horas. Cuenta desde {n} consultas en el mes.',
+  'The year in one table: the average of the monthly points, how many months each one was in the ranking and how often in the top {n}.':
+    'El año en una tabla: el promedio de los puntos mensuales, cuántos meses estuvo cada uno en el ranking y cuántas veces en el top {n}.',
+  'The year ranking is the average of the twelve monthly rankings; a month without a place counts as 0 points.':
+    'El ranking anual es el promedio de los doce rankings mensuales; un mes sin puesto cuenta como 0 puntos.',
+  'This month is not in the archive. Rankings are saved on the 1st of each month.':
+    'Este mes no está en el archivo. Los rankings se guardan el día 1 de cada mes.',
+  'Top agencies': 'Mejores agencias',
+  'Top agencies of the month: {month}': 'Mejores agencias del mes: {month}',
+  'Top agencies of {year}': 'Mejores agencias de {year}',
+  'Top agents of {year}': 'Mejores agentes de {year}',
+  'Top developers': 'Mejores desarrolladores',
+  'Top developers of the month: {month}': 'Mejores desarrolladores del mes: {month}',
+  'Top developers of {year}': 'Mejores desarrolladores de {year}',
+  'Verified documents': 'Documentos verificados',
+  'Whole year': 'Todo el año',
+  'nothing under construction': 'sin obras en curso',
+  'Top developers of the month': 'Mejores desarrolladores del mes',
+  'Top agencies of the month': 'Mejores agencias del mes',
 };

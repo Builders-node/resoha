@@ -42,7 +42,10 @@ export default async function DevelopersPage() {
             {devs.length > 0 && <> {t('{n} companies, {m} with projects on Hogarli.', { n: devs.length, m: building })}</>}
           </p>
         </div>
-        <Link className="btn btn--primary" href="/developer"><Icon name="plus" size={18} /> {t('Add your company')}</Link>
+        <div className="devs-head__acts">
+          <Link className="btn btn--ghost" href={lp('/agents/top/developers')}>{t('Top developers of the month')}</Link>
+          <Link className="btn btn--primary" href="/developer"><Icon name="plus" size={18} /> {t('Add your company')}</Link>
+        </div>
       </header>
 
       {!devs.length
