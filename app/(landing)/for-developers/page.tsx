@@ -110,7 +110,7 @@ export default async function ForDevelopersPage() {
         <section className="b2b-stats" aria-label={t('Hogarli today')}>
           <div className="stat"><b>{fmtNumber(stats.listings)}</b><span>{t('homes, condos and lots listed')}</span></div>
           <div className="stat"><b>{fmtNumber(stats.developments)}</b><span>{t('new developments')}</span></div>
-          <div className="stat"><b>{fmtNumber(stats.agents)}</b><span>{t('agents with live listings')}</span></div>
+          <div className="stat"><b>{fmtNumber(stats.developers)}</b><span>{t('developer companies')}</span></div>
           <div className="stat"><b>{fmtNumber(stats.cities)}</b><span>{t('cities and islands')}</span></div>
         </section>
       )}

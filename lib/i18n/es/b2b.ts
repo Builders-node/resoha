@@ -6,7 +6,7 @@ export const ES_B2B: Record<string, string> = {
   'Hogarli in numbers': 'Hogarli en cifras',
   'homes, condos and lots listed': 'casas, apartamentos y lotes publicados',
   'new developments': 'proyectos nuevos',
-  'agents with live listings': 'agentes con anuncios activos',
+  'developer companies': 'empresas desarrolladoras',
   'cities and islands': 'ciudades e islas',
   'Talk to our team': 'Hable con nuestro equipo',
 
