@@ -21,6 +21,8 @@ import { makeT } from '@/lib/i18n';
 import { OG_LOCALE } from '@/lib/seoMeta';
 import { ADSENSE_CLIENT } from '@/lib/ads';
 
+const BING_VERIFICATION = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+
 // next/font сам хостить шрифт: раніше сторінка чекала на окремий CSS із fonts.googleapis.com
 const inter = Inter({
   subsets: ['latin'],
@@ -34,12 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = makeT(lang);
   return {
     metadataBase: new URL(SITE_URL),
-    title: `${t('Real Estate in Roatán, San Pedro Sula & Tegucigalpa: Homes, Condos & Land')} | Hogarli`,
-    description: t('Every property in Roatán, San Pedro Sula and Tegucigalpa in one checked place: homes, condos, rentals and land from local agencies, with a land passport on every lot and direct WhatsApp contact with agents.'),
+    title: `${t('Honduras Real Estate: Homes, Condos & Land in Roatán, Tegucigalpa & San Pedro Sula')} | Hogarli`,
+    description: t('Homes, condos, rentals and land for sale across Honduras: Roatán and the Bay Islands, Tegucigalpa and San Pedro Sula. Listings from local agencies, a land passport on every lot and direct WhatsApp contact with agents.'),
     openGraph: { siteName: SITE_NAME, type: 'website', locale: OG_LOCALE[lang] },
     twitter: { card: 'summary_large_image' },
     // тег підтвердження сайту для AdSense; сама реклама — лише в блозі й гайдах (lib/ads.ts)
     ...(ADSENSE_CLIENT ? { other: { 'google-adsense-account': ADSENSE_CLIENT } } : {}),
+    // код із Bing Webmaster Tools (спосіб «HTML Meta Tag»): без змінної тег не виводимо
+    ...(BING_VERIFICATION && { verification: { other: { 'msvalidate.01': BING_VERIFICATION } } }),
   };
 }
 
