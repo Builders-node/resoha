@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from './Icon';
+import { useT } from './LangProvider';
 
 export type RowAction = {
   label: string;
@@ -64,23 +66,52 @@ function Item({ a }: { a: RowAction }) {
     : <button type="button" role="menuitem" className={a.danger ? 'is-danger' : ''} onClick={a.onClick}>{body}</button>;
 }
 
-/** Кнопка «⋯»; закривається кліком повз, Esc або вибором пункту. */
+/**
+ * Кнопка «⋯»; закривається кліком повз, Esc або вибором пункту.
+ * На телефоні (≤860px) меню відкривається нижнім листом поверх сторінки — як «Other»,
+ * щоб не вилазило за край екрана і пункти було зручно натискати пальцем.
+ */
 function Menu({ label, children }: { label: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const t = useT();
+  const [open, setOpen] = useState<false | 'pop' | 'sheet'>(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const away = (e: Event) => {
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !sheetRef.current?.contains(t)) setOpen(false);
+    };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+    const prev = document.body.style.overflow;
+    if (open === 'sheet') document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc);
+      document.body.style.overflow = prev;
+    };
   }, [open]);
+  const toggle = () => setOpen((o) => o ? false : (window.matchMedia('(max-width:860px)').matches ? 'sheet' : 'pop'));
   return (
     <span className="row-menu" ref={ref}>
       <button type="button" className={`btn btn--sm btn--ghost btn--icon ${open ? 'is-on' : ''}`} title={label} aria-label={label}
-        aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" size={16} /></button>
-      {open && <span className="row-menu__pop" role="menu" onClick={() => setOpen(false)}>{children}</span>}
+        aria-haspopup="menu" aria-expanded={!!open} onClick={toggle}><Icon name="more" size={16} /></button>
+      {open === 'pop' && <span className="row-menu__pop" role="menu" onClick={() => setOpen(false)}>{children}</span>}
+      {open === 'sheet' && createPortal(
+        <div className="sheet-wrap row-sheet">
+          <div className="sheet" ref={sheetRef}>
+            <div className="sheet__head">
+              <span className="sheet__grip" />
+              <button type="button" className="modal__close sheet__close" aria-label={t('Close')} title={t('Close')} onClick={() => setOpen(false)}>
+                <Icon name="close" size={20} />
+              </button>
+            </div>
+            <div className="row-menu__pop row-menu__pop--sheet" role="menu" onClick={() => setOpen(false)}>{children}</div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </span>
   );
 }

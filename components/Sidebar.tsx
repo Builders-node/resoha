@@ -178,7 +178,12 @@ export default function Sidebar({ session }: { session: Session | null }) {
       {more && (
         <div className="sheet-wrap" onClick={(e) => e.target === e.currentTarget && setMore(false)}>
           <div className="sheet">
-            <span className="sheet__grip" />
+            <div className="sheet__head">
+              <span className="sheet__grip" />
+              <button type="button" className="modal__close sheet__close" aria-label={t('Close')} title={t('Close')} onClick={() => setMore(false)}>
+                <Icon name="close" size={20} />
+              </button>
+            </div>
             {session && (
               <Link className="sheet__me" href={session.role === 'agent' ? '/agent' : '/account'}>
                 <Avatar src={session.avatar} name={session.name} />
@@ -243,7 +248,6 @@ export default function Sidebar({ session }: { session: Session | null }) {
             <p className="tiny muted" style={{ textAlign: 'center', margin: '6px 0 10px' }}>
               <Link href="/privacy">{t('Privacy')}</Link> · <Link href="/terms">{t('Terms')}</Link>
             </p>
-            <button className="btn btn--ghost btn--block" onClick={() => setMore(false)}>{t('Close')}</button>
           </div>
         </div>
       )}
