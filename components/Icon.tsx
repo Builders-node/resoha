@@ -89,6 +89,8 @@ import {
   WavesIcon as Waves,
   WifiHighIcon as WifiHigh,
   XIcon as X,
+  CopyIcon as Copy,
+  ArrowsClockwiseIcon as ArrowsClockwise,
 } from '@phosphor-icons/react/ssr';
 import type { Icon as PhIcon, IconWeight } from '@phosphor-icons/react';
 
@@ -190,6 +192,8 @@ const ICONS: Record<string, PhIcon> = {
   plan: Blueprint,
   sun: Sun,
   compare: Columns,
+  copy: Copy,
+  refresh: ArrowsClockwise,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'facebook', 'linkedin']);
