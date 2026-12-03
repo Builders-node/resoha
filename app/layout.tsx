@@ -13,6 +13,7 @@ import Clarity from '@/components/Clarity';
 import GaSignup from '@/components/GaSignup';
 import LangHint from '@/components/LangHint';
 import ServiceWorker from '@/components/ServiceWorker';
+import AppBar from '@/components/AppBar';
 import { graph, organizationLd, websiteLd } from '@/lib/seo';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import LangProvider from '@/components/LangProvider';
@@ -60,16 +61,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const PWA_FLAG = "try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.dataset.pwa=''}catch(e){}";
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const money = await getCurrencyRate();
   return (
-    <html lang={lang} className={inter.variable} data-scroll-behavior="smooth">
+    // suppressHydrationWarning — лише атрибути самого <html>: скрипт PWA_FLAG ставить data-pwa до гідрації
+    <html lang={lang} className={inter.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        {/* Відкрито з головного екрана (PWA)? Позначаємо до першого кадру — тоді верхня панель AppBar
+            і відступи липких шапок під неї з'являються без стрибка. На звичайному сайті панелі немає. */}
+        <script dangerouslySetInnerHTML={{ __html: PWA_FLAG }} />
         <LangProvider lang={lang}>
         <CurrencyProvider cur={money.cur} rate={money.rate}>
         {/* хто ми — на кожній сторінці, щоб пошуковики й AI-асистенти звʼязували всі сторінки з одним брендом */}
         <JsonLd data={graph(organizationLd(), websiteLd())} />
+        <AppBar />
         {children}
         <Toaster />
         <ConfirmHost />

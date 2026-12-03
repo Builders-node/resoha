@@ -52,4 +52,9 @@ export const ES_SHELL: Record<string, string> = {
     'Hogarli es una plataforma de anuncios, no un corredor: los datos de cada anuncio son los que publica la agencia que tiene la propiedad.',
   'Areas and cities': 'Zonas y ciudades',
   'Confirm': 'Confirmar',
+
+  // верхня панель застосунку (PWA)
+  'Share': 'Compartir',
+  'My account': 'Mi cuenta',
+  'Dashboard': 'Panel',
 };
