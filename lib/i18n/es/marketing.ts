@@ -106,7 +106,7 @@ export const ES_MARKETING: Record<string, string> = {
   'Top agent of the month': 'Top agente del mes',
   'Find my listings on Hogarli': 'Encuentre mis propiedades en Hogarli',
   '{n} listings · {s}/100 points': '{n} anuncios · {s}/100 puntos',
-  /* Rankings de agencias y desarrolladores, archivo (0084) */
+  /* Rankings de agencias y desarrolladores, archivo (0085) */
   'Activity, {n} points.': 'Actividad, {n} puntos.',
   'Agencies with at least one published listing join the ranking automatically.':
     'Las agencias con al menos un anuncio publicado entran al ranking automáticamente.',

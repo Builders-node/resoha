@@ -17,7 +17,7 @@ export async function generateMetadata() {
   });
 }
 
-/** Архів рейтингів: роки й місяці, за які є знімки (ranking_snapshots, міграція 0084) */
+/** Архів рейтингів: роки й місяці, за які є знімки (ranking_snapshots, міграція 0085) */
 export default async function RankingsArchivePage() {
   const lang = await getLang();
   const t = makeT(lang);

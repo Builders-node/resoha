@@ -5,7 +5,7 @@ import { supabaseServer } from './supabase/server';
 import type { Agency, Developer, Development, Listing } from './types';
 
 /**
- * Рейтинги місяця для агентів, агенцій і забудовників і їхній архів (міграція 0084).
+ * Рейтинги місяця для агентів, агенцій і забудовників і їхній архів (міграція 0085).
  *
  * Живий рейтинг рахується за минулий календарний місяць (як «Агент місяця», lib/agentRanking.ts).
  * 1-го числа cron /api/cron/rankings заморожує його в ranking_snapshots разом з обсягами
