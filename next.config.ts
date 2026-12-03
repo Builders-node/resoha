@@ -32,6 +32,15 @@ const nextConfig: NextConfig = {
         // X-Frame-Options тут не ставимо: frame-ancestors його заміняє, а «дозволити всім» він не вміє
         headers: [{ key: 'Content-Security-Policy', value: 'frame-ancestors *' }],
       },
+      // Сервіс-воркер (public/sw.js): браузер завжди перевіряє свіжу версію, сторонніх скриптів не вантажить
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
     ];
   },
 };
