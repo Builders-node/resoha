@@ -44,7 +44,8 @@ const FALLBACK: Plan[] = [
 ];
 
 /** Просування, яке має сенс для забудовника: сам ЖК і його квартири (вони — звичайні оголошення). */
-const PROMOS: PromoProduct[] = ['featured', 'top', 'homepage', 'highlight'];
+// форматы для ЖК (0084) первыми: спецпредложение, рекомендации на чужих ЖК, логотип на карте
+const PROMOS: PromoProduct[] = ['featured', 'offer', 'recommend', 'map_logo', 'top', 'homepage'];
 
 const FAQ = [
   { q: 'How is the price counted?', a: 'Per project, per month. Two projects on Proyecto cost $298 a month; from the third project on, each one is 20% off. Paying for a year costs the same as ten months.' },
@@ -72,7 +73,7 @@ export default async function ForDevelopersPage() {
   const shown = (plans.length ? plans : FALLBACK).filter((p) => p.active || p.id === 'developer_ventas').sort((a, b) => a.sort - b.sort);
   const best = shown.filter((p) => p.active).at(-1)?.id;
   const fromPrice = (product: PromoProduct) => {
-    const ps = packages.filter((p) => p.product === product && (product === 'featured' ? p.kind === 'development' : p.kind === 'listing'));
+    const ps = packages.filter((p) => p.product === product && (PROMO_PRODUCTS[product].kinds.includes('development') ? p.kind === 'development' : p.kind === 'listing'));
     if (!ps.length) return null;
     const min = ps.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
     return { price: fmtMoney(min.priceCents, min.currency), days: min.days };

@@ -18,10 +18,13 @@ import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { fmtDay, fmtMonth, stageGroup, stageLabel, toM2 } from '@/lib/units';
 import StageTrack from '@/components/StageTrack';
 import { DEAL_LABELS, fmtNumber } from '@/lib/format';
-import { getLang } from '@/lib/i18n/server';
+import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
 import { getMoney } from '@/lib/currencyServer';
 import { getDeveloper } from '@/lib/db';
+import { loadRecommended } from '@/lib/devHub';
+import { offerLive } from '@/lib/types';
+import Photo from '@/components/Photo';
 import JsonLd from '@/components/JsonLd';
 import { developmentLd, graph } from '@/lib/seo';
 
@@ -54,12 +57,14 @@ export default async function DevelopmentPage({ params, searchParams }: {
   const { slug } = await params;
   const ctx = await developmentContext(slug);
   const { dev, units, buildings, docs, progress, news, base, from } = ctx;
-  const [lang, money, company] = await Promise.all([
-    getLang(), getMoney(), dev.developerId ? getDeveloper(dev.developerId) : Promise.resolve(null),
+  const [lang, lp, money, company, recommended] = await Promise.all([
+    getLang(), getLp(), getMoney(), dev.developerId ? getDeveloper(dev.developerId) : Promise.resolve(null),
+    // «Recommended on other projects» (0084): платні ЖК інших забудовників
+    loadRecommended(dev.id),
   ]);
   const t = makeT(lang);
   await trackAfterResponse({ developmentId: dev.id }, 'dev_view', { utm: (await searchParams).utm_source });
-  await trackPromo('development', [dev], 'click');
+  await trackPromo('development', [{ id: dev.id, featured: dev.featured, promo: dev.promoFlags }], 'click');
 
   const beds = units.map((u) => u.beds);
   const types = units.length
@@ -102,6 +107,19 @@ export default async function DevelopmentPage({ params, searchParams }: {
           {dev.completion && <span className="muted small">{t(stageGroup(dev.stage) === 'ready' ? 'Delivered' : 'Completion')} {dev.completion}</span>}
           <StageTrack stage={dev.stage} label={t(stageLabel(dev.stage))} light /></div>
       </div>
+
+      {/* спецпропозиція забудовника (0084): мʼяка оранжева плашка під цифрами */}
+      {offerLive(dev.offer) && (
+        <div className="dev-offer">
+          <span className="dev-offer__ico"><Icon name="tag" size={20} /></span>
+          <div>
+            <b>{dev.offer.title}</b>
+            {dev.offer.text && <p className="small">{dev.offer.text}</p>}
+            {dev.offer.until && <span className="tiny">{t('Valid until {date}', { date: fmtDay(dev.offer.until, lang) })}</span>}
+          </div>
+          <a className="btn btn--primary btn--sm" href="#contact">{t('Ask about the offer')}</a>
+        </div>
+      )}
 
       <section className="dev" id="units">
         <div className="dev__head">
@@ -270,6 +288,29 @@ export default async function DevelopmentPage({ params, searchParams }: {
           <h3 className="prop__h">{t('About {name}', { name: dev.name })}</h3>
           <p className="muted" style={{ marginTop: 8, fontSize: 16, whiteSpace: 'pre-line' }}>{dev.text}</p>
         </>
+      )}
+
+      {recommended.length > 0 && (
+        <section className="dev">
+          <div className="dev__head">
+            <h2 className="dev__title">{t('Recommended developments')}</h2>
+            <span className="tiny muted">{t('Sponsored')}</span>
+          </div>
+          <div className="grid grid--3 grid--rail">
+            {recommended.map((r) => (
+              <Link key={r.id} className="ov ov--wide" href={lp(`/developments/${r.slug}`)}>
+                <Photo src={r.photo} alt={r.name} />
+                {r.offer && <div className="card__badges"><span className="badge badge--accent"><Icon name="tag" size={12} /> {r.offer}</span></div>}
+                <div className="ov__b">
+                  {r.developer && <div className="ov__agency">{r.developer}</div>}
+                  <div className="ov__title">{r.name}</div>
+                  <div className="ov__meta">{[r.neighborhood, r.completion].filter(Boolean).join(' · ')}</div>
+                  {r.from && <div className="ov__price">{t('From {price}', { price: r.from })}</div>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       <h3 className="prop__h">{t('Location')}</h3>

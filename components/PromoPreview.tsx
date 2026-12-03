@@ -12,6 +12,9 @@ const WHERE: Record<PromoProduct, string> = {
   homepage: 'The card appears among the Featured homes on the home page.',
   bump: 'The listing moves to the top of “Newest”, as if it was just published.',
   premium_agent: 'Buyers on the listing page see only you, without other agents’ listings next to it.',
+  offer: 'Your special offer goes first on the Offers page, with an offer badge on the catalog card and the map. Write the offer in the project editor first.',
+  recommend: 'The project appears under “Recommended developments” on other projects’ pages, marked Sponsored.',
+  map_logo: 'On the developments map the pin shows the developer logo, the project name and the price from.',
 };
 
 /**
