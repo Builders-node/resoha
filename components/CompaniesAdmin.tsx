@@ -63,7 +63,7 @@ export default function CompaniesAdmin() {
   async function remove(c: Company) {
     if (!await ask(`Delete the ${c.name} page? Its projects stay, they just lose the link to the company.`, { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/developers/${c.id}`, { method: 'DELETE' });
-    toast(res.ok ? 'Company page deleted' : 'Not allowed');
+    toast(res.ok ? 'Developer page deleted' : 'Not allowed');
     if (res.ok) load();
   }
 
@@ -87,23 +87,23 @@ export default function CompaniesAdmin() {
       <div className="adm-bar">
         <div className="dash-filters__search adm-search">
           <Icon name="search" size={16} />
-          <input className="input" type="search" value={q} placeholder="Search by company, owner, website or phone…"
+          <input className="input" type="search" value={q} placeholder="Search by developer, owner, website or phone…"
             onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
 
       {shown.length === 0 ? (
         <EmptyState icon={<Icon name="briefcase" size={32} />}
-          title={items.length ? 'Nothing matches' : 'No companies yet'}
-          text={items.length ? 'Try another search or tab.' : 'Companies appear here once a developer or an admin creates one.'} />
+          title={items.length ? 'Nothing matches' : 'No developers yet'}
+          text={items.length ? 'Try another search or tab.' : 'Developers appear here once an agent, a developer account or an admin creates one.'} />
       ) : (
         <>
           <table className="table adm-table">
-            <thead><tr><th>Company</th><th className="adm-col">Owner</th><th>Projects</th><th>Units</th><th /></tr></thead>
+            <thead><tr><th>Developer</th><th className="adm-col">Owner</th><th>Projects</th><th>Units</th><th /></tr></thead>
             <tbody>
               {pg.rows.map((c) => (
                 <tr key={c.id}>
-                  <td data-label="Company">
+                  <td data-label="Developer">
                     <div className="adm-obj">
                       {c.logo
                         ? <Photo className="adm-logo adm-logo--img" src={c.logo} alt="" sizes="88px" label="" />
@@ -123,12 +123,12 @@ export default function CompaniesAdmin() {
                   <td data-label="Units" className="adm-num">{fmtNumber(c.units)}</td>
                   <td className="td--act">
                     <RowActions actions={[
-                      { label: 'Edit company', icon: 'pencil', onClick: () => setEditing(c) },
+                      { label: 'Edit developer', icon: 'pencil', onClick: () => setEditing(c) },
                       { label: 'Its projects', icon: 'crane', href: projectsHref(c) },
-                      { label: 'Open company page', icon: 'eye', href: `/developers/${c.slug}`, newTab: true, menu: true },
+                      { label: 'Open developer page', icon: 'eye', href: `/developers/${c.slug}`, newTab: true, menu: true },
                       { label: pins.isPinned(c.id) ? 'Unpin' : 'Pin to the top', icon: 'pushpin', onClick: () => pins.toggle(c.id), menu: true },
                       { label: 'Hand over…', icon: 'link', onClick: () => setHanding(c), menu: true },
-                      { label: 'Delete company page…', icon: 'trash', danger: true, onClick: () => remove(c) },
+                      { label: 'Delete developer page…', icon: 'trash', danger: true, onClick: () => remove(c) },
                     ]} />
                   </td>
                 </tr>
@@ -140,7 +140,7 @@ export default function CompaniesAdmin() {
       )}
 
       {editing && (
-        <AdminModal title="Edit company" sub={editing.name} onClose={() => setEditing(null)}>
+        <AdminModal title="Edit developer" sub={editing.name} onClose={() => setEditing(null)}>
           <OnBehalfNote owner={editing.ownerName} />
           {/* зв'язки компанії: чия вона, що в ній і де її сторінка */}
           <div className="co-links">
