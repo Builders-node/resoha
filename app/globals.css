@@ -2583,7 +2583,7 @@ html{scroll-behavior:smooth}
 @media (max-width:900px){ .calc__grid{grid-template-columns:minmax(0,1fr)} }
 .yield__inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .yield__inputs .field:first-child{grid-column:auto}
-.yield__neg{color:#dc2626}
+.yield__neg{color:var(--bad)}
 @media (max-width:560px){
   .calc__card{padding:16px}
   .calc__inputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -4503,4 +4503,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .adm-modal .land{margin:0;border:0;padding:0;border-radius:0}
 .adm-modal .land__head{justify-content:flex-start;margin-bottom:12px}
 @media print{ .land__print{display:block} }
+/* калькулятор дохідності на сторінці обʼєкта: та сама картка .lpc, повний калькулятор — у модалці;
+   у модалці на телефоні підсумок іде першим, поля — під ним */
+.yield-card{margin-top:44px}
+@media (max-width:860px){ .yield-card{margin-top:36px} }
+.yield-card .pill{flex:none}
+.adm-modal .calc__card{padding:16px 20px}
+@media (max-width:900px){ .adm-modal .calc.yield .calc__grid > .calc__card:last-child{order:-1} }
 @media (max-width:560px){ .lpc__card{padding:14px 16px} .lpc__chev{display:none} }
