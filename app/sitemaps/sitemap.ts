@@ -5,6 +5,7 @@ import { GUIDES } from '@/lib/content/guides';
 import { POSTS, TOPICS } from '@/lib/content/blog';
 import { MARKET_UPDATED } from '@/lib/content/market';
 import { SITE_URL } from '@/lib/site';
+import { DEV_CITIES } from '@/lib/devHub';
 import { fromParams, toQuery } from '@/lib/filters';
 import { catalogUrl, loadCatalogPage } from '@/lib/catalogSeo';
 import { cloneMap } from '@/lib/clones';
@@ -68,6 +69,9 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
     const withProjects = new Set(developments.map((d) => d.developerId));
     return [
       ...both('/developments', { changeFrequency: 'weekly', priority: 0.8 }),
+      // сторінки міст хабу новобудов — лише ті, де є хоч один ЖК
+      ...DEV_CITIES.filter((c) => developments.some((d) => d.island === c.city))
+        .flatMap((c) => both(`/developments/city/${c.slug}`, { changeFrequency: 'weekly', priority: 0.7 })),
       ...developments.flatMap((d) => [
         ...both(`/developments/${d.slug}`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.9, images: d.photos }),
         // «Планування» — лише коли є квартири; «Контакти» повторюють сторінку ЖК і мають noindex

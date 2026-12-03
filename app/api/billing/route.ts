@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import {
-  BillingUnavailable, ensureProduct, getPlanRow, intervalOf, listPlans, overview, spendCredit, syncSubscription, type Invoice,
+  BillingUnavailable, ensureProduct, getPlanRow, intervalOf, listPlans, overview, planTotalCents, spendCredit, syncSubscription, type Invoice,
 } from '@/lib/billing';
 import { isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
 import {
@@ -93,10 +93,13 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'This plan is not available' }, { status: 400 });
       }
       const interval = intervalOf(body.interval);
-      const priceCents = interval === 'year' ? plan.priceYearCents : plan.priceMonthCents;
+      // тариф забудовника — за кожен ЖК акаунта (з третього −20%); перерахунок — повторним «switch»
+      const projects = Math.max(1, o.usage.developments);
+      const priceCents = planTotalCents(plan, interval, projects);
       if (!priceCents) return NextResponse.json({ error: 'This plan has no price for that period' }, { status: 400 });
       const product = await ensureProduct(plan);
-      const metadata = { subject_kind: o.subject.kind, subject_id: o.subject.id, plan_id: plan.id };
+      const metadata: Record<string, string> = { subject_kind: o.subject.kind, subject_id: o.subject.id, plan_id: plan.id };
+      if (plan.perDevelopment) metadata.projects = String(projects);
 
       // уже є підписка Stripe — міняємо ціну в ній, а не оформлюємо другу
       if (sub && ['active', 'trialing', 'past_due'].includes(sub.status)) {
