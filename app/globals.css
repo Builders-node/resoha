@@ -4582,3 +4582,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .adm-modal .yield .calc__card{padding:16px}
   .adm-modal .yield .calc__rows{padding:2px 16px}
 }
+
+/* Поле с единицей ($, %, years) — единица внутри рамки поля, как префикс/суффикс в iOS-формах.
+   Рамку и фокус рисует .calc__inline, само поле внутри без рамки. */
+.calc__inline{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:0 12px;gap:6px;
+  transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.calc__inline:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,15,16,.08)}
+.calc__inline .input,.calc__inline .input:focus{border:0;box-shadow:none;background:transparent;padding:10px 0;border-radius:0}
+.calc__inline > .muted{flex:none;color:var(--ink-3);font-size:15px;pointer-events:none}
+.calc__inline:has(.input:disabled){opacity:.55}
+.calc__rows .calc__inline{padding:0 10px}
+.calc__rows .calc__inline .input{padding:8px 0}
