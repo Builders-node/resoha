@@ -23,6 +23,7 @@ import { listingScore, scoreTone, type ListingScore } from '@/lib/listingScore';
 import { useLang, useT } from './LangProvider';
 import Photo from './Photo';
 import { useLp } from './useLp';
+import { planWaitNotice } from './PlanLimit';
 
 /**
  * Кроки форми: одна тема на екран, щоб ріелтор не губився в сорока полях.
@@ -452,7 +453,9 @@ export default function ListingForm({
     clearDraft(storeKey);
     setAutoNote('');
     const review = d.listing?.review;
-    toast(t(review === 'draft' ? 'Draft saved — only you can see it'
+    // понад ліміт тарифу (0080): збережено прихованим — вікно пояснює чому і що зробити
+    if (d.listing?.planWait && !d.listing.active) planWaitNotice('listings');
+    else toast(t(review === 'draft' ? 'Draft saved — only you can see it'
       : review === 'pending' ? 'Saved. Buyers will see it once a moderator checks it'
         : editing ? 'Listing updated' : 'Listing published'));
     if (!editing) {

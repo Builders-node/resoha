@@ -3434,10 +3434,9 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .plan-warn{color:var(--bad)}
 .plan-meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
 .plan-meter__top{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
-.plan-meter__full{color:var(--bad)}
+.plan-meter__over{color:var(--bad)}
 .plan-meter__bar{height:6px;border-radius:3px;background:var(--bg-soft);overflow:hidden}
 .plan-meter__bar span{display:block;height:100%;background:var(--ink);border-radius:3px}
-.plan-meter__bar span.is-full{background:var(--bad)}
 .plan-credits{margin-top:20px;display:grid;gap:8px}
 .plan-credit{background:var(--bg-soft);border-radius:var(--radius);padding:10px 14px}
 .plan-credit__row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -4047,6 +4046,23 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .plan-card__list li svg{color:var(--ink-2)}
 .plan-card__list b{font-weight:600}
 @media (max-width:860px){.plan-head h3{flex-basis:100%}}
+
+/* ---- Понад ліміт тарифу (0080): банер — біла картка на сірій плашці, червоне лише число ---- */
+.plan-over{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px 20px;background:var(--bg);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
+.plan-over__ico{width:40px;height:40px;border-radius:10px;background:var(--bg-soft);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.plan-over__txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.plan-over__txt b{font-size:15px;font-weight:600}
+.plan-over__txt > span{font-size:13px;color:var(--ink-2)}
+.plan-over__n{color:var(--bad);font-variant-numeric:tabular-nums}
+.plan-over__cta{flex:none}
+.plan-nolimit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;color:var(--ink-2)}
+.plan-limit{display:flex;flex-direction:column;gap:12px}
+.plan-limit .onb__row{background:none;border:0;font:inherit;text-align:left;cursor:pointer;width:calc(100% + 16px)}
+@media (max-width:860px){
+  .plan-over{flex-wrap:wrap;padding:16px}
+  .plan-over__cta{flex-basis:100%}
+}
 
 /* ---- Профіль: картка з аватаркою — зверху на всю ширину, як шапка на інших вкладках (03.12.2026) ---- */
 .pf{grid-template-columns:minmax(0,1fr);gap:16px}

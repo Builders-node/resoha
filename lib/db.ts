@@ -80,7 +80,7 @@ const mapListing = (r: Row): Listing => ({
   beds: r.beds, baths: Number(r.baths), sqft: r.sqft, lotAcres: Number(r.lot_acres), year: r.year,
   oceanfront: r.oceanfront, titled: r.titled, ownerFinancing: r.owner_financing,
   lat: r.lat, lng: r.lng, agentId: r.agent_id, agencyId: r.agency_id,
-  featured: r.featured, featuredRank: r.featured_rank ?? 0, active: r.active, views: r.views,
+  featured: r.featured, featuredRank: r.featured_rank ?? 0, active: r.active, planWait: !!r.plan_wait, views: r.views,
   createdAt: r.created_at, tags: r.tags ?? [], photos: r.photos ?? [], text: r.body ?? '',
   textEs: r.body_es ?? '',   // до міграції 0059 колонки немає
   // відео й 3D-тур (міграція 0069); до неї колонок немає
@@ -617,7 +617,7 @@ const mapDevelopment = (r: Row): Development => ({
   schedule: cleanSchedule(r.schedule),
   // до міграції 0055 колонок немає
   visitCapacity: r.visit_capacity ?? 1, blackoutDates: r.blackout_dates ?? [],
-  agentId: r.agent_id, agencyId: r.agency_id, active: r.active, createdAt: r.created_at,
+  agentId: r.agent_id, agencyId: r.agency_id, active: r.active, planWait: !!r.plan_wait, createdAt: r.created_at,
   // до міграції 0044 колонок немає
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
 });

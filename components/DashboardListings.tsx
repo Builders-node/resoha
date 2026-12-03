@@ -8,6 +8,7 @@ import { TableFoot, usePerPage } from './usePaged';
 import Photo from './Photo';
 import { DEAL_LABELS, TYPE_LABELS, fmtDate, fmtNumber, fmtPrice } from '@/lib/format';
 import { lifecycle } from '@/lib/lifecycle';
+import { goCabinetTab } from '@/lib/cabinetBus';
 import { listingScore, scoreTone } from '@/lib/listingScore';
 import { UNIT_STATUSES, statusLabel } from '@/lib/units';
 import type { Listing, PropertyType } from '@/lib/types';
@@ -344,7 +345,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
 function StatusCell({ l, onRenew, onSubmit }: { l: Listing; onRenew?: (l: Listing) => void; onSubmit?: (l: Listing) => void }) {
   const t = useT();
   const lc = lifecycle(l);
-  const tone = lc.key === 'live' ? 'pill--on' : lc.key === 'rejected' || lc.key === 'expired' ? 'pill--warn' : 'pill--off';
+  const tone = lc.key === 'live' ? 'pill--on' : ['rejected', 'expired', 'waiting'].includes(lc.key) ? 'pill--warn' : 'pill--off';
   return (
     <div className="lc-cell">
       <div style={{ whiteSpace: 'nowrap' }}>
@@ -352,6 +353,9 @@ function StatusCell({ l, onRenew, onSubmit }: { l: Listing; onRenew?: (l: Listin
         {l.status !== 'available' && <span className="pill pill--off" style={{ marginLeft: 6 }}>{t(statusLabel(l.status))}</span>}
       </div>
       {lc.key === 'pending' && <span className="tiny muted">{t('Visible to buyers after a quick check')}</span>}
+      {lc.key === 'waiting' && (
+        <button type="button" className="link-btn tiny" onClick={() => goCabinetTab('plan')}>{t('Over the plan limit — see plans')}</button>
+      )}
       {lc.key === 'rejected' && l.reviewNote && <span className="tiny lc-note">{l.reviewNote}</span>}
       {lc.daysLeft !== null && lc.daysLeft <= 30 && lc.key !== 'expired' && (
         <span className="tiny muted">{t(lc.daysLeft === 1 ? 'Expires in {n} day' : 'Expires in {n} days', { n: lc.daysLeft })}</span>
