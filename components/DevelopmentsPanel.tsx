@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Icon from './Icon';
 import RowActions from './RowActions';
 import AdminModal from './AdminModal';
-import VisitSettings from './VisitSettings';
+import { useVisitFields } from './VisitSettings';
+import { slotOptions } from './ViewingHoursSettings';
 import LocationPicker from './LocationPicker';
 import Photo from './Photo';
 import PhotoUploader from './PhotoUploader';
@@ -22,6 +23,7 @@ import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { planWaitNotice, usePlanGuard } from './PlanLimit';
+import { usePins } from './usePins';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -43,7 +45,16 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
     setItems(d.items ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
-  const pg = usePaged(items ?? []);
+  // пошук і закріплені ЖК — закріплені нагорі й на своїй вкладці (міграція 0082)
+  const pins = usePins('development');
+  const [q, setQ] = useState('');
+  const [tab, setTab] = useState<'all' | 'pinned'>('all');
+  const pinnedN = (items ?? []).filter((d) => pins.isPinned(d.id)).length;
+  const view = tab === 'pinned' && !pinnedN ? 'all' : tab;
+  const needle = q.trim().toLowerCase();
+  const shown = pins.pinFirst((items ?? []).filter((d) => (view === 'all' || pins.isPinned(d.id))
+    && (!needle || [d.name, d.developer, d.neighborhood, d.address].some((v) => v?.toLowerCase().includes(needle)))), (d) => d.id);
+  const pg = usePaged(shown, `${view}|${q}`);
 
   const close = () => { setOpen(null); load(); };
 
@@ -60,6 +71,22 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       {items?.length === 0 && <p className="muted">{t('No developments yet.')}</p>}
       {!!items?.length && (
         <>
+          {pinnedN > 0 && (
+            <div className="crm-tabs" role="tablist" aria-label={t('Filter developments')}>
+              {(['all', 'pinned'] as const).map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={view === k}
+                  className={`crm-tab ${view === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
+                  {t(k === 'all' ? 'All' : 'Pinned')} <span className="crm-tab__n">{k === 'all' ? items.length : pinnedN}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="dash-filters__search dev-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder={t('Search {n} developments', { n: items.length })} aria-label={t('Search developments')} />
+          </div>
+          {!shown.length ? <p className="muted small">{t('No developments match the search')}</p> : (
           <table className="table dev-table">
           <thead>
             <tr>
@@ -73,6 +100,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                   <button type="button" className="dev-table__name" onClick={() => setOpen({ dev: d, section: 'overview' })}>
                     <Photo className="thumb" src={d.photos[0]} label="" />
                     <b>{d.name}</b>
+                    {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-label={t('Pinned')} role="img" />}
                     {!d.active && (d.planWait
                       ? <span className="pill pill--warn">{t('Waiting for plan')}</span>
                       : <span className="pill pill--off">{t('Hidden')}</span>)}
@@ -93,6 +121,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                     { label: t('Manage'), icon: 'pencil', onClick: () => setOpen({ dev: d, section: 'overview' }) },
                     { label: t('Post news'), icon: 'bell', onClick: () => setOpen({ dev: d, section: 'news' }) },
                     ...(onPromote && d.active ? [{ label: t('Promote'), icon: 'sparkle', onClick: () => onPromote(d.id) }] : []),
+                    { label: t(pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top'), icon: 'pushpin', menu: true, onClick: () => pins.toggle(d.id) },
                     { label: t('Open page'), icon: 'eye', href: `/developments/${d.slug}`, newTab: true, menu: true },
                     { label: t('Booklet PDF'), icon: 'download', href: `/developments/${d.slug}/booklet`, newTab: true, menu: true },
                     { label: t('Price list PDF'), icon: 'download', href: `/developments/${d.slug}/price-list`, newTab: true, menu: true },
@@ -102,6 +131,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
             ))}
           </tbody>
         </table>
+          )}
         {pg.pager}
         </>
       )}
@@ -351,10 +381,8 @@ function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUni
           )}
           {section === 'details' && <FeaturesSection dev={dev} patch={patch} />}
           {section === 'location' && (
-            <>
-              <LocationSection dev={dev} patch={patch} />
-              <VisitSettings dev={dev} onSaved={(visitCapacity, blackoutDates) => setDev({ ...dev, visitCapacity, blackoutDates })} />
-            </>
+              <LocationSection dev={dev} patch={patch}
+                onVisit={(visitCapacity, blackoutDates) => setDev((d) => ({ ...d, visitCapacity, blackoutDates }))} />
           )}
           {section === 'media' && <MediaSection dev={dev} patch={patch} />}
           {section === 'documents' && <DocumentsEditor devId={dev.id} isAdmin={isAdmin} />}
@@ -368,7 +396,36 @@ function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUni
 
 type Patch = (fields: Record<string, unknown>, done?: string) => Promise<boolean>;
 
-/** Форма одного розділу: збирає свої поля й зберігає лише їх */
+/** Сіра плашка розділу (DESIGN.md §0.2): заголовок, пояснення, дія справа, поля — білі */
+function Card({ title, note, action, children }: {
+  title: string; note?: string; action?: React.ReactNode; children: React.ReactNode;
+}) {
+  return (
+    <section className="dsec">
+      <div className="dsec__head">
+        <div>
+          <h4>{title}</h4>
+          {note && <p className="small muted">{note}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Поле з одиницею всередині рамки ($, %, months) — DESIGN.md §6 */
+function Unit({ pre, suf, children }: { pre?: string; suf?: string; children: React.ReactNode }) {
+  return (
+    <span className="calc__inline">
+      {pre && <span className="muted">{pre}</span>}
+      {children}
+      {suf && <span className="muted">{suf}</span>}
+    </span>
+  );
+}
+
+/** Форма одного розділу: збирає свої поля й зберігає лише їх; «Save» липне до низу вікна */
 function SectionForm({ title, hint, onSave, children }: {
   title: string;
   hint?: string;
@@ -378,16 +435,16 @@ function SectionForm({ title, hint, onSave, children }: {
   const t = useT();
   const [saving, setSaving] = useState(false);
   return (
-    <form className="form-grid" onSubmit={async (e) => {
+    <form className="dsecs" aria-label={title} onSubmit={async (e) => {
       e.preventDefault();
       setSaving(true);
       await onSave(new FormData(e.currentTarget));
       setSaving(false);
     }}>
-      {/* назву розділу вже дала вкладка — тут лише пояснення */}
-      {hint && <p className="muted small full dev-mgr__hint" aria-label={title}>{hint}</p>}
       {children}
-      <div className="field full dev-mgr__save">
+      <div className="adm-modal__foot dev-mgr__foot">
+        {/* назву розділу вже дала вкладка — у футері лише пояснення */}
+        {hint && <span className="small muted dev-mgr__hint">{hint}</span>}
         <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Save')}</button>
       </div>
     </form>
@@ -410,7 +467,11 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
   ] as [boolean, Section, string][]).filter(([missing]) => missing).map(([, s, label]) => [s, label]);
 
   return (
-    <>
+    <SectionForm title={t('Overview')} hint={t('Name, developer and the description at the top of the page.')}
+      onSave={async (fd) => {
+        const developer = await picker.resolve();
+        if (developer) await patch({ ...entries(fd), ...developer });
+      }}>
       {todo.length > 0 && (
         <div className="dev-mgr__todo">
           <b className="small">{t('To finish the page')}</b>
@@ -421,36 +482,37 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
           </div>
         </div>
       )}
-      <SectionForm title={t('Overview')} hint={t('Name, developer and the description at the top of the page.')}
-        onSave={async (fd) => {
-          const developer = await picker.resolve();
-          if (developer) await patch({ ...entries(fd), ...developer });
-        }}>
-        <div className="field full"><label>{t('Name')}</label>
-          <input className="input" name="name" required maxLength={120} defaultValue={dev.name} /></div>
-        {picker.field}
-        <div className="field"><label>{t('Sales')}</label>
-          <select className="input" name="sales" defaultValue={dev.sales}>
-            {SALES_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select></div>
-        <div className="field"><label>{t('Completion')}</label>
-          <input className="input" name="completion" maxLength={40} defaultValue={dev.completion} placeholder="Q4 2026" /></div>
-        <div className="field"><label>{t('Construction stage')}</label>
-          <select className="input" name="stage" defaultValue={dev.stage}>
-            {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select>
-          <span className="tiny muted">{t('With one building it also sets the building; with several it follows the least ready one.')}</span></div>
-        <div className="field"><label>{t('Built, %')}</label>
-          <input className="input" name="progress" type="number" min={0} max={100} defaultValue={dev.progress ?? ''} placeholder="60" />
-          <span className="tiny muted">{t('Shown while under construction. Leave empty if unknown.')}</span></div>
-        <div className="field full"><label>{t('Description')}</label>
-          <textarea className="input" name="text" rows={7} maxLength={8000} defaultValue={dev.text}
-            placeholder={t('What makes this project special: location, views, finishes, who it suits…')} /></div>
-      </SectionForm>
-      <div style={{ marginTop: 28, display: 'flex', justifyContent: 'flex-end' }}>
-        <button type="button" className="btn btn--danger btn--sm" onClick={onDelete}><Icon name="trash" size={16} /> {t('Delete development')}</button>
-      </div>
-    </>
+      <Card title={t('Basics')}>
+        <div className="form-grid">
+          <div className="field full"><label>{t('Name')}</label>
+            <input className="input" name="name" required maxLength={120} defaultValue={dev.name} /></div>
+          {picker.field}
+          <div className="field"><label>{t('Sales')}</label>
+            <select className="input" name="sales" defaultValue={dev.sales}>
+              {SALES_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
+            </select></div>
+          <div className="field"><label>{t('Completion')}</label>
+            <input className="input" name="completion" maxLength={40} defaultValue={dev.completion} placeholder="Q4 2026" /></div>
+          <div className="field"><label>{t('Construction stage')}</label>
+            <select className="input" name="stage" defaultValue={dev.stage}>
+              {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
+            </select>
+            <span className="tiny muted">{t('With one building it also sets the building; with several it follows the least ready one.')}</span></div>
+          <div className="field"><label>{t('Built so far')}</label>
+            <Unit suf="%">
+              <input className="input" name="progress" type="number" min={0} max={100} defaultValue={dev.progress ?? ''} placeholder="60" />
+            </Unit>
+            <span className="tiny muted">{t('Shown while under construction. Leave empty if unknown.')}</span></div>
+        </div>
+      </Card>
+      <Card title={t('Description')} note={t('What makes this project special: location, views, finishes, who it suits…')}>
+        <textarea className="input" name="text" rows={7} maxLength={8000} defaultValue={dev.text} aria-label={t('Description')} />
+      </Card>
+      <Card title={t('Delete development')} note={t('Its units stay as separate listings.')}
+        action={<button type="button" className="btn btn--danger btn--sm" onClick={onDelete}><Icon name="trash" size={16} /> {t('Delete')}</button>}>
+        {null}
+      </Card>
+    </SectionForm>
   );
 }
 
@@ -468,46 +530,63 @@ function FeaturesSection({ dev, patch }: { dev: Development; patch: Patch }) {
         for (const k of ['f_down', 'f_months', 'f_rate', 'f_banks']) delete all[k];
         return patch({ ...all, finance });
       }}>
-      <div className="field"><label>{t('Floors')}</label>
-        <input className="input" name="floors" type="number" min={1} max={200} defaultValue={dev.floors ?? ''} /></div>
-      {text('projectClass', 'Class', 'Luxury', 60)}
-      {text('construction', 'Construction', 'Reinforced concrete')}
-      {text('walls', 'Walls', 'Concrete block')}
-      {text('insulation', 'Insulation')}
-      {text('climate', 'Cooling & heating', 'Split A/C in every room')}
-      {text('ceiling', 'Ceiling height', '2.8 m', 60)}
-      {text('finish', 'Finish', 'Turnkey, furnished')}
-      {text('territory', 'Grounds', 'Gated, 24/7 security')}
-      {text('backupPower', 'Backup power', 'Generator for common areas')}
-      {text('water', 'Water supply', 'Cistern + municipal')}
-      {text('parking', 'Parking', 'Covered, 1 space per unit')}
-      <div className="field"><label>HOA, $ per month</label>
-        <input className="input" name="hoa" type="number" min={0} defaultValue={dev.hoa ?? ''} placeholder={t('Leave empty if unknown')} /></div>
-      <div className="field"><label>{t('Rentals')}</label>
-        <select className="input" name="rentals" defaultValue={dev.rentals ?? ''}>
-          {RENTAL_RULES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-        </select></div>
-      <div className="field full"><label>{t('Amenities')}</label>
-        <input className="input" name="amenities" maxLength={600} defaultValue={dev.amenities.join(', ')}
-          placeholder={t('Pool, gym, rooftop terrace, 24/7 security')} />
-        <span className="tiny muted">{t('Comma-separated.')}</span></div>
-      <div className="field full"><label>{t('Payment plan')}</label>
-        <textarea className="input" name="payment" rows={4} maxLength={2000} defaultValue={dev.payment}
-          placeholder={'10% reservation deposit\n40% on signing\n50% on delivery'} />
-        <span className="tiny muted">{t('One step per line. Start a step with its percent (“30% on signing”) and buyers see the amounts for each unit price.')}</span></div>
-      <div className="field full">
-        <b className="small">{t('Financing in numbers')}</b>
-        <span className="tiny muted">{t('Buyers ask about the down payment first. With these numbers every unit page shows a payment calculator.')}</span>
-      </div>
-      <div className="field"><label>{t('Down payment, %')}</label>
-        <input className="input" name="f_down" type="number" min={0} max={100} step="0.5" defaultValue={dev.finance.downPct ?? ''} placeholder="30" /></div>
-      <div className="field"><label>{t('Developer installments, months')}</label>
-        <input className="input" name="f_months" type="number" min={1} max={240} defaultValue={dev.finance.months ?? ''} placeholder="24" /></div>
-      <div className="field"><label>{t('Interest on installments, % a year')}</label>
-        <input className="input" name="f_rate" type="number" min={0} max={40} step="0.1" defaultValue={dev.finance.rate ?? ''} placeholder={t('0 if interest-free')} /></div>
-      <div className="field"><label>{t('Partner banks')}</label>
-        <input className="input" name="f_banks" maxLength={400} defaultValue={dev.finance.banks.join(', ')} placeholder="BAC Credomatic, Banco Atlántida, Ficohsa" />
-        <span className="tiny muted">{t('Comma-separated.')}</span></div>
+      <Card title={t('The building')}>
+        <div className="form-grid">
+          <div className="field"><label>{t('Floors')}</label>
+            <input className="input" name="floors" type="number" min={1} max={200} defaultValue={dev.floors ?? ''} /></div>
+          {text('projectClass', 'Class', 'Luxury', 60)}
+          {text('construction', 'Construction', 'Reinforced concrete')}
+          {text('walls', 'Walls', 'Concrete block')}
+          {text('insulation', 'Insulation')}
+          {text('climate', 'Cooling & heating', 'Split A/C in every room')}
+          {text('ceiling', 'Ceiling height', '2.8 m', 60)}
+          {text('finish', 'Finish', 'Turnkey, furnished')}
+        </div>
+      </Card>
+      <Card title={t('Grounds and services')}>
+        <div className="form-grid">
+          {text('territory', 'Grounds', 'Gated, 24/7 security')}
+          {text('backupPower', 'Backup power', 'Generator for common areas')}
+          {text('water', 'Water supply', 'Cistern + municipal')}
+          {text('parking', 'Parking', 'Covered, 1 space per unit')}
+          <div className="field"><label>HOA</label>
+            <Unit pre="$" suf={t('per month')}>
+              <input className="input" name="hoa" type="number" min={0} defaultValue={dev.hoa ?? ''} />
+            </Unit></div>
+          <div className="field"><label>{t('Rentals')}</label>
+            <select className="input" name="rentals" defaultValue={dev.rentals ?? ''}>
+              {RENTAL_RULES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
+            </select></div>
+          <div className="field full"><label>{t('Amenities')}</label>
+            <input className="input" name="amenities" maxLength={600} defaultValue={dev.amenities.join(', ')}
+              placeholder={t('Pool, gym, rooftop terrace, 24/7 security')} />
+            <span className="tiny muted">{t('Comma-separated.')}</span></div>
+        </div>
+      </Card>
+      <Card title={t('Payment and financing')}
+        note={t('Buyers ask about the down payment first. With these numbers every unit page shows a payment calculator.')}>
+        <div className="form-grid">
+          <div className="field full"><label>{t('Payment plan')}</label>
+            <textarea className="input" name="payment" rows={4} maxLength={2000} defaultValue={dev.payment}
+              placeholder={'10% reservation deposit\n40% on signing\n50% on delivery'} />
+            <span className="tiny muted">{t('One step per line. Start a step with its percent (“30% on signing”) and buyers see the amounts for each unit price.')}</span></div>
+          <div className="field"><label>{t('Down payment')}</label>
+            <Unit suf="%">
+              <input className="input" name="f_down" type="number" min={0} max={100} step="0.5" defaultValue={dev.finance.downPct ?? ''} placeholder="30" />
+            </Unit></div>
+          <div className="field"><label>{t('Developer installments')}</label>
+            <Unit suf={t('months')}>
+              <input className="input" name="f_months" type="number" min={1} max={240} defaultValue={dev.finance.months ?? ''} placeholder="24" />
+            </Unit></div>
+          <div className="field"><label>{t('Interest on installments')}</label>
+            <Unit suf={t('% a year')}>
+              <input className="input" name="f_rate" type="number" min={0} max={40} step="0.1" defaultValue={dev.finance.rate ?? ''} placeholder={t('0 if interest-free')} />
+            </Unit></div>
+          <div className="field"><label>{t('Partner banks')}</label>
+            <input className="input" name="f_banks" maxLength={400} defaultValue={dev.finance.banks.join(', ')} placeholder="BAC Credomatic, Banco Atlántida, Ficohsa" />
+            <span className="tiny muted">{t('Comma-separated.')}</span></div>
+        </div>
+      </Card>
     </SectionForm>
   );
 }
@@ -526,11 +605,13 @@ function AreaOptions({ current }: { current: string }) {
   );
 }
 
-/** Рядок графіка в редакторі: вихідний день теж тримає години, щоб галочка повертала їх назад */
+/** Рядок графіка в редакторі: вихідний день теж тримає години, щоб перемикач повертав їх назад */
 type DayRow = { on: boolean; open: string; close: string };
 const TYPICAL_WEEK: DayRow[] = WEEKDAYS.map((_, i) => ({ on: i < 6, open: '09:00', close: i < 5 ? '17:00' : '13:00' }));
 
-function LocationSection({ dev, patch }: { dev: Development; patch: Patch }) {
+function LocationSection({ dev, patch, onVisit }: {
+  dev: Development; patch: Patch; onVisit: (capacity: number, blackout: string[]) => void;
+}) {
   const t = useT();
   const [area, setArea] = useState(dev.neighborhood);
   const [pin, setPin] = useState<[number, number]>([dev.lat, dev.lng]);
@@ -538,6 +619,7 @@ function LocationSection({ dev, patch }: { dev: Development; patch: Patch }) {
     const d = dev.schedule[i];
     return d ? { on: true, ...d } : { on: false, open: '09:00', close: '17:00' };
   }));
+  const visit = useVisitFields(dev);
   const setDay = (i: number, v: Partial<DayRow>) => setWeek((w) => w.map((d, j) => (j === i ? { ...d, ...v } : d)));
   return (
     <SectionForm title={t('Location & contacts')} hint={t('Where the project is and where buyers visit the sales office.')}
@@ -545,51 +627,69 @@ function LocationSection({ dev, patch }: { dev: Development; patch: Patch }) {
         // інакше база мовчки зробила б такий день вихідним
         const bad = week.findIndex((d) => d.on && d.close <= d.open);
         if (bad >= 0) return toast(`${t(WEEKDAYS[bad])}: ${t('closing time must be after opening time')}`);
-        return patch({
+        const ok = await patch({
           ...entries(fd), neighborhood: area, lat: pin[0], lng: pin[1],
           schedule: week.map((d) => (d.on ? { open: d.open, close: d.close } : null)),
         });
+        if (!ok) return;
+        // запис на візит зберігається окремо (/visit-settings), але однією кнопкою з рештою розділу
+        const v = await visit.save(dev.id);
+        if (v) onVisit(v.capacity, v.blackout);
       }}>
-      <div className="field"><label>{t('Area')}</label>
-        <select className="input" value={area} onChange={(e) => {
-          setArea(e.target.value);
-          if (AREA_CENTRES[e.target.value]) setPin(AREA_CENTRES[e.target.value]);
-        }}>
-          <AreaOptions current={area} />
-        </select></div>
-      <div className="field"><label>{t('Address')}</label>
-        <input className="input" name="address" maxLength={120} defaultValue={dev.address} /></div>
-      <div className="field full"><label>{t('Location on the map')}</label>
-        <LocationPicker value={pin} onChange={setPin} /></div>
-      <div className="field"><label>{t('Sales office')}</label>
-        <input className="input" name="office" maxLength={160} defaultValue={dev.office} placeholder={t('Leave empty if on site')} /></div>
-      <div className="field full"><label>{t('Sales office hours')}</label>
-        <div className="sched">
+      <Card title={t('Address')}>
+        <div className="form-grid">
+          <div className="field"><label>{t('Area')}</label>
+            <select className="input" value={area} onChange={(e) => {
+              setArea(e.target.value);
+              if (AREA_CENTRES[e.target.value]) setPin(AREA_CENTRES[e.target.value]);
+            }}>
+              <AreaOptions current={area} />
+            </select></div>
+          <div className="field"><label>{t('Address')}</label>
+            <input className="input" name="address" maxLength={120} defaultValue={dev.address} /></div>
+          <div className="field full"><label>{t('Location on the map')}</label>
+            <LocationPicker value={pin} onChange={setPin} /></div>
+        </div>
+      </Card>
+      <Card title={t('Sales office')}>
+        <div className="form-grid">
+          <div className="field"><label>{t('Sales office')}</label>
+            <input className="input" name="office" maxLength={160} defaultValue={dev.office} placeholder={t('Leave empty if on site')} /></div>
+          <div className="field"><label>{t('Project website')}</label>
+            <input className="input" name="website" maxLength={200} defaultValue={dev.website} placeholder="example.com" /></div>
+        </div>
+      </Card>
+      <Card title={t('Sales office hours')}
+        note={t('Buyers book a visit in 30-minute slots inside these hours (Honduras time). Switch every day off to turn booking off.')}
+        action={<button type="button" className="btn btn--sm" onClick={() => setWeek(TYPICAL_WEEK)}>{t('Fill Mon–Fri 9–17, Sat 9–13')}</button>}>
+        <div className="vh__days">
           {week.map((d, i) => (
-            <div key={WEEKDAYS[i]} className={`sched__row${d.on ? '' : ' is-off'}`}>
-              <label className="sched__day">
-                <input type="checkbox" checked={d.on} onChange={(e) => setDay(i, { on: e.target.checked })} /> {WEEKDAYS[i]}
-              </label>
+            <div key={WEEKDAYS[i]} className={`vh__day${d.on ? '' : ' is-off'}`}>
+              <button type="button" role="switch" aria-checked={d.on} aria-label={t(WEEKDAYS[i])}
+                className={`switch${d.on ? ' is-on' : ''}`} onClick={() => setDay(i, { on: !d.on })} />
+              <b className="vh__name">{t(WEEKDAYS[i])}</b>
               {d.on ? (
-                <span className="sched__time">
-                  <input className="input" type="time" step={1800} value={d.open} required
-                    onChange={(e) => setDay(i, { open: e.target.value })} aria-label={`${WEEKDAYS[i]} opens`} />
-                  –
-                  <input className="input" type="time" step={1800} value={d.close} required
-                    onChange={(e) => setDay(i, { close: e.target.value })} aria-label={`${WEEKDAYS[i]} closes`} />
+                <span className="vh__time">
+                  <select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
+                    aria-label={`${t(WEEKDAYS[i])} ${t('from')}`}>
+                    {slotOptions(d.open).map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                  <span className="muted">–</span>
+                  <select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
+                    aria-label={`${t(WEEKDAYS[i])} ${t('to')}`}>
+                    {slotOptions(d.close).map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
                 </span>
-              ) : <span className="small muted">{t('Closed')}</span>}
+              ) : <span className="small muted vh__time">{t('Closed')}</span>}
             </div>
           ))}
         </div>
-        <span className="tiny muted">
-          {t('Buyers book a visit in 30-minute slots inside these hours (Honduras time). Leave every day unticked to turn booking off.')}{' '}
-          <button type="button" className="linkbtn" onClick={() => setWeek(TYPICAL_WEEK)}>{t('Fill Mon–Fri 9–17, Sat 9–13')}</button>
-        </span></div>
-      <div className="field"><label>{t('Hours note')}</label>
-        <input className="input" name="hours" maxLength={200} defaultValue={dev.hours} placeholder={t('Closed on public holidays')} /></div>
-      <div className="field"><label>{t('Project website')}</label>
-        <input className="input" name="website" maxLength={200} defaultValue={dev.website} placeholder="example.com" /></div>
+        <div className="field dsec__after"><label>{t('Hours note')}</label>
+          <input className="input" name="hours" maxLength={200} defaultValue={dev.hours} placeholder={t('Closed on public holidays')} /></div>
+      </Card>
+      <Card title={t('Visit booking')} note={t('How many buyers the sales office can see at once, and days it is closed.')}>
+        {visit.fields}
+      </Card>
     </SectionForm>
   );
 }
@@ -600,14 +700,19 @@ function MediaSection({ dev, patch }: { dev: Development; patch: Patch }) {
   return (
     <SectionForm title={t('Photos & video')} hint={t('The first photo is the cover on cards and at the top of the page.')}
       onSave={(fd) => patch({ ...entries(fd), photos })}>
-      <div className="field full"><label>{t('Photos')}</label>
-        <PhotoUploader value={photos} onChange={setPhotos} max={30} watermark /></div>
-      <div className="field"><label>{t('Video link')}</label>
-        <input className="input" name="video" maxLength={500} defaultValue={dev.video} placeholder="https://youtube.com/watch?v=…" />
-        <span className="tiny muted">{t('YouTube or Vimeo — plays right on the page.')}</span></div>
-      <div className="field"><label>360° tour or drone flyover</label>
-        <input className="input" name="tour" maxLength={500} defaultValue={dev.tour} placeholder="https://my.matterport.com/show/?m=…" />
-        <span className="tiny muted">{t('Matterport, Kuula or a YouTube 360 video.')}</span></div>
+      <Card title={t('Photos')}>
+        <PhotoUploader value={photos} onChange={setPhotos} max={30} watermark />
+      </Card>
+      <Card title={t('Video and tour')}>
+        <div className="form-grid">
+          <div className="field"><label>{t('Video link')}</label>
+            <input className="input" name="video" maxLength={500} defaultValue={dev.video} placeholder="https://youtube.com/watch?v=…" />
+            <span className="tiny muted">{t('YouTube or Vimeo — plays right on the page.')}</span></div>
+          <div className="field"><label>360° tour or drone flyover</label>
+            <input className="input" name="tour" maxLength={500} defaultValue={dev.tour} placeholder="https://my.matterport.com/show/?m=…" />
+            <span className="tiny muted">{t('Matterport, Kuula or a YouTube 360 video.')}</span></div>
+        </div>
+      </Card>
     </SectionForm>
   );
 }
@@ -653,7 +758,7 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
   const ids = new Set(items.map((x) => x.id));
   const loose = units.filter((u) => !u.buildingId || !ids.has(u.buildingId)).length;
   return (
-    <div className="units-form" style={{ marginTop: 24 }}>
+    <div className="units-form">
       <div className="fgroup__head">
         <label><b>{t('Buildings')}</b></label>
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add building')}</button>
@@ -744,6 +849,7 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
   const [editing, setEditing] = useState<DevelopmentDocument | 'new' | null>(null);
   const [file, setFile] = useState('');
   const [busy, setBusy] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   const load = useCallback(async () => {
     const d = await fetch(`/api/developments/${devId}/documents`).then((r) => r.json()).catch(() => ({}));
@@ -754,6 +860,7 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
   function open(d: DevelopmentDocument | 'new') {
     setEditing(d);
     setFile(d !== 'new' ? d.file : '');
+    setVerified(d !== 'new' && d.verified);
   }
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -775,7 +882,7 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
     const res = await fetch(editing === 'new' ? `/api/developments/${devId}/documents` : `/api/documents/${editing.id}`, {
       method: editing === 'new' ? 'POST' : 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...Object.fromEntries(fd.entries()), file, ...(isAdmin ? { verified: fd.get('verified') === 'on' } : {}) }),
+      body: JSON.stringify({ ...Object.fromEntries(fd.entries()), file, ...(isAdmin ? { verified } : {}) }),
     });
     setBusy(false);
     const data = await res.json().catch(() => ({}));
@@ -794,7 +901,7 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
 
   const d = editing === 'new' ? null : editing;
   return (
-    <div className="units-form" style={{ marginTop: 24 }}>
+    <div className="units-form">
       <div className="fgroup__head">
         <label><b>{t('Documents')}</b></label>
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add document')}</button>
@@ -848,8 +955,10 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
             </div>
             <span className="tiny muted">{t('PDF up to 20 MB, or a photo up to 8 MB.')}</span></div>
           {isAdmin && (
-            <div className="field full switch-inline">
-              <label><input type="checkbox" name="verified" defaultChecked={d?.verified} /> {t('Checked by Hogarli (admins only)')}</label>
+            <div className="field full switch-row">
+              <span className="switch-row__label">{t('Checked by Hogarli (admins only)')}</span>
+              <button type="button" role="switch" aria-checked={verified} aria-label={t('Checked by Hogarli (admins only)')}
+                className={`switch${verified ? ' is-on' : ''}`} onClick={() => setVerified(!verified)} />
             </div>
           )}
           <div className="full adm-modal__foot">
@@ -911,7 +1020,7 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
   const e = editing === 'new' ? null : editing;
   const bname = (id: string | null) => buildings.find((b) => b.id === id)?.name;
   return (
-    <div className="units-form" style={{ marginTop: 24 }}>
+    <div className="units-form">
       <div className="fgroup__head">
         <label><b>{t('Construction progress')}</b></label>
         <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add month')}</button>
@@ -1008,6 +1117,7 @@ function NewsEditor({ devId }: { devId: string }) {
   // нова новина пишеться одразу зверху — без зайвого кліку «Add news»
   const n = editing && editing !== 'new' ? editing : null;
   return (
+    <>
     <div className="units-form">
       <div className="fgroup__head">
         <label><b>{t('Post news')}</b></label>
@@ -1025,7 +1135,7 @@ function NewsEditor({ devId }: { devId: string }) {
             <input className="input" name="publishedOn" type="date" required defaultValue={n?.publishedOn ?? new Date().toISOString().slice(0, 10)} /></div>
           <div className="field full"><label>{t('Photo')}</label>
             <PhotoUploader value={photo} onChange={setPhoto} max={1} /></div>
-          <div className={n ? 'full adm-modal__foot' : 'field full'} style={n ? undefined : { flexDirection: 'row', gap: 8 }}>
+          <div className={n ? 'full adm-modal__foot' : 'full news-compose__send'}>
             {n && <button type="button" className="btn btn--ghost" onClick={() => open('new')}>{t('Cancel')}</button>}
             <button className="btn btn--primary" disabled={busy}>{t(n ? 'Save news' : 'Publish')}</button>
           </div>
@@ -1035,9 +1145,13 @@ function NewsEditor({ devId }: { devId: string }) {
           ? <AdminModal title={t('Edit news')} onClose={() => open('new')}>{form}</AdminModal>
           : form;
       })()}
+    </div>
+    <div className="units-form">
+      <div className="fgroup__head">
+        <label><b>{t('Published')}</b></label>
+      </div>
       {(
-        <div className="dev-list" style={{ marginTop: 20 }}>
-          <label><b>{t('Published')}</b></label>
+        <div className="dev-list">
           {!items.length && <p className="muted small">{t('No news yet.')}</p>}
           {items.map((x) => (
             <div key={x.id} className="dev-list__row">
@@ -1054,5 +1168,6 @@ function NewsEditor({ devId }: { devId: string }) {
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -9,7 +9,7 @@ import { DEFAULT_VIEWING_SCHEDULE } from '@/lib/viewings';
 
 /** Години кроком 30 хв (06:00–22:00) + поточне значення, якщо воно поза цим проміжком */
 const SLOTS = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
-const slotOptions = (cur: string) => (SLOTS.includes(cur) ? SLOTS : [...SLOTS, cur].sort());
+export const slotOptions = (cur: string) => (SLOTS.includes(cur) ? SLOTS : [...SLOTS, cur].sort());
 
 type DayRow = { on: boolean; open: string; close: string };
 const toRows = (w: WeekSchedule): DayRow[] => WEEKDAYS.map((_, i) => {
