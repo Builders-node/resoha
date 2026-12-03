@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import DevPaymentCalc from '@/components/DevPaymentCalc';
 import dynamic from 'next/dynamic';
-import BackButton from '@/components/BackButton';
 import DevelopmentBuildings from '@/components/DevelopmentBuildings';
 import DevelopmentChess from '@/components/DevelopmentChess';
 import DevelopmentSalesOffice from '@/components/DevelopmentSalesOffice';
@@ -86,7 +85,6 @@ export default async function DevelopmentPage({ params, searchParams }: {
   return (
     <DevelopmentShell ctx={ctx} active="overview" top={(
       <div className="gallery-wrap page-top">
-        <BackButton fallback="/developments" />
         <Gallery photos={dev.photos} title={dev.name} />
       </div>
     )}>
