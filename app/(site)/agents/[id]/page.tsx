@@ -108,6 +108,14 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
                 <Icon name="star" size={16} /> {t('Top agent #{n} · {month}', { n: myRank.rank, month: periodLabel(ranking.period, lang) })}
               </Link>
             )}
+            <dl className="agent-hero__facts">
+              {facts.map((f) => (
+                <div key={f.label} className="agent-hero__fact">
+                  <dd>{f.value}{f.note && <small>{f.note}</small>}</dd>
+                  <dt>{f.label}</dt>
+                </div>
+              ))}
+            </dl>
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
           </div>
           <aside className="agent-hero__contact">
@@ -133,14 +141,6 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
           </aside>
         </div>
 
-        <dl className="agent-hero__facts">
-          {facts.map((f) => (
-            <div key={f.label} className="agent-hero__fact">
-              <dt>{f.label}</dt>
-              <dd>{f.value}{f.note && <small>{f.note}</small>}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
       <AgentListings listings={listings} favIds={favIds} />
