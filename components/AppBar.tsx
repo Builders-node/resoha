@@ -27,7 +27,9 @@ const SECTIONS: [RegExp, string][] = [
   [/^\/developers/, 'Developers'],
   [/^\/(agents|agency)/, 'Agents'],
   [/^\/saved/, 'Saved'],
-  [/^\/account/, 'My account'],
+  // /account — це «Saved» залогіненого (той самий екран, що й /saved), а не профіль
+  [/^\/account/, 'Saved'],
+  [/^\/profile/, 'Profile'],
   [/^\/agent$/, 'Dashboard'],
   [/^\/admin/, 'Admin'],
   [/^\/compare/, 'Compare'],
