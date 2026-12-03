@@ -52,7 +52,7 @@ const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }
   ] },
   { title: 'Catalog', items: [
     { v: 'listings', label: 'Listings', ico: 'home' },
-    { v: 'companies', label: 'Companies', ico: 'building' },
+    { v: 'companies', label: 'Developers', ico: 'building' },
     { v: 'developments', label: 'Projects', ico: 'crane' },
     { v: 'featured', label: 'Featured', ico: 'star' },
     { v: 'reviews', label: 'Reviews', ico: 'chat' },
