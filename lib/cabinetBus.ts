@@ -9,23 +9,25 @@ export type CabinetState = { tab: Tab; newLeads: number; developer?: boolean };
 export const goCabinetTab = (tab: Tab) => window.dispatchEvent(new CustomEvent<Tab>('cabinet:go', { detail: tab }));
 
 /**
- * Перейти на вкладку кабінету й одразу відкрити там компанію чи ЖК — так працюють
- * звʼязки «Компанія › Проект»: панель вкладки забирає id при монтуванні.
+ * Перейти на вкладку кабінету й одразу відкрити там застройщика чи проект — так працюють
+ * звʼязки «Developer › Project › Unit»: панель вкладки забирає запис при монтуванні.
+ * id 'new' — новий проект; extra — розділ проекту або застройщик для нового проекту.
  */
-export const openInCabinet = (tab: 'developer' | 'developments', id: string) => {
-  (window as unknown as { __cabinetOpen?: string }).__cabinetOpen = `${tab}:${id}`;
+export type CabinetOpen = { id: string; extra?: string };
+export const openInCabinet = (tab: 'developer' | 'developments', id: string, extra?: string) => {
+  (window as unknown as { __cabinetOpen?: { tab: string } & CabinetOpen }).__cabinetOpen = { tab, id, extra };
   goCabinetTab(tab);
   // та сама вкладка вже відкрита — панель не перемонтується, тож кажемо їй напряму
   window.dispatchEvent(new CustomEvent('cabinet:open'));
 };
 
-/** Забрати id, який чекає на цю вкладку (один раз) */
-export const takeCabinetOpen = (tab: 'developer' | 'developments'): string | null => {
-  const w = window as unknown as { __cabinetOpen?: string };
-  if (!w.__cabinetOpen?.startsWith(`${tab}:`)) return null;
-  const id = w.__cabinetOpen.slice(tab.length + 1);
+/** Забрати запис, який чекає на цю вкладку (один раз) */
+export const takeCabinetOpen = (tab: 'developer' | 'developments'): CabinetOpen | null => {
+  const w = window as unknown as { __cabinetOpen?: { tab: string } & CabinetOpen };
+  const o = w.__cabinetOpen;
+  if (!o || o.tab !== tab) return null;
   w.__cabinetOpen = undefined;
-  return id;
+  return { id: o.id, extra: o.extra };
 };
 
 export const announceCabinet = (s: CabinetState) => {

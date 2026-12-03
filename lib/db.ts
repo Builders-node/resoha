@@ -1502,14 +1502,18 @@ export async function adminListCompanies(): Promise<(Developer & { ownerName: st
   }));
 }
 
-/** Скільки обʼєктів у кожному ЖК — для чипів «N units» у кабінеті (компанія › проект › обʼєкт) */
-export async function unitCountsByDevelopment(ids: string[]): Promise<Record<string, number>> {
-  if (!ids.length) return {};
-  const { data, error } = await (await db()).from('listings').select('development_id').in('development_id', ids).limit(20000);
-  if (error) return {};
-  const out: Record<string, number> = {};
-  (data ?? []).forEach((r: Row) => { out[r.development_id] = (out[r.development_id] ?? 0) + 1; });
-  return out;
+/** Скільки обʼєктів у кожному ЖК і скільки з них вільні — чипи й таблиці кабінету (застройщик › проект › обʼєкт) */
+export async function unitStatsByDevelopment(ids: string[]): Promise<{ units: Record<string, number>; free: Record<string, number> }> {
+  const units: Record<string, number> = {};
+  const free: Record<string, number> = {};
+  if (!ids.length) return { units, free };
+  const { data, error } = await (await db()).from('listings').select('development_id, status').in('development_id', ids).limit(20000);
+  if (error) return { units, free };
+  (data ?? []).forEach((r: Row) => {
+    units[r.development_id] = (units[r.development_id] ?? 0) + 1;
+    if (cleanStatus(r.status) === 'available') free[r.development_id] = (free[r.development_id] ?? 0) + 1;
+  });
+  return { units, free };
 }
 
 /** Хто веде ЖК (agent_id) — ім'я для колонки «Owner» в адмінці */
