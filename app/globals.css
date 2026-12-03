@@ -4508,7 +4508,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .yield-card{margin-top:44px}
 @media (max-width:860px){ .yield-card{margin-top:36px} }
 .yield-card .pill{flex:none}
-.adm-modal .calc__card{padding:16px 20px}
 @media (max-width:900px){ .adm-modal .calc.yield .calc__grid > .calc__card:last-child{order:-1} }
 @media (max-width:560px){ .lpc__card{padding:14px 16px} .lpc__chev{display:none} }
 
@@ -4560,3 +4559,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hub__prefs{margin-left:auto}
 @media (hover:hover){ .hub-row:not(.hub-row--static):hover .hub-row__label{color:var(--orange)} .hub-me:hover{background:var(--soft-hover)} }
 @media (max-width:860px){ .hub{padding-top:16px} .hub__title{font-size:24px} }
+
+/* ===== Калькулятор дохода от аренды (DESIGN.md, разделы 0.2, 3.1): вкладки-сегмент, итог крупно сверху,
+   в модалке — серые плашки --panel с белыми карточками на них ===== */
+.yield__tabs{margin-bottom:16px}
+.yield__hero{display:grid;gap:10px;padding:20px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--bg);margin-bottom:12px}
+.yield__lbl{font-size:12px;font-weight:500;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.yield__big{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.yield__big b{font-size:30px;font-weight:400;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.yield__mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.yield__mini > span{display:grid;gap:4px}
+.yield__mini b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.yield__out .calc__rows dd{font-variant-numeric:tabular-nums}
+.yield__out .calc__total dt{font-weight:600}
+.adm-modal .yield .calc__card{border:0;background:var(--panel);border-radius:var(--radius-xl);padding:24px}
+.adm-modal .yield .yield__hero,.adm-modal .yield .calc__rows{border:0;background:var(--bg);box-shadow:var(--shadow-soft)}
+.adm-modal .yield .calc__rows{border-radius:var(--radius-lg);padding:4px 20px}
+.adm-modal .yield .calc__card .input{background:var(--bg)}
+.adm-modal .yield .yield__tabs{background:var(--chip)}
+.adm-modal .yield .calc__note{margin-top:16px}
+@media (max-width:560px){
+  .adm-modal .yield .calc__card{padding:16px}
+  .adm-modal .yield .calc__rows{padding:2px 16px}
+}

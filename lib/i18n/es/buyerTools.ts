@@ -48,6 +48,7 @@ export const ES_BUYER_TOOLS: Record<string, string> = {
   'Net per month': 'Neto al mes',
   'Change the rate, occupancy and costs': 'Cambie la tarifa, la ocupación y los gastos',
   'Open calculator': 'Abrir calculadora',
+  'Payback is the price divided by net income, before financing and closing costs.': 'La recuperación es el precio dividido entre el ingreso neto, antes de financiamiento y gastos de cierre.',
   'Gross yield {p}': 'Rentabilidad bruta {p}',
   'Payback': 'Recuperación de la inversión',
   'Price divided by net income, before financing and closing costs': 'Precio dividido entre el ingreso neto, sin financiamiento ni costos de cierre',
