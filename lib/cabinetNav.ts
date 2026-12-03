@@ -26,7 +26,6 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
         { tab: 'developer', icon: 'briefcase', label: 'Company' },
         { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
         { tab: 'plan', icon: 'wallet', label: 'Plan' },
-        { tab: 'profile', icon: 'user', label: 'Profile' },
       ] },
     ];
   }
@@ -43,7 +42,6 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
       { tab: 'promote', icon: 'sparkle', label: 'Promote' },
     ] },
     { title: 'Account', items: [
-      { tab: 'profile', icon: 'user', label: 'Profile' },
       { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
       { tab: 'plan', icon: 'wallet', label: 'Plan' },
       { tab: 'developer', icon: 'briefcase', label: 'Developer company' },

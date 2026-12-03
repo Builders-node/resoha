@@ -9,9 +9,9 @@ import DevelopmentsPanel from './DevelopmentsPanel';
 import LeadsCrm from './LeadsCrm';
 import Icon from './Icon';
 import ImportPanel from './ImportPanel';
-import ProfileSettings from './ProfileSettings';
+import Link from 'next/link';
 import ListingForm from './ListingForm';
-import NotifySettings from './NotifySettings';
+import VerificationCard from './VerificationCard';
 import ViewingHoursSettings from './ViewingHoursSettings';
 import { renewedUntil } from '@/lib/lifecycle';
 import PromotePanel, { type PromoPick } from './PromotePanel';
@@ -23,8 +23,6 @@ import type { Tab } from '@/lib/agentTabs';
 import Avatar from './Avatar';
 import { useT } from './LangProvider';
 import TabStrip from './TabStrip';
-import VerificationCard from './VerificationCard';
-import AgentBadgePanel from './AgentBadgePanel';
 import VisitsCalendar from './VisitsCalendar';
 import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { navGroups } from '@/lib/cabinetNav';
@@ -182,7 +180,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
       </TabStrip>
 
       <div>
-        {tab !== 'profile' && <div className="profile-head">
+        <div className="profile-head">
           <Avatar src={agent.avatar} name={agent.name} />
           <div>
             <h2 className="with-ico">
@@ -201,13 +199,13 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               {agent.phone && ` · ${agent.phone}`}
             </div>
           </div>
-        </div>}
+        </div>
 
         {/* Телефон при реєстрації не питаємо — без нього на картці обʼєкта немає кнопки WhatsApp */}
-        {!agent.phone && !agent.whatsapp && tab !== 'profile' && (
+        {!agent.phone && !agent.whatsapp && (
           <div className="note-ok" style={{ margin: '0 0 20px', alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ flex: 1 }}>{t('Add your phone or WhatsApp so buyers can reach you straight from your listings.')}</span>
-            <button type="button" className="btn btn--ghost" onClick={() => setTab('profile')}>{t('Add contacts')}</button>
+            <Link className="btn btn--ghost" href="/profile">{t('Add contacts')}</Link>
           </div>
         )}
 
@@ -288,26 +286,6 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           <VerificationCard kind="agency" subjectId={agency.id} name={agency.name} verified={agency.verified} onChanged={load} />
         )}
 
-        {tab === 'profile' && (
-          <ProfileSettings
-            name={agent.name} avatar={agent.avatar} verified={agent.verified}
-            roleLine={agency ? `${t(roleLabel(agencyRoleOf(role)))} · ${agency.name}` : t('Independent agent')}
-            facts={[agent.email, agent.experience ? t('{n} years of experience', { n: agent.experience }) : ''].filter(Boolean)}
-            onSaved={load} onAvatar={() => load()}
-            fields={[
-              { name: 'name', label: t('Name'), value: agent.name, hint: t('Shown on your listings and agent page.') },
-              { name: 'phone', label: t('Phone'), value: agent.phone, type: 'tel', placeholder: '+504 9999 0000' },
-              { name: 'whatsapp', label: 'WhatsApp', value: agent.whatsapp, type: 'tel', placeholder: '+504 9999 0000', hint: t('Buyers message you from the listing page.') },
-              { name: 'viber', label: 'Viber', value: agent.viber, type: 'tel', placeholder: '+504 9999 0000' },
-              { name: 'telegram', label: 'Telegram', value: agent.telegram, placeholder: '@username' },
-              { name: 'experience', label: t('Years of experience'), value: agent.experience ? String(agent.experience) : '', type: 'number' },
-              { name: 'about', label: t('About'), value: agent.about, type: 'textarea', hint: t('A few lines about you and the areas you work in.') },
-            ]}>
-            <VerificationCard kind="agent" subjectId={agent.id} name={agent.name} verified={agent.verified} onChanged={load} />
-            <AgentBadgePanel agentId={session.id} />
-            <NotifySettings agent />
-          </ProfileSettings>
-        )}
       </div>
     </div>
   );
