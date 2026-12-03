@@ -158,13 +158,13 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
       {guard.modal}
       <TabStrip>
         {/* головна дія кабінету — окрема кнопка зверху, а не пункт серед вкладок */}
-        <a className={`sidenav__add ${tab === 'new' ? 'is-active' : ''}`} title={t('Add listing')} onClick={async () => {
+        <a className={`sidenav__add ${tab === 'new' && !editing ? 'is-active' : ''}`} title={t('Add listing')} onClick={async () => {
           // забудовник додає квартири ЖК — вони в ліміт оголошень не входять
           if (!developer && !await guard.check('listings')) return;
           setEditing(null); setTab('new');
         }}>
-          <Icon name={editing && tab === 'new' ? 'pencil' : 'plus'} size={18} />
-          <span className="sidenav__add-label">{t(editing && tab === 'new' ? 'Edit listing' : 'Add listing')}</span>
+          <Icon name="plus" size={18} />
+          <span className="sidenav__add-label">{t('Add listing')}</span>
         </a>
         {navGroups({ agency: !!agency, total: stats.total, newLeads: stats.newLeads, developer }).map((g) => (
           <div key={g.title} className="sidenav__group" role="group" aria-label={t(g.title)}>
@@ -268,6 +268,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
 
         {tab === 'new' && (
           <ListingForm
+            // нова форма при переході «правка → Add listing»: без ключа стан правки (крок огляду) лишався і форма падала
+            key={editing?.id ?? 'new'}
             listing={editing}
             agencyName={agency?.name ?? null}
             onSaved={() => { setEditing(null); setTab('listings'); load(); }}
