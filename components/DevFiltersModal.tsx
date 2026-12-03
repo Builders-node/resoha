@@ -4,8 +4,9 @@ import Icon from './Icon';
 import { useT } from './LangProvider';
 import { useMoney } from './CurrencyProvider';
 
-export type DevFilters = { year: string; area: string; cap: string };
-export const EMPTY_DEV_FILTERS: DevFilters = { year: '', area: '', cap: '' };
+/** pay: '' — будь-які умови; 'plan' — є розстрочка від забудовника; 'zero' — розстрочка без відсотків */
+export type DevFilters = { year: string; area: string; cap: string; pay: string };
+export const EMPTY_DEV_FILTERS: DevFilters = { year: '', area: '', cap: '', pay: '' };
 
 /**
  * Фільтри новобудов — у такій самій модалці, як «Filters» у каталозі: секції з іконкою,
@@ -54,6 +55,15 @@ export default function DevFiltersModal({ open, value, years, areas, caps, count
             <div className="chip-row">
               {chip(!draft.area, t('All areas'), () => set({ area: '' }), 'any')}
               {areas.map((a) => chip(draft.area === a, a, () => set({ area: a }), a))}
+            </div>
+          </section>
+
+          <section className="fsec">
+            <div className="fsec__head"><span className="fsec__ico"><Icon name="calendar" size={19} /></span><h4>{t('Payment plan')}</h4></div>
+            <div className="chip-row">
+              {chip(!draft.pay, t('Any terms'), () => set({ pay: '' }), 'any')}
+              {chip(draft.pay === 'plan', t('Developer payment plan'), () => set({ pay: 'plan' }), 'plan')}
+              {chip(draft.pay === 'zero', t('Interest-free plan'), () => set({ pay: 'zero' }), 'zero')}
             </div>
           </section>
 

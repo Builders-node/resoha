@@ -164,4 +164,18 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
     'Pulse «Suscribirse» al final de la página de un proyecto para recibir sus novedades aquí y por email.',
   'Browse developments': 'Ver proyectos',
   'Subscribed {date}': 'Suscrito el {date}',
+  // хаб новобудов: розстрочка і сторінки міст (грудень 2026)
+  'Any terms': 'Cualquier condición',
+  'Developer payment plan': 'Financiamiento directo',
+  'Interest-free plan': 'Sin intereses',
+  'New developments by city': 'Proyectos nuevos por ciudad',
+  'New developments in Roatán': 'Proyectos nuevos en Roatán',
+  'New developments in San Pedro Sula': 'Proyectos nuevos en San Pedro Sula',
+  'New developments in Tegucigalpa': 'Proyectos nuevos en Tegucigalpa',
+  'Beachfront condos, villas and resort projects on Roatán, with prices and payment plans straight from the developer.':
+    'Condominios frente al mar, villas y proyectos turísticos en Roatán, con precios y planes de pago directos del desarrollador.',
+  'Apartment towers and gated communities in San Pedro Sula, with prices, unit availability and developer payment plans.':
+    'Torres de apartamentos y residenciales cerrados en San Pedro Sula, con precios, disponibilidad y planes de pago del desarrollador.',
+  'New apartment buildings and residential projects in Tegucigalpa, with prices, completion dates and developer payment plans.':
+    'Edificios de apartamentos y residenciales nuevos en Tegucigalpa, con precios, fechas de entrega y planes de pago del desarrollador.',
 };

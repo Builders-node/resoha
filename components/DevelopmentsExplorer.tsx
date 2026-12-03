@@ -23,7 +23,12 @@ export type DevItem = {
   id: string; slug: string; name: string; developer: string; neighborhood: string; city: string;
   completion: string; photo?: string; featured: boolean; sales: string; salesKey: string;
   units: number; from: string | null; fromValue: number | null; lat: number; lng: number;
+  /** розстрочка від забудовника; без відсотків — ставка 0 */
+  plan: boolean; interestFree: boolean;
 };
+
+/** Сторінка міста (/developments/city/…): місто вже вибране, свій заголовок і вступ для пошуковиків. */
+export type DevCityIntro = { city: string; title: string; intro: string };
 
 /** Рік здачі з довільного рядка забудовника: «Q3 2027», «2026», «Ready» → 2027 / 2026 / null */
 const yearOf = (completion: string) => Number(completion.match(/20\d\d/)?.[0]) || null;
@@ -37,11 +42,15 @@ function MapLoading() {
 const MapView = dynamic(() => import('./MapView'), { ssr: false, loading: () => <MapLoading /> });
 
 /** Сторінка новобудов: ліворуч картки ЖК, праворуч карта з їхніми пінами — як у пошуку. */
-export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] }) {
+export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks = [] }: {
+  items: DevItem[]; cityPage?: DevCityIntro;
+  /** посилання на сторінки міст під заголовком — і людям, і пошуковикам */
+  cityLinks?: { href: string; label: string }[];
+}) {
   const lp = useLp();
   const t = useT();
   const money = useMoney();
-  const [city, setCity] = useState('');
+  const [city, setCity] = useState(cityPage?.city ?? '');
   // Completion / Area / Price — у модалці «Filters», як у каталозі
   const [f, setF] = useState<DevFilters>(EMPTY_DEV_FILTERS);
   const [modal, setModal] = useState(false);
@@ -53,19 +62,20 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
   const areas = useMemo(() => [...new Set(all.filter((d) => !city || d.city === city)
     .map((d) => d.neighborhood).filter(Boolean))].sort(), [all, city]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const match = useCallback((d: DevItem, { year, area, cap }: DevFilters) =>
+  const match = useCallback((d: DevItem, { year, area, cap, pay }: DevFilters) =>
     words.every((w) => `${d.name} ${d.developer} ${d.neighborhood} ${d.city}`.toLowerCase().includes(w))
     && (!city || d.city === city)
     && (!year || (year === 'ready' ? (yearOf(d.completion) ?? 0) <= new Date().getFullYear() && Boolean(yearOf(d.completion)) : yearOf(d.completion) === Number(year)))
     && (!area || d.neighborhood === area)
     && (!cap || (d.fromValue !== null && d.fromValue <= Number(cap)))
+    && (!pay || (pay === 'zero' ? d.interestFree : d.plan))
     && (!sales || d.salesKey === sales),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [city, sales, q]);
   const items = useMemo(() => all.filter((d) => match(d, f)), [all, match, f]);
-  const inModal = [f.year, f.area, f.cap].filter(Boolean).length;
-  const filtered = Boolean(city || sales || q || inModal);
-  const reset = () => { setCity(''); setF(EMPTY_DEV_FILTERS); setSales(''); setQ(''); };
+  const inModal = [f.year, f.area, f.cap, f.pay].filter(Boolean).length;
+  const filtered = Boolean((city && city !== cityPage?.city) || sales || q || inModal);
+  const reset = () => { setCity(cityPage?.city ?? ''); setF(EMPTY_DEV_FILTERS); setSales(''); setQ(''); };
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
 
@@ -84,7 +94,7 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
     viewKey.current = `devs:${window.location.pathname}`;
     const snap = restoreView<Snapshot>(viewKey.current);
     if (snap) {
-      setCity(snap.city); setF(snap.f); setSales(snap.sales); setQ(snap.q); setMobileView(snap.mobileView);
+      setCity(snap.city); setF({ ...EMPTY_DEV_FILTERS, ...snap.f }); setSales(snap.sales); setQ(snap.q); setMobileView(snap.mobileView);
       setSavedCam(snap.cam);
       camRef.current = snap.cam;
       scrollTo.current = { list: snap.listTop, win: snap.winTop };
@@ -200,6 +210,11 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
                   {f.area} <Icon name="close" size={13} />
                 </button>
               )}
+              {f.pay && (
+                <button type="button" className="fchip" onClick={() => setF({ ...f, pay: '' })}>
+                  {f.pay === 'zero' ? t('Interest-free plan') : t('Developer payment plan')} <Icon name="close" size={13} />
+                </button>
+              )}
               {f.cap && (
                 <button type="button" className="fchip" onClick={() => setF({ ...f, cap: '' })}>
                   {t('under {price}', { price: money.amount(Number(f.cap)) })} <Icon name="close" size={13} />
@@ -208,11 +223,16 @@ export default function DevelopmentsExplorer({ items: all }: { items: DevItem[] 
             </div>
           )}
 
-          <h1 className="list-title">{t('New developments')}</h1>
+          <h1 className="list-title">{cityPage ? cityPage.title : t('New developments')}</h1>
           <p className="list-sub">
-            {t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
+            {cityPage ? cityPage.intro : t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
             <Link className="link-accent" href={lp('/developers')}>{t('Browse developers')}</Link>
           </p>
+          {cityLinks.length > 0 && (
+            <nav className="chip-row" aria-label={t('New developments by city')} style={{ marginBottom: 12 }}>
+              {cityLinks.map((c) => <Link key={c.href} className="chip-btn" href={lp(c.href)}>{c.label}</Link>)}
+            </nav>
+          )}
           {all.length > 0 && (
             <div className="list-meta">
               <span className="list-meta__count">{t(items.length === 1 ? '{n} development' : '{n} developments', { n: items.length })}</span>
