@@ -4,6 +4,7 @@ import Icon from './Icon';
 import { toast } from './Toaster';
 import { UNIT_STATUSES } from '@/lib/units';
 import type { Listing } from '@/lib/types';
+import { ask } from './Confirm';
 
 type Mode = '' | 'price' | 'status';
 
@@ -56,10 +57,10 @@ export default function BulkBar({ listings, onClear, onDone }: {
         <button type="button" className={`btn btn--sm btn--ghost ${mode === 'status' ? 'is-on' : ''}`} disabled={busy}
           onClick={() => setMode(mode === 'status' ? '' : 'status')}>Set status</button>
         <button type="button" className="btn btn--sm btn--ghost" disabled={busy}
-          onClick={() => confirm(`Take down ${n} ${word}? Buyers will stop seeing them; you can publish them again later.`)
+          onClick={async () => await ask(`Take down ${n} ${word}? Buyers will stop seeing them; you can publish them again later.`)
             && run({ action: 'takedown' }, 'Taken down')}>Take down</button>
         <button type="button" className="btn btn--sm btn--danger" disabled={busy}
-          onClick={() => confirm(`Delete ${n} ${word} for good? This cannot be undone.`) && run({ action: 'delete' }, 'Deleted')}>
+          onClick={async () => await ask(`Delete ${n} ${word} for good? This cannot be undone.`) && run({ action: 'delete' }, 'Deleted')}>
           <Icon name="trash" size={15} /> Delete
         </button>
         <button type="button" className="link-btn small" onClick={onClear}>Clear selection</button>

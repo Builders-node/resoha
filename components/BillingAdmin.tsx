@@ -2,12 +2,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import AdminModal from './AdminModal';
 import Icon from './Icon';
+import RowActions from './RowActions';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
 import { STATUS_LABEL, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
@@ -168,7 +170,7 @@ export default function BillingAdmin() {
           {' '}Payments: {data.payments === 'manual' ? 'Stripe is not connected' : data.payments === 'stripe-test' ? 'Stripe test mode' : 'Stripe live'}.
         </p>
         <button type="button" className={`btn ${data.enforce ? 'btn--ghost' : 'btn--primary'}`}
-          onClick={() => confirm(data.enforce ? 'Stop enforcing plan limits?' : 'Start enforcing plan limits for everyone?')
+          onClick={async () => await ask(data.enforce ? 'Stop enforcing plan limits?' : 'Start enforcing plan limits for everyone?')
             && post({ action: 'enforce', on: !data.enforce }, data.enforce ? 'Limits off' : 'Limits on')}>
           {data.enforce ? 'Turn limits off' : 'Turn limits on'}
         </button>
@@ -242,17 +244,13 @@ export default function BillingAdmin() {
                     <td data-label="Price">{s.manual ? '—' : `${fmtMoney(s.priceCents, s.currency)} / ${s.interval}`}</td>
                     <td className="small" data-label="Period ends">{s.periodEnd ? fmtDate(s.periodEnd) : '—'}</td>
                     <td className="small" data-label="Since">{fmtDate(s.createdAt)}</td>
-                    <td>
-                      {s.manual && s.status === 'active' && (
-                        <button type="button" className="btn btn--sm btn--ghost"
-                          onClick={() => confirm(`Remove the granted plan from ${s.subjectName}?`) && post({ action: 'revoke', id: s.id }, 'Plan removed')}>
-                          Remove
-                        </button>
-                      )}
-                      {!s.manual && s.stripeSubscription && (
-                        <a className="btn btn--sm btn--ghost" target="_blank" rel="noopener"
-                          href={`https://dashboard.stripe.com/${data.payments === 'stripe-test' ? 'test/' : ''}subscriptions/${s.stripeSubscription}`}>Stripe</a>
-                      )}
+                    <td className="td--act">
+                      <RowActions actions={[
+                        ...(!s.manual && s.stripeSubscription ? [{ label: 'Open in Stripe', icon: 'link', newTab: true,
+                          href: `https://dashboard.stripe.com/${data.payments === 'stripe-test' ? 'test/' : ''}subscriptions/${s.stripeSubscription}` }] : []),
+                        ...(s.manual && s.status === 'active' ? [{ label: 'Remove granted plan', icon: 'trash', danger: true,
+                          onClick: async () => { if (await ask(`Remove the granted plan from ${s.subjectName}?`, { ok: 'Remove', danger: true })) post({ action: 'revoke', id: s.id }, 'Plan removed'); } }] : []),
+                      ]} />
                     </td>
                   </tr>
                 ))}

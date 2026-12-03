@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import Icon from './Icon';
+import { Paged } from './usePaged';
 import { toast } from './Toaster';
 import { parseCsv } from '@/lib/csv';
 import { fmtUsd } from '@/lib/format';
@@ -128,14 +129,15 @@ export default function PriceListImport({ dev, buildings, onAdded }: { dev: Deve
           )}
 
           {diff.changed.length > 0 && (
+            <Paged list={diff.changed}>{(changed) => (
             <div className="imp-table-wrap">
               <table className="table imp-table">
                 <thead><tr><th>{t('Unit')}</th><th>{t('Changes')}</th></tr></thead>
                 <tbody>
-                  {diff.changed.map((c) => (
+                  {changed.map((c) => (
                     <tr key={c.id}>
                       <td><b>{c.unit}</b></td>
-                      <td>
+                      <td data-label={t('Changes')}>
                         {c.fields.map((f) => (
                           <span key={f} className="imp-change">
                             {t(FIELD_LABEL[f])}: <s>{show(f, c.before[f])}</s> → <b>{show(f, c.after[f])}</b>
@@ -147,22 +149,25 @@ export default function PriceListImport({ dev, buildings, onAdded }: { dev: Deve
                 </tbody>
               </table>
             </div>
+            )}</Paged>
           )}
 
           {diff.added.length > 0 && (
+            <Paged list={diff.added}>{(added) => (
             <div className="imp-table-wrap">
               <table className="table imp-table">
                 <thead><tr><th>{t('New unit')}</th><th>{t('Type')}</th><th>{t('Floor')}</th><th>{t('Area')}</th><th>{t('Price')}</th></tr></thead>
                 <tbody>
-                  {diff.added.map((r) => (
+                  {added.map((r) => (
                     <tr key={r.unit}>
-                      <td><b>{r.unit}</b></td><td>{unitTypeLabel(r.beds)}</td><td>{r.floor ?? '—'}</td>
-                      <td>{toM2(r.sqft)} m²</td><td>{fmtUsd(r.price)}</td>
+                      <td><b>{r.unit}</b></td><td data-label={t('Type')}>{unitTypeLabel(r.beds)}</td><td data-label={t('Floor')}>{r.floor ?? '—'}</td>
+                      <td data-label={t('Area')}>{toM2(r.sqft)} m²</td><td data-label={t('Price')}>{fmtUsd(r.price)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            )}</Paged>
           )}
 
           <div className="chip-row">

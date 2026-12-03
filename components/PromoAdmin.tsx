@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
+import AdminModal from './AdminModal';
 import { StatusPill, ctr, targetHref } from './PromotePanel';
 import { toast } from './Toaster';
 import { fmtDate, fmtNumber } from '@/lib/format';
@@ -12,6 +13,7 @@ import {
 import { EffectCell } from './PromoExtras';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 type Filter = 'all' | 'pending' | 'live' | 'ended' | 'cancelled';
 const FILTERS: { v: Filter; label: string }[] = [
@@ -148,7 +150,7 @@ export default function PromoAdmin() {
                         {c.status === 'pending' && (
                           <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Mark paid and start"
                             aria-label={`Mark paid: ${c.targetName}`}
-                            onClick={() => confirm(`Mark “${c.targetName}” as paid (${fmtMoney(c.priceCents, c.currency)}) and start it now?`)
+                            onClick={async () => await ask(`Mark “${c.targetName}” as paid (${fmtMoney(c.priceCents, c.currency)}) and start it now?`)
                               && post({ action: 'activate', id: c.id }, 'Campaign started')}>
                             <Icon name="check" size={16} />
                           </button>
@@ -156,7 +158,7 @@ export default function PromoAdmin() {
                         {c.paidAt && !c.refundedAt && c.payMethod !== 'plan' && (c.status === 'active' || c.status === 'ended') && (
                           <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Refund and stop"
                             aria-label={`Refund: ${c.targetName}`}
-                            onClick={() => confirm(c.payMethod === 'stripe'
+                            onClick={async () => await ask(c.payMethod === 'stripe'
                               ? `Refund ${fmtMoney(c.priceCents, c.currency)} to the card through Stripe and stop “${c.targetName}”?`
                               : `Mark ${fmtMoney(c.priceCents, c.currency)} as refunded and stop “${c.targetName}”? Return the money the way it was paid.`)
                               && post({ action: 'refund', id: c.id }, 'Refunded — the campaign is stopped')}>
@@ -166,7 +168,7 @@ export default function PromoAdmin() {
                         {(c.status === 'pending' || c.status === 'active') && (
                           <button type="button" className="btn btn--sm btn--ghost btn--icon" title="Cancel campaign"
                             aria-label={`Cancel: ${c.targetName}`}
-                            onClick={() => confirm(c.status === 'active'
+                            onClick={async () => await ask(c.status === 'active'
                               ? `Stop “${c.targetName}” now without a refund?`
                               : `Cancel the request for “${c.targetName}”?`)
                               && post({ action: 'cancel', id: c.id }, 'Campaign cancelled')}>
@@ -242,17 +244,15 @@ function PriceGroup({ kind, product, packages, onSave }: {
   }
 
   return (
-    <div className={`promo__group ${editing ? 'is-editing' : ''}`}>
+    <div className="promo__group">
       <div className="promo__grouphead">
         <b>{title}</b>
-        {!editing && (
-          <button type="button" className="btn btn--sm btn--ghost" onClick={start} aria-label={`Edit ${title} prices`}>
-            <Icon name="pencil" size={16} /> Edit
-          </button>
-        )}
+        <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={start} title="Edit prices" aria-label={`Edit ${title} prices`}>
+          <Icon name="pencil" size={16} />
+        </button>
       </div>
 
-      {!editing && (packages.length ? packages.map((p) => (
+      {(packages.length ? packages.map((p) => (
         <div key={p.id} className={`promo__view ${p.active ? '' : 'is-off'}`}>
           <span className="promo__rowdays">{p.days} {p.days === 1 ? 'day' : 'days'}</span>
           {!p.active && <span className="pill pill--off">Hidden</span>}
@@ -261,6 +261,7 @@ function PriceGroup({ kind, product, packages, onSave }: {
       )) : <p className="muted small">No packages yet.</p>)}
 
       {editing && (
+        <AdminModal title={`${title} prices`} onClose={() => !saving && setEditing(false)}>
         <form className="promo__edit" onSubmit={(e) => { e.preventDefault(); if (dirty && addOk && pricesOk) save(); }}>
           {packages.map((p) => {
             const d = draft[p.id] ?? { price: String(p.priceCents / 100), active: p.active };
@@ -282,13 +283,14 @@ function PriceGroup({ kind, product, packages, onSave }: {
             <input className="input" type="number" min={0} step="0.01" placeholder="Price $" value={price} onChange={(e) => setPrice(e.target.value)} aria-label={`New ${kind} package price`} />
             <span className="btn btn--sm btn--icon promo__spacer" aria-hidden />
           </div>
-          <div className="promo__acts">
-            <button type="submit" className="btn btn--sm btn--primary" disabled={!dirty || !addOk || !pricesOk || saving}>
+          <div className="adm-modal__foot">
+            <button type="button" className="btn btn--ghost" onClick={() => setEditing(false)} disabled={saving}>Cancel</button>
+            <button type="submit" className="btn btn--primary" disabled={!dirty || !addOk || !pricesOk || saving}>
               {saving ? 'Saving…' : 'Save'}
             </button>
-            <button type="button" className="btn btn--sm btn--ghost" onClick={() => setEditing(false)} disabled={saving}>Cancel</button>
           </div>
         </form>
+        </AdminModal>
       )}
     </div>
   );

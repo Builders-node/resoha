@@ -14,6 +14,7 @@ import PromoPreview from './PromoPreview';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 type Payments = 'stripe' | 'stripe-test' | 'manual';
 type Data = {
@@ -162,7 +163,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
   }
 
   async function cancel(c: PromoCampaign) {
-    if (!confirm(t('Cancel the request for “{name}”?', { name: c.targetName }))) return;
+    if (!await ask(t('Cancel the request for “{name}”?', { name: c.targetName }))) return;
     const res = await fetch(`/api/promo/${c.id}`, { method: 'DELETE' });
     toast(t(res.ok ? 'Request cancelled' : 'Not allowed'));
     load();

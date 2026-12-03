@@ -1,7 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Icon from './Icon';
+import RowActions from './RowActions';
+import AdminModal from './AdminModal';
 import VisitSettings from './VisitSettings';
 import LocationPicker from './LocationPicker';
 import Photo from './Photo';
@@ -18,6 +20,7 @@ import type { Building, Developer, Development, DevelopmentDocument, Development
 import { useT } from './LangProvider';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -97,20 +100,14 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                   {d.completion && <div className="tiny muted">{d.completion}</div>}
                 </td>
                 <td className="td--act">
-                  <span className="dev-table__acts">
-                    <button className="btn btn--sm" onClick={() => setOpen({ dev: d, section: 'overview' })}>{t('Manage')}</button>
-                    <button className="btn btn--sm btn--ghost btn--icon" title={t('Post news')} aria-label={t('Post news')}
-                      onClick={() => setOpen({ dev: d, section: 'news' })}><Icon name="bell" size={16} /></button>
-                    {onPromote && d.active && (
-                      <button className="btn btn--sm btn--ghost btn--icon" title={t('Promote')} aria-label={t('Promote')}
-                        onClick={() => onPromote(d.id)}><Icon name="sparkle" size={16} /></button>
-                    )}
-                    <RowMenu label={t('More actions')}>
-                      <Link href={`/developments/${d.slug}`} target="_blank">{t('Open page')}</Link>
-                      <a href={`/developments/${d.slug}/booklet`} target="_blank" rel="noreferrer">{t('Booklet PDF')}</a>
-                      <a href={`/developments/${d.slug}/price-list`} target="_blank" rel="noreferrer">{t('Price list PDF')}</a>
-                    </RowMenu>
-                  </span>
+                  <RowActions label={t('More actions')} actions={[
+                    { label: t('Manage'), icon: 'pencil', onClick: () => setOpen({ dev: d, section: 'overview' }) },
+                    { label: t('Post news'), icon: 'bell', onClick: () => setOpen({ dev: d, section: 'news' }) },
+                    ...(onPromote && d.active ? [{ label: t('Promote'), icon: 'sparkle', onClick: () => onPromote(d.id) }] : []),
+                    { label: t('Open page'), icon: 'eye', href: `/developments/${d.slug}`, newTab: true, menu: true },
+                    { label: t('Booklet PDF'), icon: 'download', href: `/developments/${d.slug}/booklet`, newTab: true, menu: true },
+                    { label: t('Price list PDF'), icon: 'download', href: `/developments/${d.slug}/price-list`, newTab: true, menu: true },
+                  ]} />
                 </td>
               </tr>
             ))}
@@ -120,27 +117,6 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
         </>
       )}
     </div>
-  );
-}
-
-/** Кнопка «⋯» з рідшими діями рядка; закривається кліком повз або Esc */
-function RowMenu({ label, children }: { label: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  return (
-    <span className="row-menu" ref={ref}>
-      <button type="button" className="btn btn--sm btn--ghost btn--icon" title={label} aria-label={label}
-        aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" size={16} /></button>
-      {open && <span className="row-menu__pop" role="menu" onClick={() => setOpen(false)}>{children}</span>}
-    </span>
   );
 }
 
@@ -305,7 +281,7 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
   }
 
   async function remove() {
-    if (!confirm(t('Delete {name}? Its units stay as separate listings.', { name: dev.name }))) return;
+    if (!await ask(t('Delete {name}? Its units stay as separate listings.', { name: dev.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/developments/${dev.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Not allowed'));
     toast(t('Development deleted'));
@@ -647,7 +623,7 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
   }
 
   async function remove(b: Building) {
-    if (!confirm(t('Delete {name}? Its units stay in the development.', { name: b.name }))) return;
+    if (!await ask(t('Delete {name}? Its units stay in the development.', { name: b.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/buildings/${b.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Could not delete'));
     onChange();
@@ -660,10 +636,10 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
     <div className="units-form" style={{ marginTop: 24 }}>
       <div className="fgroup__head">
         <label><b>{t('Buildings')}</b></label>
-        {!editing && <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add building')}</button>}
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add building')}</button>
       </div>
       <span className="tiny muted">{t('Each building gets its own card with construction status and its own floor grid on the page.')}</span>
-      {!editing && (
+      {(
         <div className="bld-admin">
           {items.map((x) => {
             const own = units.filter((u) => u.buildingId === x.id);
@@ -691,8 +667,10 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
                   </div>
                 </div>
                 <div className="bld-admin__actions">
-                  <button type="button" className="btn btn--ghost btn--sm with-ico" onClick={() => open(x)}><Icon name="pencil" size={14} /> {t('Edit')}</button>
-                  <button type="button" className="btn btn--ghost btn--sm btn--icon bld-admin__del" title={t('Delete')} aria-label={t('Delete {name}', { name: x.name })} onClick={() => remove(x)}><Icon name="trash" size={16} /></button>
+                  <RowActions label={t('More actions')} actions={[
+                    { label: t('Edit'), icon: 'pencil', onClick: () => open(x) },
+                    { label: t('Delete'), icon: 'trash', danger: true, onClick: () => remove(x) },
+                  ]} />
                 </div>
               </div>
             );
@@ -704,12 +682,13 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
           </button>
         </div>
       )}
-      {!editing && items.length > 0 && loose > 0 && (
+      {items.length > 0 && loose > 0 && (
         <p className="tiny muted" style={{ margin: '10px 0 0' }}>
           {loose} {loose === 1 ? 'unit isn’t' : 'units aren’t'} linked to a building yet — choose one when you upload the price list or in the unit form.
         </p>
       )}
       {editing && (
+        <AdminModal title={t(b ? 'Edit {name}' : 'Add building', { name: b?.name ?? '' })} onClose={() => setEditing(null)}>
         <form className="form-grid" onSubmit={save} key={b?.id ?? 'new'}>
           <div className="field"><label>{t('Name')}</label>
             <input className="input" name="name" required maxLength={60} defaultValue={b?.name} placeholder={t('Building A')} /></div>
@@ -727,11 +706,12 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
             <input className="input" name="sort" type="number" defaultValue={b?.sort ?? items.length} /></div>
           <div className="field full"><label>{t('Photo')}</label>
             <PhotoUploader value={photo} onChange={setPhoto} max={1} /></div>
-          <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
-            <button className="btn" disabled={saving}>{t(b ? 'Save building' : 'Add building')}</button>
+          <div className="full adm-modal__foot">
             <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+            <button className="btn btn--primary" disabled={saving}>{t(b ? 'Save building' : 'Add building')}</button>
           </div>
         </form>
+        </AdminModal>
       )}
     </div>
   );
@@ -786,7 +766,7 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
   }
 
   async function remove(d: DevelopmentDocument) {
-    if (!confirm(t('Delete “{title}”?', { title: d.title }))) return;
+    if (!await ask(t('Delete “{title}”?', { title: d.title }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/documents/${d.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Could not delete'));
     load();
@@ -797,10 +777,10 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
     <div className="units-form" style={{ marginTop: 24 }}>
       <div className="fgroup__head">
         <label><b>{t('Documents')}</b></label>
-        {!editing && <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add document')}</button>}
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add document')}</button>
       </div>
       <span className="tiny muted">{t('Land title, construction permit, environmental licence, completion certificate — buyers check these first.')}</span>
-      {!editing && (
+      {(
         <div className="dev-list">
           {!items.length && <p className="muted small">{t('No documents yet.')}</p>}
           {items.map((x) => (
@@ -812,15 +792,16 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
                   {x.file ? ' · file attached' : ''}{x.verified ? ' · checked' : ''}
                 </div>
               </div>
-              <div className="chip-row">
-                <button type="button" className="btn btn--ghost btn--sm btn--icon" title={t('Edit')} aria-label={t('Edit')} onClick={() => open(x)}><Icon name="pencil" size={16} /></button>
-                <button type="button" className="btn btn--danger btn--sm btn--icon" title={t('Delete')} aria-label={t('Delete')} onClick={() => remove(x)}><Icon name="trash" size={16} /></button>
-              </div>
+              <RowActions label={t('More actions')} actions={[
+                { label: t('Edit'), icon: 'pencil', onClick: () => open(x) },
+                { label: t('Delete'), icon: 'trash', danger: true, onClick: () => remove(x) },
+              ]} />
             </div>
           ))}
         </div>
       )}
       {editing && (
+        <AdminModal title={t(d ? 'Edit {name}' : 'Add document', { name: d?.title ?? '' })} onClose={() => setEditing(null)}>
         <form className="form-grid" onSubmit={save} key={d?.id ?? 'new'}>
           <div className="field"><label>{t('Type')}</label>
             <select className="input" name="kind" defaultValue={d?.kind ?? 'permit'}>
@@ -851,11 +832,12 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
               <label><input type="checkbox" name="verified" defaultChecked={d?.verified} /> {t('Checked by Hogarli (admins only)')}</label>
             </div>
           )}
-          <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
-            <button className="btn" disabled={busy}>{t(d ? 'Save document' : 'Add document')}</button>
+          <div className="full adm-modal__foot">
             <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+            <button className="btn btn--primary" disabled={busy}>{t(d ? 'Save document' : 'Add document')}</button>
           </div>
         </form>
+        </AdminModal>
       )}
     </div>
   );
@@ -900,7 +882,7 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
   }
 
   async function remove(e: ProgressEntry) {
-    if (!confirm(t('Delete the {month} update?', { month: fmtMonth(e.month) }))) return;
+    if (!await ask(t('Delete the {month} update?', { month: fmtMonth(e.month) }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/progress/${e.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Could not delete'));
     load();
@@ -912,10 +894,10 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
     <div className="units-form" style={{ marginTop: 24 }}>
       <div className="fgroup__head">
         <label><b>{t('Construction progress')}</b></label>
-        {!editing && <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add month')}</button>}
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => open('new')}>{t('+ Add month')}</button>
       </div>
       <span className="tiny muted">{t('Site photos for a month — they appear on the Construction tab, newest first.')}</span>
-      {!editing && (
+      {(
         <div className="dev-list">
           {!items.length && <p className="muted small">{t('No updates yet.')}</p>}
           {items.map((x) => (
@@ -924,15 +906,16 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
                 <b>{fmtMonth(x.month)}</b>
                 <div className="small muted">{[bname(x.buildingId), `${x.photos.length} photos`].filter(Boolean).join(' · ')}</div>
               </div>
-              <div className="chip-row">
-                <button type="button" className="btn btn--ghost btn--sm btn--icon" title={t('Edit')} aria-label={t('Edit')} onClick={() => open(x)}><Icon name="pencil" size={16} /></button>
-                <button type="button" className="btn btn--danger btn--sm btn--icon" title={t('Delete')} aria-label={t('Delete')} onClick={() => remove(x)}><Icon name="trash" size={16} /></button>
-              </div>
+              <RowActions label={t('More actions')} actions={[
+                { label: t('Edit'), icon: 'pencil', onClick: () => open(x) },
+                { label: t('Delete'), icon: 'trash', danger: true, onClick: () => remove(x) },
+              ]} />
             </div>
           ))}
         </div>
       )}
       {editing && (
+        <AdminModal title={t(e ? 'Edit {name}' : 'Add update', { name: e ? fmtMonth(e.month) : '' })} onClose={() => setEditing(null)}>
         <form className="form-grid" onSubmit={save} key={e?.id ?? 'new'}>
           <div className="field"><label>{t('Month')}</label>
             <input className="input" name="month" type="month" required defaultValue={e?.month.slice(0, 7) ?? new Date().toISOString().slice(0, 7)} /></div>
@@ -947,11 +930,12 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
             <input className="input" name="note" maxLength={500} defaultValue={e?.note} placeholder={t('Frame up to floor 6, windows going in')} /></div>
           <div className="field full"><label>{t('Photos')}</label>
             <PhotoUploader value={photos} onChange={setPhotos} max={40} watermark /></div>
-          <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
-            <button className="btn" disabled={busy}>{t(e ? 'Save update' : 'Add update')}</button>
+          <div className="full adm-modal__foot">
             <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>{t('Cancel')}</button>
+            <button className="btn btn--primary" disabled={busy}>{t(e ? 'Save update' : 'Add update')}</button>
           </div>
         </form>
+        </AdminModal>
       )}
     </div>
   );
@@ -995,7 +979,7 @@ function NewsEditor({ devId }: { devId: string }) {
   }
 
   async function remove(n: DevelopmentNews) {
-    if (!confirm(t('Delete “{title}”?', { title: n.title }))) return;
+    if (!await ask(t('Delete “{title}”?', { title: n.title }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/news/${n.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Could not delete'));
     load();
@@ -1006,24 +990,32 @@ function NewsEditor({ devId }: { devId: string }) {
   return (
     <div className="units-form">
       <div className="fgroup__head">
-        <label><b>{t(n ? 'Edit news' : 'Post news')}</b></label>
+        <label><b>{t('Post news')}</b></label>
       </div>
       <span className="tiny muted">{t('Sales launches, price changes, construction milestones — shown on the News tab.')}</span>
-      <form className="form-grid news-compose" onSubmit={save} key={n?.id ?? `new-${items.length}`}>
-        <div className="field full">
-          <input className="input" name="title" required maxLength={160} defaultValue={n?.title} placeholder={t('Headline, e.g. Second release: 12 new units on floors 7–9')} /></div>
-        <div className="field full">
-          <textarea className="input" name="body" rows={4} maxLength={4000} defaultValue={n?.body} placeholder={t('What happened and what it means for buyers…')} /></div>
-        <div className="field"><label>{t('Date')}</label>
-          <input className="input" name="publishedOn" type="date" required defaultValue={n?.publishedOn ?? new Date().toISOString().slice(0, 10)} /></div>
-        <div className="field full"><label>{t('Photo')}</label>
-          <PhotoUploader value={photo} onChange={setPhoto} max={1} /></div>
-        <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
-          <button className="btn btn--primary" disabled={busy}>{t(n ? 'Save news' : 'Publish')}</button>
-          {n && <button type="button" className="btn btn--ghost" onClick={() => open('new')}>{t('Cancel')}</button>}
-        </div>
-      </form>
-      {!n && (
+      {/* нова новина пишеться одразу зверху; редагування опублікованої — у вікні (DESIGN.md §13) */}
+      {(() => {
+        const form = (
+        <form className="form-grid news-compose" onSubmit={save} key={n?.id ?? `new-${items.length}`}>
+          <div className="field full">
+            <input className="input" name="title" required maxLength={160} defaultValue={n?.title} placeholder={t('Headline, e.g. Second release: 12 new units on floors 7–9')} /></div>
+          <div className="field full">
+            <textarea className="input" name="body" rows={4} maxLength={4000} defaultValue={n?.body} placeholder={t('What happened and what it means for buyers…')} /></div>
+          <div className="field"><label>{t('Date')}</label>
+            <input className="input" name="publishedOn" type="date" required defaultValue={n?.publishedOn ?? new Date().toISOString().slice(0, 10)} /></div>
+          <div className="field full"><label>{t('Photo')}</label>
+            <PhotoUploader value={photo} onChange={setPhoto} max={1} /></div>
+          <div className={n ? 'full adm-modal__foot' : 'field full'} style={n ? undefined : { flexDirection: 'row', gap: 8 }}>
+            {n && <button type="button" className="btn btn--ghost" onClick={() => open('new')}>{t('Cancel')}</button>}
+            <button className="btn btn--primary" disabled={busy}>{t(n ? 'Save news' : 'Publish')}</button>
+          </div>
+        </form>
+        );
+        return n
+          ? <AdminModal title={t('Edit news')} onClose={() => open('new')}>{form}</AdminModal>
+          : form;
+      })()}
+      {(
         <div className="dev-list" style={{ marginTop: 20 }}>
           <label><b>{t('Published')}</b></label>
           {!items.length && <p className="muted small">{t('No news yet.')}</p>}
@@ -1033,10 +1025,10 @@ function NewsEditor({ devId }: { devId: string }) {
                 <b>{x.title}</b>
                 <div className="small muted">{fmtDay(x.publishedOn)}</div>
               </div>
-              <div className="chip-row">
-                <button type="button" className="btn btn--ghost btn--sm btn--icon" title={t('Edit')} aria-label={t('Edit')} onClick={() => open(x)}><Icon name="pencil" size={16} /></button>
-                <button type="button" className="btn btn--danger btn--sm btn--icon" title={t('Delete')} aria-label={t('Delete')} onClick={() => remove(x)}><Icon name="trash" size={16} /></button>
-              </div>
+              <RowActions label={t('More actions')} actions={[
+                { label: t('Edit'), icon: 'pencil', onClick: () => open(x) },
+                { label: t('Delete'), icon: 'trash', danger: true, onClick: () => remove(x) },
+              ]} />
             </div>
           ))}
         </div>

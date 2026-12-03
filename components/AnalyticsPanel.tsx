@@ -6,6 +6,7 @@ import { fmtNumber, fmtPriceShort, fmtUsd, photoUrl } from '@/lib/format';
 import { WEEKDAYS, fmtHours, hourLabel, type Analytics, type ListingStat } from '@/lib/analytics';
 import { useT } from './LangProvider';
 import { AnalyticsSkeleton } from './Skeleton';
+import { usePaged, Paged } from './usePaged';
 
 /**
  * Вкладка «Analytics» у кабінеті ріелтора / агенції. Дані рахує /api/analytics,
@@ -324,11 +325,11 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
   const t = useT();
   const [sort, setSort] = useState<SortKey>('views');
   const [onlyIssues, setOnlyIssues] = useState(false);
-  const [limit, setLimit] = useState(10);
   const sorted = useMemo(() => {
     const r = onlyIssues ? rows.filter((l) => l.flags.some((f) => FLAG_LABEL[f].tone === 'warn')) : rows;
     return [...r].sort((a, b) => ((b[sort] ?? -999) as number) - ((a[sort] ?? -999) as number));
   }, [rows, sort, onlyIssues]);
+  const { rows: page, pager } = usePaged(sorted, `${sort}|${onlyIssues}`);
 
   const th = (k: SortKey, label: string, title?: string) => (
     <th className={`an-th ${sort === k ? 'is-on' : ''}`} onClick={() => setSort(k)} title={title && t(title)}>{t(label)}{sort === k ? ' ↓' : ''}</th>
@@ -365,7 +366,7 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
             </tr>
           </thead>
           <tbody>
-            {sorted.slice(0, limit).map((l) => (
+            {page.map((l) => (
               <tr key={l.id}>
                 <td>
                   <div className="an-lst">
@@ -406,11 +407,7 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
           </tbody>
         </table>
       </div>
-      {sorted.length > limit && (
-        <button className="btn btn--ghost btn--sm" style={{ marginTop: 12 }} onClick={() => setLimit((n) => n + 20)}>
-          Show more ({sorted.length - limit})
-        </button>
-      )}
+      {pager}
       {sorted.length === 0 && <p className="muted small" style={{ marginTop: 10 }}>{t('Nothing needs attention right now.')}</p>}
     </>
   );
@@ -558,16 +555,18 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
           </div>
         </div>
         {showTable ? (
-          <div className="an-scroll" style={{ maxHeight: 320 }}>
+          <Paged list={[...series].reverse()}>{(days) => (
+          <div className="an-scroll">
             <table className="table an-table">
               <thead><tr><th>{t('Day')}</th><th>{t('Views')}</th><th>{t('Visitors')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th></tr></thead>
               <tbody>
-                {[...series].reverse().map((d) => (
+                {days.map((d) => (
                   <tr key={d.date}><td>{shortDay(d.date)}</td><td data-label={t('Views')}>{d.views}</td><td data-label={t('Visitors')}>{d.visitors}</td><td data-label={t('Contacts')}>{d.contacts}</td><td data-label={t('Leads')}>{d.leads}</td></tr>
                 ))}
               </tbody>
             </table>
           </div>
+          )}</Paged>
         ) : (
           <>
             <TrendChart series={series} />
@@ -623,17 +622,19 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
         <div className="panel">
           <h4>{t('Team leaderboard')}</h4>
           <p className="muted tiny an-cap">{t('Ranked by leads, then views')}</p>
+          <Paged list={data.agents}>{(agents, off) => (
           <div className="an-scroll">
             <table className="table an-table">
               <thead>
                 <tr><th>#</th><th>{t('Agent')}</th><th>{t('Listings')}</th><th>{t('Views')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th><th>{t('Conv.')}</th><th>{t('Reply time')}</th><th>{t('Handled')}</th></tr>
               </thead>
               <tbody>
-                {data.agents.map((a, i) => {
+                {agents.map((a, j) => {
+                  const i = off + j;
                   const top = Math.max(1, data.agents[0].leads);
                   return (
                     <tr key={a.id}>
-                      <td className="an-td-rank">{i < 3 && a.leads > 0 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
+                      <td className="an-td-rank">{i + 1}</td>
                       <td><Link href={`/agents/${a.id}`}><b>{a.name}</b></Link></td>
                       <td data-label={t('Listings')}>{a.active}<span className="muted tiny"> / {a.listings}</span></td>
                       <td data-label={t('Views')}>{fmtNumber(a.views)}</td>
@@ -653,6 +654,7 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
               </tbody>
             </table>
           </div>
+          )}</Paged>
         </div>
       )}
 

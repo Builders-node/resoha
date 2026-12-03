@@ -11,6 +11,7 @@ import {
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
+import { ask } from './Confirm';
 
 type Data = BillingOverview & { plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'manual' };
 
@@ -163,7 +164,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                 </button>
               ) : (
                 <button type="button" className="btn btn--ghost" disabled={!!busy}
-                  onClick={() => confirm(t('Cancel at the end of the paid period? Your listings stay online; the limits switch to Free.')) && post('cancel', { action: 'cancel' })}>
+                  onClick={async () => await ask(t('Cancel at the end of the paid period? Your listings stay online; the limits switch to Free.')) && post('cancel', { action: 'cancel' })}>
                   {t('Cancel plan')}
                 </button>
               )}
@@ -276,8 +277,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                   <span className="tiny muted">{t('Card payments are coming soon. Write to us to switch now.')}</span>
                 ) : (
                   <button type="button" className="btn btn--primary" disabled={!!busy}
-                    onClick={() => {
-                      if (paidSub && !confirm(t('Switch to {name}? The difference is charged or credited pro rata.', { name: p.name }))) return;
+                    onClick={async () => {
+                      if (paidSub && !await ask(t('Switch to {name}? The difference is charged or credited pro rata.', { name: p.name }))) return;
                       post(`plan:${p.id}`, { action: paidSub ? 'switch' : 'checkout', planId: p.id, interval });
                     }}>
                     {busy === `plan:${p.id}` ? t('One moment…') : paidSub ? t('Switch to {name}', { name: p.name })

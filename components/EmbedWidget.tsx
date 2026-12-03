@@ -124,10 +124,10 @@ export default function EmbedWidget({ units, view: initialView, canGrid, form, d
       {units.length > 0 && (
         <div className="embedw__bar">
           {canGrid && (
-            <div className="embedw__tabs" role="tablist">
-              <button type="button" role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'is-on' : ''}
+            <div className="crm-tabs embedw__tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={view === 'grid'} className={`crm-tab${view === 'grid' ? ' is-on' : ''}`}
                 onClick={() => setView('grid')}>{t('By floor')}</button>
-              <button type="button" role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'is-on' : ''}
+              <button type="button" role="tab" aria-selected={view === 'list'} className={`crm-tab${view === 'list' ? ' is-on' : ''}`}
                 onClick={() => setView('list')}>{t('List')}</button>
             </div>
           )}

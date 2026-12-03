@@ -5,12 +5,14 @@ import Icon from './Icon';
 export type RowAction = {
   label: string;
   icon: string;
-  onClick: () => void;
+  onClick?: () => void;
   /** зняти, видалити, заблокувати — завжди в меню, червоним і внизу */
   danger?: boolean;
   /** увімкнений стан (зірка «на головній») — кнопка підсвічена */
   on?: boolean;
   href?: string;
+  /** посилання відкривається в новій вкладці (сторінка сайту, PDF) */
+  newTab?: boolean;
   /** рідша дія — завжди в меню «⋯», навіть якщо місце для іконки є */
   menu?: boolean;
   /** додатковий клас кнопки, напр. star-btn для зірки «на головній» */
@@ -34,7 +36,8 @@ export default function RowActions({ actions, label = 'More actions' }: { action
   return (
     <div className="row-acts">
       {inline.map((a) => a.href ? (
-        <a key={a.label} className={`btn btn--sm btn--ghost btn--icon ${a.on ? 'is-on' : ''}`} href={a.href} title={a.label} aria-label={a.label}>
+        <a key={a.label} className={`btn btn--sm btn--ghost btn--icon ${a.on ? 'is-on' : ''}`} href={a.href}
+          target={a.newTab ? '_blank' : undefined} rel={a.newTab ? 'noopener' : undefined} title={a.label} aria-label={a.label}>
           <Icon name={a.icon} size={16} />
         </a>
       ) : (
@@ -57,7 +60,7 @@ export default function RowActions({ actions, label = 'More actions' }: { action
 function Item({ a }: { a: RowAction }) {
   const body = <><Icon name={a.icon} size={16} /> {a.label}</>;
   return a.href
-    ? <a role="menuitem" href={a.href}>{body}</a>
+    ? <a role="menuitem" href={a.href} target={a.newTab ? '_blank' : undefined} rel={a.newTab ? 'noopener' : undefined}>{body}</a>
     : <button type="button" role="menuitem" className={a.danger ? 'is-danger' : ''} onClick={a.onClick}>{body}</button>;
 }
 
