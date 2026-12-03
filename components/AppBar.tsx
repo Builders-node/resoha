@@ -18,7 +18,7 @@ import { stripLang } from '@/lib/i18n/paths';
  */
 
 /** Кореневі екрани: на них немає «назад», як на вкладках нижньої панелі в нативних застосунках. */
-const ROOTS = ['/', '/listings', '/developments', '/agents', '/saved', '/account', '/agent', '/admin'];
+const ROOTS = ['/', '/listings', '/developments', '/agents', '/saved', '/account', '/agent', '/admin', '/menu'];
 
 /** Коротка назва розділу для панелі — поки H1 сторінки ще видно. */
 const SECTIONS: [RegExp, string][] = [
