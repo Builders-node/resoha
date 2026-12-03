@@ -3339,7 +3339,7 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .home-blog__card{display:grid;grid-template-columns:132px minmax(0,1fr) auto;align-items:center;gap:20px;
   min-height:156px;background:var(--bg-soft);border-radius:var(--radius);overflow:hidden;padding-right:20px;
   transition:background var(--dur) var(--ease)}
-.home-blog__card:hover{background:#ebebf0}
+.home-blog__card:hover{background:var(--chip)}
 .home-blog__card .blog-cover{align-self:stretch}
 .home-blog__card:hover .blog-cover__icon{transform:translate(-50%,-50%) scale(1.08) rotate(-4deg)}
 .home-blog__body{display:flex;flex-direction:column;gap:8px;padding:16px 0}
@@ -3349,7 +3349,11 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .home-blog__go{flex:none}
 @media (max-width:1200px){ .home-blog{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:700px){
-  .home-blog{grid-template-columns:minmax(0,1fr);gap:10px}
+  /* телефон: не довгий стовпчик з 9 карток, а слайдер — по 3 картки в колонці, наступна колонка визирає */
+  .home-blog{grid-template-columns:none;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px;
+    overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .home-blog::-webkit-scrollbar{display:none}
+  .home-blog__card{scroll-snap-align:start}
   .home-blog__card{grid-template-columns:96px minmax(0,1fr) auto;min-height:112px;gap:14px;padding-right:14px}
   .home-blog__body{padding:12px 0}
   .home-blog__title{font-size:15px}
@@ -4959,7 +4963,7 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .co-row__pick:hover{color:var(--orange)}
 .dh-head{display:grid;gap:16px}
 .dh-switch{display:flex;align-items:center;gap:10px}
-.dh-switch select{width:auto;max-width:100%}
+.dh-switch .dsel{width:auto;max-width:100%;min-width:240px}
 .dh-head__main{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px 20px;align-items:center}
 .dh-head__logo{width:72px;height:72px;border-radius:var(--radius-lg);background:var(--bg);overflow:hidden;display:grid;place-items:center}
 .dh-head__logo img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
@@ -5003,4 +5007,39 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
   .dash > .sidenav .pill{background:none;padding:0;font-size:13px;font-weight:500;color:var(--ink-3)}
   .dash > .sidenav a.sidenav__add{position:static;background:var(--orange);color:#fff;padding:8px 10px;margin-right:4px}
   .dash > .sidenav a.sidenav__add > svg{display:inline-block}
+}
+
+/* Вибір застройщика DeveloperSelect — замість системного <select>: лого й назва, пошук (DESIGN.md §6) */
+.dsel{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;background:var(--bg);color:var(--ink);
+  font:inherit;min-height:44px}
+.dsel.is-open{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,15,16,.08)}
+.dsel__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsel__ph{color:var(--ink-3)}
+.dsel__caret{flex:none;color:var(--ink-2);transition:transform var(--dur) var(--ease)}
+.dsel.is-open .dsel__caret{transform:rotate(180deg)}
+.dsel--sm{min-height:36px;gap:8px}
+.dsel--sm .dsel__logo{width:24px;height:24px}
+.dsel__logo{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);overflow:hidden;
+  display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink-2)}
+.dsel__logo img{width:100%;height:100%;object-fit:contain;padding:2px;display:block}
+.dsel__logo > span{width:100%;height:100%;display:grid;place-items:center;background:var(--chip)}
+.dsel__logo--none{background:var(--bg-soft);color:var(--ink-3);border-style:dashed}
+.dsel__pop{position:fixed;z-index:2100;display:flex;flex-direction:column;background:var(--bg);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-float);overflow:hidden}
+.dsel__search{display:flex;align-items:center;gap:8px;margin:8px;padding:0 12px;background:var(--bg-soft);border-radius:var(--radius);
+  color:var(--ink-3)}
+.dsel__search input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:inherit;font-size:15px;color:var(--ink);outline:none}
+.dsel__list{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto;flex:1;min-height:0}
+.dsel__opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+.dsel__opt.is-hi{background:var(--bg-soft)}
+.dsel__opt.is-on .dsel__name{font-weight:600}
+.dsel__check{flex:none;color:var(--ink)}
+.dsel__opt .ico--verified{flex:none}
+.dsel__empty{padding:16px 10px;font-size:13px;color:var(--ink-2);text-align:center}
+.dsel__new{display:flex;align-items:center;gap:8px;border:0;border-top:1px solid var(--line);background:var(--bg);padding:12px 18px;
+  font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;transition:background var(--dur) var(--ease)}
+.dsel__new:hover{background:var(--bg-soft)}
+@media (max-width:860px){
+  .dsel__search input{font-size:16px}
+  .dsel__opt{min-height:44px}
 }

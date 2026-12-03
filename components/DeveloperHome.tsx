@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import Photo from './Photo';
 import Avatar from './Avatar';
+import DeveloperSelect from './DeveloperSelect';
 import RowActions from './RowActions';
 import { usePaged } from './usePaged';
 import { SkRows } from './Skeleton';
@@ -45,12 +46,10 @@ export default function DeveloperHome({ developers, dev, onSelect, projects, uni
     <>
       <section className="panel dh-head">
         {developers.length > 1 && (
-          <label className="dh-switch">
+          <div className="dh-switch">
             <span className="small muted">{t('Developer')}</span>
-            <select className="input input--sm" value={dev.id} onChange={(e) => onSelect(e.target.value)} aria-label={t('Switch developer')}>
-              {developers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-          </label>
+            <DeveloperSelect size="sm" allowEmpty={false} developers={developers} value={dev.id} onChange={onSelect} label={t('Switch developer')} />
+          </div>
         )}
         <div className="dh-head__main">
           <span className="dh-head__logo">
