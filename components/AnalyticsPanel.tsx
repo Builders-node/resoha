@@ -418,7 +418,7 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
 
 type DevStat = Data['developments'][number];
 
-function DevTable({ rows }: { rows: DevStat[] }) {
+export function DevTable({ rows }: { rows: DevStat[] }) {
   const t = useT();
   const sorted = useMemo(() => [...rows].sort((a, b) => (b.pageViews + b.unitViews) - (a.pageViews + a.unitViews)), [rows]);
   const max = Math.max(1, ...sorted.map((d) => d.pageViews + d.unitViews));

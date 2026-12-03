@@ -5,7 +5,7 @@ import Icon from './Icon';
 import { fmtNumber } from '@/lib/format';
 import { WEEKDAYS, fmtHours, hourLabel } from '@/lib/analytics';
 import type { AdminAnalytics as Data } from '@/lib/adminAnalytics';
-import { BarList, C, DayBars, Funnel, Heatmap, Kpi, ListingTable, TrendChart } from './AnalyticsPanel';
+import { BarList, C, DayBars, DevTable, Funnel, Heatmap, Kpi, ListingTable, TrendChart } from './AnalyticsPanel';
 import { AnalyticsSkeleton } from './Skeleton';
 import { Paged } from './usePaged';
 import EmptyState from './EmptyState';
@@ -342,27 +342,7 @@ export default function AdminAnalytics() {
         <div className="panel">
           <h4>Developments</h4>
           <p className="muted tiny an-cap">Page views of the development plus views of its units</p>
-          <div className="an-devs">
-            {data.developments.map((d) => {
-              const soldPct = d.units ? Math.round((d.sold / d.units) * 100) : 0;
-              return (
-                <Link key={d.id} href={`/developments/${d.slug}`} className="an-dev">
-                  <b>{d.name}</b>
-                  <div className="an-dev__nums">
-                    <span><b>{fmtNumber(d.pageViews + d.unitViews)}</b><span className="tiny muted">views</span></span>
-                    <span><b>{fmtNumber(d.contacts)}</b><span className="tiny muted">contacts</span></span>
-                    <span><b>{d.leads}</b><span className="tiny muted">leads</span></span>
-                  </div>
-                  {d.units > 0 && (
-                    <>
-                      <div className="an-dev__bar"><span style={{ width: `${soldPct}%` }} /></div>
-                      <span className="tiny muted">{d.sold} of {d.units} units sold or rented · {d.available} available</span>
-                    </>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
+          <DevTable rows={data.developments} />
         </div>
       )}
 
