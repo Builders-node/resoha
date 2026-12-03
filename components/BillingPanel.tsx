@@ -229,9 +229,9 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
       <div className="panel" style={{ marginTop: 20 }}>
         <div className="plan-head">
           <h3>{t('Plans')}</h3>
-          <div className="chip-row">
-            <button type="button" className={`chip-btn ${audience === 'agency' ? 'is-on' : ''}`} onClick={() => setAudience('agency')}>{t('Agencies and agents')}</button>
-            <button type="button" className={`chip-btn ${audience === 'developer' ? 'is-on' : ''}`} onClick={() => setAudience('developer')}>{t('Developers')}</button>
+          <div className="crm-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={audience === 'agency'} className={`crm-tab ${audience === 'agency' ? 'is-on' : ''}`} onClick={() => setAudience('agency')}>{t('Agencies and agents')}</button>
+            <button type="button" role="tab" aria-selected={audience === 'developer'} className={`crm-tab ${audience === 'developer' ? 'is-on' : ''}`} onClick={() => setAudience('developer')}>{t('Developers')}</button>
           </div>
           <div className="chip-row">
             <button type="button" className={`chip-btn ${interval === 'month' ? 'is-on' : ''}`} onClick={() => setPeriod('month')}>{t('Monthly')}</button>

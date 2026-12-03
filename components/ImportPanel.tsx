@@ -176,9 +176,9 @@ export default function ImportPanel({ onDone }: { onDone: () => void }) {
         {existing && existing.length > 0 && ` ${t('You have {n} imported listings.', { n: existing.length })}`}
       </p>
 
-      <div className="chip-row" style={{ marginBottom: 12 }}>
-        <button type="button" className={`chip-btn ${source === 'csv' ? 'is-on' : ''}`} onClick={() => setSource('csv')}>{t('CSV or XML file')}</button>
-        <button type="button" className={`chip-btn ${source === 'feed' ? 'is-on' : ''}`} onClick={() => setSource('feed')}>{t('Feed link (Kyero XML)')}</button>
+      <div className="crm-tabs dash-scope" role="tablist">
+        <button type="button" role="tab" aria-selected={source === 'csv'} className={`crm-tab ${source === 'csv' ? 'is-on' : ''}`} onClick={() => setSource('csv')}>{t('CSV or XML file')}</button>
+        <button type="button" role="tab" aria-selected={source === 'feed'} className={`crm-tab ${source === 'feed' ? 'is-on' : ''}`} onClick={() => setSource('feed')}>{t('Feed link (Kyero XML)')}</button>
       </div>
 
       {source === 'csv' ? (

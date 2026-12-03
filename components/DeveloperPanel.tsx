@@ -131,7 +131,7 @@ export default function DeveloperPanel() {
                 <div className="co-row__info">
                   <b className="co-row__name">
                     <span>{d.name}</span>
-                    {d.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                    {d.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                   </b>
                   <div className="co-row__meta">
                     {site || d.phone
