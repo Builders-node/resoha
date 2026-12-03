@@ -1033,4 +1033,18 @@ export const ES_CABINET: Record<string, string> = {
   'in those projects': 'en esos proyectos',
   'you added for this developer': 'que usted agregó para esta desarrolladora',
   'All developers': 'Todas las desarrolladoras',
+  // головна застройщика (DeveloperHome)
+  'Switch developer': 'Cambiar de desarrolladora',
+  'public page': 'página pública',
+  'person in the team': 'persona en el equipo',
+  'people in the team': 'personas en el equipo',
+  'Add the first project of {name} — its buildings and units come next.': 'Agregue el primer proyecto de {name}: después vienen sus edificios y unidades.',
+  '{n} total': '{n} en total',
+  '{n} free': '{n} libres',
+  'Edit project': 'Editar proyecto',
+  'Move to another developer': 'Pasar a otra desarrolladora',
+  'Who works here': 'Quién trabaja aquí',
+  'Hogarli team': 'Equipo de Hogarli',
+  'Only you for now. Invite people on the Team tab.': 'Por ahora solo usted. Invite a personas en la pestaña «Equipo».',
+  'The team is the people with access. Projects and units belong to the developer, not to a person.': 'El equipo son las personas con acceso. Los proyectos y las unidades pertenecen a la desarrolladora, no a una persona.',
 };

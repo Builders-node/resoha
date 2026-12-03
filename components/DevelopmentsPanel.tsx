@@ -44,6 +44,8 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   const [open, setOpen] = useState<{ dev: Development; section: Section } | 'new' | null>(null);
   // понад ліміт тарифу — спершу вікно з виходами, а не помилка після форми (міграція 0080)
   const guard = usePlanGuard('developer');
+  // застройщик, з яким відкривається новий проект (із головної застройщика)
+  const [newFor, setNewFor] = useState('');
 
   const load = useCallback(async () => {
     const d = await fetch('/api/developments?mine=1').then((r) => r.json()).catch(() => ({}));
@@ -55,9 +57,16 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   useEffect(() => {
     if (!items) return;
     const pick = () => {
-      const id = takeCabinetOpen('developments');
-      const d = id && items.find((x) => x.id === id);
-      if (d) setOpen({ dev: d, section: 'overview' });
+      const o = takeCabinetOpen('developments');
+      if (!o) return;
+      // «+ New project» на головній застройщика — новий проект одразу з цим застройщиком
+      if (o.id === 'new') {
+        setNewFor(o.extra ?? '');
+        guard.check('developments').then((ok) => { if (ok) setOpen('new'); });
+        return;
+      }
+      const d = items.find((x) => x.id === o.id);
+      if (d) setOpen({ dev: d, section: (o.extra as Section) || 'overview' });
     };
     pick();
     window.addEventListener('cabinet:open', pick);
@@ -80,7 +89,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
     <div className="panel">
       <div className="fgroup__head">
         <h3>{t('My projects')}</h3>
-        <button className="btn" onClick={async () => { if (await guard.check('developments')) setOpen('new'); }}>{t('+ New project')}</button>
+        <button className="btn" onClick={async () => { setNewFor(''); if (await guard.check('developments')) setOpen('new'); }}>{t('+ New project')}</button>
       </div>
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
         {t('Each project has its own page. Open one to edit it section by section, add units or post news.')}
@@ -164,7 +173,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       {/* новий ЖК і керування ЖК — у вікні поверх списку, список лишається на місці */}
       {open === 'new' && (
         <AdminModal title={t('New project')} sub={t('Start with the basics — photos, features, documents and news come next, each in its own section.')} onClose={() => setOpen(null)}>
-          <NewDevelopment onCancel={() => setOpen(null)}
+          <NewDevelopment developerId={newFor} onCancel={() => setOpen(null)}
             onCreated={(d) => {
               load(); setOpen({ dev: d, section: 'units' });
               if (d.planWait) planWaitNotice('developments');
@@ -201,10 +210,10 @@ const SECTIONS: [Section, string, string][] = [
 ];
 
 /** Забудовник зі списку профілів; «new» — завести новий профіль просто з форми */
-function useDeveloperPicker(dev: Development | null) {
+function useDeveloperPicker(dev: Development | null, preset = '') {
   const t = useT();
   const [developers, setDevelopers] = useState<Developer[]>([]);
-  const [developerId, setDeveloperId] = useState(dev?.developerId ?? '');
+  const [developerId, setDeveloperId] = useState(dev?.developerId ?? preset);
   const [newDeveloper, setNewDeveloper] = useState(!dev?.developerId && dev?.developer ? dev.developer : '');
   useEffect(() => {
     fetch('/api/developers').then((r) => r.json()).then((d) => {
@@ -258,9 +267,9 @@ function useDeveloperPicker(dev: Development | null) {
 }
 
 /** Новий ЖК: лише те, без чого сторінки не буде. Решта — у розділах після створення. */
-function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreated: (d: Development) => void }) {
+function NewDevelopment({ developerId, onCancel, onCreated }: { developerId?: string; onCancel: () => void; onCreated: (d: Development) => void }) {
   const t = useT();
-  const picker = useDeveloperPicker(null);
+  const picker = useDeveloperPicker(null, developerId);
   const [area, setArea] = useState('West Bay');
   const [saving, setSaving] = useState(false);
 
