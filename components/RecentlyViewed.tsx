@@ -48,7 +48,7 @@ export default function RecentlyViewed({ favIds = [], variant = 'home', limit = 
     <section className="section recent">
       <div className="wrap">
         {head}
-        <div className="grid grid--4">
+        <div className="grid grid--4 grid--rail">
           {shown.map((l) => <ListingCard key={l.id} listing={l} ratio="tall" isFav={favIds.includes(l.id)} />)}
         </div>
       </div>
