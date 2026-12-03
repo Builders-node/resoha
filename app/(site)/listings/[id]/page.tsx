@@ -13,6 +13,7 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import ListingCard from '@/components/ListingCard';
 import Gallery from '@/components/Gallery';
+import LandPassportCard from '@/components/LandPassportCard';
 import PhotoTour from '@/components/PhotoTour';
 import DevelopmentDocs from '@/components/DevelopmentDocs';
 import PriceHistory from '@/components/PriceHistory';
@@ -329,111 +330,117 @@ export default async function PropertyPage({ params, searchParams }: {
             const r = readiness(land);
             const checked = isChecked(land);
             const n = landNumbers(listing, landPeers);
+            const checks = checked ? LAND_FIELDS.filter((f) => landState(f, land[f.key]) === 'ok').length : 0;
             return (
-              <section className="land" id="land-check">
-                <div className="land__head">
-                  <div>
-                    <h3>{t('Land passport')}</h3>
-                    <span className="muted small">
-                      {checked
-                        ? <>{t('Checked {date}', { date: fmtDay(land.checkedAt!, lang) })}{land.checkedBy && <> {t('by {name}', { name: land.checkedBy })}</>}</>
-                        : t('Nobody has confirmed these details yet — ask the agent before you commit.')}
+              <LandPassportCard
+                score={`${t(r.label)}${checked ? ` · ${r.score}/${r.of}` : ''}`}
+                scoreTone={r.tone}
+                sub={checked
+                  ? `${t('Checked {date}', { date: fmtDay(land.checkedAt!, lang) })}${land.checkedBy ? ` ${t('by {name}', { name: land.checkedBy })}` : ''}`
+                  : t('Nobody has confirmed these details yet — ask the agent before you commit.')}
+                facts={[
+                  ...(n.acres > 0 ? [{ k: t('Size'), v: `${fmtNumber(n.sqm)} m²` }] : []),
+                  ...(n.perAcre > 0 ? [{ k: t('Per acre'), v: money.amount(Math.round(n.perAcre)) }] : []),
+                  ...(n.foreign ? [{ k: t('Foreign buyers'), v: n.foreign === 'personal' ? t('In your name') : t('Via a company') }] : []),
+                ]}
+                checks={{ ok: checks, of: LAND_FIELDS.length }}>
+                <div className="land">
+                  <div className="land__head">
+                    <span className={`land__score land__score--${r.tone}`}>
+                      {t(r.label)}{checked && <small> · {r.score}/{r.of}</small>}
                     </span>
                   </div>
-                  <span className={`land__score land__score--${r.tone}`}>
-                    {t(r.label)}{checked && <small> · {r.score}/{r.of}</small>}
-                  </span>
-                </div>
 
-                <h4 className="land__sub">{t('The lot in numbers')}</h4>
-                <div className="land__stats">
-                  {n.acres > 0 && (
-                    <div className="land__stat">
-                      <span className="land__k">{t('Size')}</span>
-                      <b>{fmtNumber(n.sqm)} m²</b>
-                      <span className="small muted">{t('{n} ac', { n: n.acres })} · {fmtNumber(n.sqft)} ft²</span>
-                    </div>
-                  )}
-                  {n.perAcre > 0 && (
-                    <div className="land__stat">
-                      <span className="land__k">{t('Price per acre')}</span>
-                      <b>{money.amount(Math.round(n.perAcre))}</b>
-                      <span className="small muted">
-                        {money.amount(Math.round(n.perSqm))}/m²
-                        {n.benchmark && n.vsBenchmark !== null && (
-                          <> · <span className={n.vsBenchmark > 10 ? 'land__up' : n.vsBenchmark < -10 ? 'land__down' : ''}>
-                            {n.vsBenchmark === 0 ? t('at') : t(n.vsBenchmark > 0 ? '{n}% above' : '{n}% below', { n: Math.abs(n.vsBenchmark) })}
-                          </span>{' '}{t('the {where} median of {price}/ac', { where: n.benchmark.where, price: money.amount(Math.round(n.benchmark.perAcre)) })}
-                          {' '}({t('{n} lots', { n: n.benchmark.count })})</>
-                        )}
-                      </span>
-                    </div>
-                  )}
-                  {n.closing && site.showPurchaseCosts && (
-                    <div className="land__stat">
-                      <span className="land__k">{t('Cost to buy')}</span>
-                      <b>{money.range(Math.round(n.closing.low), Math.round(n.closing.high))}</b>
-                      <span className="small muted">
-                        {t('Typical 4–5.5% closing costs: 1.5% transfer tax, attorney, notary, registration.')}{' '}
-                        <a href="#costs">{t('How it adds up')}</a>
-                      </span>
-                    </div>
-                  )}
-                  {n.taxMax > 0 && (
-                    <div className="land__stat">
-                      <span className="land__k">{t('Property tax')}</span>
-                      <b>{t('up to {price}/yr', { price: money.amount(Math.round(n.taxMax)) })}</b>
-                      <span className="small muted">{t('0.25% of the cadastral value, which is usually below the asking price.')}</span>
-                    </div>
-                  )}
-                  {n.foreign && (
-                    <div className={`land__stat land__stat--${n.foreign === 'personal' ? 'ok' : 'warn'}`}>
-                      <span className="land__k">{t('Foreign buyers')}</span>
-                      <b>{n.foreign === 'personal' ? t('Can own in your name') : t('Needs a Honduran company')}</b>
-                      <span className="small muted">
-                        {n.foreign === 'personal'
-                          ? t('Under the {n} m² limit for a foreigner’s home (Decree 90-90).', { n: fmtNumber(FOREIGN_LIMIT_SQM) })
-                          : t('Over the {n} m² a foreigner can hold personally; larger lots are usually bought through a company.', { n: fmtNumber(FOREIGN_LIMIT_SQM) })}
-                        {' '}<Link href={lp('/guides/can-foreigners-buy-property-in-roatan')}>{t('The 3,000 m² rule')}</Link>
-                      </span>
-                    </div>
-                  )}
-                  <div className="land__stat">
-                    <span className="land__k">{t('Distances')}</span>
-                    <ul className="land__dist">
-                      {n.distances.map((d) => (
-                        <li key={d.name}><span>{t(d.name)}</span><b>{d.km < 1 ? '<1' : d.km.toFixed(d.km < 10 ? 1 : 0)} km</b></li>
-                      ))}
-                    </ul>
-                    <span className="tiny muted">{t('Straight line; roads are longer.')}</span>
-                  </div>
-                </div>
-
-                <h4 className="land__sub">{t('Checked on the ground')}</h4>
-                <div className="land__rows">
-                  {LAND_FIELDS.map((f) => {
-                    const value = checked ? land[f.key] : 'unknown';
-                    const state = landState(f, value);
-                    return (
-                      <div key={f.key} className={`land__row land__row--${state}`}>
-                        <span className="land__k">{t(f.label)}</span>
-                        <span className="land__v">
-                          {state === 'ok' && <Icon name="check" size={20} />}
-                          {t(landLabel(f, value))}
+                  <h4 className="land__sub">{t('The lot in numbers')}</h4>
+                  <div className="land__stats">
+                    {n.acres > 0 && (
+                      <div className="land__stat">
+                        <span className="land__k">{t('Size')}</span>
+                        <b>{fmtNumber(n.sqm)} m²</b>
+                        <span className="small muted">{t('{n} ac', { n: n.acres })} · {fmtNumber(n.sqft)} ft²</span>
+                      </div>
+                    )}
+                    {n.perAcre > 0 && (
+                      <div className="land__stat">
+                        <span className="land__k">{t('Price per acre')}</span>
+                        <b>{money.amount(Math.round(n.perAcre))}</b>
+                        <span className="small muted">
+                          {money.amount(Math.round(n.perSqm))}/m²
+                          {n.benchmark && n.vsBenchmark !== null && (
+                            <> · <span className={n.vsBenchmark > 10 ? 'land__up' : n.vsBenchmark < -10 ? 'land__down' : ''}>
+                              {n.vsBenchmark === 0 ? t('at') : t(n.vsBenchmark > 0 ? '{n}% above' : '{n}% below', { n: Math.abs(n.vsBenchmark) })}
+                            </span>{' '}{t('the {where} median of {price}/ac', { where: n.benchmark.where, price: money.amount(Math.round(n.benchmark.perAcre)) })}
+                            {' '}({t('{n} lots', { n: n.benchmark.count })})</>
+                          )}
                         </span>
                       </div>
-                    );
-                  })}
+                    )}
+                    {n.closing && site.showPurchaseCosts && (
+                      <div className="land__stat">
+                        <span className="land__k">{t('Cost to buy')}</span>
+                        <b>{money.range(Math.round(n.closing.low), Math.round(n.closing.high))}</b>
+                        <span className="small muted">
+                          {t('Typical 4–5.5% closing costs: 1.5% transfer tax, attorney, notary, registration.')}{' '}
+                          <a href="#costs">{t('How it adds up')}</a>
+                        </span>
+                      </div>
+                    )}
+                    {n.taxMax > 0 && (
+                      <div className="land__stat">
+                        <span className="land__k">{t('Property tax')}</span>
+                        <b>{t('up to {price}/yr', { price: money.amount(Math.round(n.taxMax)) })}</b>
+                        <span className="small muted">{t('0.25% of the cadastral value, which is usually below the asking price.')}</span>
+                      </div>
+                    )}
+                    {n.foreign && (
+                      <div className={`land__stat land__stat--${n.foreign === 'personal' ? 'ok' : 'warn'}`}>
+                        <span className="land__k">{t('Foreign buyers')}</span>
+                        <b>{n.foreign === 'personal' ? t('Can own in your name') : t('Needs a Honduran company')}</b>
+                        <span className="small muted">
+                          {n.foreign === 'personal'
+                            ? t('Under the {n} m² limit for a foreigner’s home (Decree 90-90).', { n: fmtNumber(FOREIGN_LIMIT_SQM) })
+                            : t('Over the {n} m² a foreigner can hold personally; larger lots are usually bought through a company.', { n: fmtNumber(FOREIGN_LIMIT_SQM) })}
+                          {' '}<Link href={lp('/guides/can-foreigners-buy-property-in-roatan')}>{t('The 3,000 m² rule')}</Link>
+                        </span>
+                      </div>
+                    )}
+                    <div className="land__stat">
+                      <span className="land__k">{t('Distances')}</span>
+                      <ul className="land__dist">
+                        {n.distances.map((d) => (
+                          <li key={d.name}><span>{t(d.name)}</span><b>{d.km < 1 ? '<1' : d.km.toFixed(d.km < 10 ? 1 : 0)} km</b></li>
+                        ))}
+                      </ul>
+                      <span className="tiny muted">{t('Straight line; roads are longer.')}</span>
+                    </div>
+                  </div>
+
+                  <h4 className="land__sub">{t('Checked on the ground')}</h4>
+                  <div className="land__rows">
+                    {LAND_FIELDS.map((f) => {
+                      const value = checked ? land[f.key] : 'unknown';
+                      const state = landState(f, value);
+                      return (
+                        <div key={f.key} className={`land__row land__row--${state}`}>
+                          <span className="land__k">{t(f.label)}</span>
+                          <span className="land__v">
+                            {state === 'ok' && <Icon name="check" size={20} />}
+                            {t(landLabel(f, value))}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="land__foot">
+                    <a className="btn btn--ghost" href={lp(`/listings/${listing.id}/report`)} target="_blank" rel="noreferrer">
+                      <Icon name="link" size={16} /> {t('Download land report (PDF)')}
+                    </a>
+                    <span className="tiny muted">
+                      {t('“Ready to build” means title, road, electricity and water are all in place. Costs and limits are estimates from our guides, not legal advice: always verify the title at the Instituto de la Propiedad and check the numbers with your attorney before paying a deposit.')}
+                    </span>
+                  </div>
                 </div>
-                <div className="land__foot">
-                  <a className="btn btn--ghost" href={lp(`/listings/${listing.id}/report`)} target="_blank" rel="noreferrer">
-                    <Icon name="link" size={16} /> {t('Download land report (PDF)')}
-                  </a>
-                  <span className="tiny muted">
-                    {t('“Ready to build” means title, road, electricity and water are all in place. Costs and limits are estimates from our guides, not legal advice: always verify the title at the Instituto de la Propiedad and check the numbers with your attorney before paying a deposit.')}
-                  </span>
-                </div>
-              </section>
+              </LandPassportCard>
             );
           })()}
 
