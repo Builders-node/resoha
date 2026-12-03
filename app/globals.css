@@ -655,7 +655,7 @@ textarea.input{resize:vertical;min-height:96px}
   .sidebar a.sidebar__logo,
   .sidebar a.desk-only,
   .sidebar button.sidelink.desk-only{display:none}
-  .sidebar button.sidelink.mob-only{display:flex}
+  .sidebar a.mob-only,.sidebar button.sidelink.mob-only{display:flex}
 
   .sidebar a,.sidebar button.sidelink{
     flex:1;min-width:0;width:auto;height:var(--bar-h);position:relative;
