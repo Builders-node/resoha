@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import BackButton from '@/components/BackButton';
 import VisitBooking from '@/components/VisitBooking';
 import { developmentContext, loadDevelopment } from '@/lib/developmentPage';
 import { SITE_NAME } from '@/lib/site';
@@ -28,7 +27,6 @@ export default async function VisitPage({ params, searchParams }: Props) {
   const beds = [...new Set(units.map((u) => u.beds))].sort((a, b) => a - b);
   return (
     <div className="wrap">
-      <div className="page-top"><BackButton fallback={base} variant="inline" label={dev.name} /></div>
       <VisitBooking devId={dev.id} devName={dev.name}
         address={dev.office || [dev.address, dev.neighborhood].filter(Boolean).join(', ')}
         schedule={dev.schedule} blackout={dev.blackoutDates} note={dev.hours}
