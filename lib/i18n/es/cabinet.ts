@@ -885,4 +885,10 @@ export const ES_CABINET: Record<string, string> = {
   'A few lines about you and the areas you work in.': 'Unas líneas sobre usted y las zonas donde trabaja.',
   'Agents see this name when you send an enquiry.': 'Los agentes ven este nombre cuando envía una consulta.',
   'Agents use it to reply to your enquiries.': 'Los agentes lo usan para responder a sus consultas.',
+  // пусті стани в кабінеті: заголовок + рядок пояснення
+  'Add your first one from the tab above.': 'Agregue el primero desde la pestaña de arriba.',
+  'Nothing to promote yet': 'Aún no hay nada que promocionar',
+  'Could not load analytics': 'No se pudo cargar la analítica',
+  'Try again in a minute.': 'Intente de nuevo en un minuto.',
+  'No listings yet': 'Aún no hay anuncios',
 };

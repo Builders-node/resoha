@@ -12,6 +12,7 @@ import { listingScore, scoreTone } from '@/lib/listingScore';
 import { UNIT_STATUSES, statusLabel } from '@/lib/units';
 import type { Listing, PropertyType } from '@/lib/types';
 import { useT } from './LangProvider';
+import EmptyState from './EmptyState';
 
 type Sort = 'new' | 'price_asc' | 'price_desc' | 'views' | 'unit';
 type Group = { key: string; name: string; slug: string | null; items: Listing[] };
@@ -237,8 +238,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
       )}
 
       {shown.length === 0 ? (
-        <div className="empty"><div className="empty__ico"><Icon name="search" size={40} /></div>
-          Nothing matches these filters. <button type="button" className="link-btn" onClick={reset}>{t('Clear filters')}</button></div>
+        <EmptyState icon={<Icon name="search" size={32} />} title={t('Nothing matches these filters.')}><button type="button" className="btn" onClick={reset}>{t('Clear filters')}</button></EmptyState>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table className="table">

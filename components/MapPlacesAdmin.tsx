@@ -141,7 +141,7 @@ export default function MapPlacesAdmin() {
                       setDraft({ id: p.id, kind: p.kind, name: p.name, nameEs: p.nameEs, note: p.note, lat: p.lat, lng: p.lng });
                       setPaste('');
                     } },
-                    { label: 'Check on Google Maps', icon: 'map', href: `https://www.google.com/maps?q=${p.lat},${p.lng}`, onClick: () => {} },
+                    { label: 'Check on Google Maps', icon: 'map', href: `https://www.google.com/maps?q=${p.lat},${p.lng}` },
                     { label: p.active ? 'Hide from the map' : 'Show on the map', icon: p.active ? 'close' : 'eye', onClick: () => toggle(p) },
                   ]} />
                 </td>

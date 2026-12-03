@@ -277,8 +277,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="section">
         <div className="wrap cta">
           <div>
-            <h2 style={{ fontSize: 'var(--fs-h1)' }}>{t('Selling property in Honduras?')}</h2>
-            <p className="muted" style={{ fontSize: 18, margin: '12px 0 24px' }}>
+            <h2 className="page-title">{t('Selling property in Honduras?')}</h2>
+            <p className="muted lead-text">
               {t('Publish listings, take enquiries from buyers flying in, and track views from your own dashboard.')}
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

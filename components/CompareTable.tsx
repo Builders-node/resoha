@@ -51,7 +51,7 @@ export default function CompareTable() {
     <div className="wrap">
       <header className="page-top devs-head">
         <div>
-          <h1 style={{ fontSize: 'var(--fs-h1)' }}>{t('Compare listings')}</h1>
+          <h1 className="page-title">{t('Compare listings')}</h1>
           <p className="muted" style={{ marginTop: 8 }}>{t('Up to {n} listings side by side. Add them with the compare button on any card or listing page.', { n: COMPARE_MAX })}</p>
         </div>
         {ids.length > 0 && <button className="btn btn--ghost btn--sm" onClick={() => writeIds(COMPARE_KEY, [])}>{t('Clear all')}</button>}

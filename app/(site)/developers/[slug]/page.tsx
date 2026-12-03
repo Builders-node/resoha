@@ -47,7 +47,7 @@ export default async function DeveloperPage({ params }: Props) {
       <div className="profile-head">
         <Photo className="dev-logo" src={dev.logo} alt={dev.name} label="" />
         <div>
-          <h1 className="with-ico" style={{ fontSize: 24 }}>
+          <h1 className="with-ico">
             {dev.name}{dev.verified && <VerifiedBadge label={t('Verified developer: company documents checked by Hogarli')} />}
           </h1>
           <div className="muted">
@@ -75,7 +75,7 @@ export default async function DeveloperPage({ params }: Props) {
 
       {dev.about && <p style={{ whiteSpace: 'pre-line', maxWidth: 760, marginBottom: 28 }}>{dev.about}</p>}
 
-      <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 16 }}>{t('Developments')}</h2>
+      <h2 className="sec-title">{t('Developments')}</h2>
       {!projects.length && <p className="muted">{t('No developments listed yet.')}</p>}
       <div className="dev-grid">
         {projects.map((p, i) => {

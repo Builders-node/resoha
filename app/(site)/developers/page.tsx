@@ -36,7 +36,7 @@ export default async function DevelopersPage() {
     <div className="wrap">
       <header className="page-top devs-head">
         <div>
-          <h1 style={{ fontSize: 'var(--fs-h1)' }}>{t('Developers')}</h1>
+          <h1 className="page-title">{t('Developers')}</h1>
           <p className="muted" style={{ marginTop: 8 }}>
             {t('Companies building in Honduras.')}
             {devs.length > 0 && <> {t('{n} companies, {m} with projects on Hogarli.', { n: devs.length, m: building })}</>}
