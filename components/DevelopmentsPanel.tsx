@@ -22,6 +22,7 @@ import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { planWaitNotice, usePlanGuard } from './PlanLimit';
+import { usePins } from './usePins';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -43,7 +44,16 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
     setItems(d.items ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
-  const pg = usePaged(items ?? []);
+  // пошук і закріплені ЖК — закріплені нагорі й на своїй вкладці (міграція 0082)
+  const pins = usePins('development');
+  const [q, setQ] = useState('');
+  const [tab, setTab] = useState<'all' | 'pinned'>('all');
+  const pinnedN = (items ?? []).filter((d) => pins.isPinned(d.id)).length;
+  const view = tab === 'pinned' && !pinnedN ? 'all' : tab;
+  const needle = q.trim().toLowerCase();
+  const shown = pins.pinFirst((items ?? []).filter((d) => (view === 'all' || pins.isPinned(d.id))
+    && (!needle || [d.name, d.developer, d.neighborhood, d.address].some((v) => v?.toLowerCase().includes(needle)))), (d) => d.id);
+  const pg = usePaged(shown, `${view}|${q}`);
 
   const close = () => { setOpen(null); load(); };
 
@@ -60,6 +70,22 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       {items?.length === 0 && <p className="muted">{t('No developments yet.')}</p>}
       {!!items?.length && (
         <>
+          {pinnedN > 0 && (
+            <div className="crm-tabs" role="tablist" aria-label={t('Filter developments')}>
+              {(['all', 'pinned'] as const).map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={view === k}
+                  className={`crm-tab ${view === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
+                  {t(k === 'all' ? 'All' : 'Pinned')} <span className="crm-tab__n">{k === 'all' ? items.length : pinnedN}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="dash-filters__search dev-search">
+            <Icon name="search" size={16} />
+            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder={t('Search {n} developments', { n: items.length })} aria-label={t('Search developments')} />
+          </div>
+          {!shown.length ? <p className="muted small">{t('No developments match the search')}</p> : (
           <table className="table dev-table">
           <thead>
             <tr>
@@ -73,6 +99,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                   <button type="button" className="dev-table__name" onClick={() => setOpen({ dev: d, section: 'overview' })}>
                     <Photo className="thumb" src={d.photos[0]} label="" />
                     <b>{d.name}</b>
+                    {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-label={t('Pinned')} role="img" />}
                     {!d.active && (d.planWait
                       ? <span className="pill pill--warn">{t('Waiting for plan')}</span>
                       : <span className="pill pill--off">{t('Hidden')}</span>)}
@@ -93,6 +120,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                     { label: t('Manage'), icon: 'pencil', onClick: () => setOpen({ dev: d, section: 'overview' }) },
                     { label: t('Post news'), icon: 'bell', onClick: () => setOpen({ dev: d, section: 'news' }) },
                     ...(onPromote && d.active ? [{ label: t('Promote'), icon: 'sparkle', onClick: () => onPromote(d.id) }] : []),
+                    { label: t(pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top'), icon: 'pushpin', menu: true, onClick: () => pins.toggle(d.id) },
                     { label: t('Open page'), icon: 'eye', href: `/developments/${d.slug}`, newTab: true, menu: true },
                     { label: t('Booklet PDF'), icon: 'download', href: `/developments/${d.slug}/booklet`, newTab: true, menu: true },
                     { label: t('Price list PDF'), icon: 'download', href: `/developments/${d.slug}/price-list`, newTab: true, menu: true },
@@ -102,6 +130,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
             ))}
           </tbody>
         </table>
+          )}
         {pg.pager}
         </>
       )}

@@ -1553,6 +1553,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .dash-filters__search{position:relative;flex:1 1 240px;display:flex}
 .dash-filters__search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
 .dash-filters__search .input{flex:1;padding-left:36px}
+/* пошук над таблицею ЖК у кабінеті */
+.dev-search{margin:0 0 16px}
 .dash-filters__sum{margin-bottom:10px}
 .pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:20px 0 4px}
 .pager__btn{min-width:40px;height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--chip);font:inherit;font-weight:600;cursor:pointer}

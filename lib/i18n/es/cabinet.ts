@@ -946,4 +946,8 @@ export const ES_CABINET: Record<string, string> = {
   'Send a new link': 'Enviar un enlace nuevo',
   'Send the link': 'Enviar el enlace',
   'Create the link': 'Crear el enlace',
+  'Filter developments': 'Filtrar proyectos',
+  'Search {n} developments': 'Buscar entre {n} proyectos',
+  'Search developments': 'Buscar proyectos',
+  'No developments match the search': 'Ningún proyecto coincide con la búsqueda',
 };
