@@ -152,6 +152,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
   }
 
   async function rotate() {
+    if (!await ask(t('Issue a new invite code? The current one stops working.'), { ok: t('Regenerate') })) return;
     const res = await fetch('/api/agency/invite', { method: 'POST' });
     const d = await res.json();
     if (res.ok) { setInviteCode(d.inviteCode); toast(t('New invite code issued — the old one stopped working')); }
@@ -243,7 +244,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
               <span className="team-row__txt">
                 <span className="team-row__name">{x.agency.name}</span>
                 <span className="tiny muted">
-                  {x.active ? t('Working here now') + ' · ' + t('{n} agents', { n: members.length }) : t(x.isOwner ? 'Owner' : 'Agent')}
+                  {x.active ? t('Working here now') + ' · ' + t(members.length === 1 ? '{n} agent' : '{n} agents', { n: members.length }) : t(x.isOwner ? 'Owner' : 'Agent')}
                 </span>
               </span>
               {x.active && <span className={`pill ${x.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(x.isOwner ? 'Owner' : 'Agent')}</span>}
@@ -302,21 +303,18 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
 
       {canTeam && inviteCode && (
         <div className="panel" style={{ marginTop: 20 }}>
-          <div className="invite" style={{ marginTop: 0 }}>
-            <div>
-              <div className="tiny muted" style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontWeight: 700 }}>
-                {t('Invite code')}
-              </div>
-              <div className="invite__code">{inviteCode}</div>
-              <div className="tiny muted">
-                A realtor enters this at signup or in their dashboard to join {agency.name}.
-              </div>
+          <div className="invite">
+            <div className="invite__txt">
+              <span className="invite__k">{t('Invite code')}</span>
+              <code className="invite__code">{inviteCode}</code>
+              <span className="small muted">{t('A realtor enters this at signup or in their dashboard to join {name}.', { name: agency.name })}</span>
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn--ghost btn--sm" onClick={() => {
+            <div className="invite__acts">
+              <button type="button" className="btn btn--sm" onClick={() => {
                 navigator.clipboard?.writeText(inviteCode ?? ''); toast(t('Invite code copied'));
-              }}>{t('Copy')}</button>
-              <button className="btn btn--sm" onClick={rotate}>{t('Regenerate')}</button>
+              }}><Icon name="copy" size={16} /> {t('Copy')}</button>
+              <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={rotate}
+                title={t('Regenerate')} aria-label={t('Regenerate')}><Icon name="refresh" size={16} /></button>
             </div>
           </div>
         </div>
@@ -353,7 +351,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
                         ))}
                       </select>
                     ) : (
-                      <span className={`pill ${m.isOwner ? 'pill--on' : 'pill--off'}`}>{roleLabel(agencyRoleOf(m))}</span>
+                      <span className={`pill ${m.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(roleLabel(agencyRoleOf(m)))}</span>
                     )}
                   </td>
                   <td className="td--act">
