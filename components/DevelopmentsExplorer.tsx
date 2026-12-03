@@ -28,6 +28,10 @@ export type DevItem = {
   units: number; from: string | null; fromValue: number | null; lat: number; lng: number;
   /** розстрочка від забудовника; без відсотків — ставка 0 */
   plan: boolean; interestFree: boolean;
+  /** заголовок живої спецпропозиції; offerPromo — оплачений «Special offer» (0084) */
+  offer: string; offerPromo: boolean;
+  /** «Logo on the map»: логотип для піна; порожньо — звичайний пін */
+  logo: string;
 };
 
 /** Сторінка міста (/developments/city/…): місто вже вибране, свій заголовок і вступ для пошуковиків. */
@@ -152,14 +156,17 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
   // без координат ЖК лишається у списку, але на карту не потрапляє;
   // мемо обовʼязкове — новий масив карта сприймає як нову вибірку й перецентровується
   const pins = useMemo<Pin[]>(() => items.filter((d) => d.lat && d.lng).map((d) => ({
-    id: d.id, lat: d.lat, lng: d.lng, price: 0, deal: 'sale', label: d.name,
+    id: d.id, lat: d.lat, lng: d.lng, price: 0, deal: 'sale',
+    // «Logo on the map»: лого, назва і ціна «від» прямо на піні
+    label: d.logo && d.from ? `${d.name} · ${d.from}` : d.name, logo: d.logo || undefined,
     card: {
       href: `/developments/${d.slug}`,
       title: d.name,
       meta: [d.neighborhood, t('{n} units', { n: d.units }), d.completion].filter(Boolean).join(' · '),
       price: d.from ? t('From {price}', { price: d.from }) : '',
       photo: d.photo,
-      badge: stageText(d),
+      // оплачений «Special offer» — пропозиція замість стадії
+      badge: d.offer && d.offerPromo ? d.offer : stageText(d),
     },
   })), [items, t, stageText]);
 
@@ -241,6 +248,7 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
           <p className="list-sub">
             {cityPage ? cityPage.intro : t('New buildings in Roatán, San Pedro Sula and Tegucigalpa in one place.')}{' '}
             <Link className="link-accent" href={lp('/developers')}>{t('Browse developers')}</Link>
+            {all.some((d) => d.offer) && <> · <Link className="link-accent" href={lp('/developments/offers')}>{t('Developer offers')}</Link></>}
           </p>
           {cityLinks.length > 0 && (
             <nav className="chip-row" aria-label={t('New developments by city')} style={{ marginBottom: 12 }}>
@@ -270,6 +278,7 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
                 <Photo src={d.photo} alt={d.name} />
                 <div className="card__badges">
                   {d.featured && <span className="badge badge--featured"><Icon name="star" size={12} /> {t('Featured')}</span>}
+                  {d.offer && d.offerPromo && <span className="badge badge--accent"><Icon name="tag" size={12} /> {t('Special offer')}</span>}
                   <span className="badge badge--brand">{t(d.sales)}</span>
                   <span className={`badge ${STAGE_BADGE[stageGroup(d.stage)]}`.trim()}>{stageText(d)}</span>
                 </div>

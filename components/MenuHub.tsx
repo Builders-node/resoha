@@ -13,6 +13,7 @@ import { useLp } from './useLp';
 import { navGroups } from '@/lib/cabinetNav';
 import { lastCabinet } from '@/lib/cabinetBus';
 import type { Session } from '@/lib/types';
+import { CONTACT_WHATSAPP } from '@/lib/site';
 
 /**
  * Хаб «Profile» (як у Airbnb): картка акаунта, розділи кабінету, каталог, налаштування — рядами з іконкою
@@ -96,10 +97,29 @@ export default function MenuHub({ session }: { session: Session | null }) {
         <Row href={lp('/developments')} ico="building" label={t('New developments')} />
         <Row href={lp('/listings?type=land')} ico="land" label={t('Land & lots')} />
         <Row href={lp('/agents')} ico="users" label={t('Agents & agencies')} />
-        <Row href={lp('/for-agents')} ico="briefcase" label={t('For agents')} />
-        <Row href={lp('/for-developers')} ico="crane" label={t('For developers')} />
-        <Row href={lp('/press')} ico="chat" label={t('For press')} />
         {session?.isAdmin && <Row href="/admin" ico="deed" label={t('Admin panel')} />}
+      </section>
+
+      {/* як «Інше» у LUN: окремі входи для бізнесу, преси й підтримки */}
+      <section className="hub__group">
+        <h2 className="hub__h">{t('Hogarli for business')}</h2>
+        <Row href={lp('/for-agents')} ico="briefcase" label={t('For agents')} />
+        <Row href={lp('/for-developers')} ico="building" label={t('For developers')} />
+        <Row href={lp('/for-owners')} ico="key" label={t('For owners')} />
+        <Row href={lp('/press')} ico="newspaper" label={t('For press')} />
+        <Row href={lp('/developments/offers')} ico="tag" label={t('Developer offers')} />
+      </section>
+
+      <section className="hub__group">
+        <h2 className="hub__h">{t('Help')}</h2>
+        <Row href={lp('/faq')} ico="info" label={t('Help and FAQ')} />
+        {CONTACT_WHATSAPP && (
+          <a className="hub-row" href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">
+            <Icon name="lifebuoy" size={20} />
+            <span className="hub-row__label">{t('Support on WhatsApp')}</span>
+            <Icon name="chevron" size={16} className="hub-row__chev" />
+          </a>
+        )}
       </section>
 
       <section className="hub__group">
