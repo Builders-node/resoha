@@ -1,5 +1,6 @@
 import type { SVGProps } from 'react';
 import {
+  WarningCircleIcon as WarningCircle, InfoIcon as Info, TrendUpIcon as TrendUp,
   ArrowDownIcon as ArrowDown,
   ArrowLeftIcon as ArrowLeft,
   ArrowRightIcon as ArrowRight,
@@ -123,6 +124,9 @@ const ICONS: Record<string, PhIcon> = {
   menu: List,
   arrowLeft: ArrowLeft,
   arrowUp: ArrowUp,
+  warning: WarningCircle,
+  info: Info,
+  trendUp: TrendUp,
   arrowDown: ArrowDown,
   flag: Flag,
   headset: Headset,

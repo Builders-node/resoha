@@ -81,6 +81,8 @@ export const ES_BUYER_TOOLS: Record<string, string> = {
   'Visit or viewing': 'Visita',
   'Visits and viewings': 'Visitas',
   'Viewing hours': 'Horario de visitas',
+  'Online booking is off': 'Reservas en línea desactivadas',
+  'default': 'por defecto',
   'Buyers pick a free 30-minute slot for a viewing right on your resale listings. You get the booking as an enquiry and by email or Telegram; the buyer gets a calendar invite and reminders.':
     'Los compradores eligen un espacio libre de 30 minutos para visitar sus propiedades de reventa directamente en el anuncio. Usted recibe la reserva como consulta y por correo o Telegram; el comprador recibe una invitación de calendario y recordatorios.',
   'You have not set your own hours yet, so buyers see Mon–Sat 9:00–17:00.':

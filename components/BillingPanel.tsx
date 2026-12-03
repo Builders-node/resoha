@@ -42,13 +42,13 @@ function PlanFeatures({ p }: { p: Plan }) {
   const t = useT();
   return (
     <ul className="plan-card__list">
-      <li><Icon name="home" size={15} /> {t('Published listings')}: <b>{t(limitLabel(p.maxListings))}</b></li>
+      <li><Icon name="home" size={16} /><span>{t('Published listings')}: <b>{t(limitLabel(p.maxListings))}</b></span></li>
       {p.perDevelopment
-        ? <li><Icon name="building" size={15} /> {t('Priced per project, −{pct}% from project {n}', { pct: PROJECT_DISCOUNT_PCT, n: PROJECT_DISCOUNT_FROM })}</li>
-        : <li><Icon name="building" size={15} /> {t('Projects')}: <b>{t(limitLabel(p.maxDevelopments))}</b></li>}
-      <li><Icon name="users" size={15} /> {t('Team members')}: <b>{t(limitLabel(p.maxSeats))}</b></li>
+        ? <li><Icon name="building" size={16} /><span>{t('Priced per project, −{pct}% from project {n}', { pct: PROJECT_DISCOUNT_PCT, n: PROJECT_DISCOUNT_FROM })}</span></li>
+        : <li><Icon name="building" size={16} /><span>{t('Projects')}: <b>{t(limitLabel(p.maxDevelopments))}</b></span></li>}
+      <li><Icon name="users" size={16} /><span>{t('Team members')}: <b>{t(limitLabel(p.maxSeats))}</b></span></li>
       {p.credits.map((c, i) => (
-        <li key={i}><Icon name="sparkle" size={15} /> {creditText(c, t)} {t('every month')}</li>
+        <li key={i}><Icon name="sparkle" size={16} /><span>{creditText(c, t)} {t('every month')}</span></li>
       ))}
     </ul>
   );
@@ -233,10 +233,10 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             <button type="button" role="tab" aria-selected={audience === 'agency'} className={`crm-tab ${audience === 'agency' ? 'is-on' : ''}`} onClick={() => setAudience('agency')}>{t('Agencies and agents')}</button>
             <button type="button" role="tab" aria-selected={audience === 'developer'} className={`crm-tab ${audience === 'developer' ? 'is-on' : ''}`} onClick={() => setAudience('developer')}>{t('Developers')}</button>
           </div>
-          <div className="chip-row">
-            <button type="button" className={`chip-btn ${interval === 'month' ? 'is-on' : ''}`} onClick={() => setPeriod('month')}>{t('Monthly')}</button>
-            <button type="button" className={`chip-btn ${interval === 'year' ? 'is-on' : ''}`} onClick={() => setPeriod('year')}>
-              {t('Yearly')}{saving > 0 && ` · −${saving}%`}
+          <div className="crm-tabs" role="tablist" aria-label={t('Billing period')}>
+            <button type="button" role="tab" aria-selected={interval === 'month'} className={`crm-tab ${interval === 'month' ? 'is-on' : ''}`} onClick={() => setPeriod('month')}>{t('Monthly')}</button>
+            <button type="button" role="tab" aria-selected={interval === 'year'} className={`crm-tab ${interval === 'year' ? 'is-on' : ''}`} onClick={() => setPeriod('year')}>
+              {t('Yearly')}{saving > 0 && <span className="crm-tab__n">−{saving}%</span>}
             </button>
           </div>
         </div>
@@ -249,7 +249,10 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             const trial = !data.hadTrial && p.trialDays > 0;
             return (
               <div key={p.id} className={`plan-card ${current ? 'is-current' : ''}`}>
-                <b className="plan-card__name">{p.name}</b>
+                <div className="plan-card__top">
+                  <b className="plan-card__name">{p.name}</b>
+                  {current && <span className="pill pill--on">{t('Current plan')}</span>}
+                </div>
                 <div className="plan-card__price">
                   {free ? '$0' : fmtMoney(price, p.currency)}
                   <span className="small muted"> / {p.perDevelopment ? t('project per month') : t('month')}</span>
@@ -267,9 +270,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                     onClick={() => post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval: paidSub.interval === 'year' ? 'year' : 'month' })}>
                     {busy === `plan:${p.id}` ? t('One moment…') : t('Update for {n} projects', { n: projects })}
                   </button>
-                ) : current ? (
-                  <span className="btn btn--ghost is-disabled" aria-disabled="true">{t('Current plan')}</span>
-                ) : free ? (
+                ) : current ? null : free ? (
                   <span className="tiny muted">{paidSub ? t("Cancel the paid plan to go back to Free") : null}</span>
                 ) : !canManage ? (
                   <span className="tiny muted">{t('Ask the agency owner to change the plan')}</span>
