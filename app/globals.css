@@ -4985,6 +4985,7 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
   .dh-head__logo{width:56px;height:56px}
   .dh-head__acts{grid-column:1/-1;justify-content:stretch}
   .dh-head__acts .btn{flex:1}
+}
 
 /* ---- Розділи кабінету й «Saved» на вузькому екрані — ті самі вкладки-сегмент, що .crm-tabs (DESIGN.md §9, 03.12.2026):
    сіра доріжка, вибрана — біла «таблетка», без іконок; групи ділить тонка риска, «+» — перша в доріжці ---- */
