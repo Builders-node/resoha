@@ -258,6 +258,18 @@ export interface Development {
   promoFlags: string[];
   /** спецпропозиція забудовника на сторінці ЖК і на /developments/offers (0084) */
   offer: DevelopmentOffer;
+  /** Вкладка «Resident guide»: що є в будинку, спільнота, здоровʼя (міграція 0086). Немає — вкладку не показуємо. */
+  guide?: DevGuide | null;
+}
+
+export type GuideAmenity = { icon: string; name: string; level?: string; hours: string; note?: string };
+export type GuideLink = { icon: string; label: string; value: string; href: string };
+/** Те, що власник ЖК заповнює сам у редакторі ЖК → «Resident guide» */
+export interface DevGuide {
+  lead: string;
+  amenities: GuideAmenity[];
+  community: GuideLink[];
+  health: string[];
 }
 
 /** Забудовник: окремий профіль зі своєю сторінкою, веде його власник акаунта */
