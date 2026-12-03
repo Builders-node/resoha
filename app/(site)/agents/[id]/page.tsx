@@ -17,6 +17,7 @@ import { SITE_NAME } from '@/lib/site';
 import Avatar from '@/components/Avatar';
 import JsonLd from '@/components/JsonLd';
 import { agentLd, graph } from '@/lib/seo';
+import { loadRanking, periodLabel } from '@/lib/agentRanking';
 
 const loadAgent = cache(getAgent);
 
@@ -39,13 +40,15 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   const agent = await loadAgent(id);
   if (!agent) notFound();
 
-  const [agency, listings, session, lang, replies] = await Promise.all([
+  const [agency, listings, session, lang, replies, ranking] = await Promise.all([
     getAgency(agent.agencyId),
     queryListings({ agentId: agent.id, sort: 'new' }),
     getSession(),
     getLang(),
     agentReplyHours(id),
+    loadRanking().catch(() => null),
   ]);
+  const myRank = ranking?.rows.find((r) => r.agent.id === agent.id && r.top);
   const t = makeT(lang);
   const reply = replies.get(agent.id);
   const replyText = reply !== undefined ? (() => { const r = replyLabel(reply); return t(r.en, { n: r.n ?? 0 }); })() : '';
@@ -100,6 +103,11 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
               )}
             </div>
+            {myRank && ranking && (
+              <Link className="top-pill" href={lp('/agents/top')}>
+                <Icon name="star" size={15} /> {t('Top agent #{n} · {month}', { n: myRank.rank, month: periodLabel(ranking.period, lang) })}
+              </Link>
+            )}
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
             <div className="agent-hero__actions">
               {/* Порожній телефон давав живу кнопку WhatsApp, що вела на wa.me без номера. */}

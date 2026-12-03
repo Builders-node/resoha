@@ -604,6 +604,8 @@ export function cleanFinance(v: unknown): DevFinance {
 const mapDevelopment = (r: Row): Development => ({
   id: r.id, slug: r.slug, name: r.name, developer: r.developer ?? '', developerId: r.developer_id ?? null,
   completion: r.completion ?? '',
+  // до міграції 0078 колонок немає
+  stage: cleanStage(r.stage), progress: r.progress ?? null,
   sales: cleanSales(r.sales), website: r.website ?? '', island: r.island, neighborhood: r.neighborhood,
   address: r.address ?? '', lat: r.lat, lng: r.lng, photos: r.photos ?? [], text: r.body ?? '',
   floors: r.floors ?? null, construction: r.construction ?? '', parking: r.parking ?? '', amenities: r.amenities ?? [],
@@ -660,6 +662,11 @@ function developmentRow(input: Record<string, unknown>): Row {
     row.website = safeUrl(w) || (w && !/^[a-z]+:/i.test(w) ? safeUrl(`https://${w}`) : '');
   }
   if (input.sales !== undefined) row.sales = cleanSales(input.sales);
+  if (input.stage !== undefined) row.stage = cleanStage(input.stage);
+  if (input.progress !== undefined) {
+    const n = intOrNull(input.progress);
+    row.progress = n === null ? null : Math.min(100, Math.max(0, n));
+  }
   // профіль забудовника; без нього назва лишається вільним текстом
   if (input.developerId !== undefined) {
     const id = String(input.developerId ?? '');
@@ -692,8 +699,14 @@ export async function createDevelopment(input: Record<string, unknown> & { agent
   const used = new Set((taken ?? []).map((r: Row) => r.slug));
   let slug = base;
   for (let i = 2; used.has(slug); i++) slug = `${base}-${i}`;
-  const { data, error } = await client.from('developments')
+  let { data, error } = await client.from('developments')
     .insert({ ...row, slug, agent_id: input.agentId }).select('*').single();
+  // до міграції 0078 стадії ЖК немає — створюємо без неї
+  if (error && ('stage' in row || 'progress' in row) && /stage|progress/.test(error.message ?? '')) {
+    delete row.stage; delete row.progress;
+    ({ data, error } = await client.from('developments')
+      .insert({ ...row, slug, agent_id: input.agentId }).select('*').single());
+  }
   if (error) throw error;
   pingDevelopment(data.slug);
   return mapDevelopment(data);
@@ -710,6 +723,11 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
     delete row.finance;
     if (!Object.keys(row).length) throw new Error('Payment plan numbers need a database update (migration 0068)');
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
+  }
+  // до міграції 0078 стадії ЖК немає — решту зберігаємо
+  if (error && ('stage' in row || 'progress' in row) && /stage|progress/.test(error.message ?? '')) {
+    delete row.stage; delete row.progress;
+    if (Object.keys(row).length) ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
   if (error && 'schedule' in row && /schedule/.test(error.message ?? '')) {
     delete row.schedule;
@@ -1592,7 +1610,7 @@ export async function adminAnalyticsRaw(days: number) {
 export async function priceStatsRows(asOf: string): Promise<StatRow[]> {
   const client = await db();
   const sel = applyFilters(client.from('listings')
-    .select('id, deal, type, beds, price, sqft, neighborhood, created_at'), {}).in('type', ['condo', 'house']);
+    .select('id, deal, type, beds, price, sqft, neighborhood, island, created_at'), {}).in('type', ['condo', 'house']);
   const { data, error } = await sel.limit(2000);
   if (error) throw error;
   const rows = (data ?? []) as Row[];
@@ -1610,7 +1628,7 @@ export async function priceStatsRows(asOf: string): Promise<StatRow[]> {
   }
   return rows.map((r) => ({
     deal: r.deal, type: r.type, beds: Number(r.beds) || 0, price: Number(r.price), sqft: Number(r.sqft) || 0,
-    neighborhood: r.neighborhood, priceThen: then.get(r.id) ?? null,
+    neighborhood: r.neighborhood, island: islandFor(r.neighborhood, r.island), priceThen: then.get(r.id) ?? null,
   }));
 }
 
@@ -1828,4 +1846,17 @@ export async function saveMapPlace(id: string | null, row: Record<string, unknow
     : await client.from('map_places').insert(row).select('*').single();
   if (res.error) throw res.error;
   return res.data ? mapPlace(res.data) : null;
+}
+
+/* ---------- «Агент місяця» (міграція 0063) ---------- */
+export type AgentResponse = { agentId: string; enough: boolean; answeredShare: number; medianHours: number | null };
+
+/** Частка заявок, опрацьованих за 24 години, по ріелторах за період. До міграції 0063 — порожньо. */
+export async function agentResponseStats(from: string, to: string): Promise<AgentResponse[]> {
+  const { data, error } = await (await db()).rpc('agent_response_stats', { p_from: from, p_to: to });
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    agentId: r.agent_id, enough: Boolean(r.enough), answeredShare: Number(r.answered_share) || 0,
+    medianHours: r.median_hours === null ? null : Number(r.median_hours),
+  }));
 }

@@ -198,6 +198,9 @@ export interface Development {
   developer: string;           // назва забудовника (дзеркало developers.name, якщо обрано профіль)
   developerId: string | null;
   completion: string;
+  /** Стадія будівництва ЖК цілком і готовність у відсотках, якщо забудовник її називає (0078) */
+  stage: BuildingStage;
+  progress: number | null;
   sales: SalesStatus;
   website: string;
   island: string;
@@ -441,6 +444,8 @@ export interface StatRow {
   price: number;
   sqft: number;
   neighborhood: string;
+  /** місто або острів (колонка `island`) — для «Індексу Hogarli» по містах */
+  island: string;
   priceThen: number | null;
 }
 

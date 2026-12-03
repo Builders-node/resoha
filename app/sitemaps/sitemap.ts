@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { agencyBoard, listAgents, listDevelopers } from '@/lib/db';
 import { AREAS } from '@/lib/content/areas';
 import { GUIDES } from '@/lib/content/guides';
+import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { POSTS, TOPICS } from '@/lib/content/blog';
 import { MARKET_UPDATED } from '@/lib/content/market';
 import { SITE_URL } from '@/lib/site';
@@ -48,6 +49,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/land-passport', { changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/market', { lastModified: new Date(MARKET_UPDATED), changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/rental-yield-calculator', { changeFrequency: 'monthly', priority: 0.6 }),
+      ...both('/market/price-index', { changeFrequency: 'weekly', priority: 0.8 }),
+      ...both('/agents/top', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/areas', { changeFrequency: 'weekly', priority: 0.8 }),
       ...AREAS.flatMap((a) => both(`/areas/${a.slug}`, { changeFrequency: 'weekly', priority: 0.8 })),
       ...both('/guides', { changeFrequency: 'weekly', priority: 0.7 }),
@@ -76,6 +79,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
         ...both(`/developments/${d.slug}`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.9, images: d.photos }),
         // «Планування» — лише коли є квартири; «Контакти» повторюють сторінку ЖК і мають noindex
         ...(d.units ? both(`/developments/${d.slug}/layouts`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.6 }) : []),
+        ...(RESIDENT_GUIDES[d.slug] ? both(`/developments/${d.slug}/guide`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.6 }) : []),
       ]),
       ...both('/developers', { changeFrequency: 'weekly', priority: 0.6 }),
       // забудовник без жодного ЖК — тонка сторінка з noindex; з'явиться в карті з першим проєктом
