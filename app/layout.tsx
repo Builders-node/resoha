@@ -6,6 +6,7 @@ import ConfirmHost from '@/components/Confirm';
 import Toaster from '@/components/Toaster';
 import Motion from '@/components/Motion';
 import AuthModal from '@/components/AuthModal';
+import Onboarding from '@/components/Onboarding';
 import JsonLd from '@/components/JsonLd';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import Clarity from '@/components/Clarity';
@@ -64,6 +65,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Motion />
         {/* useSearchParams усередині — тому власна межа Suspense */}
         <Suspense fallback={null}><AuthModal /></Suspense>
+        {/* перші кроки нового акаунта — «1 of 2» після реєстрації */}
+        <Suspense fallback={null}><Onboarding /></Suspense>
         </CurrencyProvider>
         </LangProvider>
         <GoogleAnalytics />

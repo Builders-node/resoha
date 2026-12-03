@@ -3703,6 +3703,77 @@ a.adm-obj__name:hover{color:var(--orange)}
   .badge-panel{grid-template-columns:1fr}
 }
 
+/* ===== Онбординг після реєстрації (components/Onboarding.tsx) — модалка «1 of 2», DESIGN.md розділ 10 ===== */
+.modal__box.onb{width:min(880px,94vw);min-height:440px;margin:10vh auto;padding:6px;display:grid;
+  /* плаваючий шар: радіус 24 і єдина тінь --shadow-float (DESIGN.md, розділ 0) */
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-float);
+  grid-template-columns:1fr 1fr;gap:6px;overflow:hidden;animation:modal-rise .36s cubic-bezier(.1,.9,.2,1)}
+.onb__art{position:relative;background:linear-gradient(160deg,var(--orange-soft) 0%,var(--bg-soft) 100%);border-radius:calc(var(--radius-xl) - 6px);overflow:hidden;
+  display:grid;place-items:center;min-height:300px}
+.onb__tile{position:absolute;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--ink)}
+.onb__tile--0{left:24%;top:20%;color:var(--orange)} .onb__tile--1{left:46%;top:14%}
+.onb__tile--2{left:68%;top:20%} .onb__tile--3{left:8%;top:34%;opacity:.5}
+.onb__tile--4{left:84%;top:34%;opacity:.5} .onb__tile--5{left:24%;top:68%}
+.onb__tile--6{left:46%;top:74%} .onb__tile--7{left:68%;top:68%}
+.onb__pill{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-float);
+  border-radius:999px;padding:8px 8px 8px 20px;font-size:16px;font-weight:600;width:min(300px,84%)}
+.onb__pill > svg{color:var(--orange);flex:none}
+.onb__pill > span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onb__pill-go{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.onb__card{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;width:min(300px,84%)}
+.onb__card .ava{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.onb__card-txt{display:flex;flex-direction:column;min-width:0}
+.onb__card-txt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onb__card-txt span{font-size:13px;color:var(--ink-2)}
+.onb__card-wa{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;
+  border-radius:10px;font-size:13px;font-weight:700;background:var(--chip);color:var(--ink-3);transition:all var(--dur) var(--ease)}
+.onb__card-wa.is-on{background:#25d366;color:#fff}
+.onb__side{display:flex;flex-direction:column;padding:18px 18px 18px 14px;min-width:0}
+.onb__top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.onb__count{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.onb__x,.onb__back{width:36px;height:36px;border:0;border-radius:50%;background:var(--chip);color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer;transition:background var(--dur) var(--ease)}
+.onb__x:hover,.onb__back:hover{background:var(--chip-hover);color:var(--ink)}
+.onb__back{background:none}
+.onb__title{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.onb__lead{color:var(--ink-2);margin:6px 0 20px}
+.onb__goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onb__goal{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1.5px solid var(--line);
+  border-radius:12px;background:#fff;font:inherit;font-weight:600;text-align:left;cursor:pointer;transition:all var(--dur) var(--ease)}
+.onb__goal:hover{border-color:var(--ink)}
+.onb__goal.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.onb__form{display:flex;flex-direction:column;gap:16px}
+.onb__form .avatar-pick .ava{width:56px;height:56px}
+.onb__rows{display:flex;flex-direction:column}
+.onb__row{display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;color:var(--ink);
+  transition:background var(--dur) var(--ease)}
+.onb__row:hover{background:var(--bg-soft)}
+.onb__row > svg{color:var(--ink-3);flex:none}
+.onb__ico{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;
+  color:var(--orange);flex:none}
+.onb__txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.onb__txt b{font-size:15px;font-weight:600}
+.onb__txt span{font-size:13px;color:var(--ink-2)}
+.onb__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px}
+.onb__acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:860px){
+  .modal__box.onb{width:100vw;min-height:100dvh;max-height:100dvh;margin:0;border-radius:0;grid-template-columns:1fr;
+    grid-template-rows:auto 1fr;overflow-y:auto}
+  .onb__art{min-height:200px}
+  .onb__side{padding:16px 10px 10px}
+  .onb__top{margin-bottom:16px}
+}
+@media (max-width:560px){
+  .onb__art{min-height:170px}
+  .onb__tile--3,.onb__tile--4{display:none}
+  .onb__tile{width:38px;height:38px}
+  .onb__tile--0,.onb__tile--1,.onb__tile--2{top:12px}
+  .onb__tile--5,.onb__tile--6,.onb__tile--7{top:auto;bottom:12px}
+  .onb__acts{flex:1;flex-wrap:nowrap}
+  .onb__acts .btn{flex:1;padding:10px 12px}
+}
 /* назва обʼєкта в таблиці кабінету — один рядок з трикрапкою, повна назва в title */
 .tbl-title{display:block;max-width:420px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbl-title:hover{color:var(--orange)}

@@ -190,6 +190,7 @@ const ICONS: Record<string, PhIcon> = {
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'facebook', 'linkedin']);
 
+export type IconName = keyof typeof ICONS;
 type Props = Omit<SVGProps<SVGSVGElement>, 'ref'> & { name: string; size?: number; weight?: IconWeight };
 
 export default function Icon({ name, size = 20, weight, strokeWidth, className, ...rest }: Props) {
