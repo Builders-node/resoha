@@ -106,6 +106,8 @@ export interface Listing {
   featured: boolean;
   featuredRank: number;      // порядок на головній (менше = вище)
   active: boolean;
+  /** Збережено понад ліміт тарифу — приховане, «Чекає тарифу» (міграція 0080) */
+  planWait?: boolean;
   views: number;
   createdAt: string;
   tags: string[];
@@ -240,6 +242,8 @@ export interface Development {
   agentId: string;
   agencyId: string | null;
   active: boolean;
+  /** Збережено понад ліміт тарифу — приховано, «Чекає тарифу» (міграція 0080) */
+  planWait?: boolean;
   createdAt: string;
   featured: boolean;           // відмічено адміном для головної
   featuredRank: number;

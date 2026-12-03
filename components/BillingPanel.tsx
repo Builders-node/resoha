@@ -6,27 +6,28 @@ import { useT } from './LangProvider';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
-  PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, perMonth, planTotalCents, yearSavingPct,
+  NO_OVERRIDE, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, planTotalCents, yearSavingPct,
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import { PlanOverBanner } from './PlanLimit';
 
 type Data = BillingOverview & { plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'manual' };
 
-/** Шкала «зайнято з ліміту». */
+/** Шкала «зайнято з ліміту». Понад ліміт червоне лише число — смуга лишається спокійною. */
 function Meter({ label, used, max }: { label: string; used: number; max: number | null }) {
   const t = useT();
   const pct = max == null ? 0 : Math.min(100, Math.round((used / Math.max(1, max)) * 100));
-  const full = max != null && used >= max;
+  const over = max != null && used > max;
   return (
     <div className="plan-meter">
       <div className="plan-meter__top">
         <span className="small">{t(label)}</span>
-        <b className={full ? 'plan-meter__full' : ''}>{used} / {max == null ? t('Unlimited') : max}</b>
+        <b><span className={over ? 'plan-meter__over' : ''}>{used}</span> / {max == null ? t('Unlimited') : max}</b>
       </div>
-      {max != null && <div className="plan-meter__bar"><span style={{ width: `${pct}%` }} className={full ? 'is-full' : ''} /></div>}
+      {max != null && <div className="plan-meter__bar"><span style={{ width: `${pct}%` }} /></div>}
     </div>
   );
 }
@@ -73,7 +74,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
     const res = await fetch('/api/billing');
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { setError(d.unavailable ? t('Plans are being set up — check back soon.') : d.error ?? t('Could not load')); return; }
-    setData(d);
+    // до міграції 0080 винятків і лічильника «чекає» немає
+    setData({ ...d, override: d.override ?? NO_OVERRIDE, waiting: d.waiting ?? { listings: 0, developments: 0 } });
     if (d.subscription?.interval === 'year') setPeriod('year');
     const cur = (d.plans as Plan[]).find((p) => p.id === d.plan?.id);
     if (cur && cur.audience !== 'free') setAudience(cur.audience);
@@ -127,6 +129,15 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   // тарифи забудовника рахуються за кожен ЖК — щонайменше за один
   const projects = Math.max(1, usage.developments);
   const isFree = plan.audience === 'free';
+  const unlimited = data.override.unlimited;
+  const extra = !unlimited && (data.override.listings + data.override.developments + data.override.seats) > 0;
+  const waiting = data.waiting.listings + data.waiting.developments;
+
+  /** Кнопка банера: показати тариф, де все вміститься. */
+  const upgradeTo = (p: Plan) => {
+    if (p.audience !== 'free') setAudience(p.audience);
+    requestAnimationFrame(() => document.getElementById(`plan-${p.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  };
 
   return (
     <>
@@ -172,13 +183,21 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
           )}
         </div>
 
+        {unlimited ? (
+          <p className="small plan-nolimit"><span className="pill pill--ink">{t('No limits')}</span> {t('Set by Hogarli for this account: add projects, listings and people without a plan limit.')}</p>
+        ) : (
+          <PlanOverBanner info={{ ...data, plans: data.plans }} audience={audience} onUpgrade={upgradeTo} />
+        )}
+
         <div className="plan-meters">
-          <Meter label="Published listings" used={usage.listings} max={plan.maxListings} />
-          <Meter label="Projects" used={usage.developments} max={plan.maxDevelopments} />
-          {data.subject.kind === 'agency' && <Meter label="Team members" used={usage.seats} max={plan.maxSeats} />}
+          <Meter label="Published listings" used={usage.listings} max={limitOf(data, 'listings')} />
+          <Meter label="Projects" used={usage.developments} max={limitOf(data, 'developments')} />
+          {data.subject.kind === 'agency' && <Meter label="Team members" used={usage.seats} max={limitOf(data, 'seats')} />}
         </div>
         <p className="tiny muted" style={{ marginTop: 8 }}>
           {t('Units inside a project do not count as listings. Over the limit, what is already published stays online; new items wait until you upgrade or unpublish something.')}
+          {extra && ` ${t('Limits include extra slots added by Hogarli.')}`}
+          {!unlimited && waiting > 0 && ` ${t(waiting === 1 ? '{n} item is waiting for a plan.' : '{n} items are waiting for a plan.', { n: waiting })}`}
         </p>
 
         {credits.length > 0 && (
@@ -248,7 +267,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             const price = perMonth(p, interval);
             const trial = !data.hadTrial && p.trialDays > 0;
             return (
-              <div key={p.id} className={`plan-card ${current ? 'is-current' : ''}`}>
+              <div key={p.id} id={`plan-${p.id}`} className={`plan-card ${current ? 'is-current' : ''}`}>
                 <div className="plan-card__top">
                   <b className="plan-card__name">{p.name}</b>
                   {current && <span className="pill pill--on">{t('Current plan')}</span>}

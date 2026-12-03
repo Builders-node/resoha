@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminLog } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import {
-  BillingUnavailable, adminSubscriptions, grant, grantTargets, listPlans, revoke, savePlan, setEnforce, settings,
+  BillingUnavailable, adminOverrides, adminSubscriptions, clearOverride, grant, grantTargets, listPlans, revoke, savePlan, setEnforce, setOverride, settings,
   type Plan, type SubjectKind,
 } from '@/lib/billing';
 import { isPromoProduct, PROMO_KINDS, PROMO_PRODUCTS } from '@/lib/promoShared';
@@ -13,11 +13,11 @@ export async function GET() {
   const user = await currentUser();
   if (!user?.isAdmin) return NextResponse.json({ error: 'Admins only' }, { status: 403 });
   try {
-    const [plans, subscriptions, config, targets] = await Promise.all([
-      listPlans(true), adminSubscriptions(), settings(), grantTargets(),
+    const [plans, subscriptions, config, targets, overrides] = await Promise.all([
+      listPlans(true), adminSubscriptions(), settings(), grantTargets(), adminOverrides(),
     ]);
     return NextResponse.json({
-      plans, subscriptions, ...config, targets,
+      plans, subscriptions, ...config, targets, overrides,
       payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
     });
   } catch (e) {
@@ -30,7 +30,9 @@ type Body =
   | { action: 'plan'; plan: Plan }
   | { action: 'grant'; kind: SubjectKind; id: string; planId: string; until: string; note?: string }
   | { action: 'revoke'; id: string }
-  | { action: 'enforce'; on: boolean };
+  | { action: 'enforce'; on: boolean }
+  | { action: 'override'; kind: SubjectKind; id: string; unlimited: boolean; listings: number; developments: number; seats: number; note?: string }
+  | { action: 'clearOverride'; kind: SubjectKind; id: string };
 
 const lim = (v: unknown) => (v === null || v === '' || v === undefined ? null : Math.max(0, Math.round(Number(v))));
 
@@ -78,6 +80,26 @@ export async function POST(req: Request) {
     if (body.action === 'enforce') {
       await setEnforce(!!body.on);
       await adminLog(actor, { action: body.on ? 'plan.limits_on' : 'plan.limits_off', targetKind: 'site', targetId: null });
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === 'override' || body.action === 'clearOverride') {
+      if ((body.kind !== 'agency' && body.kind !== 'agent') || !/^[0-9a-f-]{36}$/i.test(String(body.id))) {
+        return NextResponse.json({ error: 'Pick the account' }, { status: 400 });
+      }
+      const targetKind = body.kind === 'agency' ? 'agency' : 'profile';
+      if (body.action === 'clearOverride') {
+        await clearOverride(body.kind, body.id);
+        await adminLog(actor, { action: 'plan.override_clear', targetKind, targetId: body.id });
+        return NextResponse.json({ ok: true });
+      }
+      const extra = (v: unknown) => Math.min(1000, Math.max(0, Math.round(Number(v)) || 0));
+      const o = { unlimited: !!body.unlimited, listings: extra(body.listings), developments: extra(body.developments), seats: extra(body.seats) };
+      const note = String(body.note ?? '').slice(0, 300);
+      await setOverride(body.kind, body.id, o, note);
+      await adminLog(actor, {
+        action: 'plan.override', targetKind, targetId: body.id, reason: note,
+        targetName: o.unlimited ? 'no limits' : `+${o.listings} listings, +${o.developments} projects, +${o.seats} seats`,
+      });
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

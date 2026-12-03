@@ -1,7 +1,7 @@
 import { supabaseServer } from './supabase/server';
 import type { Agent } from './types';
 import {
-  mapPlan, mapSubscription, type BillingInterval, type BillingOverview, type Plan, type SubjectKind, type Subscription,
+  NO_OVERRIDE, mapPlan, mapSubscription, type BillingOverride, type BillingInterval, type BillingOverview, type Plan, type SubjectKind, type Subscription,
 } from './billingShared';
 import { createProduct, type StripeSubscription } from './stripe';
 
@@ -56,6 +56,12 @@ export async function overview(user: Agent): Promise<BillingOverview & { custome
     })),
     enforce: !!d.enforce, canManage: !!d.canManage, hadTrial: !!d.hadTrial,
     hasCustomer: !!d.customer, customer: d.customer ?? '',
+    // до міграції 0080 цих полів немає
+    override: d.override ? {
+      unlimited: !!d.override.unlimited, listings: Number(d.override.listings) || 0,
+      developments: Number(d.override.developments) || 0, seats: Number(d.override.seats) || 0,
+    } : NO_OVERRIDE,
+    waiting: { listings: Number(d.waiting?.listings) || 0, developments: Number(d.waiting?.developments) || 0 },
   };
 }
 
@@ -162,6 +168,45 @@ export async function grantTargets(): Promise<{ kind: SubjectKind; id: string; n
     ...(ag.data ?? []).map((r: Row) => ({ kind: 'agency' as const, id: r.id, name: r.name })),
     ...(pr.data ?? []).map((r: Row) => ({ kind: 'agent' as const, id: r.id, name: r.name })),
   ];
+}
+
+/* ---------- винятки з лімітів (міграція 0080) ---------- */
+
+export type OverrideRow = BillingOverride & { kind: SubjectKind; id: string; name: string; note: string; updatedAt: string };
+
+/** Акаунти з винятком: «без лімітів» або докуплені місця. Порожні рядки (знятий виняток) не показуємо. */
+export async function adminOverrides(): Promise<OverrideRow[]> {
+  const client = await supabaseServer();
+  const { data, error } = await client.from('billing_overrides').select('*').order('updated_at', { ascending: false });
+  if (error) {
+    if (missing(error)) return [];
+    fail(error);
+  }
+  const rows = ((data ?? []) as Row[]).filter((r) => r.unlimited || r.extra_listings || r.extra_developments || r.extra_seats);
+  const ids = (k: SubjectKind) => [...new Set(rows.filter((r) => r.subject_kind === k).map((r) => r.subject_id as string))];
+  const [ag, pr] = await Promise.all([
+    ids('agency').length ? client.from('agencies').select('id, name').in('id', ids('agency')) : Promise.resolve({ data: [] as Row[] }),
+    ids('agent').length ? client.from('profiles').select('id, name').in('id', ids('agent')) : Promise.resolve({ data: [] as Row[] }),
+  ]);
+  const name = new Map([...(ag.data ?? []), ...(pr.data ?? [])].map((r: Row) => [r.id as string, r.name as string]));
+  return rows.map((r) => ({
+    kind: r.subject_kind, id: r.subject_id, name: name.get(r.subject_id) ?? '',
+    unlimited: !!r.unlimited, listings: r.extra_listings ?? 0, developments: r.extra_developments ?? 0, seats: r.extra_seats ?? 0,
+    note: r.note ?? '', updatedAt: r.updated_at,
+  }));
+}
+
+export async function setOverride(kind: SubjectKind, id: string, o: BillingOverride, note: string) {
+  const { error } = await (await supabaseServer()).rpc('billing_set_override', {
+    p_kind: kind, p_id: id, p_unlimited: o.unlimited, p_listings: o.listings,
+    p_developments: o.developments, p_seats: o.seats, p_note: note,
+  });
+  if (error) fail(error);
+}
+
+export async function clearOverride(kind: SubjectKind, id: string) {
+  const { error } = await (await supabaseServer()).rpc('billing_clear_override', { p_kind: kind, p_id: id });
+  if (error) fail(error);
 }
 
 export const intervalOf = (v: unknown): BillingInterval => (v === 'year' ? 'year' : 'month');
