@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import AdminModal from './AdminModal';
 import EmptyState from './EmptyState';
 import HandoverModal from './HandoverModal';
@@ -37,7 +38,9 @@ const projectsHref = (c: Company) => `/admin?tab=developments&q=${encodeURICompo
  */
 export default function CompaniesAdmin() {
   const [items, setItems] = useState<Company[] | null>(null);
-  const [q, setQ] = useState('');
+  // «Company» у редакторі ЖК веде сюди з ?q=<назва>
+  const params = useSearchParams();
+  const [q, setQ] = useState(params.get('q') ?? '');
   const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState<Company | null>(null);
   const [handing, setHanding] = useState<Company | null>(null);
