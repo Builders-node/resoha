@@ -1,6 +1,6 @@
 import { listDevelopers, listDevelopments, queryListings } from './db';
 
-export type PlatformStats = { listings: number; developments: number; developers: number; agents: number; cities: number };
+export type PlatformStats = { listings: number; developments: number; developers: number; cities: number };
 
 /**
  * Живі цифри Hogarli для сторінок «For developers» і «For press»: скільки зараз опубліковано.
@@ -14,7 +14,6 @@ export async function platformStats(): Promise<PlatformStats | null> {
       listings: listings.length,
       developments: developments.length,
       developers: developers.length,
-      agents: new Set(listings.map((l) => l.agentId)).size,
       cities: new Set(listings.map((l) => l.island).filter(Boolean)).size,
     };
   } catch {

@@ -43,6 +43,7 @@ export default async function AgentsIndexPage() {
       <section className="section">
         <div className="section__head">
           <h2>{t('Agencies')}</h2>
+          <Link className="btn btn--ghost" href={lp('/agents/top/agencies')}>{t('Top agencies of the month')}</Link>
           <Link className="btn btn--primary" href="/agent">{t('Join as an agent')} <Icon name="arrowRight" size={18} /></Link>
         </div>
         <AgencyRow rows={board} />

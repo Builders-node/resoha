@@ -42,11 +42,35 @@ const TOPICS = [
   'Prices in San Pedro Sula and Tegucigalpa',
 ];
 
-const LOGOS = [
-  { href: '/brand/hogarli-symbol-orange.svg', label: 'Symbol, orange (SVG)' },
-  { href: '/brand/hogarli-symbol-dark.svg', label: 'Symbol, dark (SVG)' },
-  { href: '/icon-512.png', label: 'App icon (PNG, 512 px)' },
+const KIT = '/brand/kit';
+/** Пресс-кіт: файли лежать у public/brand/kit, архив — public/brand/hogarli-press-kit.zip (перезбирається разом із файлами). */
+const LOGOS: { name: string; note: string; img: string; dark?: boolean; files: [string, string][] }[] = [
+  { name: 'Logo', note: 'For light backgrounds', img: `${KIT}/hogarli-logo-orange.png`, files: [['PNG', `${KIT}/hogarli-logo-orange.png`]] },
+  { name: 'Logo, white', note: 'For dark backgrounds and photos', img: `${KIT}/hogarli-logo-white.png`, dark: true, files: [['PNG', `${KIT}/hogarli-logo-white.png`]] },
+  { name: 'Logo, one colour', note: 'For print and monochrome layouts', img: `${KIT}/hogarli-logo-dark.png`, files: [['PNG', `${KIT}/hogarli-logo-dark.png`]] },
+  { name: 'Symbol', note: 'Where space is tight', img: `${KIT}/hogarli-symbol-orange.svg`, files: [['SVG', `${KIT}/hogarli-symbol-orange.svg`], ['PNG', `${KIT}/hogarli-symbol-orange.png`]] },
+  { name: 'Symbol, light', note: 'For dark backgrounds', img: `${KIT}/hogarli-symbol-light.svg`, dark: true, files: [['SVG', `${KIT}/hogarli-symbol-light.svg`], ['PNG', `${KIT}/hogarli-symbol-light.png`]] },
+  { name: 'Symbol, dark', note: 'One colour', img: `${KIT}/hogarli-symbol-dark.svg`, files: [['SVG', `${KIT}/hogarli-symbol-dark.svg`], ['PNG', `${KIT}/hogarli-symbol-dark.png`]] },
 ];
+
+const COLOURS: { name: string; token: string; hex: string; rgb: string }[] = [
+  { name: 'Hogarli orange', token: '--orange', hex: '#FF4800', rgb: '255 72 0' },
+  { name: 'Ink', token: '--ink', hex: '#0F0F10', rgb: '15 15 16' },
+  { name: 'Soft grey', token: '--panel', hex: '#F4F4F2', rgb: '244 244 242' },
+  { name: 'White', token: '--bg', hex: '#FFFFFF', rgb: '255 255 255' },
+];
+
+const DOS = [
+  'Use the orange logo on white or light backgrounds, and the white logo on dark backgrounds or photos.',
+  'Leave clear space around the logo at least the height of the symbol’s door.',
+  'Write the name as Hogarli: capital H, the rest lowercase.',
+];
+const DONTS = [
+  'Stretch, rotate, recolour or outline the logo, or add a shadow to it.',
+  'Rebuild the wordmark in another font or put the symbol inside another shape.',
+  'Write HOGARLI or Hogarlí, or use the logo to suggest Hogarli endorses a property.',
+];
+
 
 export default async function PressPage() {
   const lp = await getLp();
@@ -76,6 +100,7 @@ export default async function PressPage() {
         </p>
         <div className="hero__cta">
           {mail && <a className="btn btn--orange btn--lg" href={mail}>{t('Email the press team')} <Icon name="arrowRight" size={18} /></a>}
+          <a className="btn btn--lg hero__ghost" href="#press-kit">{t('Press kit')}</a>
           {wa && <a className="btn btn--lg hero__ghost" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
         </div>
         {CONTACT_EMAIL && <p className="hero__note small">{CONTACT_EMAIL} · {t('English and Spanish. Tell us your deadline.')}</p>}
@@ -85,7 +110,7 @@ export default async function PressPage() {
         <section className="b2b-stats" aria-label={t('Hogarli in numbers')}>
           <div className="stat"><b>{fmtNumber(stats.listings)}</b><span>{t('homes, condos and lots listed')}</span></div>
           <div className="stat"><b>{fmtNumber(stats.developments)}</b><span>{t('new developments')}</span></div>
-          <div className="stat"><b>{fmtNumber(stats.agents)}</b><span>{t('agents with live listings')}</span></div>
+          <div className="stat"><b>{fmtNumber(stats.developers)}</b><span>{t('developer companies')}</span></div>
           <div className="stat"><b>{fmtNumber(stats.cities)}</b><span>{t('cities and islands')}</span></div>
         </section>
       )}
@@ -134,15 +159,66 @@ export default async function PressPage() {
             <p><Link className="link-accent" href={lp('/about')}>{t('More about Hogarli')}</Link></p>
           </div>
           <div className="panel">
-            <h3>{t('Logos')}</h3>
-            <p className="small muted">{t('Use the logo as it is, on a light background, with enough space around it.')}</p>
-            <ul className="b2b-files">
-              {LOGOS.map((l) => (
-                <li key={l.href}>
-                  <a className="with-ico" href={l.href} download><Icon name="download" size={16} />{t(l.label)}</a>
-                </li>
-              ))}
-            </ul>
+            <h3>{t('Quick facts')}</h3>
+            <dl className="b2b-facts">
+              <div><dt>{t('Name')}</dt><dd>Hogarli</dd></div>
+              <div><dt>{t('Markets')}</dt><dd>{t('Roatán and the Bay Islands, San Pedro Sula, Tegucigalpa')}</dd></div>
+              <div><dt>{t('Languages')}</dt><dd>{t('English and Spanish')}</dd></div>
+              <div><dt>{t('Operator')}</dt><dd>{OPERATOR}</dd></div>
+              <div><dt>{t('Website')}</dt><dd>hogarli.com</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="press-kit">
+        <div className="section__head b2b-head">
+          <h2>{t('Press kit')}</h2>
+          <p className="b2b-head__sub">{t('Logos, colours and type for articles, slides and partner pages. Everything in one archive, or file by file below.')}</p>
+          <a className="btn btn--primary" href="/brand/hogarli-press-kit.zip" download><Icon name="download" size={18} />{t('Download the press kit (ZIP)')}</a>
+        </div>
+        <div className="b2b-kit">
+          {LOGOS.map((l) => (
+            <figure key={l.img} className="b2b-kit__item">
+              <div className={`b2b-kit__view${l.dark ? ' b2b-kit__view--dark' : ''}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- файл показуємо як є, без оптимізації */}
+                <img src={l.img} alt={`Hogarli ${t(l.name).toLowerCase()}`} loading="lazy" />
+              </div>
+              <figcaption>
+                <b>{t(l.name)}</b>
+                <span className="small muted">{t(l.note)}</span>
+                <span className="b2b-kit__files">
+                  {l.files.map(([kind, href]) => <a key={href} className="link-under" href={href} download>{kind}</a>)}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <h3 className="b2b-kit__h">{t('Colours')}</h3>
+        <div className="b2b-swatches">
+          {COLOURS.map((c) => (
+            <div key={c.hex} className="b2b-swatch">
+              <span className="b2b-swatch__chip" style={{ background: `var(${c.token})` }} />
+              <b>{t(c.name)}</b>
+              <span className="small muted">{c.hex} · RGB {c.rgb}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="b2b-rules">
+          <div className="panel">
+            <h3>{t('Typeface')}</h3>
+            <p className="b2b-type">Inter</p>
+            <p className="small muted">{t('Inter is free on Google Fonts. The wordmark is Inter Black; headings are Inter Semibold and text is Inter Regular.')}</p>
+          </div>
+          <div className="panel">
+            <h3>{t('Please do')}</h3>
+            <ul className="b2b-list b2b-list--do">{DOS.map((x) => <li key={x}><Icon name="check" size={16} />{t(x)}</li>)}</ul>
+          </div>
+          <div className="panel">
+            <h3>{t('Please don’t')}</h3>
+            <ul className="b2b-list b2b-list--dont">{DONTS.map((x) => <li key={x}><Icon name="close" size={16} />{t(x)}</li>)}</ul>
           </div>
         </div>
       </section>
