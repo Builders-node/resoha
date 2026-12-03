@@ -8,6 +8,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# UI style
+# UI style — always follow DESIGN.md
 
-Before adding or changing UI, read `docs/DESIGN.md` — colours, font scale, spacing, components and EN/ES copy rules. Use the tokens from `:root` in `app/globals.css`; do not add new hex colours or font sizes outside the scale.
+`DESIGN.md` in the repo root is the single source of truth for how hogarli.com looks. Read it before adding or changing any UI (public site, catalog, listing and development pages, blog/guides, dashboards, admin) and follow it every time. Key rules:
+
+- No shadows at all — thin `1px var(--line)` borders instead.
+- Tables: at most 3 icon actions per row, or 2 icons + a ⋯ menu (`components/RowActions.tsx`); dangerous actions only in the menu, with `ConfirmAction`.
+- Every table has pagination with rows-per-page (`usePaged` from `components/usePaged.tsx`).
+- All edits happen in a modal (`components/AdminModal.tsx`), never inline in a list.
+- Tabs are Airbnb-style underline tabs in one row (`.crm-tabs.adm-tabs`); no pills, segments or wrapping.
+- One loader style: skeletons from `components/Skeleton.tsx`; no spinners or bare "Loading…".
+- No duplicated headings: a section never repeats the page title.
+- Use the tokens from `:root` in `app/globals.css`; do not add new hex colours, font sizes, radii or shadows outside the scale.
+
+When the style changes, update `DESIGN.md` in the same PR. Section 22 lists known inconsistencies — fix them when touching that code and remove the entry.
