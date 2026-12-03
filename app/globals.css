@@ -1540,9 +1540,39 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 /* розділи ЖК у вікні — вкладки-сегмент в один ряд, гортаються вбік */
 .dev-mgr__tabs{max-width:100%;margin-bottom:20px}
 .dev-mgr__pane{min-width:0}
-.dev-mgr__pane > .units-form:first-child{margin-top:0 !important;border-top:0;padding-top:0}
-.dev-mgr__hint{margin:0}
-.dev-mgr__save{flex-direction:row;justify-content:flex-end}
+/* Розділи редактора ЖК — сірі плашки з білими полями, «Save» липне до низу вікна (DESIGN.md §0.2, §13) */
+.dev-mgr__pane{display:flex;flex-direction:column;gap:12px}
+.dsecs{display:flex;flex-direction:column;gap:12px}
+.dsec,.dev-mgr__pane > .units-form{border:0;padding:24px;margin:0 !important;background:var(--panel);border-radius:var(--radius-xl);
+  display:flex;flex-direction:column;gap:16px}
+.dsec__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.dsec__head > div{flex:1 1 240px;min-width:0}
+.dsec__head h4{font-size:16px;font-weight:600;margin:0}
+.dsec__head p{margin:4px 0 0}
+.dsec__head .btn:not(.btn--danger),.dev-mgr__pane > .units-form > .fgroup__head .btn{background:var(--bg);border-color:transparent}
+.dsec__head:only-child{align-items:center}
+.dsec .calc__inline{display:flex}
+.dsec .calc__inline .input{width:100%;min-width:0;font-weight:400}
+.dsec .input,.dsec .calc__inline,.dev-mgr__pane > .units-form .input{background:var(--bg)}
+.dsec .calc__inline .input{background:transparent}
+.dsec .vh__days{background:var(--bg);box-shadow:var(--shadow-soft);margin:0}
+.dsec__after{margin:0}
+.dev-mgr__pane > .units-form > .fgroup__head{margin:0}
+.dev-mgr__pane > .units-form > .fgroup__head label{font-size:16px;color:var(--ink)}
+.dev-mgr__pane > .units-form > .tiny{margin-top:-12px}
+.dev-list{display:flex;flex-direction:column;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:4px 16px}
+.dev-list__row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dev-list__row:last-child{border-bottom:0}
+.dev-list__row > div:first-child{min-width:0}
+.dev-list > p{margin:0;padding:14px 0}
+.dev-mgr__pane > .units-form .bld-admin__card{border-color:transparent;box-shadow:var(--shadow-soft)}
+.dev-mgr__pane > .units-form .bld-admin__add{border-color:var(--line-strong)}
+.news-compose__send{display:flex;justify-content:flex-end}
+.dev-mgr__foot{align-items:center;margin-top:8px}
+.dev-mgr__hint{margin-right:auto;flex:1 1 240px;min-width:0}
+.vsettings__pick{display:flex;gap:8px}
+.vsettings__pick .input{flex:1;min-width:0}
+.vsettings__pick .btn{flex:none}
 .dev-mgr__todo{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-bottom:20px;border-radius:var(--radius);background:var(--bg-soft)}
 .dev-mgr__todo .chip-btn{padding:8px 14px}
 .dev-logo{width:72px;height:72px;border-radius:var(--radius);object-fit:contain;background:#fff;flex:none}
@@ -2295,13 +2325,6 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .lead__tags{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .lead__tags .tag{background:var(--chip);border-radius:8px;padding:2px 8px;font-size:12px}
 
-.sched{display:grid;gap:6px;max-width:420px}
-.sched__row{display:flex;align-items:center;gap:14px;min-height:40px}
-.sched__day{display:flex;align-items:center;gap:8px;width:72px;font-weight:600;cursor:pointer}
-.sched__row.is-off .sched__day{color:var(--ink-3)}
-.sched__time{display:flex;align-items:center;gap:8px}
-.sched__time .input{width:150px;padding-top:8px;padding-bottom:8px}
-.sched ~ .tiny .linkbtn{color:var(--orange);text-decoration:underline}
 
 /* ===== Фототур: плитка 2×2 на кожну кімнату, як у LUN ===== */
 .tour__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}
@@ -3497,6 +3520,7 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-modal__head .modal__close{position:static;transform:none;flex:none;margin:-6px -8px 0 0}
 .adm-modal__body{overflow-y:auto;padding:20px 24px 0;flex:1}
 .adm-modal__body > :last-child{margin-bottom:24px}
+.adm-modal__body > .dev-mgr:has(.dev-mgr__foot){margin-bottom:0}
 .adm-modal__foot{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
   margin:20px -24px 0;padding:14px 24px;border-top:1px solid var(--line);background:var(--bg)}
 .adm-modal__body > .adm-modal__foot:last-child{margin-bottom:0}
@@ -4395,10 +4419,10 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .dev-mgr__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
   .dev-mgr__acts{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .dev-mgr__acts .btn{justify-content:center}
-  /* «Save» в разделе ЖК липнет к низу окна, как футер модалки */
-  .adm-modal .dev-mgr__save{position:sticky;bottom:0;z-index:2;margin:8px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));
-    background:var(--bg);border-top:1px solid var(--line)}
-  .adm-modal .dev-mgr__save .btn{flex:1;justify-content:center}
+  .dsec,.dev-mgr__pane > .units-form{padding:16px}
+  .dsec .vh__days{padding:4px 12px}
+  .dev-mgr__hint{display:none}
+  .dev-mgr__foot .btn{flex:1;justify-content:center}
 }
 
 /* ===== Телефон: стандарты iOS / Android (аудит 03.12.2026) ===== */
