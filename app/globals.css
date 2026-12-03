@@ -10,7 +10,7 @@
   /* наведення на плитку --bg-soft, вимкнений перемикач, наведення на --danger, наведення на чорну кнопку */
   --soft-hover:#ececea; --switch-off:#dfdfdb; --bad-hover:#ffe4e6; --ink-hover:#111113;
   /* темні поверхні: рейка, промо-блоки */
-  --dark:#1f1f21; --dark-2:#424244;
+  --dark:#131316; --dark-2:#232329;
   /* статуси: текст + фон пілюлі/плашки. Більше відтінків зеленого/червоного не вводимо */
   --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fff4e5; --bad:#be123c; --bad-bg:#fff1f2;
   --side-w:92px; --head-h:0px;
@@ -58,7 +58,7 @@ code{background:var(--chip);padding:2px 6px;border-radius:6px;font-size:13px}
 .sidebar::-webkit-scrollbar{display:none}
 .sidebar__logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:20px}
 .sidebar__mark{width:44px;height:44px;display:grid;place-items:center}
-.sidebar__word{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.sidebar__word{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .sidebar a,.sidebar button.sidelink{
   width:100%;background:none;border:0;color:#fff;cursor:pointer;text-align:center;
   padding:10px 4px;border-radius:12px;display:grid;justify-items:center;gap:4px;transition:all var(--dur) var(--ease)}
@@ -3755,7 +3755,7 @@ a.adm-obj__name:hover{color:var(--orange)}
 
 /* ═════ Публічний сайт і спільні елементи в стилі референсів (DESIGN.md §0.1) ═════
    Білий фон, м'які сірі картки --panel без рамки, кнопки вага 500 радіус 10, обведена кнопка — рамка 1.5px,
-   рейка — темна з іконками в заокруглених квадратах. */
+ */
 .btn{font-weight:500;border-radius:10px}
 .btn--ghost{background:transparent;border:1.5px solid var(--line-strong)}
 .btn--ghost:hover{background:var(--bg-soft);border-color:var(--ink-3)}
@@ -3774,16 +3774,6 @@ a.adm-obj__name:hover{color:var(--orange)}
 .crm-tab.is-on{font-weight:500}
 .map-pop-wrap .maplibregl-popup-content,.me-menu,.lay__pop{border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-float)}
 .row-menu__pop{border:0;border-radius:var(--radius-lg)}
-/* рейка: іконка в заокругленому квадраті, активний — помаранчевий квадрат з білим кільцем */
-@media (min-width:861px){
-  .sidebar a,.sidebar button.sidelink{padding:6px 4px}
-  .sidebar a:hover,.sidebar button.sidelink:hover,.sidebar a.is-active{background:none}
-  .sidebar__ico{width:48px;height:48px;border-radius:var(--radius-lg);background:var(--dark-2);transition:background var(--dur) var(--ease)}
-  .sidebar a:hover .sidebar__ico,.sidebar button.sidelink:hover .sidebar__ico{background:#4e4e51}
-  .sidebar a.is-active .sidebar__ico{background:var(--orange);color:#fff;box-shadow:0 0 0 2px var(--dark),0 0 0 4px #fff}
-  .sidebar__cap{font-weight:500;color:rgba(255,255,255,.7)}
-  .sidebar a.is-active .sidebar__cap{color:#fff}
-}
 @media (max-width:860px){
   .panel,.agent-card,.auth__card,.stat{border-radius:var(--radius-lg)}
 }
