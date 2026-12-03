@@ -25,7 +25,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
   const router = useRouter();
   const [teams, setTeams] = useState<Team[]>([]);
   const [adding, setAdding] = useState<'create' | 'join' | null>(null);
-  // картка команди відкривається лише кліком по самій команді у «Your teams»
+  // модалка «Agency profile»
   const [open, setOpen] = useState(false);
   const [agency, setAgency] = useState<Agency | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -63,7 +63,6 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
     if (!res.ok) return toast(d.error ?? t('Could not switch'));
     toast(t('Now working in {name}', { name: x.agency.name }));
     changed();
-    setOpen(true);
   }
 
   const me = members.find((m) => m.id === meId);
@@ -231,59 +230,58 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
         <div className="fgroup__head">
           <h3>{t('Your teams')}</h3>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className={`btn btn--sm ${adding === 'create' ? '' : 'btn--ghost'}`}
-              onClick={() => setAdding(adding === 'create' ? null : 'create')}>
-              <Icon name="plus" size={14} /> {t('New team')}
+            <button className="btn btn--sm" onClick={() => setAdding('create')}>
+              <Icon name="plus" size={16} /> {t('New team')}
             </button>
-            <button className={`btn btn--sm ${adding === 'join' ? '' : 'btn--ghost'}`}
-              onClick={() => setAdding(adding === 'join' ? null : 'join')}>
-              {t('Join with a code')}
-            </button>
+            <button className="btn btn--sm" onClick={() => setAdding('join')}>{t('Join with a code')}</button>
           </div>
         </div>
         <div className="team-list">
           {teams.map((x) => (
-            <button key={x.agency.id} type="button"
-              className={`team-row ${x.active ? 'is-active' : ''} ${x.active && open ? 'is-open' : ''}`}
-              aria-expanded={x.active ? open : undefined}
-              onClick={() => (x.active ? setOpen(!open) : switchTeam(x))}>
+            <div key={x.agency.id} className={`team-row${x.active ? ' is-active' : ''}`}>
               <span className="team-row__dot" style={{ background: x.agency.brand }} />
-              <span className="team-row__name">{x.agency.name}</span>
-              <span className={`pill ${x.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(x.isOwner ? 'Owner' : 'Agent')}</span>
-              <span className="tiny muted team-row__act">
-                {t(x.active ? (open ? 'Close' : x.isOwner ? 'Manage team' : 'Open team') : 'Switch & open')}
+              <span className="team-row__txt">
+                <span className="team-row__name">{x.agency.name}</span>
+                <span className="tiny muted">
+                  {x.active ? t('Working here now') + ' · ' + t('{n} agents', { n: members.length }) : t(x.isOwner ? 'Owner' : 'Agent')}
+                </span>
               </span>
-              <Icon name="arrowDown" size={16} className="team-row__chev" />
-            </button>
+              {x.active && <span className={`pill ${x.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(x.isOwner ? 'Owner' : 'Agent')}</span>}
+              <span className="team-row__acts">
+                {x.active ? (<>
+                  <Link className="btn btn--sm btn--ghost btn--icon" href={`/agency/${x.agency.id}`}
+                    title={t('View public page')} aria-label={t('View public page')}><Icon name="eye" size={16} /></Link>
+                  {canTeam && (
+                    <button type="button" className="btn btn--sm" onClick={() => { setBrand(x.agency.brand); setOpen(true); }}>
+                      <Icon name="pencil" size={16} /> {t('Edit')}
+                    </button>
+                  )}
+                </>) : (
+                  <button type="button" className="btn btn--sm" onClick={() => switchTeam(x)}>{t('Switch')}</button>
+                )}
+              </span>
+            </div>
           ))}
         </div>
         <p className="tiny muted" style={{ marginTop: 10 }}>
-          The dashboard shows the team you are working in. New listings and developments go under it;
-          the ones you already published stay with their team.
+          {t('The dashboard shows the team you are working in. New listings and developments go under it; the ones you already published stay with their team.')}
         </p>
-        {adding === 'create' && (
-          <div style={{ marginTop: 16 }}>
-            <h4 style={{ margin: '0 0 12px' }}>{t('New team')}</h4>
-            {createForm}
-          </div>
-        )}
-        {adding === 'join' && (
-          <div style={{ marginTop: 16 }}>
-            <p className="muted small" style={{ margin: '0 0 10px' }}>{t('Enter the invite code you got from the agency.')}</p>
-            {joinForm}
-          </div>
-        )}
+        {!canTeam && agency.about && <p className="muted small" style={{ marginTop: 10 }}>{agency.about}</p>}
       </div>
 
-      {open && (<>
-      <div className="panel">
-        <div className="fgroup__head">
-          <h3>{canTeam ? t('Agency profile') : agency.name}</h3>
-          <span className="muted small">{members.length} {members.length === 1 ? 'agent' : 'agents'}</span>
-        </div>
+      {adding === 'create' && (
+        <AdminModal title={t('New team')} onClose={() => setAdding(null)}>{createForm}</AdminModal>
+      )}
+      {adding === 'join' && (
+        <AdminModal title={t('Join with a code')} onClose={() => setAdding(null)}>
+          <p className="muted small" style={{ margin: '0 0 12px' }}>{t('Enter the invite code you got from the agency.')}</p>
+          {joinForm}
+        </AdminModal>
+      )}
 
-        {canTeam ? (
-          <form className="form-grid" onSubmit={saveAgency}>
+      {open && canTeam && (
+        <AdminModal title={t('Agency profile')} onClose={() => setOpen(false)}>
+          <form className="form-grid" onSubmit={async (e) => { await saveAgency(e); setOpen(false); }}>
             <div className="field full"><label>{t('Agency name')}</label>
               <input className="input" name="name" defaultValue={agency.name} required /></div>
             <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={agency.phone} /></div>
@@ -292,15 +290,13 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
               <textarea className="input" name="about" defaultValue={agency.about} /></div>
             <div className="field full"><label>{t('Brand colour — shown on the agency tile')}</label>
               <BrandPicker value={brand} onChange={setBrand} /></div>
-            <div className="full" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div className="full adm-modal__foot">
+              <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>{t('Cancel')}</button>
               <button className="btn btn--primary">{t('Save agency')}</button>
-              <Link className="btn btn--ghost" href={`/listings?agencyId=${agency.id}`}>{t('View public listings')}</Link>
             </div>
           </form>
-        ) : (
-          <p className="muted small">{agency.about || t('No description yet.')}</p>
-        )}
-      </div>
+        </AdminModal>
+      )}
 
       {canTeam && <TeamInvites agencyName={agency.name} canInviteOwner={isOwner} />}
 
@@ -408,7 +404,6 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
           </span>
         </div>
       </div>
-      </>)}
     </>
   );
 }

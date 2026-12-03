@@ -891,4 +891,9 @@ export const ES_CABINET: Record<string, string> = {
   'Could not load analytics': 'No se pudo cargar la analítica',
   'Try again in a minute.': 'Intente de nuevo en un minuto.',
   'No listings yet': 'Aún no hay anuncios',
+  'Working here now': 'Trabaja aquí ahora',
+  '{n} agents': '{n} agentes',
+  'View public page': 'Ver página pública',
+  'Switch': 'Cambiar',
+  'Billing period': 'Periodo de pago',
 };
