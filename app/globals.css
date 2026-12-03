@@ -4024,6 +4024,6 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .promo-wiz .promo__body > b{display:none}
 .promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg){box-shadow:none}
 .promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg):hover{background:var(--bg-soft)}
-.promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg).is-on{background:var(--bg-soft);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.promo-wiz :is(.promo-pick__item,.promo__product,.promo__pkg).is-on{background:var(--chip)}
 .promo-wiz .promo-pick__search .input{background:var(--bg-soft)}
 .promo-wiz .crm-tabs{background:var(--chip)}
