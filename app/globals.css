@@ -1724,6 +1724,18 @@ textarea.input{resize:vertical;min-height:96px}
 .dteaser-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .dteaser-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dteaser-list .ico{color:var(--ink-2);flex:none}
+/* гід для мешканців ЖК */
+.dguide__lead{font-size:17px;line-height:1.55;max-width:760px;color:var(--ink-2)}
+.dguide__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dguide__card{display:flex;flex-direction:column;gap:4px;padding:18px;border:1px solid var(--line);border-radius:var(--radius)}
+.dguide__card > .ico{color:var(--orange);margin-bottom:6px}
+.dguide__card b{font-size:16px}
+.dguide__hours{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin-top:4px}
+.dguide__list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.dguide__table{overflow-x:auto}
+.dguide__table table{width:100%;border-collapse:collapse;font-size:15px}
+.dguide__table th{text-align:left;font-size:13px;color:var(--ink-3);font-weight:600;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.dguide__table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
 
 /* Планування — як на LUN: фільтри, сітка карток з планом, вікно планування */
 .lay{display:grid;gap:36px}
@@ -3660,3 +3672,33 @@ a.adm-obj__name:hover{color:var(--orange)}
 .lf-card{border:1px solid var(--line);transition:border-color var(--dur) var(--ease)}
 .lf-card:hover,.lay__card:hover,.lay__card:focus-visible,.bld-admin__card:hover{border-color:var(--ink)}
 .mbar{border-top:1px solid var(--line)}
+
+/* стадія ЖК у картці каталогу та в характеристиках сторінки ЖК (0078) */
+.bld__track--light i{background:var(--line)}
+.bld__track--light i::before{background:var(--line)}
+.ov__stage{margin-top:8px;max-width:220px}
+.spec .bld__track{margin-top:8px}
+
+/* «Індекс Hogarli» (/market/price-index) */
+.index-facts{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.index-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.index-areas h3{margin-bottom:8px}
+.index-areas__list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.index-areas__list li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.copy-box{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.copy-box__text{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical}
+
+/* «Агент місяця» (/agents/top, профіль, кабінет) */
+.top-agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.top-agent{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px;border-radius:var(--radius);background:var(--bg-soft);color:inherit;text-decoration:none}
+.top-agent--1{background:var(--ink);color:#fff}
+.top-agent--1 .muted{color:rgba(255,255,255,.7)}
+.top-agent__rank{position:absolute;top:16px;right:18px;font-size:28px;font-weight:800;color:var(--orange)}
+.top-agent__score{font-size:13px;font-weight:600}
+.top-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:999px;background:var(--orange-soft);color:var(--orange);font-size:13px;font-weight:700;text-decoration:none}
+.badge-panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.badge-panel__preview{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+@media (max-width:760px){
+  .top-agents{grid-template-columns:1fr}
+  .badge-panel{grid-template-columns:1fr}
+}

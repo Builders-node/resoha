@@ -3,10 +3,11 @@ import { useState } from 'react';
 import Icon from './Icon';
 import { useT } from './LangProvider';
 import { useMoney } from './CurrencyProvider';
+import { STAGE_GROUPS } from '@/lib/units';
 
 /** pay: '' — будь-які умови; 'plan' — є розстрочка від забудовника; 'zero' — розстрочка без відсотків */
-export type DevFilters = { year: string; area: string; cap: string; pay: string };
-export const EMPTY_DEV_FILTERS: DevFilters = { year: '', area: '', cap: '', pay: '' };
+export type DevFilters = { year: string; area: string; cap: string; pay: string; stage: string };
+export const EMPTY_DEV_FILTERS: DevFilters = { year: '', area: '', cap: '', pay: '', stage: '' };
 
 /**
  * Фільтри новобудов — у такій самій модалці, як «Filters» у каталозі: секції з іконкою,
@@ -47,6 +48,14 @@ export default function DevFiltersModal({ open, value, years, areas, caps, count
               {chip(!draft.year, t('Any year'), () => set({ year: '' }), 'any')}
               {chip(draft.year === 'ready', t('Completed'), () => set({ year: 'ready' }), 'ready')}
               {years.map((y) => chip(draft.year === String(y), String(y), () => set({ year: String(y) }), String(y)))}
+            </div>
+          </section>
+
+          <section className="fsec">
+            <div className="fsec__head"><span className="fsec__ico"><Icon name="crane" size={19} /></span><h4>{t('Construction')}</h4></div>
+            <div className="chip-row">
+              {chip(!draft.stage, t('Any stage'), () => set({ stage: '' }), 'any')}
+              {STAGE_GROUPS.map(([k, label]) => chip(draft.stage === k, t(label), () => set({ stage: k }), k))}
             </div>
           </section>
 

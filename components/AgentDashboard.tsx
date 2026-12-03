@@ -24,6 +24,7 @@ import Avatar from './Avatar';
 import { useT } from './LangProvider';
 import TabStrip from './TabStrip';
 import VerificationCard from './VerificationCard';
+import AgentBadgePanel from './AgentBadgePanel';
 import VisitsCalendar from './VisitsCalendar';
 import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { announceCabinet } from '@/lib/cabinetBus';
@@ -339,6 +340,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               { name: 'about', label: t('About'), value: agent.about, type: 'textarea', hint: t('A few lines about you and the areas you work in.') },
             ]}>
             <VerificationCard kind="agent" subjectId={agent.id} name={agent.name} verified={agent.verified} onChanged={load} />
+            <AgentBadgePanel agentId={session.id} />
             <NotifySettings agent />
           </ProfileSettings>
         )}
