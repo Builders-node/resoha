@@ -959,12 +959,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   margin:0 -20px 4px;background:#fff}
 .sheet__grip{width:44px;height:4px;border-radius:4px;background:var(--line)}
 .sheet__close{right:12px}
-.sheet__me{display:flex;align-items:center;gap:12px;padding:10px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.sheet__me{display:flex;align-items:center;gap:12px;padding:4px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .sheet__me .ava{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .sheet__me b{display:block}
-.sheet__item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;background:none;
-  font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
-.sheet__item:hover{color:var(--orange)}
+.sheet__item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:12px;
+  background:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left;
+  transition:background var(--dur) var(--ease)}
+.sheet__item > svg{color:var(--ink-2);flex:none}
+.sheet__sep{border:0;border-top:1px solid var(--line);margin:6px 12px}
+.sheet__item:active{background:var(--soft-hover)}
+@media (hover:hover){ .sheet__item:hover{background:var(--soft-hover)} }
 
 
 /* ===== Меню «Me»: акаунти браузера ===== */
@@ -3295,7 +3299,8 @@ html{scroll-behavior:smooth}
 .sidebar__dot{position:absolute;top:-4px;right:-10px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
   background:var(--orange);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
 .sidebar__ico{position:relative}
-.sheet__item.is-active{color:var(--orange)}
+.sheet__item.is-active{background:var(--chip);font-weight:600}
+.sheet__item.is-active > svg{color:var(--ink)}
 @media (max-width:860px){
   .sidebar button.sidelink.is-active{opacity:1}
   .sidebar button.sidelink.is-active::before{

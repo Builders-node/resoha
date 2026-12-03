@@ -202,6 +202,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name={c.ico} size={19} /> {t(c.cap)}
               </button>
             ))}
+            {inCabinet && <hr className="sheet__sep" />}
             {inCabinet && (
               <Link className="sheet__item" href={lp('/listings?deal=sale')}>
                 <Icon name="search" size={19} /> {t('Browse the site')}
@@ -232,6 +233,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
               </Link>
             )}
 
+            <hr className="sheet__sep" />
             {session ? (
               <button className="sheet__item" onClick={logout}>
                 <Icon name="logout" size={19} /> {t('Sign out')}
