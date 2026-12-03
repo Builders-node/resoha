@@ -36,7 +36,7 @@ export default function HandoverModal({ dev, onClose }: { dev: Developer; onClos
   const link = pending ? `${location.origin}/developer/claim/${h!.token}` : '';
 
   async function copy(url: string) {
-    try { await navigator.clipboard.writeText(url); toast(t('Link copied — send it to the company')); }
+    try { await navigator.clipboard.writeText(url); toast(t('Link copied — send it to the developer')); }
     catch { toast(t('Copy the link from the field')); }
   }
 
@@ -58,7 +58,7 @@ export default function HandoverModal({ dev, onClose }: { dev: Developer; onClos
   }
 
   async function revoke() {
-    if (!await ask(t('Cancel the handover of {name}? The link stops working and the company stays with you.', { name: dev.name }),
+    if (!await ask(t('Cancel the handover of {name}? The link stops working and the developer stays with you.', { name: dev.name }),
       { ok: t('Cancel the link'), danger: true })) return;
     const res = await fetch(`/api/developers/${dev.id}/handover`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Not allowed'));
@@ -68,7 +68,7 @@ export default function HandoverModal({ dev, onClose }: { dev: Developer; onClos
 
   return (
     <AdminModal title={t('Hand over {name}', { name: dev.name })}
-      sub={t('Give this company page to the company itself.')} onClose={onClose}>
+      sub={t('Give this developer page to the developer itself.')} onClose={onClose}>
       {failed ? <p className="err-text">{failed}</p> : !st ? <SkRows n={4} title={false} /> : (
         <form className="ho" onSubmit={create}>
           {/* стан останнього посилання: чекає, прийняте, скасоване, протерміноване */}
@@ -103,16 +103,16 @@ export default function HandoverModal({ dev, onClose }: { dev: Developer; onClos
           <div className="ho__block">
             <h4>{t('What moves to the new owner')}</h4>
             <ul className="ho__list">
-              <li><Icon name="briefcase" size={20} /><span><b>{t('The company page')}</b> {t('with its logo, contacts and description')}</span></li>
-              <li><Icon name="building" size={20} /><span><b>{t(st.projects === 1 ? '{n} development' : '{n} developments', { n: st.projects })}</b> {t('you added for this company')}</span></li>
-              <li><Icon name="home" size={20} /><span><b>{t(st.units === 1 ? '{n} unit' : '{n} units', { n: st.units })}</b> {t('in those developments')}</span></li>
+              <li><Icon name="briefcase" size={20} /><span><b>{t('The developer page')}</b> {t('with its logo, contacts and description')}</span></li>
+              <li><Icon name="building" size={20} /><span><b>{t(st.projects === 1 ? '{n} development' : '{n} developments', { n: st.projects })}</b> {t('you added for this developer')}</span></li>
+              <li><Icon name="home" size={20} /><span><b>{t(st.units === 1 ? '{n} unit' : '{n} units', { n: st.units })}</b> {t('in those projects')}</span></li>
             </ul>
-            <p className="small muted">{t('Developments other agents added for this company stay with them. Nothing is deleted, and the Verified badge does not change.')}</p>
+            <p className="small muted">{t('Projects other agents added for this developer stay with them. Nothing is deleted, and the Verified badge does not change.')}</p>
           </div>
 
           <div className="ho__warn">
             <Icon name="warning" size={20} />
-            <span>{t('Once they accept, you can no longer edit this company, its developments or units, and you cannot take it back yourself. Until then you can cancel the link at any time.')}</span>
+            <span>{t('Once they accept, you can no longer edit this developer, its projects or units, and you cannot take it back yourself. Until then you can cancel the link at any time.')}</span>
           </div>
 
           <div className="field">

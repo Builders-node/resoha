@@ -25,7 +25,7 @@ type Item = {
 };
 
 const GROUPS: { kind: Kind; title: string; empty: string }[] = [
-  { kind: 'development', title: 'Developments', empty: 'No development is featured yet.' },
+  { kind: 'development', title: 'Projects', empty: 'No project is featured yet.' },
   { kind: 'building', title: 'Buildings', empty: 'No building is featured yet.' },
   { kind: 'listing', title: 'Listings', empty: 'No listing is featured yet.' },
 ];
@@ -180,7 +180,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         <div className="adm-bar">
           <div className="dash-filters__search adm-search">
             <Icon name="search" size={16} />
-            <input className="input" type="search" value={q} placeholder="Search by project, company, owner, area or building…"
+            <input className="input" type="search" value={q} placeholder="Search by project, developer, owner, area or building…"
               onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                                 {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-hidden={false} role="img" aria-label="Pinned" />}
                               </button>
                               <div className="tiny muted">
-                                {[d.developer || 'No company', d.neighborhood, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
+                                {[d.developer || 'No developer', d.neighborhood, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                           </div>
@@ -270,12 +270,12 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         <div className="adm-bar">
           <div className="dash-filters__search adm-search">
             <Icon name="search" size={16} />
-            <input className="input" type="search" value={q} placeholder="Find a development, building or listing…"
+            <input className="input" type="search" value={q} placeholder="Find a project, building or listing…"
               onChange={(e) => setQ(e.target.value)} />
           </div>
           <select className="input" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             <option value="all">Everything</option>
-            <option value="development">Developments</option>
+            <option value="development">Projects</option>
             <option value="building">Buildings</option>
             <option value="listing">Listings</option>
           </select>

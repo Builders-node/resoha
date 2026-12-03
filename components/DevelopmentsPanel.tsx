@@ -79,18 +79,18 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   return (
     <div className="panel">
       <div className="fgroup__head">
-        <h3>{t('My developments')}</h3>
-        <button className="btn" onClick={async () => { if (await guard.check('developments')) setOpen('new'); }}>{t('+ New development')}</button>
+        <h3>{t('My projects')}</h3>
+        <button className="btn" onClick={async () => { if (await guard.check('developments')) setOpen('new'); }}>{t('+ New project')}</button>
       </div>
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
-        {t('Each development has its own page. Open one to edit it section by section, add units or post news.')}
+        {t('Each project has its own page. Open one to edit it section by section, add units or post news.')}
       </p>
       {items === null && <SkRows n={4} title={false} />}
-      {items?.length === 0 && <p className="muted">{t('No developments yet.')}</p>}
+      {items?.length === 0 && <p className="muted">{t('No projects yet.')}</p>}
       {!!items?.length && (
         <>
           {pinnedN > 0 && (
-            <div className="crm-tabs" role="tablist" aria-label={t('Filter developments')}>
+            <div className="crm-tabs" role="tablist" aria-label={t('Filter projects')}>
               {(['all', 'pinned'] as const).map((k) => (
                 <button key={k} type="button" role="tab" aria-selected={view === k}
                   className={`crm-tab ${view === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>
@@ -102,13 +102,13 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
           <div className="dash-filters__search dev-search">
             <Icon name="search" size={16} />
             <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-              placeholder={t('Search {n} developments', { n: items.length })} aria-label={t('Search developments')} />
+              placeholder={t('Search {n} projects', { n: items.length })} aria-label={t('Search projects')} />
           </div>
-          {!shown.length ? <p className="muted small">{t('No developments match the search')}</p> : (
+          {!shown.length ? <p className="muted small">{t('No projects match the search')}</p> : (
           <table className="table dev-table">
           <thead>
             <tr>
-              <th>{t('Development')}</th><th>{t('Developer')}</th><th>{t('Units')}</th><th>{t('Area')}</th><th>{t('Status')}</th><th></th>
+              <th>{t('Project')}</th><th>{t('Developer')}</th><th>{t('Units')}</th><th>{t('Area')}</th><th>{t('Status')}</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -163,7 +163,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
       {guard.modal}
       {/* новий ЖК і керування ЖК — у вікні поверх списку, список лишається на місці */}
       {open === 'new' && (
-        <AdminModal title={t('New development')} sub={t('Start with the basics — photos, features, documents and news come next, each in its own section.')} onClose={() => setOpen(null)}>
+        <AdminModal title={t('New project')} sub={t('Start with the basics — photos, features, documents and news come next, each in its own section.')} onClose={() => setOpen(null)}>
           <NewDevelopment onCancel={() => setOpen(null)}
             onCreated={(d) => {
               load(); setOpen({ dev: d, section: 'units' });
@@ -249,7 +249,7 @@ function useDeveloperPicker(dev: Development | null) {
       )}
       {developerId && developerId !== 'new' && (
         <span className="tiny muted">
-          <Link href={`/developers/${developers.find((d) => d.id === developerId)?.slug ?? ''}`} target="_blank">{t('Open the company page')}</Link>
+          <Link href={`/developers/${developers.find((d) => d.id === developerId)?.slug ?? ''}`} target="_blank">{t('Open the developer page')}</Link>
         </span>
       )}
     </div>
@@ -360,7 +360,7 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
     if (!await ask(t('Delete {name}? Its units stay as separate listings.', { name: dev.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/developments/${dev.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Not allowed'));
-    toast(t('Development deleted'));
+    toast(t('Project deleted'));
     onDeleted();
   }
 
@@ -377,13 +377,13 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
       <nav className="co-links dev-mgr__chain" aria-label={t('Linked to')}>
         {dev.developerId ? (
           companyHref
-            ? <Link className="co-link" href={companyHref}><Icon name="briefcase" size={16} />{t('Company')} <b>{dev.developer}</b></Link>
+            ? <Link className="co-link" href={companyHref}><Icon name="briefcase" size={16} />{t('Developer')} <b>{dev.developer}</b></Link>
             : <button type="button" className="co-link" onClick={() => { onClose(); openInCabinet('developer', dev.developerId!); }}>
-                <Icon name="briefcase" size={16} />{t('Company')} <b>{dev.developer}</b>
+                <Icon name="briefcase" size={16} />{t('Developer')} <b>{dev.developer}</b>
               </button>
         ) : (
           <button type="button" className="co-link" onClick={() => setSection('overview')}>
-            <Icon name="briefcase" size={16} />{t('No company — link one')}
+            <Icon name="briefcase" size={16} />{t('No developer — link one')}
           </button>
         )}
         <Icon name="chevron" size={16} className="dev-mgr__sep" />
@@ -411,7 +411,7 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
       </div>
 
       {/* розділи — вкладки-сегмент в один ряд; не влазить — гортається вбік */}
-      <div className="crm-tabs dev-mgr__tabs" role="tablist" aria-label={t('Development sections')}>
+      <div className="crm-tabs dev-mgr__tabs" role="tablist" aria-label={t('Project sections')}>
         {SECTIONS.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={section === k}
             className={`crm-tab ${section === k ? 'is-on' : ''}`} onClick={() => setSection(k)}>
@@ -574,7 +574,7 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
             <span className="tiny muted">{t('After this date the offer is hidden. Leave empty for no end date.')}</span></div>
         </div>
       </Card>
-      <Card title={t('Delete development')} note={t('Its units stay as separate listings.')}
+      <Card title={t('Delete project')} note={t('Its units stay as separate listings.')}
         action={<button type="button" className="btn btn--danger btn--sm" onClick={onDelete}><Icon name="trash" size={16} /> {t('Delete')}</button>}>
         {null}
       </Card>
@@ -814,7 +814,7 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
   }
 
   async function remove(b: Building) {
-    if (!await ask(t('Delete {name}? Its units stay in the development.', { name: b.name }), { ok: 'Delete', danger: true })) return;
+    if (!await ask(t('Delete {name}? Its units stay in the project.', { name: b.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/buildings/${b.id}`, { method: 'DELETE' });
     if (!res.ok) return toast(t('Could not delete'));
     onChange();
@@ -1117,7 +1117,7 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
           {buildings.length > 0 && (
             <div className="field"><label>{t('Building')}</label>
               <select className="input" name="buildingId" defaultValue={e?.buildingId ?? ''}>
-                <option value="">{t('Whole development')}</option>
+                <option value="">{t('Whole project')}</option>
                 {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select></div>
           )}
