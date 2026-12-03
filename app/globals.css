@@ -4952,3 +4952,21 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .dash--solo{grid-template-columns:minmax(0,1fr);max-width:944px}
 /* фото без картинки — білий круг з ініціалами на сірій шапці, а не сіре на сірому */
 .pf-card .avatar-pick--big .ava{background:var(--bg)}
+
+/* ---- Розділи кабінету й «Saved» на вузькому екрані — ті самі вкладки-сегмент, що .crm-tabs (DESIGN.md §9, 03.12.2026):
+   сіра доріжка, вибрана — біла «таблетка», без іконок; групи ділить тонка риска, «+» — перша в доріжці ---- */
+@media (max-width:1080px){
+  .dash > .sidenav{width:max-content;max-width:100%;gap:2px;padding:4px;margin-bottom:0;border:0;
+    background:var(--chip);border-radius:var(--radius);align-items:center}
+  .dash > .sidenav .sidenav__group{gap:2px;align-items:center}
+  .dash > .sidenav .sidenav__group + .sidenav__group{border-left:0;padding-left:0}
+  .dash > .sidenav .sidenav__group + .sidenav__group::before{content:"";flex:none;width:1px;height:18px;margin:0 6px;background:var(--switch-off)}
+  .dash > .sidenav a{padding:8px 14px;border-radius:8px;font-size:15px;font-weight:500;color:var(--ink-2);background:none}
+  .dash > .sidenav a:hover{background:none;color:var(--ink)}
+  .dash > .sidenav a.is-active{background:var(--bg);color:var(--ink);font-weight:500}
+  .dash > .sidenav a > svg{display:none}
+  .dash > .sidenav .sidenav__count:not(.is-alert){font-size:13px;font-weight:500;color:var(--ink-3)}
+  .dash > .sidenav .pill{background:none;padding:0;font-size:13px;font-weight:500;color:var(--ink-3)}
+  .dash > .sidenav a.sidenav__add{position:static;background:var(--orange);color:#fff;padding:8px 10px;margin-right:4px}
+  .dash > .sidenav a.sidenav__add > svg{display:inline-block}
+}
