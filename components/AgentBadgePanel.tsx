@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import CopyBox from './CopyBox';
 
 /**
@@ -8,7 +8,8 @@ import CopyBox from './CopyBox';
  */
 export default function AgentBadgePanel({ agentId }: { agentId: string }) {
   const [lang, setLang] = useState<'es' | 'en'>('es');
-  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  // на сервері адреси сайту немає: порожньо і при гідрації, щоб розмітка збіглася, далі — справжня
+  const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '');
   const profile = `${origin}${lang === 'es' ? '/es' : ''}/agents/${agentId}`;
   const badge = `${origin}/api/agents/${agentId}/badge?lang=${lang}`;
   const story = `/api/agents/${agentId}/story?lang=${lang}`;

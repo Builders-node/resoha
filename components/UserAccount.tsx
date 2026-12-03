@@ -1,8 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import ProfileSettings from './ProfileSettings';
-import NotifySettings from './NotifySettings';
 import Icon, { HeartIcon } from './Icon';
 import ListingCard from './ListingCard';
 import EmptyState from './EmptyState';
@@ -15,13 +13,13 @@ import TabStrip from './TabStrip';
 import { useLang, useT } from './LangProvider';
 import { SkCards, SkRows } from './Skeleton';
 
-type Tab = 'fav' | 'searches' | 'developments' | 'enquiries' | 'profile';
-const TABS: Tab[] = ['fav', 'searches', 'developments', 'enquiries', 'profile'];
+// «Saved» — лише збережене. Профіль живе окремо на /profile, однаково для всіх ролей
+type Tab = 'fav' | 'searches' | 'developments' | 'enquiries';
+const TABS: Tab[] = ['fav', 'searches', 'developments', 'enquiries'];
 type Followed = { id: string; slug: string; name: string; neighborhood: string; photo: string; since: string };
 
-export default function UserAccount({ session, user, initialTab }: {
+export default function UserAccount({ session, initialTab }: {
   session: Session;
-  user: { email: string; phone: string };
   /** /account?tab=developments — з банера «Key updates» на сторінці ЖК */
   initialTab?: string;
 }) {
@@ -34,8 +32,6 @@ export default function UserAccount({ session, user, initialTab }: {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [followed, setFollowed] = useState<Followed[]>([]);
   const [loading, setLoading] = useState(true);
-  const [avatar, setAvatar] = useState(session.avatar);
-  const [me, setMe] = useState({ name: session.name, phone: user.phone });
 
   const load = useCallback(async () => {
     const [f, s, l, d] = await Promise.all([
@@ -77,10 +73,6 @@ export default function UserAccount({ session, user, initialTab }: {
         <a className={tab === 'enquiries' ? 'is-active' : ''} onClick={() => setTab('enquiries')}>
           <Icon name="chat" size={18} /> {t('My enquiries')} {leads.length > 0 && <span className="pill pill--off">{leads.length}</span>}
         </a>
-        {/* у ріелтора профіль із контактами живе в кабінеті ріелтора */}
-        {session.role !== 'agent' && (
-          <a className={tab === 'profile' ? 'is-active' : ''} onClick={() => setTab('profile')}><Icon name="user" size={18} /> {t('Profile')}</a>
-        )}
       </TabStrip>
 
       <div>
@@ -206,21 +198,6 @@ export default function UserAccount({ session, user, initialTab }: {
           </div>
         )}
 
-        {tab === 'profile' && (
-          <ProfileSettings
-            name={me.name} avatar={avatar}
-            roleLine={session.role === 'agent' ? t('Agent') : t('Buyer account')}
-            facts={[user.email]}
-            onSaved={(p) => setMe((m) => ({ ...m, ...('name' in p ? { name: p.name } : {}), ...('phone' in p ? { phone: p.phone } : {}) }))}
-            onAvatar={setAvatar}
-            fields={[
-              { name: 'name', label: t('Name'), value: me.name, hint: t('Agents see this name when you send an enquiry.') },
-              { name: 'phone', label: t('Phone / WhatsApp'), value: me.phone, type: 'tel', placeholder: '+504 9999 0000', alsoSave: ['whatsapp'], hint: t('Agents use it to reply to your enquiries.') },
-              { name: 'email', label: t('Email'), value: user.email, readOnly: true, hint: t('This is the email you sign in with.') },
-            ]}>
-            <NotifySettings agent={false} />
-          </ProfileSettings>
-        )}
       </div>
     </div>
   );

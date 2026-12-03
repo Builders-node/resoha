@@ -152,7 +152,7 @@ export default async function RankingPage({ kind, view }: { kind: RankKind; view
         <Rules kind={kind} view={view} lang={lang} />
         {kind === 'agent' && (
           <p className="small">
-            {t('Are you an agent?')} <Link className="link-accent" href="/agent?tab=profile">{t('Get your badge and story image in your dashboard')}</Link>
+            {t('Are you an agent?')} <Link className="link-accent" href="/profile">{t('Get your badge and story image in your dashboard')}</Link>
             {' · '}<Link className="link-accent" href={lp('/for-agents')}>{t('Join Hogarli')}</Link>
           </p>
         )}

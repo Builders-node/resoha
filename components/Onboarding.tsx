@@ -29,7 +29,7 @@ const GOALS: Goal[] = [
   { v: 'land', icon: 'land', label: 'Land', href: '/listings?deal=sale&type=land' },
 ];
 
-const VERIFY: Row = { icon: 'verified', title: 'Get verified', text: 'A verified badge makes buyers trust your listings.', href: '/agent?tab=profile' };
+const VERIFY: Row = { icon: 'verified', title: 'Get verified', text: 'A verified badge makes buyers trust your listings.', href: '/profile' };
 const FIRST: Row = { icon: 'plus', title: 'Add your first listing', text: 'Photos, price and location — about five minutes.', href: '/agent?tab=new' };
 const IMPORT: Row = { icon: 'layers', title: 'Import listings', text: 'Bring them over from a spreadsheet or your website.', href: '/agent?tab=import' };
 
@@ -37,7 +37,7 @@ const ROWS: Record<WelcomeKind, Row[]> = {
   buyer: [
     { icon: 'heart', title: 'Save homes you like', text: 'Tap the heart on any listing to keep a shortlist.', href: '/account' },
     { icon: 'bell', title: 'Get new matches by email', text: 'Save a search and we write when a new home fits.', href: '/account?tab=searches' },
-    { icon: 'phone', title: 'Add your WhatsApp', text: 'Agents answer faster when they can message you.', href: '/account?tab=profile' },
+    { icon: 'phone', title: 'Add your WhatsApp', text: 'Agents answer faster when they can message you.', href: '/profile' },
   ],
   agent: [
     FIRST, IMPORT, VERIFY,
