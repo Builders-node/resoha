@@ -897,4 +897,7 @@ export const ES_CABINET: Record<string, string> = {
   'Switch': 'Cambiar',
   'Billing period': 'Periodo de pago',
   'Contact {name}': 'Contactar a {name}',
+  '{n} agent': '{n} agente',
+  'A realtor enters this at signup or in their dashboard to join {name}.': 'Un agente lo introduce al registrarse o en su panel para unirse a {name}.',
+  'Issue a new invite code? The current one stops working.': '¿Emitir un código nuevo? El actual dejará de funcionar.',
 };
