@@ -6,7 +6,7 @@ import LangSwitch from '@/components/LangSwitch';
 import CurrencySwitch from '@/components/CurrencySwitch';
 import LandingMenu from '@/components/LandingMenu';
 import { getT, getLp } from '@/lib/i18n/server';
-import { CONTACT_EMAIL, OPERATOR } from '@/lib/site';
+import { CONTACT_EMAIL, CONTACT_WHATSAPP, OPERATOR } from '@/lib/site';
 
 /**
  * Контентна частина (FAQ, гайди, блог, райони, ринок, паспорт ділянки, про нас) живе без рейки каталогу:
@@ -18,7 +18,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
   const t = await getT();
   const nav: [string, string][] = [
     ['/guides', 'Guides'], ['/blog', 'Blog'], ['/areas', 'Areas'], ['/market', 'Market'],
-    ['/land-passport', 'Land passport'], ['/faq', 'FAQ'], ['/for-agents', 'For agents'],
+    ['/land-passport', 'Land passport'], ['/faq', 'FAQ'], ['/for-agents', 'For agents'], ['/for-developers', 'For developers'],
   ];
   return (
     <div className="lp">
@@ -63,6 +63,14 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/market/price-index')}>{t('Price index')}</Link>
               <Link href={lp('/faq')}>{t('FAQ')}</Link>
             </nav>
+            <nav className="lp-foot__col small" aria-label={t('Hogarli for business')}>
+              <b>{t('Hogarli for business')}</b>
+              <Link href={lp('/for-agents')}>{t('For agents')}</Link>
+              <Link href={lp('/for-developers')}>{t('For developers')}</Link>
+              <Link href={lp('/for-owners')}>{t('For owners')}</Link>
+              <Link href={lp('/press')}>{t('For press')}</Link>
+              {CONTACT_WHATSAPP && <a href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">{t('Support on WhatsApp')}</a>}
+            </nav>
             <nav className="lp-foot__col small" aria-label={t('Property')}>
               <b>{t('Property')}</b>
               <Link href={lp('/listings?deal=sale')}>{t('Homes & condos for sale')}</Link>
@@ -70,8 +78,6 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/listings?deal=sale&type=land')}>{t('Land & lots')}</Link>
               <Link href={lp('/developments')}>{t('New developments')}</Link>
               <Link href={lp('/land-passport')}>{t('Land passport')}</Link>
-              <Link href={lp('/for-agents')}>{t('For agents')}</Link>
-              <Link href={lp('/for-developers')}>{t('For developers')}</Link>
             </nav>
             <div className="lp-foot__card">
               <h3>{t('Find your place in Honduras')}</h3>
@@ -84,8 +90,6 @@ export default async function LandingLayout({ children }: { children: React.Reac
             <span>© 2026 {OPERATOR}. {t('A listing platform, not a broker.')}</span>
             <nav className="lp-foot__links">
               <Link href={lp('/about')}>{t('About')}</Link>
-              <Link href={lp('/for-developers')}>{t('For developers')}</Link>
-              <Link href={lp('/press')}>{t('For press')}</Link>
               <Link href="/privacy">{t('Privacy')}</Link>
               <Link href="/terms">{t('Terms')}</Link>
               {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
