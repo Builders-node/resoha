@@ -127,7 +127,9 @@ export default async function PressPage() {
               <p className="small muted">{t(d.text)}</p>
               <span className="b2b-data__links">
                 <Link className="link-under" href={lp(d.href)}>{t('Open')}</Link>
-                {d.extra && <a className="link-under" href={d.extra.href} download>{t(d.extra.label)}</a>}
+                {d.extra && (d.extra.href.endsWith('.csv')
+                  ? <a className="link-under" href={d.extra.href} download>{t(d.extra.label)}</a>
+                  : <Link className="link-under" href={lp(d.extra.href)}>{t(d.extra.label)}</Link>)}
               </span>
             </div>
           ))}
