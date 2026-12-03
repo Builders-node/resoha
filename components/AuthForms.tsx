@@ -100,7 +100,7 @@ export function LoginForm({ next, onSwitch, onClose, notice, onDone }: InModal &
 
   return (
     <Frame title={t('Sign in')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
-      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
+      <button className="btn btn--orange btn--lg btn--block" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
       <p className="auth__switch">{t('No account yet?')} <Switch to="signup" onSwitch={onSwitch}>{t('Create one')}</Switch></p>
     </>}>
       {/* акаунти, відкладені в цьому браузері, — вхід одним дотиком */}
@@ -166,7 +166,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
   if (pending) {
     return (
       <Frame title={t('Confirm your email')} onClose={onClose} foot={
-        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
+        <button type="button" className="btn btn--orange btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
       }>
         <EmptyState icon={<Icon name="inbox" size={28} />} title={t('Check your inbox')} text={<>
           {t('Your account is created. Open the confirmation link sent to')} <b>{pending}</b> {t('and then sign in.')}
@@ -178,7 +178,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
 
   return (
     <Frame title={t('Create an account')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
-      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
+      <button className="btn btn--orange btn--lg btn--block" disabled={busy}>
         {busy ? t('Creating…') : mode === 'agency' ? t('Create agency account') : t('Create account')}
       </button>
       <p className="auth__switch">{t('Already registered?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')}</Switch></p>
@@ -258,7 +258,7 @@ export function ForgotForm({ onSwitch, onClose, notice }: InModal) {
   if (sent) {
     return (
       <Frame title={t('Reset your password')} onClose={onClose} foot={
-        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
+        <button type="button" className="btn btn--orange btn--lg btn--block" onClick={() => onSwitch('login')}>{t('Go to sign in')}</button>
       }>
         <EmptyState icon={<Icon name="inbox" size={28} />} title={t('Check your email')} text={<>
           {t('If that address has an account, a reset link is on its way. The link signs you in once and takes you straight to a new-password form.')}
@@ -270,7 +270,7 @@ export function ForgotForm({ onSwitch, onClose, notice }: InModal) {
 
   return (
     <Frame title={t('Reset your password')} onClose={onClose} onSubmit={submit} notice={notice} foot={<>
-      <button className="btn btn--primary btn--lg btn--block" disabled={busy}>{busy ? t('Sending…') : t('Send reset link')}</button>
+      <button className="btn btn--orange btn--lg btn--block" disabled={busy}>{busy ? t('Sending…') : t('Send reset link')}</button>
       <p className="auth__switch">{t('Remembered it?')} <Switch to="login" onSwitch={onSwitch}>{t('Sign in')}</Switch></p>
     </>}>
       <p className="auth__lead">{t("We'll email you a link to set a new one.")}</p>
@@ -315,7 +315,7 @@ export function ResetForm() {
           <div className="field"><label htmlFor="reset-confirm">{t('Repeat it')}</label>
             <input className="input" id="reset-confirm" name="confirm" type="password" required minLength={8} autoComplete="new-password" /></div>
           {error && <div className="auth__error">{error}</div>}
-          <button className="btn btn--primary btn--lg btn--block" disabled={busy}>
+          <button className="btn btn--orange btn--lg btn--block" disabled={busy}>
             {busy ? t('Saving…') : t('Save password')}
           </button>
         </form>
