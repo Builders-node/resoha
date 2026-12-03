@@ -10,6 +10,7 @@ import {
   BathtubIcon as Bathtub,
   BedIcon as Bed,
   BellIcon as Bell,
+  GlobeIcon as Globe,
   BlueprintIcon as Blueprint,
   BookmarkSimpleIcon as BookmarkSimple,
   BriefcaseIcon as Briefcase,
@@ -202,6 +203,7 @@ const ICONS: Record<string, PhIcon> = {
   compare: Columns,
   copy: Copy,
   refresh: ArrowsClockwise,
+  globe: Globe,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'facebook', 'linkedin']);
