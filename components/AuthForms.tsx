@@ -23,7 +23,7 @@ const Switch = ({ to, onSwitch, children }: { to: AuthView; onSwitch: InModal['o
  * Вхід через Google — звичайне посилання: сервер (/api/auth/google) сам веде на Google
  * і назад у /auth/callback. `as` каже, що новий акаунт має стати ріелторським.
  */
-function GoogleButton({ next, as }: { next: string; as?: Mode }) {
+export function GoogleButton({ next, as }: { next: string; as?: Mode }) {
   const t = useT();
   const q = new URLSearchParams({ next });
   if (as && as !== 'buyer') q.set('as', as);

@@ -762,6 +762,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 }
 .auth__error{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
 
+/* ===== Активація акаунта, який завів адмін (/claim/<token>) ===== */
+.claim h1{margin-top:20px}
+.claim__head{display:flex;align-items:center;gap:12px}
+.claim__head b{font-weight:600}
+.claim__logo{width:44px;height:44px;border-radius:12px;flex:none;object-fit:cover;background:var(--bg)}
+.claim__lead{margin:8px 0 20px}
+.claim__gap{margin-top:14px}
+.claim__note{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:var(--radius);padding:12px 14px;font-size:13px}
+.claim__switch{margin-top:14px;text-align:center}
+.claim__fine{margin-top:20px;text-align:center}
+
 /* ===== Команда агенції ===== */
 .invite{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;
   background:var(--orange-soft);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
@@ -3541,6 +3552,11 @@ a.adm-obj__name:hover{color:var(--orange)}
   .adm-pills{white-space:normal}
   .adm-msg{max-width:none}
 }
+.adm-logo--img{object-fit:cover;background:var(--bg);border:1px solid var(--line)}
+/* модалка «Create an account» (components/AccountsAdmin.tsx) */
+.acc-form__h{font-size:16px;font-weight:600;margin:8px 0 -4px}
+.acc-form__pic{display:flex;align-items:center;gap:12px}
+.input[type=color]{height:44px;padding:4px;cursor:pointer}
 .adm-warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}
 
 /* ===== Адмінка в стилі сайту (DESIGN.md §10) =====
