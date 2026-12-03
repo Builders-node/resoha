@@ -744,21 +744,36 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .auth__card h1{font-size:24px}
 .auth__form{display:grid;gap:14px}
 .auth__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-/* вхід і реєстрація — модалка поверх поточної сторінки */
-.modal__box--auth{position:relative;width:min(440px,94vw);padding:32px;overflow-y:auto;max-height:92vh;display:block}
-.modal__box--auth.is-wide{width:min(560px,94vw)}
-.modal__x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:50%;background:none;
-  display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
-.modal__x:hover{background:var(--bg-soft)}
-.auth__title{font-size:24px;padding-right:36px}
-.modal__box--auth > .auth__error{margin-right:36px}
-.auth__or{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--ink-2);font-size:13px;font-weight:600}
+/* вхід, реєстрація і скидання пароля — модалка поверх сторінки (DESIGN.md §10.1):
+   шапка з заголовком і круглим хрестиком, тіло прокручується, низ із головною кнопкою липне */
+.modal.is-open:has(.modal__box--auth){display:grid;place-items:center;padding:4vh 16px;overflow-y:auto}
+.modal__box--auth{width:min(440px,100%);max-height:92vh;margin:0}
+.modal__box--auth .modal__head h3{font-size:20px;font-weight:600;padding:0 44px}
+.auth__wrap{display:flex;flex-direction:column;flex:1;min-height:0}
+.auth__body{display:flex;flex-direction:column;gap:16px;padding:24px;overflow-y:auto;flex:1;min-height:0}
+.auth__foot{flex:none;display:grid;gap:12px;padding:16px 24px 20px;border-top:1px solid var(--line);background:var(--bg)}
+.auth__switch{margin:0;text-align:center;font-size:13px;color:var(--ink-2)}
+.auth__switch .link-under,.auth__label-row .link-under{font-size:13px}
+.auth__label-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.auth__lead{margin:0;color:var(--ink-2)}
+.auth__hint{display:block;margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+.auth__hint--up{margin-top:-8px}
+.auth__terms{margin:0;font-size:12px;color:var(--ink-3)}
+.auth__terms .link-under{font-size:12px;font-weight:500;color:var(--ink-2)}
+.crm-tabs.auth__tabs{width:100%;margin:0}
+.crm-tabs.auth__tabs .crm-tab{flex:1 1 0;justify-content:center}
+.auth__or{display:flex;align-items:center;gap:12px;margin:-4px 0;color:var(--ink-3);font-size:13px;font-weight:500}
 .auth__or::before,.auth__or::after{content:"";flex:1;height:1px;background:var(--line)}
-.btn--google{gap:10px;border:1px solid var(--line);background:#fff}
-.btn--google:hover{background:var(--bg-soft)}
+.auth__body > .acc-list{margin-bottom:0}
+.auth__body .empty--state{padding:16px 0 8px}
+.auth__body .empty__text .auth__hint{margin-top:10px}
+.auth__tabs + .auth__hint{margin-top:10px}
+.btn--google{gap:10px}
 .linkbtn{border:0;background:none;padding:0;font:inherit;cursor:pointer}
-@media (max-width:560px){
-  .modal__box--auth,.modal__box--auth.is-wide{width:100%;max-height:100dvh;min-height:100dvh;margin:0;border-radius:0;padding:24px 20px}
+@media (max-width:860px){
+  .modal.is-open:has(.modal__box--auth){display:block;padding:0}
+  .auth__body{padding:20px 16px}
+  .auth__foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0))}
 }
 .auth__error{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
 
@@ -980,6 +995,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .acc-item:hover{background:var(--bg-soft)}
 .acc-item:disabled{opacity:.6;cursor:default}
+.acc-list__cap{font-size:13px;font-weight:500;color:var(--ink-3);padding:0 4px 4px}
 .acc-item__ava{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;font-size:12px}
 .acc-item__plus{display:grid;place-items:center;background:var(--chip)}
 .acc-item__text{display:grid;min-width:0}
@@ -3845,7 +3861,6 @@ a.adm-obj__name:hover{color:var(--orange)}
 .btn--sm{border-radius:8px}
 .panel,.agent-card,.auth__card{background:var(--panel);border:0;border-radius:var(--radius-xl)}
 .panel .input,.agent-card .input,.auth__card .input,.panel select,.panel textarea,.auth__card select,.auth__card textarea{background:var(--bg)}
-.modal__box--auth{border-radius:var(--radius-xl)}
 .stat{background:var(--panel);border:0;border-radius:var(--radius-xl);padding:20px}
 .stat b{font-weight:500;letter-spacing:-.04em}
 .tile{border-radius:var(--radius-lg);background:var(--panel)}
@@ -4358,11 +4373,11 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 /* ===== Телефон: модалки и кабинет (аудит 03.12.2026) ===== */
 @media (max-width:860px){
   /* модалка — на весь экран, шапка ниже выреза/статус-бара (viewport-fit=cover), низ — над home-индикатором */
-  .modal__box:not(.modal__box--sm):not(.onb):not(.modal__box--auth),.adm-modal__box,.adm-modal__box--wide{
+  .modal__box:not(.modal__box--sm):not(.onb),.adm-modal__box,.adm-modal__box--wide{
     width:100%;height:100%;max-height:none;margin:0;border-radius:0}
   .modal__box > .modal__head:first-child,.adm-modal__head{padding-top:calc(14px + env(safe-area-inset-top,0))}
   .modal__foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0))}
-  .modal__box--auth,.modal__box--auth.is-wide,.modal__box.onb{min-height:100%;max-height:100%;padding-top:calc(24px + env(safe-area-inset-top,0))}
+  .modal__box.onb{min-height:100%;max-height:100%;padding-top:calc(24px + env(safe-area-inset-top,0))}
   .adm-modal__head .modal__close{margin:0}
   .adm-modal__head h3{font-size:18px}
   /* маленькое подтверждение — карточка по центру экрана, кнопки во всю ширину */
