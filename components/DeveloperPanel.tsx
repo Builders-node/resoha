@@ -14,6 +14,7 @@ import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { ask } from './Confirm';
 import { usePins } from './usePins';
+import HandoverModal from './HandoverModal';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -26,7 +27,8 @@ export default function DeveloperPanel() {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<'name' | 'new'>('name');
-  const [links, setLinks] = useState<Record<string, string>>({});
+  // передача компанії — окреме вікно з поясненням, попередженням і скасуванням
+  const [handing, setHanding] = useState<Developer | null>(null);
   // у якої компанії розгорнута заявка на перевірку за документами
   const [verifying, setVerifying] = useState<string | null>(null);
   // закріплені компанії — нагорі списку й на вкладці «Pinned»
@@ -46,20 +48,6 @@ export default function DeveloperPanel() {
     setItems(d.items ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
-
-  /** Одноразове посилання, за яким представник компанії забирає профіль собі; з email — ще й лист */
-  async function handover(d: Developer, email?: string) {
-    const res = await fetch(`/api/developers/${d.id}/handover`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(email ? { email } : {}),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { toast(data.error ?? t('Could not create the link')); return false; }
-    const url = `${location.origin}/developer/claim/${data.token}`;
-    setLinks((l) => ({ ...l, [d.id]: url }));
-    if (email) { toast(t('Sent to {email}', { email })); return true; }
-    try { await navigator.clipboard.writeText(url); toast(t('Link copied — send it to the company')); } catch { toast(t('Link ready — copy it below')); }
-    return true;
-  }
 
   if (items === null) return <SkPanel />;
 
@@ -90,6 +78,7 @@ export default function DeveloperPanel() {
 
   return (
     <>
+    {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}
     {editing && (
       <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
         <DeveloperForm modal dev={editing === 'new' ? null : editing}
@@ -157,19 +146,12 @@ export default function DeveloperPanel() {
                     { label: t(pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top'), icon: 'pushpin', onClick: () => togglePin(d) },
                     ...(!d.verified ? [{ label: t('Get verified'), icon: 'shield', on: verifying === d.id,
                       onClick: () => setVerifying((v) => (v === d.id ? null : d.id)) }] : []),
-                    { label: t('Hand over'), icon: 'link', on: !!links[d.id], onClick: () => handover(d) },
+                    { label: t('Hand over…'), icon: 'link', onClick: () => setHanding(d) },
                     { label: t('Delete'), icon: 'trash', danger: true, onClick: () => removeDev(d) },
                   ]} />
                 </div>
                 {verifying === d.id && (
                   <VerificationCard compact kind="developer" subjectId={d.id} name={d.name} verified={d.verified} onChanged={load} />
-                )}
-                {links[d.id] && (
-                  <div className="co-row__handover">
-                    <input className="input small" readOnly value={links[d.id]} onFocus={(e) => e.currentTarget.select()}
-                      aria-label={t('Handover link for {name}', { name: d.name })} />
-                    <HandoverEmail name={d.name} onSend={(email) => handover(d, email)} />
-                  </div>
                 )}
               </li>
             );
@@ -201,26 +183,6 @@ const FILTER_LABELS: Record<Filter, string> = {
 function initials(name: string) {
   const w = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
-}
-
-/** Надіслати посилання на передачу листом; нове посилання замінює показане вище */
-function HandoverEmail({ name, onSend }: { name: string; onSend: (email: string) => Promise<boolean> }) {
-  const t = useT();
-  const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    if (await onSend(email.trim())) setEmail('');
-    setBusy(false);
-  }
-  return (
-    <form onSubmit={submit} style={{ display: 'flex', gap: 8 }}>
-      <input className="input small" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-        placeholder={t('Or email it to the company')} aria-label={t('Email for the {name} handover', { name })} style={{ flex: 1 }} />
-      <button className="btn btn--sm" disabled={busy}>{t(busy ? 'Sending…' : 'Send')}</button>
-    </form>
-  );
 }
 
 function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {

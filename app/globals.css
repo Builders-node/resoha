@@ -1510,23 +1510,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   .bld-admin__photo{aspect-ratio:2/1}
   .bld-admin__add{min-height:96px}
 }
-.dev-mgr__head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 20px}
-.dev-mgr__head h3{margin:0 0 2px}
-.dev-mgr__stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--ink-2)}
-.dev-mgr__body{display:grid;grid-template-columns:210px 1fr;gap:24px;align-items:start}
-.dev-mgr__nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
-.dev-mgr__nav button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:600;color:var(--ink-2);text-align:left;cursor:pointer}
-.dev-mgr__nav button:hover{background:var(--bg-soft)}
-.dev-mgr__nav button.is-active{background:var(--ink);color:#fff}
+.dev-mgr__head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.dev-mgr__stats{display:flex;gap:14px;flex-wrap:wrap;align-items:center;flex:1;min-width:0;color:var(--ink-2)}
+.dev-mgr__acts{display:flex;gap:8px;flex-wrap:wrap}
+/* розділи ЖК у вікні — вкладки-сегмент в один ряд, гортаються вбік */
+.dev-mgr__tabs{max-width:100%;margin-bottom:20px}
 .dev-mgr__pane{min-width:0}
 .dev-mgr__pane > .units-form:first-child{margin-top:0 !important;border-top:0;padding-top:0}
+.dev-mgr__hint{margin:0}
+.dev-mgr__save{flex-direction:row;justify-content:flex-end}
 .dev-mgr__todo{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-bottom:20px;border-radius:var(--radius);background:var(--bg-soft)}
 .dev-mgr__todo .chip-btn{padding:8px 14px}
-@media (max-width:860px){
-  .dev-mgr__body{grid-template-columns:1fr;gap:14px}
-  .dev-mgr__nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:4px;scrollbar-width:none}
-  .dev-mgr__nav button{white-space:nowrap;flex:none;background:var(--chip)}
-}
 .dev-logo{width:72px;height:72px;border-radius:var(--radius);object-fit:contain;background:#fff;flex:none}
 
 /* кабінет: фільтри оголошень і групи за ЖК */
@@ -3391,7 +3385,6 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .co-row__warn{color:var(--ink-3)}
 .co-row__acts{display:flex;gap:6px;align-items:center}
 .co-row__acts .btn.is-on{border-color:var(--ink)}
-.co-row__handover{grid-column:2/-1;display:grid;gap:8px;padding-top:4px}
 .co-empty{padding:28px 0;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);margin:0}
 .co-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:6px}
 .co-foot .pager{padding:12px 0 0}
@@ -3400,7 +3393,6 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
   .co-row__logo{width:44px;height:44px}
   .co-row__acts{grid-column:1/-1}
   .co-row__acts .btn:not(.btn--icon){flex:1}
-  .co-row__handover{grid-column:1/-1}
 }
 @media (max-width:560px){
   .co-tools{grid-template-columns:1fr}
@@ -3481,6 +3473,7 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-modal__foot{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
   margin:20px -24px 0;padding:14px 24px;border-top:1px solid var(--line);background:var(--bg)}
 .adm-modal__body > .adm-modal__foot:last-child{margin-bottom:0}
+.adm-modal__foot > .link-under:first-child{margin-right:auto}
 /* форма оголошення всередині вікна: без власної рамки й заголовка, кнопки липнуть до низу вікна */
 .adm-modal .lf{border:0;padding:0;border-radius:0}
 .adm-modal .lf__head h3{display:none}
@@ -3491,7 +3484,7 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-modal .lf__restore > svg{color:var(--warn)}
 .adm-modal .lf__bar{bottom:0;border-radius:0;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
 .adm-modal .lf > :last-child{margin-bottom:0}
-@media (min-width:861px){ .adm-modal__box--wide:has(.lf--edit){width:min(1120px,94vw)} }
+@media (min-width:861px){ .adm-modal__box--wide:has(.lf--edit),.adm-modal__box--wide:has(.dev-mgr){width:min(1120px,94vw)} }
 /* «Назад» і «Закрити» у футері вікна — підкреслене посилання зліва, як «Cancel» в інших вікнах */
 .adm-modal .lf__bar > .btn--ghost:first-child{border:0;background:none;padding-left:0;padding-right:0;
   text-decoration:underline;text-underline-offset:3px}
@@ -4308,3 +4301,19 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl__id .btn--icon{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;background:var(--bg);border:0}
 .log-dl__note{margin:12px 0 16px}
 @media (max-width:560px){ .log-dl > div{grid-template-columns:1fr;gap:4px} }
+
+/* передача компанії: що перейде, попередження, стан посилання (HandoverModal) */
+.ho{display:flex;flex-direction:column;gap:20px}
+.ho__status{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--radius-lg);background:var(--panel)}
+.ho__status-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ho__status-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ho__status .input{background:var(--bg)}
+.ho__block h4{font-size:15px;font-weight:600;margin:0 0 8px}
+.ho__list{list-style:none;margin:0 0 8px;padding:0}
+.ho__list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ho__list li:last-child{border-bottom:0}
+.ho__list li > svg{color:var(--ink-3);flex:none}
+.ho__warn{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:500}
+.ho__warn > svg{flex:none}
+.ho__agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2);cursor:pointer}
+.ho__agree input{margin-top:2px;flex:none}

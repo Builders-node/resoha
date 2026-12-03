@@ -45,30 +45,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   useEffect(() => { load(); }, [load]);
   const pg = usePaged(items ?? []);
 
-  if (open === 'new') {
-    return (
-      <>
-        <NewDevelopment onCancel={() => setOpen(null)}
-          onCreated={(d) => {
-            load(); setOpen({ dev: d, section: 'units' });
-            if (d.planWait) planWaitNotice('developments');
-          }} />
-      </>
-    );
-  }
-  if (open) {
-    return (
-      <DevelopmentManager
-        key={open.dev.id}
-        initial={open.dev}
-        section={open.section}
-        onBack={() => { setOpen(null); load(); }}
-        onDeleted={() => { setOpen(null); load(); }}
-        onUnitsAdded={onUnitsAdded}
-        isAdmin={isAdmin}
-      />
-    );
-  }
+  const close = () => { setOpen(null); load(); };
 
   return (
     <div className="panel">
@@ -129,6 +106,27 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
         </>
       )}
       {guard.modal}
+      {/* новий ЖК і керування ЖК — у вікні поверх списку, список лишається на місці */}
+      {open === 'new' && (
+        <AdminModal title={t('New development')} sub={t('Start with the basics — photos, features, documents and news come next, each in its own section.')} onClose={() => setOpen(null)}>
+          <NewDevelopment onCancel={() => setOpen(null)}
+            onCreated={(d) => {
+              load(); setOpen({ dev: d, section: 'units' });
+              if (d.planWait) planWaitNotice('developments');
+            }} />
+        </AdminModal>
+      )}
+      {open && open !== 'new' && (
+        <DevelopmentManager
+          key={open.dev.id}
+          initial={open.dev}
+          section={open.section}
+          onClose={close}
+          onDeleted={close}
+          onUnitsAdded={onUnitsAdded}
+          isAdmin={isAdmin}
+        />
+      )}
     </div>
   );
 }
@@ -230,9 +228,6 @@ function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreat
   }
 
   return (
-    <div className="panel">
-      <h3 style={{ marginBottom: 4 }}>{t('New development')}</h3>
-      <p className="muted small" style={{ marginBottom: 14 }}>{t('Start with the basics — photos, features, documents and news come next, each in its own section.')}</p>
       <form className="form-grid" onSubmit={submit}>
         <div className="field full"><label>{t('Name')}</label>
           <input className="input" name="name" required maxLength={120} placeholder={t('Ocean View Residences')} autoFocus /></div>
@@ -253,20 +248,19 @@ function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreat
           </select></div>
         <div className="field"><label>{t('Built, %')}</label>
           <input className="input" name="progress" type="number" min={0} max={100} placeholder="60" /></div>
-        <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
+        <div className="adm-modal__foot full">
+          <button type="button" className="link-under" onClick={onCancel}>{t('Cancel')}</button>
           <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Creating…' : 'Create development')}</button>
-          <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>
         </div>
       </form>
-    </div>
   );
 }
 
 /** Сторінка керування одним ЖК: шапка з цифрами, розділи зліва, один розділ за раз. */
-function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnitsAdded, isAdmin }: {
+function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUnitsAdded, isAdmin }: {
   initial: Development;
   section: Section;
-  onBack: () => void;
+  onClose: () => void;
   onDeleted: () => void;
   onUnitsAdded: () => void;
   isAdmin: boolean;
@@ -314,23 +308,20 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
   const free = units.filter((u) => u.status === 'available').length;
 
   return (
-    <div className="panel dev-mgr">
-      <button type="button" className="link-btn small" onClick={onBack}>← {t('All developments')}</button>
+    <AdminModal wide onClose={onClose}
+      title={dev.name}
+      sub={[dev.developer, dev.neighborhood, t(salesLabel(dev.sales))].filter(Boolean).join(' · ')}>
+      <div className="dev-mgr">
       <div className="dev-mgr__head">
         <Photo className="dev-card__img" src={dev.photos[0]} label="" />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h3 className="with-ico">{dev.name}{!dev.active && dev.planWait && <span className="pill pill--warn">{t('Waiting for plan')}</span>}</h3>
-          <div className="small muted">
-            {[dev.developer, dev.neighborhood, t(salesLabel(dev.sales))].filter(Boolean).join(' · ')}
-          </div>
-          <div className="dev-mgr__stats small">
-            <span><b>{units.length}</b> {t('units')}</span>
-            <span><b>{live}</b> {t('live')}</span>
-            <span><b>{free}</b> {t('available')}</span>
-            <span><b>{buildings.length}</b> {t(buildings.length === 1 ? 'building' : 'buildings')}</span>
-          </div>
+        <div className="dev-mgr__stats small">
+          <span><b>{units.length}</b> {t('units')}</span>
+          <span><b>{live}</b> {t('live')}</span>
+          <span><b>{free}</b> {t('available')}</span>
+          <span><b>{buildings.length}</b> {t(buildings.length === 1 ? 'building' : 'buildings')}</span>
+          {!dev.active && dev.planWait && <span className="pill pill--warn">{t('Waiting for plan')}</span>}
         </div>
-        <div className="chip-row">
+        <div className="dev-mgr__acts">
           <button type="button" className={`btn btn--sm ${dev.active ? 'btn--ghost' : 'btn--primary'}`}
             onClick={() => patch({ active: !dev.active }, t(dev.active ? 'Development hidden' : 'Development published'))}>
             {t(dev.active ? 'Unpublish' : 'Publish')}
@@ -339,14 +330,15 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
         </div>
       </div>
 
-      <div className="dev-mgr__body">
-        <nav className="dev-mgr__nav" aria-label={t('Development sections')}>
-          {SECTIONS.map(([k, label, icon]) => (
-            <button key={k} type="button" className={section === k ? 'is-active' : ''} onClick={() => setSection(k)}>
-              <Icon name={icon} size={17} /> {t(label)}
-            </button>
-          ))}
-        </nav>
+      {/* розділи — вкладки-сегмент в один ряд; не влазить — гортається вбік */}
+      <div className="crm-tabs dev-mgr__tabs" role="tablist" aria-label={t('Development sections')}>
+        {SECTIONS.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={section === k}
+            className={`crm-tab ${section === k ? 'is-on' : ''}`} onClick={() => setSection(k)}>
+            {t(label)}
+          </button>
+        ))}
+      </div>
 
         <div className="dev-mgr__pane">
           {section === 'overview' && <OverviewSection dev={dev} patch={patch} onDelete={remove} onGo={setSection} />}
@@ -370,7 +362,7 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
           {section === 'news' && <NewsEditor devId={dev.id} />}
         </div>
       </div>
-    </div>
+    </AdminModal>
   );
 }
 
@@ -392,12 +384,10 @@ function SectionForm({ title, hint, onSave, children }: {
       await onSave(new FormData(e.currentTarget));
       setSaving(false);
     }}>
-      <div className="field full">
-        <h4 style={{ margin: 0 }}>{title}</h4>
-        {hint && <span className="tiny muted">{hint}</span>}
-      </div>
+      {/* назву розділу вже дала вкладка — тут лише пояснення */}
+      {hint && <p className="muted small full dev-mgr__hint" aria-label={title}>{hint}</p>}
       {children}
-      <div className="field full" style={{ flexDirection: 'row', gap: 8 }}>
+      <div className="field full dev-mgr__save">
         <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Save')}</button>
       </div>
     </form>
