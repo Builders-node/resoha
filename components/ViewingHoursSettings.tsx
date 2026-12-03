@@ -7,6 +7,10 @@ import { useT } from './LangProvider';
 import { WEEKDAYS, type WeekSchedule } from '@/lib/visits';
 import { DEFAULT_VIEWING_SCHEDULE } from '@/lib/viewings';
 
+/** Години кроком 30 хв (06:00–22:00) + поточне значення, якщо воно поза цим проміжком */
+const SLOTS = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const slotOptions = (cur: string) => (SLOTS.includes(cur) ? SLOTS : [...SLOTS, cur].sort());
+
 type DayRow = { on: boolean; open: string; close: string };
 const toRows = (w: WeekSchedule): DayRow[] => WEEKDAYS.map((_, i) => {
   const d = w[i];
@@ -84,43 +88,52 @@ export default function ViewingHoursSettings() {
       </div>
       {open && (
         <AdminModal title={t('Viewing hours')} onClose={() => setOpen(false)}>
-    <form onSubmit={save}>
-      <p className="small muted" style={{ margin: '0 0 14px' }}>
-        {t('Buyers pick a free 30-minute slot for a viewing right on your resale listings. You get the booking as an enquiry and by email or Telegram; the buyer gets a calendar invite and reminders.')}
-        {!custom && enabled && ` ${t('You have not set your own hours yet, so buyers see Mon–Sat 9:00–17:00.')}`}
-      </p>
-      <label className="small" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-        {t('Let buyers book viewings online')}
-      </label>
-      {enabled && (
-        <div className="sched">
-          {week.map((d, i) => (
-            <div key={WEEKDAYS[i]} className={`sched__row${d.on ? '' : ' is-off'}`}>
-              <label className="sched__day">
-                <input type="checkbox" checked={d.on} onChange={(e) => setDay(i, { on: e.target.checked })} /> {t(WEEKDAYS[i])}
-              </label>
-              {d.on ? (
-                <span className="sched__time">
-                  <input className="input" type="time" step={1800} value={d.open} required
-                    onChange={(e) => setDay(i, { open: e.target.value })} aria-label={`${WEEKDAYS[i]} from`} />
-                  –
-                  <input className="input" type="time" step={1800} value={d.close} required
-                    onChange={(e) => setDay(i, { close: e.target.value })} aria-label={`${WEEKDAYS[i]} to`} />
+          <form onSubmit={save} className="vh">
+            <p className="small muted vh__lead">
+              {t('Buyers pick a free 30-minute slot for a viewing right on your resale listings. You get the booking as an enquiry and by email or Telegram; the buyer gets a calendar invite and reminders.')}
+            </p>
+            <div className="switch-row vh__master">
+              <span className="switch-row__label">
+                {t('Let buyers book viewings online')}
+                <span className="small muted">
+                  {!custom && enabled ? t('You have not set your own hours yet, so buyers see Mon–Sat 9:00–17:00.') : t('Honduras time')}
                 </span>
-              ) : <span className="small muted">{t('Closed')}</span>}
+              </span>
+              <button type="button" role="switch" aria-checked={enabled} aria-label={t('Let buyers book viewings online')}
+                className={`switch${enabled ? ' is-on' : ''}`} onClick={() => setEnabled(!enabled)} />
             </div>
-          ))}
-        </div>
-      )}
-      <p className="tiny muted" style={{ margin: '10px 0 14px' }}>
-        {t('Honduras time. A slot you are already booked for, on any of your listings, disappears for other buyers.')}
-      </p>
-      <div className="adm-modal__foot">
-        <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>{t('Cancel')}</button>
-        <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
-      </div>
-    </form>
+            {enabled && (
+              <div className="vh__days">
+                {week.map((d, i) => (
+                  <div key={WEEKDAYS[i]} className={`vh__day${d.on ? '' : ' is-off'}`}>
+                    <button type="button" role="switch" aria-checked={d.on} aria-label={t(WEEKDAYS[i])}
+                      className={`switch${d.on ? ' is-on' : ''}`} onClick={() => setDay(i, { on: !d.on })} />
+                    <b className="vh__name">{t(WEEKDAYS[i])}</b>
+                    {d.on ? (
+                      <span className="vh__time">
+                        <select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
+                          aria-label={`${t(WEEKDAYS[i])} ${t('from')}`}>
+                          {slotOptions(d.open).map((v) => <option key={v} value={v}>{v}</option>)}
+                        </select>
+                        <span className="muted">–</span>
+                        <select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
+                          aria-label={`${t(WEEKDAYS[i])} ${t('to')}`}>
+                          {slotOptions(d.close).map((v) => <option key={v} value={v}>{v}</option>)}
+                        </select>
+                      </span>
+                    ) : <span className="small muted vh__time">{t('Closed')}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="small muted vh__note">
+              {t('Honduras time. A slot you are already booked for, on any of your listings, disappears for other buyers.')}
+            </p>
+            <div className="adm-modal__foot">
+              <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>{t('Cancel')}</button>
+              <button className="btn btn--primary" disabled={saving}>{saving ? t('Saving…') : t('Save')}</button>
+            </div>
+          </form>
         </AdminModal>
       )}
     </>
