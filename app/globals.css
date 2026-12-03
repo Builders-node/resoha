@@ -4950,3 +4950,7 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
   .devp-head__logo img,.devp-head__logo .nophoto{max-height:88px}
   .devp-grid .ov{aspect-ratio:4/3}
 }
+/* ---- /profile — одна сторінка профілю для всіх ролей, без бокового меню (03.12.2026) ---- */
+.dash--solo{grid-template-columns:minmax(0,1fr);max-width:944px}
+/* фото без картинки — білий круг з ініціалами на сірій шапці, а не сіре на сірому */
+.pf-card .avatar-pick--big .ava{background:var(--bg)}

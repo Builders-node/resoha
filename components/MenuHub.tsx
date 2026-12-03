@@ -60,7 +60,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
       <h1 className="page-title hub__title">{t('Profile')}</h1>
 
       {session ? (
-        <Link className="hub-me" href={agent ? '/agent?tab=profile' : '/account'}>
+        <Link className="hub-me" href="/profile">
           <Avatar className="hub-me__ava" src={session.avatar} name={session.name} />
           <span className="hub-me__main">
             <b>{session.name}</b>

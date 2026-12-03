@@ -92,7 +92,7 @@ export default function DeveloperPanel() {
   }
 
   async function removeDev(d: Developer) {
-    if (!await ask(t('Delete the {name} page? Developments stay, they just lose the link.', { name: d.name }), { ok: 'Delete', danger: true })) return;
+    if (!await ask(t('Delete the {name} page? Projects stay, they just lose the link.', { name: d.name }), { ok: 'Delete', danger: true })) return;
     const res = await fetch(`/api/developers/${d.id}`, { method: 'DELETE' });
     toast(t(res.ok ? 'Company page deleted' : 'Not allowed'));
     if (res.ok) load();
@@ -102,7 +102,7 @@ export default function DeveloperPanel() {
     <>
     {handing && <HandoverModal dev={handing} onClose={() => { setHanding(null); load(); }} />}
     {editing && (
-      <AdminModal title={editing === 'new' ? t('Developer profile') : t('Edit company')}
+      <AdminModal title={editing === 'new' ? t('New developer') : t('Edit developer')}
         sub={editing === 'new' ? undefined : editing.name} onClose={() => setEditing(null)}>
         {editing !== 'new' && (
           <CompanyLinks dev={editing} projects={projectsOf(editing.id)} unitsOf={unitsOf}
@@ -114,22 +114,22 @@ export default function DeveloperPanel() {
     )}
     <div className="panel">
       <div className="fgroup__head">
-        <h3>{t('Developer profile')}</h3>
-        <button className="btn" onClick={() => setEditing('new')}>{t('+ Another company')}</button>
+        <h3>{t('My developers')}</h3>
+        <button className="btn" onClick={() => setEditing('new')}>{t('+ Another developer')}</button>
       </div>
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
-        {t('Your company page lists every development linked to it. Agents pick your company from the list when they add a development.')}{' '}
-        {t('To give a page to the company itself, use Hand over and send them the link, or email it right from here: whoever opens it and signs in becomes the owner, together with the developments and units you added for it.')}
+        {t('Each developer page lists every project linked to it. Agents pick the developer from the list when they add a project.')}{' '}
+        {t('To give a page to the developer itself, use Hand over and send them the link, or email it right from here: whoever opens it and signs in becomes the owner, together with the projects and units you added for it.')}
       </p>
       {items.length > 8 && (
         <div className="co-tools">
           <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder={t('Search {n} companies', { n: items.length })} aria-label={t('Search companies')} />
+            placeholder={t('Search {n} developers', { n: items.length })} aria-label={t('Search developers')} />
           <select className="input co-tools__sort" value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'new')} aria-label={t('Sort')}>
             <option value="name">{t('Name A–Z')}</option>
             <option value="new">{t('Recently added')}</option>
           </select>
-          <div className="crm-tabs co-tabs" role="tablist" aria-label={t('Filter companies')}>
+          <div className="crm-tabs co-tabs" role="tablist" aria-label={t('Filter developers')}>
             {(['all', 'pinned', 'verified', 'nologo', 'nocontacts'] as Filter[]).map((f) => {
               const n = f === 'pinned' ? items.filter((d) => pins.isPinned(d.id)).length : items.filter(FILTERS[f]).length;
               if (f !== 'all' && !n && filter !== f) return null;
@@ -188,7 +188,7 @@ export default function DeveloperPanel() {
           })}
         </ul>
       ) : (
-        <p className="co-empty muted">{t('No companies match the search')}</p>
+        <p className="co-empty muted">{t('No developers match the search')}</p>
       )}
       {pg.pager}
     </div>
@@ -228,7 +228,7 @@ function CompanyLinks({ dev, projects, unitsOf, onOpenProject }: {
           ))}
         </ul>
       ) : (
-        <p className="small muted co-projects__none">{t('No projects linked yet. Pick this company as the developer when you add or edit a project.')}</p>
+        <p className="small muted co-projects__none">{t('No projects linked yet. Pick this developer when you add or edit a project.')}</p>
       )}
     </div>
   );
@@ -243,7 +243,7 @@ const FILTERS: Record<Exclude<Filter, 'pinned'>, (d: Developer) => boolean> = {
   nocontacts: (d) => !d.website && !d.phone && !d.email,
 };
 const FILTER_LABELS: Record<Filter, string> = {
-  all: 'All companies', pinned: 'Pinned', verified: 'Verified companies', nologo: 'Without a logo', nocontacts: 'Without contacts',
+  all: 'All developers', pinned: 'Pinned', verified: 'Verified companies', nologo: 'Without a logo', nocontacts: 'Without contacts',
 };
 
 /** Дві літери замість порожньої камери, коли лого ще немає */
@@ -304,10 +304,10 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
   if (modal) return form;
   return (
     <div className="panel">
-      <h3 style={{ marginBottom: 4 }}>{t('Developer profile')}</h3>
+      <h3 style={{ marginBottom: 4 }}>{t('New developer')}</h3>
       {!dev && (
         <p className="muted small" style={{ marginBottom: 14 }}>
-          {t('Building in Honduras? Create your company page — buyers see your projects, contacts and track record in one place.')}
+          {t('Building in Honduras? Create your developer page — buyers see your projects, contacts and track record in one place.')}
         </p>
       )}
       {form}

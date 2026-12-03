@@ -30,9 +30,10 @@ const CAB_BAR_DEV: { tab: Tab; ico: string; cap: string }[] = [
 ];
 type Match = (path: string, deal: string, type: string) => boolean;
 
-const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; match: Match }[] = [
-  // «home» вже зайнятий продажем, тож головна їде під островом — і в ряду іконок її ні з чим не сплутати
-  { href: '/', ico: 'island', cap: 'Home', match: (p) => p === '/' },
+const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; mobOnly?: boolean; match: Match }[] = [
+  // «home» вже зайнятий продажем, тож головна їде під островом — і в ряду іконок її ні з чим не сплутати.
+  // mobOnly: у рейці на ПК на головну веде логотип, пункт «Home» дублював його; на телефоні логотипа немає
+  { href: '/', ico: 'island', cap: 'Home', mobOnly: true, match: (p) => p === '/' },
   { href: '/listings?deal=sale', ico: 'home', cap: 'Buy', match: (p, deal, type) => p === '/listings' && deal === 'sale' && type !== 'land' },
   { href: '/listings?deal=rent', ico: 'key', cap: 'Rent', match: (p, deal) => p === '/listings' && deal === 'rent' },
   // deskOnly — пункт лишається у вертикальній рейці, а на телефоні — рядком у хабі «Profile» (/menu)
@@ -56,8 +57,8 @@ export default function Sidebar({ session }: { session: Session | null }) {
   const inCabinet = session?.role === 'agent' && pathname === '/agent';
   const [cab, setCab] = useState<CabinetState | null>(null);
   const isAgent = session?.role === 'agent';
-  const profileHref = isAgent ? '/agent?tab=profile' : '/account';
-  const onProfile = isAgent ? pathname === '/agent' && params.get('tab') === 'profile' : pathname === '/account';
+  // профіль один для всіх ролей
+  const onProfile = pathname === '/profile';
 
   useEffect(() => {
     if (!inCabinet) return;
@@ -90,13 +91,22 @@ export default function Sidebar({ session }: { session: Session | null }) {
         </Link>
 
 
-        {NAV.map((n) => (
+        {NAV.filter((n) => !(n.mobOnly && inCabinet)).map((n) => (
           <Link key={n.cap} href={lp(n.href)}
-            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly || inCabinet ? 'desk-only' : ''}`}>
+            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly || inCabinet ? 'desk-only' : ''} ${n.mobOnly ? 'mob-only' : ''}`}>
             <span className="sidebar__ico"><Icon name={n.ico} size={22} /></span>
             <span className="sidebar__cap">{t(n.cap)}</span>
           </Link>
         ))}
+
+        {/* кабінет ріелтора, агенції й забудовника: на ПК — окремий пункт рейки (профіль більше не вкладка кабінету);
+            на телефоні розділи кабінету — у хабі «Profile» (/menu) */}
+        {isAgent && (
+          <Link href="/agent" className={`desk-only ${pathname === '/agent' ? 'is-active' : ''}`}>
+            <span className="sidebar__ico"><Icon name="briefcase" size={22} /></span>
+            <span className="sidebar__cap">{t('Dashboard')}</span>
+          </Link>
+        )}
 
         {inCabinet && (cab?.developer ? CAB_BAR_DEV : CAB_BAR).map((c) => (
           <button key={c.tab} type="button" onClick={() => goTab(c.tab)}
@@ -112,7 +122,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
         <div className="sidebar__foot">
           {session ? (
             // аватар — одразу в профіль (як в Instagram); акаунти й вихід — у «More» нижче
-            <Link href={profileHref} className={`desk-only ${onProfile ? 'is-active' : ''}`}>
+            <Link href={lp('/profile')} className={`desk-only ${onProfile ? 'is-active' : ''}`}>
               <span className="sidebar__ico"><Avatar className="sidebar__avatar" src={session.avatar} name={session.name} /></span>
               <span className="sidebar__cap">{t('Profile')}</span>
             </Link>
@@ -142,7 +152,12 @@ export default function Sidebar({ session }: { session: Session | null }) {
       {menu && session && (
         <div className="me-menu-wrap" onClick={(e) => e.target === e.currentTarget && setMenu(false)}>
           <div className="me-menu" role="menu">
-            <Link className="sheet__item" href={profileHref} onClick={() => setMenu(false)}>
+            {isAgent && (
+              <Link className="sheet__item" href="/agent" onClick={() => setMenu(false)}>
+                <Icon name="briefcase" size={19} /> {t('Dashboard')}
+              </Link>
+            )}
+            <Link className="sheet__item" href={lp('/profile')} onClick={() => setMenu(false)}>
               <Icon name="sliders" size={19} /> {t('Settings')}
             </Link>
             <Link className="sheet__item" href="/saved" onClick={() => setMenu(false)}>

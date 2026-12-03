@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import LoginGate from '@/components/LoginGate';
 import UserAccount from '@/components/UserAccount';
 import { currentUser, toSession } from '@/lib/session';
@@ -15,9 +16,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       />
     );
   }
-  return <UserAccount
-    session={toSession(user)}
-    user={{ email: user.email, phone: user.phone }}
-    initialTab={(await searchParams).tab}
-  />;
+  const { tab } = await searchParams;
+  // старі посилання на профіль покупця — профіль тепер один для всіх
+  if (tab === 'profile') redirect('/profile');
+  return <UserAccount session={toSession(user)} initialTab={tab} />;
 }

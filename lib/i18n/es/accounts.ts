@@ -232,4 +232,7 @@ export const ES_ACCOUNTS: Record<string, string> = {
     'Es el correo con el que inicia sesión.',
   'Save': 'Guardar',
   'Saved homes and searches': 'Propiedades y búsquedas guardadas',
+
+  'Your name, contacts and notifications live here once you sign in.':
+    'Su nombre, contactos y notificaciones están aquí una vez que inicie sesión.',
 };

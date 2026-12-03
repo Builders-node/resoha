@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import AgentDashboard from '@/components/AgentDashboard';
 import { isTab } from '@/lib/agentTabs';
 import BecomeRealtor from '@/components/BecomeRealtor';
@@ -19,5 +20,7 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
   if (session.role !== 'agent') return <BecomeRealtor name={session.name} />;
 
   const { tab } = await searchParams;
+  // профіль — не вкладка кабінету, а спільна сторінка для всіх ролей
+  if (tab === 'profile') redirect('/profile');
   return <AgentDashboard session={session} initialTab={isTab(tab) ? tab : undefined} />;
 }

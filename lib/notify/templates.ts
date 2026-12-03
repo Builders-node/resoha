@@ -301,7 +301,7 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const body = ok
         ? `We checked the documents for your ${what} profile. The verified badge now shows on your page, cards and listings.`
         : `We couldn’t verify your ${what} profile yet. Read the note below, then send the documents again from your dashboard.`;
-      const cta = p.subjectKind === 'developer' ? `${SITE_URL}/agent?tab=developer` : p.subjectKind === 'agency' ? `${SITE_URL}/agent?tab=team` : `${SITE_URL}/agent?tab=profile`;
+      const cta = p.subjectKind === 'developer' ? `${SITE_URL}/agent?tab=developer` : p.subjectKind === 'agency' ? `${SITE_URL}/agent?tab=team` : `${SITE_URL}/profile`;
       return {
         subject,
         html: layout(`<p style="margin:0 0 12px">${esc(body)}</p>`
