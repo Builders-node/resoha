@@ -4396,3 +4396,32 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .btn--sm{min-height:40px}
   .crm-tab{min-height:40px}
 }
+
+/* ===== Верхня панель застосунку (PWA, DESIGN.md §14) =====
+   Лише у вікні з головного екрана (html[data-pwa], ставить скрипт у app/layout.tsx) і лише на телефоні:
+   там немає браузерної «назад». Біла, лінія --line знизу, без тіні; відступ під смугу статусу — safe-area.
+   Липкі шапки сторінок (.filters, .dnav, карта) стають під панель через --app-bar. */
+.appbar{display:none}
+@media (max-width:860px){
+  html[data-pwa]{--app-bar:calc(52px + env(safe-area-inset-top,0px))}
+  html[data-pwa] .appbar{display:block;position:sticky;top:0;z-index:960;background:var(--bg);
+    border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+  .appbar__in{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;height:52px;padding:0 6px}
+  .appbar__side{display:flex;align-items:center}
+  .appbar__side--end{justify-content:flex-end}
+  .appbar__btn,.appbar__logo{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;
+    background:none;color:var(--ink);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+    transition:background var(--dur) var(--ease)}
+  .appbar__btn:active{background:var(--chip)}
+  .appbar__btn:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  .appbar__title{text-align:center;font-size:16px;font-weight:600;letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar__title.is-heading{animation:appbar-in var(--dur) var(--ease)}
+
+  html[data-pwa] .filters,
+  html[data-pwa] .dnav{top:var(--app-bar)}
+  html[data-pwa] .split--map{top:var(--app-bar)}
+  /* у журнальних сторінок своя шапка з меню: у застосунку вона не липне, щоб не було двох шапок */
+  html[data-pwa] .lp-head{position:static}
+}
+@keyframes appbar-in{from{opacity:0;transform:translateY(4px)}}
