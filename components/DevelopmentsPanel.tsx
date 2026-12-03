@@ -21,6 +21,7 @@ import { useT } from './LangProvider';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import { planWaitNotice, usePlanGuard } from './PlanLimit';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -34,6 +35,8 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   const t = useT();
   const [items, setItems] = useState<Development[] | null>(null);
   const [open, setOpen] = useState<{ dev: Development; section: Section } | 'new' | null>(null);
+  // понад ліміт тарифу — спершу вікно з виходами, а не помилка після форми (міграція 0080)
+  const guard = usePlanGuard('developer');
 
   const load = useCallback(async () => {
     const d = await fetch('/api/developments?mine=1').then((r) => r.json()).catch(() => ({}));
@@ -43,8 +46,15 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   const pg = usePaged(items ?? []);
 
   if (open === 'new') {
-    return <NewDevelopment onCancel={() => setOpen(null)}
-      onCreated={(d) => { load(); setOpen({ dev: d, section: 'units' }); }} />;
+    return (
+      <>
+        <NewDevelopment onCancel={() => setOpen(null)}
+          onCreated={(d) => {
+            load(); setOpen({ dev: d, section: 'units' });
+            if (d.planWait) planWaitNotice('developments');
+          }} />
+      </>
+    );
   }
   if (open) {
     return (
@@ -64,7 +74,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
     <div className="panel">
       <div className="fgroup__head">
         <h3>{t('My developments')}</h3>
-        <button className="btn" onClick={() => setOpen('new')}>{t('+ New development')}</button>
+        <button className="btn" onClick={async () => { if (await guard.check('developments')) setOpen('new'); }}>{t('+ New development')}</button>
       </div>
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
         {t('Each development has its own page. Open one to edit it section by section, add units or post news.')}
@@ -86,7 +96,9 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
                   <button type="button" className="dev-table__name" onClick={() => setOpen({ dev: d, section: 'overview' })}>
                     <Photo className="thumb" src={d.photos[0]} label="" />
                     <b>{d.name}</b>
-                    {!d.active && <span className="pill pill--off">{t('Hidden')}</span>}
+                    {!d.active && (d.planWait
+                      ? <span className="pill pill--warn">{t('Waiting for plan')}</span>
+                      : <span className="pill pill--off">{t('Hidden')}</span>)}
                   </button>
                   {/* на телефоні колонки ховаються — ті ж дані одним рядком */}
                   <div className="dev-table__meta tiny muted">
@@ -116,6 +128,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
         {pg.pager}
         </>
       )}
+      {guard.modal}
     </div>
   );
 }
@@ -211,7 +224,8 @@ function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreat
     setSaving(false);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return toast(data.error ?? t('Something went wrong'));
-    toast(t('Development created — now add its buildings and units'));
+    toast(t(data.development?.planWait ? 'Development saved as a draft — waiting for a plan'
+      : 'Development created — now add its buildings and units'));
     onCreated(data.development);
   }
 
@@ -282,7 +296,9 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { toast(data.error ?? t('Could not save')); return false; }
     setDev(data.development);
-    toast(done);
+    // «Publish» понад ліміт тарифу — збережено, але приховано: пояснюємо чому і що робити
+    if (fields.active === true && data.development?.planWait) planWaitNotice('developments');
+    else toast(done);
     return true;
   }
 
@@ -303,7 +319,7 @@ function DevelopmentManager({ initial, section: start, onBack, onDeleted, onUnit
       <div className="dev-mgr__head">
         <Photo className="dev-card__img" src={dev.photos[0]} label="" />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h3>{dev.name}</h3>
+          <h3 className="with-ico">{dev.name}{!dev.active && dev.planWait && <span className="pill pill--warn">{t('Waiting for plan')}</span>}</h3>
           <div className="small muted">
             {[dev.developer, dev.neighborhood, t(salesLabel(dev.sales))].filter(Boolean).join(' · ')}
           </div>

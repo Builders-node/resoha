@@ -75,4 +75,44 @@ export const ES_BILLING: Record<string, string> = {
   'project per month': 'proyecto al mes',
   '{sum} for your {n} projects': '{sum} por tus {n} proyectos',
   'Update for {n} projects': 'Actualizar a {n} proyectos',
+
+  /* понад ліміт тарифу (0080) */
+  'published listing': 'anuncio publicado',
+  'published listings': 'anuncios publicados',
+  project: 'proyecto',
+  projects: 'proyectos',
+  'team member': 'miembro del equipo',
+  'team members': 'miembros del equipo',
+  'Unlimited {what}': '{what}: sin límite',
+  'You’re over the {plan} limit:': 'Superó el límite del plan {plan}:',
+  '{used} of {max}': '{used} de {max}',
+  'Everything already published stays online. New items over the limit are saved as drafts waiting for a plan.':
+    'Todo lo publicado sigue en línea. Lo nuevo por encima del límite se guarda como borrador a la espera de un plan.',
+  '{n} item is waiting now.': '{n} elemento está en espera.',
+  '{n} items are waiting now.': '{n} elementos están en espera.',
+  '{n} item is waiting for a plan.': '{n} elemento espera un plan.',
+  '{n} items are waiting for a plan.': '{n} elementos esperan un plan.',
+  '{plan} includes {max} {what} — all in use': 'El plan {plan} incluye {max} {what}: todos en uso',
+  'Saved as a draft — waiting for a plan': 'Guardado como borrador: a la espera de un plan',
+  'You can still create it: it will be saved hidden, as a draft waiting for a plan. To publish it, pick one:':
+    'Puede crearlo igualmente: se guardará oculto, como borrador a la espera de un plan. Para publicarlo, elija una opción:',
+  '{plan} includes {max} {what}, so this one is hidden for now. Everything already published stays online. To publish it, pick one:':
+    'El plan {plan} incluye {max} {what}, así que este queda oculto por ahora. Todo lo publicado sigue en línea. Para publicarlo, elija una opción:',
+  'Ask the owner to switch to {name}': 'Pida al propietario cambiar a {name}',
+  'Unpublish a {what}': 'Retirar un {what}',
+  'Free up a slot. A hidden item keeps all its data and can go back online any time.':
+    'Libere un espacio. Lo oculto conserva todos sus datos y puede volver a publicarse cuando quiera.',
+  'Add one more {what}': 'Añadir un {what} más',
+  '{price} / month on top of your plan. Write to us and we’ll add it the same day.':
+    '{price} al mes además de su plan. Escríbanos y lo añadimos el mismo día.',
+  'Hi! Please add one more {what} to my plan on Hogarli.': '¡Hola! Por favor, añadan un {what} más a mi plan en Hogarli.',
+  'Save as a draft anyway': 'Guardar como borrador de todos modos',
+  'Got it': 'Entendido',
+  'No limits': 'Sin límites',
+  'Set by Hogarli for this account: add projects, listings and people without a plan limit.':
+    'Hogarli lo activó para esta cuenta: añada proyectos, anuncios y personas sin límite de plan.',
+  'Limits include extra slots added by Hogarli.': 'Los límites incluyen espacios extra añadidos por Hogarli.',
+  'Waiting for plan': 'Espera un plan',
+  'Over the plan limit — see plans': 'Por encima del límite: ver planes',
+  'Development saved as a draft — waiting for a plan': 'Proyecto guardado como borrador: a la espera de un plan',
 };

@@ -6,15 +6,25 @@ import RowActions from './RowActions';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
-import { STATUS_LABEL, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
+import { ADDON_SLOT_CENTS, STATUS_LABEL, type BillingOverride, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 
+type OverrideRow = BillingOverride & { kind: SubjectKind; id: string; name: string; note: string; updatedAt: string };
+
 type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
   targets: { kind: SubjectKind; id: string; name: string }[]; payments: string;
+  overrides?: OverrideRow[];
 };
+
+const EMPTY_OVERRIDE = { target: '', unlimited: true, listings: '0', developments: '0', seats: '0', note: '' };
+
+/** Що дає виняток — одним рядком. */
+const overrideText = (o: BillingOverride) => o.unlimited ? 'No limits'
+  : [o.developments && `+${o.developments} projects`, o.listings && `+${o.listings} listings`, o.seats && `+${o.seats} seats`]
+    .filter(Boolean).join(', ') || '—';
 
 /** Бонуси тарифу одним рядком: «featured:listing:7x1, bump:listing:1x4». */
 const creditsToText = (c: PlanCredit[]) => c.map((x) => `${x.product}:${x.kind}:${x.days}x${x.count}`).join(', ');
@@ -125,6 +135,8 @@ export default function BillingAdmin() {
   const [error, setError] = useState('');
   const [grant, setGrant] = useState({ target: '', planId: '', until: '', note: '' });
   const [rev, setRev] = useState(0);
+  // виняток з лімітів: null — закрито, інакше форма (target порожній — новий)
+  const [ovr, setOvr] = useState<typeof EMPTY_OVERRIDE | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/admin/billing');
@@ -142,6 +154,7 @@ export default function BillingAdmin() {
   };
 
   const pgSubs = usePaged(data?.subscriptions ?? []);
+  const pgOvr = usePaged(data?.overrides ?? []);
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
   if (!data) return <SkPanel />;
@@ -165,7 +178,7 @@ export default function BillingAdmin() {
         <h3>Limits</h3>
         <p className="small muted" style={{ margin: '6px 0 12px' }}>
           {data.enforce
-            ? 'On: new listings, projects and team members over the plan limit are blocked. Published items always stay online. Admins are never limited.'
+            ? 'On: new listings and projects over the plan limit are saved hidden, as “Waiting for plan”; team members over the limit are blocked. Published items always stay online. Admins and accounts with no limits are never limited.'
             : 'Off: plans are on sale and limits are shown in the cabinet, but nothing is blocked yet.'}
           {' '}Payments: {data.payments === 'manual' ? 'Stripe is not connected' : data.payments === 'stripe-test' ? 'Stripe test mode' : 'Stripe live'}.
         </p>
@@ -174,6 +187,80 @@ export default function BillingAdmin() {
             && post({ action: 'enforce', on: !data.enforce }, data.enforce ? 'Limits off' : 'Limits on')}>
           {data.enforce ? 'Turn limits off' : 'Turn limits on'}
         </button>
+      </div>
+
+      <div className="panel">
+        <div className="fgroup__head" style={{ marginBottom: 6 }}>
+          <h3>No limits and extra slots</h3>
+          <button type="button" className="btn btn--sm btn--primary" onClick={() => setOvr({ ...EMPTY_OVERRIDE })}>
+            <Icon name="plus" size={16} /> Add account
+          </button>
+        </div>
+        <p className="tiny muted" style={{ marginBottom: 12 }}>
+          Our own and pilot accounts skip plan limits. Extra slots are add-ons on top of the plan
+          (e.g. +1 project for {fmtMoney(ADDON_SLOT_CENTS)} / month), set here by hand until card payments cover them.
+        </p>
+        {ovr && (
+          <AdminModal title={ovr.target ? 'Edit limits' : 'No limits or extra slots'} sub="Applies at once; published items are never touched." onClose={() => setOvr(null)}>
+            <form className="form-grid" onSubmit={async (e) => {
+              e.preventDefault();
+              const [kind, id] = ovr.target.split(':');
+              if (await post({ action: 'override', kind, id, unlimited: ovr.unlimited, listings: ovr.listings,
+                developments: ovr.developments, seats: ovr.seats, note: ovr.note }, 'Limits saved')) setOvr(null);
+            }}>
+              <div className="field full"><label>Account</label>
+                <select className="input" required value={ovr.target} onChange={(e) => setOvr({ ...ovr, target: e.target.value })}>
+                  <option value="">Agency or independent agent…</option>
+                  {data.targets.map((x) => <option key={`${x.kind}:${x.id}`} value={`${x.kind}:${x.id}`}>{x.name} · {x.kind === 'agency' ? 'agency' : 'agent'}</option>)}
+                </select></div>
+              <div className="switch-row full">
+                <span className="switch-row__label">No limits<span className="small muted"> — any number of projects, listings and team members</span></span>
+                <button type="button" role="switch" aria-checked={ovr.unlimited} aria-label="No limits"
+                  className={`switch${ovr.unlimited ? ' is-on' : ''}`} onClick={() => setOvr({ ...ovr, unlimited: !ovr.unlimited })} />
+              </div>
+              {!ovr.unlimited && <>
+                <div className="field"><label>Extra projects</label>
+                  <input className="input" type="number" min={0} max={1000} value={ovr.developments} onChange={(e) => setOvr({ ...ovr, developments: e.target.value })} /></div>
+                <div className="field"><label>Extra listings</label>
+                  <input className="input" type="number" min={0} max={1000} value={ovr.listings} onChange={(e) => setOvr({ ...ovr, listings: e.target.value })} /></div>
+                <div className="field"><label>Extra team members</label>
+                  <input className="input" type="number" min={0} max={1000} value={ovr.seats} onChange={(e) => setOvr({ ...ovr, seats: e.target.value })} /></div>
+              </>}
+              <div className="field full"><label>Note (why)</label>
+                <input className="input" maxLength={300} value={ovr.note} onChange={(e) => setOvr({ ...ovr, note: e.target.value })} placeholder="Pilot developer, paid +1 project by transfer…" /></div>
+              <div className="full adm-modal__foot">
+                <button type="button" className="btn btn--ghost" onClick={() => setOvr(null)}>Cancel</button>
+                <button className="btn btn--primary" disabled={!ovr.target}>Save</button>
+              </div>
+            </form>
+          </AdminModal>
+        )}
+        {!data.overrides?.length ? <p className="muted small">Every account follows its plan.</p> : (
+          <div className="promo__table">
+            <table className="table">
+              <thead><tr><th>Account</th><th>Limits</th><th>Note</th><th>Updated</th><th /></tr></thead>
+              <tbody>
+                {pgOvr.rows.map((o) => (
+                  <tr key={`${o.kind}:${o.id}`}>
+                    <td data-label="Account">{o.name || '—'}<div className="tiny muted">{o.kind}</div></td>
+                    <td data-label="Limits"><span className={`pill ${o.unlimited ? 'pill--ink' : 'pill--off'}`}>{overrideText(o)}</span></td>
+                    <td className="small" data-label="Note">{o.note || '—'}</td>
+                    <td className="small" data-label="Updated">{fmtDate(o.updatedAt)}</td>
+                    <td className="td--act">
+                      <RowActions actions={[
+                        { label: 'Edit', icon: 'pencil', onClick: () => setOvr({ target: `${o.kind}:${o.id}`, unlimited: o.unlimited,
+                          listings: String(o.listings), developments: String(o.developments), seats: String(o.seats), note: o.note }) },
+                        { label: 'Back to plan limits', icon: 'trash', danger: true,
+                          onClick: async () => { if (await ask(`Put ${o.name} back on its plan limits? Published items stay online.`, { ok: 'Remove', danger: true })) post({ action: 'clearOverride', kind: o.kind, id: o.id }, 'Back to plan limits'); } },
+                      ]} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pgOvr.pager}
+          </div>
+        )}
       </div>
 
       <div className="panel plan-admin">

@@ -31,6 +31,7 @@ import { announceCabinet } from '@/lib/cabinetBus';
 import { SkDashboard } from './Skeleton';
 import { ask } from './Confirm';
 import EmptyState from './EmptyState';
+import { usePlanGuard } from './PlanLimit';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
 type Member = Agent & { listings?: number };
@@ -105,6 +106,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   const [editing, setEditing] = useState<Listing | null>(null);
   const [promoPick, setPromoPick] = useState<PromoPick | null>(null);
   const promote = (p: PromoPick) => { setPromoPick(p); setTab('promote'); };
+  // понад ліміт тарифу: вікно з виходами замість помилки (міграція 0080)
+  const guard = usePlanGuard(developer ? 'developer' : 'agency', true);
 
   const load = useCallback(async () => {
     const [a, l, tr, tm, dv] = await Promise.all([
@@ -154,7 +157,10 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !l.active }),
     });
-    toast(t(res.ok ? (l.active ? 'Listing unpublished' : 'Listing published') : 'Not allowed'));
+    const d = await res.json().catch(() => ({}));
+    // «Publish» понад ліміт тарифу: оголошення лишилось прихованим і чекає тарифу
+    if (res.ok && !l.active && d.listing?.planWait) guard.notify('listings');
+    else toast(t(res.ok ? (l.active ? 'Listing unpublished' : 'Listing published') : 'Not allowed'));
     load();
   }
 
@@ -200,9 +206,14 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
 
   return (
     <div className="wrap dash">
+      {guard.modal}
       <TabStrip>
         {/* головна дія кабінету — окрема кнопка зверху, а не пункт серед вкладок */}
-        <a className={`sidenav__add ${tab === 'new' ? 'is-active' : ''}`} title={t('Add listing')} onClick={() => { setEditing(null); setTab('new'); }}>
+        <a className={`sidenav__add ${tab === 'new' ? 'is-active' : ''}`} title={t('Add listing')} onClick={async () => {
+          // забудовник додає квартири ЖК — вони в ліміт оголошень не входять
+          if (!developer && !await guard.check('listings')) return;
+          setEditing(null); setTab('new');
+        }}>
           <Icon name={editing && tab === 'new' ? 'pencil' : 'plus'} size={18} />
           <span className="sidenav__add-label">{t(editing && tab === 'new' ? 'Edit listing' : 'Add listing')}</span>
         </a>

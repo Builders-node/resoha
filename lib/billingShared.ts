@@ -30,12 +30,67 @@ export type Subscription = {
 };
 
 export type Usage = { listings: number; developments: number; seats: number };
+export type LimitKey = keyof Usage;
+
+/** Виняток від адміна (міграція 0080): «без лімітів» або докуплені місця понад тариф. */
+export type BillingOverride = { unlimited: boolean; listings: number; developments: number; seats: number };
+export const NO_OVERRIDE: BillingOverride = { unlimited: false, listings: 0, developments: 0, seats: 0 };
 
 export type BillingOverview = {
   subject: { kind: SubjectKind; id: string; name: string };
   plan: Plan; subscription: Subscription | null; usage: Usage;
   credits: (PlanCredit & { used: number })[];
   enforce: boolean; canManage: boolean; hadTrial: boolean; hasCustomer: boolean;
+  override: BillingOverride;
+  /** Збережене понад ліміт, що чекає тарифу */
+  waiting: { listings: number; developments: number };
+};
+
+/** Ціна разового «+1 місця» понад тариф, поки воно ставиться вручну (оплата — через нас). */
+export const ADDON_SLOT_CENTS = 1900;
+
+const MAX_KEY: Record<LimitKey, 'maxListings' | 'maxDevelopments' | 'maxSeats'> = {
+  listings: 'maxListings', developments: 'maxDevelopments', seats: 'maxSeats',
+};
+
+/** Скільки можна з урахуванням винятку; null — без ліміту. */
+export function limitOf(o: Pick<BillingOverview, 'plan' | 'override'>, what: LimitKey): number | null {
+  if (o.override.unlimited) return null;
+  const max = o.plan[MAX_KEY[what]];
+  return max == null ? null : max + (o.override[what] || 0);
+}
+
+/** Що понад ліміт зараз (used > max) — для банера. */
+export function overLimits(o: Pick<BillingOverview, 'plan' | 'override' | 'usage'>): { what: LimitKey; used: number; max: number }[] {
+  return (['developments', 'listings', 'seats'] as LimitKey[]).flatMap((what) => {
+    const max = limitOf(o, what);
+    return max != null && o.usage[what] > max ? [{ what, used: o.usage[what], max }] : [];
+  });
+}
+
+/** Чи вміститься ще один обʼєкт цього виду. */
+export const hasRoom = (o: Pick<BillingOverview, 'plan' | 'override' | 'usage'>, what: LimitKey) => {
+  const max = limitOf(o, what);
+  return max == null || o.usage[what] < max;
+};
+
+/**
+ * Найменший тариф, де вміститься все, що є, і ще один обʼєкт того виду, що вперся.
+ * Тарифи «за проєкт» ЖК не обмежують. Лінійку беремо з поточного тарифу або з кабінету.
+ */
+export function fittingPlan(plans: Plan[], o: Pick<BillingOverview, 'plan' | 'usage'>, audience: Exclude<PlanAudience, 'free'>, what?: LimitKey): Plan | null {
+  const need = (k: LimitKey) => o.usage[k] + (k === what ? 1 : 0);
+  const fits = (p: Plan) => (['listings', 'developments', 'seats'] as LimitKey[])
+    .every((k) => p[MAX_KEY[k]] == null || (p[MAX_KEY[k]] as number) >= need(k));
+  const line = o.plan.audience === 'free' ? audience : o.plan.audience;
+  const pool = plans.filter((p) => p.active && p.audience !== 'free' && p.id !== o.plan.id).sort((a, b) => a.sort - b.sort);
+  return pool.find((p) => p.audience === line && fits(p)) ?? pool.find(fits) ?? null;
+}
+
+export const LIMIT_NOUN: Record<LimitKey, [string, string]> = {
+  listings: ['published listing', 'published listings'],
+  developments: ['project', 'projects'],
+  seats: ['team member', 'team members'],
 };
 
 export type Invoice = {
