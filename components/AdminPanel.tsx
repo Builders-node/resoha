@@ -23,6 +23,7 @@ import PromoAdmin from './PromoAdmin';
 import MapPlacesAdmin from './MapPlacesAdmin';
 import BillingAdmin from './BillingAdmin';
 import AccountsAdmin from './AccountsAdmin';
+import CompaniesAdmin from './CompaniesAdmin';
 import SiteSettingsAdmin from './SiteSettingsAdmin';
 import TabStrip from './TabStrip';
 import RehostPhotos from './RehostPhotos';
@@ -30,7 +31,7 @@ import BrokenPhotos from './BrokenPhotos';
 import { SkInline, SkRows } from './Skeleton';
 import EmptyState from './EmptyState';
 
-export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
+export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
 type Owner = { id: string; name: string; agency: string };
 type Overview = {
@@ -51,7 +52,8 @@ const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }
   ] },
   { title: 'Catalog', items: [
     { v: 'listings', label: 'Listings', ico: 'home' },
-    { v: 'developments', label: 'Developments', ico: 'crane' },
+    { v: 'companies', label: 'Companies', ico: 'building' },
+    { v: 'developments', label: 'Projects', ico: 'crane' },
     { v: 'featured', label: 'Featured', ico: 'star' },
     { v: 'reviews', label: 'Reviews', ico: 'chat' },
     { v: 'places', label: 'Map places', ico: 'pin' },
@@ -121,7 +123,7 @@ export default function AdminPanel({ session }: { session: Session }) {
 
   const load = useCallback(async (which: Tab) => {
     // ці вкладки вантажать себе самі
-    if (which === 'analytics' || which === 'accounts' || which === 'featured' || which === 'developments' || which === 'promotions' || which === 'billing' || which === 'moderation' || which === 'verification') return;
+    if (which === 'analytics' || which === 'accounts' || which === 'featured' || which === 'developments' || which === 'companies' || which === 'promotions' || which === 'billing' || which === 'moderation' || which === 'verification') return;
     setBusy(true);
     const d = await fetch(`/api/admin?section=${which}`).then((r) => r.json());
     if (which === 'overview') { setOverview(d.overview); setCounts(d.overview ?? {}); }
@@ -408,6 +410,7 @@ export default function AdminPanel({ session }: { session: Session }) {
 
         {(tab === 'featured' || tab === 'developments') && <FeaturedAdmin key={tab} mode={tab} />}
 
+        {tab === 'companies' && <CompaniesAdmin />}
         {tab === 'promotions' && <PromoAdmin />}
         {tab === 'billing' && <BillingAdmin />}
         {tab === 'accounts' && <AccountsAdmin creating={creatingAccount} onCreating={setCreatingAccount} />}

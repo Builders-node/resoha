@@ -3547,7 +3547,8 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .adm-table{margin-top:4px}
 .adm-obj{display:flex;gap:12px;align-items:center}
 .adm-obj__name{font-weight:600;display:inline-flex;align-items:center;gap:4px}
-a.adm-obj__name:hover{color:var(--orange)}
+a.adm-obj__name:hover,button.adm-obj__name:hover{color:var(--orange)}
+button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-align:left}
 .adm-verified{color:var(--orange);flex:none}
 .adm-num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .adm-pills{white-space:nowrap}
@@ -3606,6 +3607,7 @@ a.adm-obj__name:hover{color:var(--orange)}
 .adm-subrow td{padding-top:8px;padding-bottom:8px}
 .adm-obj__pill{margin-left:6px}
 .table .adm-rank{width:40px;color:var(--ink-3);font-weight:700}
+.adm-logo--ini{background:var(--dark)}
 .adm-logo--soft{background:var(--bg-soft);font-size:20px}
 .adm-table .verify-docs{margin-top:0}
 .adm-logo{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;
@@ -4628,3 +4630,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .calc__inline:has(.input:disabled){opacity:.55}
 .calc__rows .calc__inline{padding:0 10px}
 .calc__rows .calc__inline .input{padding:8px 0}
+
+/* Адмін править чужу компанію чи ЖК: плашка «від імені клієнта» і рядок зв'язків (DESIGN.md §15) */
+.on-behalf{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:var(--radius);
+  padding:10px 14px;font-size:13px;font-weight:500;margin:0 0 16px}
+.on-behalf svg{flex:none;margin-top:1px}
+.co-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.co-link{display:inline-flex;align-items:center;gap:6px;background:var(--bg-soft);border-radius:999px;padding:6px 12px;
+  font-size:13px;font-weight:500;color:var(--ink-2)}
+.co-link b{font-weight:600;color:var(--ink)}
+a.co-link:hover{background:var(--soft-hover);color:var(--ink)}

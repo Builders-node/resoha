@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePaged } from './usePaged';
 import RowActions, { type RowAction } from './RowActions';
@@ -11,6 +12,8 @@ import { DEAL_LABELS, fmtNumber, fmtPrice } from '@/lib/format';
 import { stageLabel } from '@/lib/units';
 import type { Building, Development, Listing } from '@/lib/types';
 import { SkPanel } from './Skeleton';
+import { DevelopmentManager } from './DevelopmentsPanel';
+import OnBehalfNote from './OnBehalfNote';
 
 type Kind = 'development' | 'building' | 'listing';
 type AdminDevelopment = Development & { buildings: Building[]; units: number };
@@ -43,23 +46,29 @@ export function StarButton({ on, onClick, label }: { on: boolean; onClick: () =>
 
 /**
  * Вкладки адмінки «Featured» (що зараз на головній і в якому порядку + швидкий пошук, щоб додати)
- * і «Developments» (усі ЖК з домами, зірка біля кожного).
+ * і «Projects» (усі ЖК з домами, зірка біля кожного; олівець відкриває той самий редактор ЖК, що й у кабінеті).
  */
 export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developments' }) {
   const [devs, setDevs] = useState<AdminDevelopment[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
   const [busy, setBusy] = useState(true);
-  const [q, setQ] = useState('');
+  // «Its projects» з Companies відкриває цю вкладку з пошуком за назвою компанії
+  const params = useSearchParams();
+  const [q, setQ] = useState(mode === 'developments' ? params.get('q') ?? '' : '');
   const [kind, setKind] = useState<'all' | Kind>('all');
   // вкладка таблиці ЖК
   const [state, setState] = useState('all');
+  // хто веде кожен ЖК і який ЖК адмін зараз править
+  const [owners, setOwners] = useState<Record<string, string>>({});
+  const [managing, setManaging] = useState<AdminDevelopment | null>(null);
 
   const load = useCallback(async () => {
-    const d = await fetch('/api/admin?section=featured').then((r) => r.json()).catch(() => ({}));
+    const d = await fetch(`/api/admin?section=${mode}`).then((r) => r.json()).catch(() => ({}));
     setDevs(d.developments ?? []);
+    setOwners(d.owners ?? {});
     setListings(d.listings ?? []);
     setBusy(false);
-  }, []);
+  }, [mode]);
   useEffect(() => { load(); }, [load]);
 
   const items = useMemo<Item[]>(() => {
@@ -143,7 +152,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
   const is = (d: AdminDevelopment, v: string) =>
     v === 'pinned' ? pins.isPinned(d.id) : v === 'featured' ? d.featured || d.buildings.some((b) => b.featured) : v === 'hidden' ? !d.active : true;
   const shown = pins.pinFirst(devs.filter((d) => is(d, state)).filter((d) => !devTerm
-    || [d.name, d.developer, d.neighborhood, ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm))), (d) => d.id);
+    || [d.name, d.developer, d.neighborhood, owners[d.agentId] ?? '', ...d.buildings.map((b) => b.name)].some((x) => x.toLowerCase().includes(devTerm))), (d) => d.id);
   const pgDevs = usePaged(shown, `${state}|${q}`);
 
   if (busy) return <SkPanel />;
@@ -154,7 +163,7 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
       <div className="panel">
         {/* назва розділу вже в заголовку сторінки — тут лише пояснення */}
         <p className="muted small" style={{ marginBottom: 12 }}>
-          Every development and its buildings. Tap the star to put one on the home page; the order is set on the Featured tab.
+          Every project of every client. The pencil opens the same editor the client has in their cabinet; the star puts a project on the home page.
         </p>
         <div className="crm-tabs adm-tabs" role="tablist">
           {[['all', 'All'], ['pinned', 'Pinned'], ['featured', 'On the home page'], ['hidden', 'Hidden']].map(([v, label]) => {
@@ -171,35 +180,35 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
         <div className="adm-bar">
           <div className="dash-filters__search adm-search">
             <Icon name="search" size={16} />
-            <input className="input" type="search" value={q} placeholder="Search by development, developer, area or building…"
+            <input className="input" type="search" value={q} placeholder="Search by project, company, owner, area or building…"
               onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {shown.length === 0 ? <p className="muted small">Nothing matches this search.</p> : (
           <>
             <table className="table adm-table">
-              <thead><tr><th>Development</th><th className="adm-col">Area</th><th>Units</th><th>State</th><th /></tr></thead>
+              <thead><tr><th>Project</th><th className="adm-col">Owner</th><th>Units</th><th>State</th><th /></tr></thead>
               <tbody>
                 {pgDevs.rows.map((d) => {
                   const it = itemOf('development', d.id);
                   return (
                     <Fragment key={d.id}>
                       <tr>
-                        <td data-label="Development">
+                        <td data-label="Project">
                           <div className="adm-obj">
                             <Photo className="thumb adm-thumb" src={it.photo} label="" />
                             <div>
-                              <Link href={it.href} target="_blank" className="adm-obj__name">
+                              <button type="button" className="adm-obj__name" onClick={() => setManaging(d)}>
                                 {d.name}
                                 {pins.isPinned(d.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-hidden={false} role="img" aria-label="Pinned" />}
-                              </Link>
+                              </button>
                               <div className="tiny muted">
-                                {[d.developer, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
+                                {[d.developer || 'No company', d.neighborhood, d.buildings.length ? `${d.buildings.length} ${d.buildings.length === 1 ? 'building' : 'buildings'}` : ''].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td data-label="Area" className="adm-col small">{d.neighborhood || '—'}</td>
+                        <td data-label="Owner" className="adm-col small">{owners[d.agentId] || '—'}</td>
                         <td data-label="Units" className="adm-num">{fmtNumber(d.units)}</td>
                         <td data-label="State" className="adm-pills">
                           {d.active ? <span className="pill pill--on">Live</span> : <span className="pill pill--off">Hidden</span>}
@@ -207,9 +216,10 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
                         </td>
                         <td className="td--act">
                           <RowActions actions={[
+                            { label: 'Edit project', icon: 'pencil', onClick: () => setManaging(d) },
                             star(it),
                             { label: pins.isPinned(d.id) ? 'Unpin' : 'Pin to the top', icon: 'pushpin', on: pins.isPinned(d.id), onClick: () => pins.toggle(d.id) },
-                            { label: 'Open development page', icon: 'eye', href: it.href },
+                            { label: 'Open project page', icon: 'eye', href: it.href, newTab: true, menu: true },
                           ]} />
                         </td>
                       </tr>
@@ -233,6 +243,13 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
             </table>
             {pgDevs.pager}
           </>
+        )}
+        {/* той самий редактор ЖК, що й у кабінеті клієнта, — з плашкою «від імені клієнта» */}
+        {managing && (
+          <DevelopmentManager key={managing.id} initial={managing} section="overview" isAdmin
+            notice={<OnBehalfNote owner={owners[managing.agentId]} />}
+            onClose={() => { setManaging(null); load(); }} onDeleted={() => { setManaging(null); load(); }}
+            onUnitsAdded={() => {}} />
         )}
       </div>
     );

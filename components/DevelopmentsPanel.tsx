@@ -257,8 +257,10 @@ function NewDevelopment({ onCancel, onCreated }: { onCancel: () => void; onCreat
 }
 
 /** Сторінка керування одним ЖК: шапка з цифрами, розділи зліва, один розділ за раз. */
-function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUnitsAdded, isAdmin }: {
+export function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUnitsAdded, isAdmin, notice }: {
   initial: Development;
+  /** плашка над вмістом — адмін править чужий ЖК від імені клієнта */
+  notice?: React.ReactNode;
   section: Section;
   onClose: () => void;
   onDeleted: () => void;
@@ -312,6 +314,7 @@ function DevelopmentManager({ initial, section: start, onClose, onDeleted, onUni
       title={dev.name}
       sub={[dev.developer, dev.neighborhood, t(salesLabel(dev.sales))].filter(Boolean).join(' · ')}>
       <div className="dev-mgr">
+      {notice}
       <div className="dev-mgr__head">
         <Photo className="dev-card__img" src={dev.photos[0]} label="" />
         <div className="dev-mgr__stats small">
