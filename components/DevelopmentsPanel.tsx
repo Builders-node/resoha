@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Icon from './Icon';
 import RowActions from './RowActions';
 import AdminModal from './AdminModal';
+import GuideEditor from './GuideEditor';
 import { useVisitFields } from './VisitSettings';
 import { slotOptions } from './ViewingHoursSettings';
 import LocationPicker from './LocationPicker';
@@ -161,7 +162,7 @@ export default function DevelopmentsPanel({ onUnitsAdded, isAdmin = false, onPro
   );
 }
 
-type Section = 'overview' | 'units' | 'details' | 'location' | 'media' | 'documents' | 'construction' | 'news';
+type Section = 'overview' | 'units' | 'details' | 'location' | 'media' | 'documents' | 'construction' | 'guide' | 'news';
 
 const SECTIONS: [Section, string, string][] = [
   ['overview', 'Overview', 'home'],
@@ -171,6 +172,7 @@ const SECTIONS: [Section, string, string][] = [
   ['media', 'Photos & video', 'camera'],
   ['documents', 'Documents', 'deed'],
   ['construction', 'Construction', 'crane'],
+  ['guide', 'Resident guide', 'headset'],
   ['news', 'News', 'bell'],
 ];
 
@@ -390,6 +392,7 @@ export function DevelopmentManager({ initial, section: start, onClose, onDeleted
           {section === 'media' && <MediaSection dev={dev} patch={patch} />}
           {section === 'documents' && <DocumentsEditor devId={dev.id} isAdmin={isAdmin} />}
           {section === 'construction' && <ProgressEditor devId={dev.id} buildings={buildings} />}
+          {section === 'guide' && <GuideEditor dev={dev} patch={patch} />}
           {section === 'news' && <NewsEditor devId={dev.id} />}
         </div>
       </div>

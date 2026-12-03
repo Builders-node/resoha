@@ -9,7 +9,7 @@ import type { Listing } from './types';
 import { SITE_NAME } from './site';
 import { regionByName, regionOfArea } from './regions';
 import { getLang, getLp, getT } from './i18n/server';
-import { RESIDENT_GUIDES } from './content/residentGuides';
+import { guideOf } from './content/residentGuides';
 
 /**
  * Усе, що потрібно кожній сторінці ЖК (огляд і вкладки): сам ЖК, автор, квартири, доми,
@@ -41,7 +41,7 @@ export const developmentContext = cache(async (slug: string) => {
     (progress.length > 0 || buildings.length > 0) && { href: `${base}/construction`, key: 'construction', label: 'Construction' },
     docs.length > 0 && { href: `${base}/documents`, key: 'documents', label: 'Documents' },
     (dev.video || dev.tour) && { href: `${base}/tour`, key: 'tour', label: dev.tour ? 'Video & 360°' : 'Video' },
-    RESIDENT_GUIDES[dev.slug] && { href: `${base}/guide`, key: 'guide', label: 'Resident guide' },
+    guideOf(dev) && { href: `${base}/guide`, key: 'guide', label: 'Resident guide' },
     { href: `${base}/contacts`, key: 'contacts', label: 'Contacts' },
     news.length > 0 && { href: `${base}/news`, key: 'news', label: 'News' },
   ].filter(Boolean) as DevTab[];

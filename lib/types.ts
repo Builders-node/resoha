@@ -247,6 +247,18 @@ export interface Development {
   createdAt: string;
   featured: boolean;           // відмічено адміном для головної
   featuredRank: number;
+  /** Вкладка «Resident guide»: що є в будинку, спільнота, здоровʼя (міграція 0084). Немає — вкладку не показуємо. */
+  guide?: DevGuide | null;
+}
+
+export type GuideAmenity = { icon: string; name: string; level?: string; hours: string; note?: string };
+export type GuideLink = { icon: string; label: string; value: string; href: string };
+/** Те, що власник ЖК заповнює сам у редакторі ЖК → «Resident guide» */
+export interface DevGuide {
+  lead: string;
+  amenities: GuideAmenity[];
+  community: GuideLink[];
+  health: string[];
 }
 
 /** Забудовник: окремий профіль зі своєю сторінкою, веде його власник акаунта */
