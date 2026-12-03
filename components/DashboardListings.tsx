@@ -278,7 +278,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
                               </span>
                             </span>
                           </button>
-                          {g.slug && <Link className="small link-accent" href={`/developments/${g.slug}`} target="_blank">{t('Open page')}</Link>}
+                          {g.slug && <Link className="small link-under" href={`/developments/${g.slug}`} target="_blank">{t('Open page')}</Link>}
                         </td>
                       </tr>
                     ) : null}
@@ -293,8 +293,8 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
                         <td data-label={t('Property')}>
                           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                             <Photo className="thumb" src={l.photos[0]} label="" />
-                            <div>
-                              <Link href={`/listings/${l.id}`} style={{ fontWeight: 600 }}>{l.title}</Link>
+                            <div style={{ minWidth: 0 }}>
+                              <Link className="tbl-title" href={`/listings/${l.id}`} title={l.title}>{l.title}</Link>
                               <div className="tiny muted">
                                 {l.unitNo && `${t('Unit {n}', { n: l.unitNo })} · `}{t(DEAL_LABELS[l.deal])} · {l.neighborhood} · {fmtDate(l.createdAt)}
                               </div>

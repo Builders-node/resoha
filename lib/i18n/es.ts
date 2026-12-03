@@ -20,6 +20,7 @@ import { ES_BUYER_TOOLS } from './es/buyerTools';
 import { ES_BILLING } from './es/billing';
 import { ES_GUIDES_HONDURAS } from './es/guidesHonduras';
 import { ES_MARKETING } from './es/marketing';
+import { ES_ONBOARDING } from './es/onboarding';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -46,4 +47,5 @@ export const ES: Record<string, string> = {
   ...ES_BILLING,
   ...ES_GUIDES_HONDURAS,
   ...ES_MARKETING,
+  ...ES_ONBOARDING,
 };

@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   const code = url.searchParams.get('code');
   const next = safePath(url.searchParams.get('next'));
   let signup = '';
+  let welcome = false;
   const back = (error: string) => NextResponse.redirect(new URL(`/?auth=login&error=${error}`, url.origin));
 
   // людина натиснула «Скасувати» у Google або провайдер відмовив
@@ -44,8 +45,13 @@ export async function GET(req: Request) {
     if (u?.app_metadata?.provider === 'google' && Date.now() - created < 2 * 60_000) {
       signup = becameAgent ? 'google_agent' : 'google';
     }
+    // перші кроки (components/Onboarding.tsx): новий акаунт через Google або щойно підтверджена пошта.
+    // Скидання пароля теж іде сюди, але пошта тоді підтверджена давно — модалку не покажемо
+    const confirmed = u?.email_confirmed_at ? Date.parse(u.email_confirmed_at) : 0;
+    if (signup || (u?.app_metadata?.provider === 'email' && Date.now() - confirmed < 2 * 60_000)) welcome = true;
   }
   const dest = new URL(next, url.origin);
   if (signup) dest.searchParams.set('ga_signup', signup);
+  if (welcome) dest.searchParams.set('welcome', '1');
   return NextResponse.redirect(dest);
 }

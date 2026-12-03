@@ -69,7 +69,7 @@ export default async function AgentsIndexPage() {
                 <div>
                   <div className="person__name with-ico">
                     {a.name}
-                    {a.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                    {a.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                   </div>
                   <div className="muted small">{a.agency || t('Independent agent')}</div>
                   <div className="tiny muted">
