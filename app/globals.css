@@ -4181,3 +4181,76 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .dash .panel.lf .lf__bar > .btn--ghost:first-child:hover{color:var(--ink-2)}
 .dash .panel.lf .lf__bar .btn--lg{padding:10px 20px;font-size:15px;border-radius:var(--radius)}
 .dash .panel.lf--edit .lf__bar{margin-left:0;padding-left:0;padding-right:0}
+
+/* Часи показів (модалка) і календар візитів: тиждень / місяць — DESIGN.md §0.2, §9 */
+.vh__lead{margin:0 0 8px}
+.vh__master{padding:16px 0}
+.vh__master .switch-row__label{display:flex;flex-direction:column;gap:2px}
+.vh__master .switch-row__label .small{font-weight:400}
+.vh__days{background:var(--panel);border-radius:var(--radius-lg);padding:4px 16px;margin-top:12px}
+.vh__day{display:grid;grid-template-columns:46px 56px 1fr;align-items:center;gap:16px;min-height:56px;border-bottom:1px solid var(--line)}
+.vh__day:last-child{border-bottom:0}
+.vh__name{font-weight:600}
+.vh__day.is-off .vh__name{color:var(--ink-3)}
+.vh__time{display:flex;align-items:center;gap:8px;justify-self:end}
+.vh__time select.input--sm{width:96px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.vh__note{margin:12px 0 16px}
+.switch--sm{width:36px;height:22px}
+.switch--sm::after{top:3px;left:3px;width:16px;height:16px}
+.switch--sm.is-on::after{transform:translateX(14px)}
+
+.vteam__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.vteam__head h3{margin:0}
+.vteam__head .crm-tabs{margin:0}
+.vteam__bar{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
+.vteam__nav{display:flex;align-items:center;gap:8px;margin-right:auto}
+.vteam__nav .btn--icon{width:36px;height:36px;padding:0;border-radius:50%;background:var(--bg);justify-content:center}
+.vteam__nav .btn--icon:hover{background:var(--chip)}
+.vteam__nav .btn:not(.btn--icon){background:var(--bg)}
+.vteam__nav .btn:not(.btn--icon):hover{background:var(--chip)}
+.vteam__range{font-size:16px;font-weight:600;margin:0 4px;font-variant-numeric:tabular-nums}
+.vteam__stats{font-variant-numeric:tabular-nums}
+.vteam__toggle{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink-2)}
+.vteam__note{margin:16px 0 0}
+.dash .panel .vteam__day{background:var(--bg);box-shadow:var(--shadow-soft);border-radius:var(--radius-lg);padding:12px}
+.vteam__day h4{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.vteam__n{color:var(--ink-3);font-weight:500}
+.vteam__day.is-today,.dash .panel .vteam__day.is-today{box-shadow:var(--shadow-soft)}
+.vteam__day.is-today .vteam__n,.vmon__day.is-today .vmon__n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;
+  border-radius:999px;background:var(--orange);color:#fff;font-weight:600}
+.vteam__visit{background:var(--bg-soft);border:0}
+
+.vmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.vmon__wd{font-size:13px;font-weight:500;color:var(--ink-3);padding:0 4px}
+.vmon__day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:104px;padding:8px;border:0;text-align:left;
+  font:inherit;color:var(--ink);background:var(--bg);border-radius:var(--radius);box-shadow:var(--shadow-soft);cursor:pointer;
+  transition:box-shadow var(--dur) var(--ease)}
+.vmon__day:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.vmon__day:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vmon__day.is-out{background:transparent;box-shadow:none;color:var(--ink-3)}
+.vmon__day.is-out:hover{background:var(--bg)}
+.vmon__n{font-size:13px;font-weight:600;align-self:flex-start;font-variant-numeric:tabular-nums}
+.vmon__ev{display:block;font-size:12px;line-height:1.3;padding:2px 6px;border-radius:6px;background:var(--info-bg);color:var(--info);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmon__ev b{font-weight:600;font-variant-numeric:tabular-nums}
+.vmon__ev.is-attended{background:var(--ok-bg);color:var(--ok)}
+.vmon__ev.is-no_show{background:var(--warn-bg);color:var(--warn)}
+.vmon__ev.is-cancelled{background:var(--chip);color:var(--ink-3);text-decoration:line-through}
+.vmon__more{font-size:12px;color:var(--ink-2);padding:0 6px}
+.vmon__dot{display:none}
+@media (max-width:860px){
+  .vteam__head{flex-wrap:wrap}
+  .vh__days{padding:4px 12px}
+  .vh__day{grid-template-columns:46px 36px 1fr;gap:10px}
+  .vh__time{gap:6px}
+  .vh__time select.input--sm{width:82px;padding-left:8px;padding-right:4px}
+  .vmon{gap:4px}
+  .vmon__wd{text-align:center;padding:0;font-size:12px}
+  .vmon__day{min-height:52px;padding:6px 4px;align-items:center;border-radius:10px}
+  .vmon__n{align-self:center}
+  .vmon__ev,.vmon__more{display:none}
+  .vmon__dot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+    background:var(--ink);color:#fff;font-size:12px;font-weight:600}
+}
+.vteam__day h4{min-height:24px}
+.vmon__n{min-height:24px;line-height:24px}
