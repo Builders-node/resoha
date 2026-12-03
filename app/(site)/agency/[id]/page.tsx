@@ -30,9 +30,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
 }
 
-export default async function AgencyPage({ params }: { params: Promise<{ id: string }> }) {
+const PER_PAGE = 24;
+
+export default async function AgencyPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ deal?: string; page?: string }>;
+}) {
   const lp = await getLp();
   const { id } = await params;
+  const sp = await searchParams;
   const agency = await loadAgency(id);
   if (!agency) notFound();
 
@@ -47,6 +53,23 @@ export default async function AgencyPage({ params }: { params: Promise<{ id: str
   // перехід на сторінку просунутої агенції; getAgency позначку не читає, тож фільтрує сама база
   await trackPromo('agency', [{ id: agency.id, featured: true }], 'click');
   const favIds = session ? await getFavorites(session.id) : [];
+  // усі об'єкти агенції — тут же, на її сторінці: вкладки «Усі / Продаж / Оренда» і сторінки по 24
+  const deal = sp.deal === 'sale' || sp.deal === 'rent' ? sp.deal : '';
+  const shown = deal ? listings.filter((l) => l.deal === deal) : listings;
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
+  const pageRows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const nSale = listings.filter((l) => l.deal === 'sale').length;
+  const nRent = listings.length - nSale;
+  const href = (d: string, p = 1) => {
+    const q = new URLSearchParams();
+    if (d) q.set('deal', d);
+    if (p > 1) q.set('page', String(p));
+    const qs = q.toString();
+    return lp(`/agency/${agency.id}${qs ? `?${qs}` : ''}`) + '#listings';
+  };
+  const pageNums = Array.from({ length: pages }, (_, i) => i + 1)
+    .filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
 
   const cheapest = listings.filter((l) => l.deal === 'sale').sort((a, b) => a.price - b.price)[0];
   const views = listings.reduce((s, l) => s + l.views, 0);
@@ -113,21 +136,40 @@ export default async function AgencyPage({ params }: { params: Promise<{ id: str
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section" id="listings" style={{ paddingTop: 0 }}>
         <div className="section__head">
           <h2>{nListings(listings.length, lang)}</h2>
-          <Link className="btn btn--primary" href={lp(`/listings?agencyId=${agency.id}`)}>
-            {t('Open in search')} <Icon name="arrowRight" size={18} />
-          </Link>
         </div>
-        {listings.length === 0 ? (
+        {nSale > 0 && nRent > 0 && (
+          <div className="crm-tabs agency-tabs" role="tablist">
+            {([['', t('All'), listings.length], ['sale', t('For sale'), nSale], ['rent', t('For rent'), nRent]] as const).map(([k, label, n]) => (
+              <Link key={k || 'all'} href={href(k)} role="tab" aria-selected={deal === k} scroll={false}
+                className={`crm-tab ${deal === k ? 'is-on' : ''}`}>
+                {label} <span className="crm-tab__n">{n}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {shown.length === 0 ? (
           <div className="empty"><div className="empty__ico"><Icon name="home" size={40} /></div>{t('Nothing listed right now')}</div>
         ) : (
           <div className="grid grid--4">
-            {listings.slice(0, 8).map((l) => (
+            {pageRows.map((l) => (
               <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />
             ))}
           </div>
+        )}
+        {pages > 1 && (
+          <nav className="pager" aria-label={t('Pages')}>
+            {page > 1 && <Link className="pager__btn" href={href(deal, page - 1)} aria-label={t('Previous page')}><Icon name="arrowLeft" size={16} /></Link>}
+            {pageNums.map((n, i) => (
+              <span key={n} style={{ display: 'contents' }}>
+                {i > 0 && n - pageNums[i - 1] > 1 && <span className="pager__gap">…</span>}
+                <Link className={`pager__btn ${n === page ? 'is-on' : ''}`} href={href(deal, n)} aria-current={n === page ? 'page' : undefined}>{n}</Link>
+              </span>
+            ))}
+            {page < pages && <Link className="pager__btn" href={href(deal, page + 1)} aria-label={t('Next page')}><Icon name="arrowRight" size={16} /></Link>}
+          </nav>
         )}
       </section>
 
