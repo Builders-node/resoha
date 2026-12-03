@@ -13,13 +13,15 @@
   --dark:#131316; --dark-2:#232329;
   /* статуси: текст + фон пілюлі/плашки. Більше відтінків зеленого/червоного не вводимо */
   --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fff4e5; --bad:#be123c; --bad-bg:#fff1f2;
+  --info:#2b7fb8; --info-bg:#e7f3fb; --violet:#8a3fd1; --violet-bg:#f3e8fd;
   --side-w:92px; --head-h:0px;
-  --radius:12px; --radius-lg:16px; --radius-xl:20px;
+  --radius:12px; --radius-lg:16px; --radius-xl:24px;
   --shadow:none;
   --shadow-lg:none;
   --shadow-pop:none;  /* старі правила — не використовуємо */
   /* єдина тінь: лише для шарів, що «плавають» над сторінкою (поповер, меню ⋯, модалка, тост, картка на карті) */
   --shadow-float:0 12px 40px rgba(15,15,16,.10),0 2px 6px rgba(15,15,16,.04);
+  --shadow-soft:0 1px 2px rgba(15,15,16,.04),0 6px 20px rgba(15,15,16,.04);
   --maxw:1440px;
   /* Єдина шкала, щоб сторінки не розʼїжджались:
      шрифти — шкала ЛУН: 9 12 13 15 16 18 20 24 30 px (заголовки й ціни на телефоні менші, решта — ні);
@@ -2804,7 +2806,7 @@ html{scroll-behavior:smooth}
 }
 
 /* ---------- візити: календар команди, керування записом, ролі й запрошення (0055) ---------- */
-.pill--info{background:#eef2ff;color:#3730a3}
+.pill--info{background:var(--info-bg);color:var(--info)}
 .vteam__week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .vteam__day{background:var(--bg-soft);border-radius:14px;padding:10px;min-height:120px;display:flex;flex-direction:column;gap:8px}
 .vteam__day h4{margin:0;font-size:13px}
@@ -3877,3 +3879,59 @@ a.adm-obj__name:hover{color:var(--orange)}
 .dash .panel .table .btn--ghost:hover,.dash--admin .adm-sec .table .btn--ghost:hover{background:var(--chip)}
 .dash .panel .table .btn--ghost.is-on{background:var(--chip)}
 .dash .panel .table td .btn--icon{border-radius:50%}
+
+/* ═════ Восьмий прохід — шість референсів Edward (DESIGN.md §0.2) ═════
+   Сіра плашка-контейнер тримає білі картки з ледь помітною тінню --shadow-soft; цифри великі й тонкі,
+   підписи KPI — дрібні сірі капітелі з іконкою праворуч; теги — пастельні пілюлі; селекти — тонкий контур. */
+/* KPI-плитки: підпис зверху, іконка праворуч без коробки, цифра внизу */
+.dash .stat,.stat,.dash .adm-kpi,.dash--admin .adm-kpi{display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+  min-height:120px;background:var(--panel);border:0;border-radius:var(--radius-xl);padding:20px}
+.dash .stat .small,.stat > .small,.dash .adm-kpi__l,.adm-kpi__l,.an-kpi > .small{font-size:12px;font-weight:500;color:var(--ink-2);
+  text-transform:uppercase;letter-spacing:.06em}
+.stat b,.dash .stat b,.adm-kpi__n{font-size:var(--fs-h1);font-weight:400;letter-spacing:-.03em;margin-top:0;line-height:1.1}
+.an-kpi b{font-weight:400;letter-spacing:-.03em}
+.adm-kpi{justify-content:flex-start}
+.adm-kpi__l{order:-1;margin-bottom:auto;padding-right:32px}
+.dash .adm-kpi .tile__ico,.dash--admin .adm-kpi .tile__ico{background:none;width:auto;height:auto;top:20px;right:20px;color:var(--ink-2)}
+.dash--admin .adm-kpi:hover,.dash .adm-kpi:hover{background:var(--soft-hover);border:0}
+.an-kpi{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px 16px 12px}
+.unit{color:var(--ink-3)}
+/* таблиця на сірій плашці — біла картка всередині */
+.dash .panel .table,.dash--admin .adm-sec .table{background:var(--bg);border-collapse:separate;border-spacing:0;
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
+.dash .panel .table thead th:first-child,.dash--admin .adm-sec .table thead th:first-child{border-top-left-radius:var(--radius-lg)}
+.dash .panel .table thead th:last-child,.dash--admin .adm-sec .table thead th:last-child{border-top-right-radius:var(--radius-lg)}
+.dash .panel .table tbody tr:last-child td,.dash--admin .adm-sec .table tbody tr:last-child td{border-bottom:0}
+.dash .panel .table tbody tr:last-child td:first-child,.dash--admin .adm-sec .table tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-lg)}
+.dash .panel .table tbody tr:last-child td:last-child,.dash--admin .adm-sec .table tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-lg)}
+.dash .panel .table tr:hover td,.dash .panel .table tr.is-picked td,
+.dash--admin .adm-sec .table tr:hover td,.dash--admin .adm-sec .table tr.is-picked td{background:var(--bg-soft)}
+.dash .panel .table .pill--off,.dash--admin .adm-sec .table .pill--off{background:var(--chip)}
+.dash .panel .table .btn--ghost,.dash--admin .adm-sec .table .btn--ghost{background:var(--bg-soft)}
+.dash .panel .table .btn--ghost:hover,.dash--admin .adm-sec .table .btn--ghost:hover{background:var(--chip)}
+/* інші білі картки на сірій плашці */
+.promo__group,.dash .panel :is(.an-grid2,.an-grid3,.an-grid4) > .panel,.promo-pick__item.is-on,.promo__product.is-on,.promo__pkg.is-on{box-shadow:var(--shadow-soft)}
+.promo__group.is-editing{box-shadow:inset 0 0 0 1px var(--ink)}
+/* теги — м'які пастельні пілюлі */
+.pill{font-weight:500;padding:4px 10px}
+.pill--violet{background:var(--violet-bg);color:var(--violet)}
+/* пошук — м'яке сіре поле без рамки; селекти — тонкий контур */
+.dash-filters__search .input{background:var(--bg-soft);border-color:transparent;border-radius:var(--radius)}
+.dash .panel .dash-filters__search .input,.dash--admin .adm-sec .dash-filters__search .input{background:var(--bg)}
+.dash-filters select.input,select.input--sm{background-color:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink-2)}
+/* фото-картки — радіус 16, мініатюри 10 */
+.ov{border-radius:var(--radius-lg)}
+.thumb{border-radius:10px}
+/* кнопка «All ›» у шапці сірої секції — біла пілюля */
+.panel .section__head .btn:not(.btn--primary):not(.btn--orange){background:var(--bg);border-radius:999px}
+@media (max-width:860px){
+  .dash .stat,.stat,.dash .adm-kpi,.dash--admin .adm-kpi{min-height:0;gap:8px;padding:14px;border-radius:var(--radius-lg)}
+  .stats--dash .stat{padding:8px 10px;gap:2px}
+  .stats--dash .stat .small{font-size:12px}
+  .stats--dash .stat b{font-size:16px}
+  .dash .panel .table,.dash--admin .adm-sec .table{background:transparent;box-shadow:none;border-radius:0}
+  .dash .panel .table tr,.dash--admin .adm-sec .table tr{background:var(--bg);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft)}
+  .dash .panel .table tr:hover td,.dash--admin .adm-sec .table tr:hover td{background:none}
+}
+.lp .stat{min-height:0;gap:2px;justify-content:flex-start;border-radius:0}
+@media (max-width:860px){ .dash .panel .table td.td--act .btn--icon{border-radius:999px} }
