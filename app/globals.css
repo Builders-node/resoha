@@ -1,14 +1,14 @@
 /* ===== Hogarli Roatán — стилістика за референсом ЛУН ===== */
 :root{
   --orange:#ff4800; --orange-soft:#fff1e8;   /* #ff4800 — колір із logo.svg, він і задає бренд */
-  --ink:#2b2a27; --ink-2:#86837c; --ink-3:#aaa7a0;
-  /* тепла нейтральна шкала (DESIGN.md §1): білий фон, м'які сірі картки --panel, білі чипи на сірій доріжці --chip */
-  --line:#e4e1da; --line-strong:#d3d0c9; --bg:#fff; --bg-soft:#f6f5f1; --chip:#e9e6df; --panel:#f0eee9;
+  --ink:#26262b; --ink-2:#6b6b73; --ink-3:#9a9aa3;
+  /* нейтральна сіра шкала (DESIGN.md §1): білий фон, м'які сірі картки --panel, білі чипи на сірій доріжці --chip */
+  --line:#e9e9ee; --line-strong:#d6d6dd; --bg:#fff; --bg-soft:#f4f4f7; --chip:#ebebf0; --panel:#f4f4f7;
   --green:#22c55e;
   /* наведення на сірі чипи/кнопки, наведення на помаранчеву, помаранчевий текст на --orange-soft */
-  --chip-hover:#e1ded6; --orange-hover:#e64100; --orange-ink:#b23a00;
+  --chip-hover:#e3e3e9; --orange-hover:#e64100; --orange-ink:#b23a00;
   /* наведення на плитку --bg-soft, вимкнений перемикач, наведення на --danger, наведення на чорну кнопку */
-  --soft-hover:#e9e6df; --switch-off:#dad7d0; --bad-hover:#ffe4e6; --ink-hover:#1a1917;
+  --soft-hover:#ececf2; --switch-off:#e2e2e9; --bad-hover:#ffe4e6; --ink-hover:#111113;
   /* темні поверхні: рейка, промо-блоки */
   --dark:#1f1f21; --dark-2:#424244;
   /* статуси: текст + фон пілюлі/плашки. Більше відтінків зеленого/червоного не вводимо */
@@ -3716,7 +3716,7 @@ a.adm-obj__name:hover{color:var(--orange)}
 .dash .sidenav{border-right:0;padding:8px;background:var(--panel);border-radius:var(--radius-xl);align-self:start}
 .dash .sidenav a{font-weight:500;color:var(--ink-2);border-radius:10px}
 .dash .sidenav a svg{color:var(--ink-3)}
-.dash .sidenav a:hover{background:var(--bg-soft);color:var(--ink)}
+.dash .sidenav a:hover{background:rgba(255,255,255,.6);color:var(--ink)}
 .dash .sidenav a.is-active{background:var(--bg);color:var(--ink);font-weight:500}
 .dash .sidenav a.is-active svg{color:var(--ink)}
 .dash .sidenav__add,.dash .sidenav__add svg{color:#fff !important}
@@ -3735,6 +3735,7 @@ a.adm-obj__name:hover{color:var(--orange)}
 .dash .profile-head h2{font-weight:600}
 .dash .adm-head h1{font-weight:600}
 .dash .table tr:hover td{background:var(--bg-soft)}
+.dash .panel .table tr:hover td,.dash .panel .table tr.is-picked td{background:var(--bg)}
 .dash .bulk-bar{background:var(--bg);border:0}
 .dash .pf-card{border:0;background:var(--panel);border-radius:var(--radius-xl)}
 .dash .pf-main > .pf-sec{background:var(--panel);border:0;border-radius:var(--radius-xl);padding:24px}
