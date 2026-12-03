@@ -225,7 +225,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           <div>
             <h2 className="with-ico">
               {agent.name}
-              {agent.verified && <Icon name="verified" size={17} className="ico ico--ok" />}
+              {agent.verified && <Icon name="verified" size={17} className="ico ico--verified" />}
             </h2>
             <div className="muted">
               {/* кілька команд — назва стає перемикачем активної */}
@@ -235,7 +235,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
                   {teams.map((t) => <option key={t.agency.id} value={t.agency.id}>{t.agency.name}</option>)}
                 </select>
               ) : agency ? agency.name : t('Independent agent')}
-              {agency && agencyRoleOf(role) !== 'agent' && <span className="pill pill--on" style={{ marginLeft: 8 }}>{t(roleLabel(agencyRoleOf(role)))}</span>}
+              {agency && agencyRoleOf(role) !== 'agent' && <span className="pill pill--off" style={{ marginLeft: 8 }}>{t(roleLabel(agencyRoleOf(role)))}</span>}
               {agent.phone && ` · ${agent.phone}`}
             </div>
           </div>
@@ -273,13 +273,14 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           <div className="panel">
             <div className="fgroup__head">
               <h3>{developer ? t('Units') : scope === 'agency' ? t('{name} listings', { name: agency?.name ?? '' }) : t('My listings')}</h3>
-              {canListings && (
-                <div className="chip-row">
-                  <button className={`chip-btn ${scope === 'own' ? 'is-on' : ''}`} onClick={() => setScope('own')}>{t('Mine')}</button>
-                  <button className={`chip-btn ${scope === 'agency' ? 'is-on' : ''}`} onClick={() => setScope('agency')}>{t('Whole agency')}</button>
-                </div>
-              )}
             </div>
+            {/* «мої / вся агенція» — це вкладки списку, а не фільтр-чипи (DESIGN.md §9) */}
+            {canListings && (
+              <div className="crm-tabs dash-scope" role="tablist">
+                <button type="button" role="tab" aria-selected={scope === 'own'} className={`crm-tab ${scope === 'own' ? 'is-on' : ''}`} onClick={() => setScope('own')}>{t('Mine')}</button>
+                <button type="button" role="tab" aria-selected={scope === 'agency'} className={`crm-tab ${scope === 'agency' ? 'is-on' : ''}`} onClick={() => setScope('agency')}>{t('Whole agency')}</button>
+              </div>
+            )}
 
             {listings.length > 0 && (
               <DashboardListings

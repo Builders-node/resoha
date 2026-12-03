@@ -4,7 +4,7 @@ import Icon from './Icon';
 export default function VerifiedBadge({ label, size = 20 }: { label: string; size?: number }) {
   return (
     <span className="vbadge" role="img" aria-label={label} title={label}>
-      <Icon name="verified" size={size} className="ico ico--ok" />
+      <Icon name="verified" size={size} className="ico ico--verified" />
     </span>
   );
 }

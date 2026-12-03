@@ -249,7 +249,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
               onClick={() => (x.active ? setOpen(!open) : switchTeam(x))}>
               <span className="team-row__dot" style={{ background: x.agency.brand }} />
               <span className="team-row__name">{x.agency.name}</span>
-              <span className={`pill ${x.isOwner ? 'pill--on' : 'pill--off'}`}>{t(x.isOwner ? 'Owner' : 'Agent')}</span>
+              <span className={`pill ${x.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(x.isOwner ? 'Owner' : 'Agent')}</span>
               <span className="tiny muted team-row__act">
                 {t(x.active ? (open ? 'Close' : x.isOwner ? 'Manage team' : 'Open team') : 'Switch & open')}
               </span>
@@ -340,7 +340,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
                       <div>
                         <div style={{ fontWeight: 600 }}>
                           {m.name}{' '}
-                          {m.verified && <Icon name="verified" size={14} className="ico ico--ok" />}
+                          {m.verified && <Icon name="verified" size={14} className="ico ico--verified" />}
                           {!m.active && <span className="pill pill--off" style={{ marginLeft: 6 }}>{t('Suspended')}</span>}
                         </div>
                         <div className="tiny muted">{m.email}</div>

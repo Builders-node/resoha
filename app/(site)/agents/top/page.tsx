@@ -54,7 +54,7 @@ export default async function TopAgentsPage() {
               <Avatar src={r.agent.avatar} name={r.agent.name} />
               <b className="with-ico">
                 {r.agent.name}
-                {r.agent.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                {r.agent.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
               </b>
               <span className="small muted">{r.agent.agency || t('Independent agent')}</span>
               <span className="top-agent__score">{t('{s} of 100 points', { s: r.score })}</span>

@@ -278,7 +278,7 @@ export default function AdminAnalytics() {
                   <tr key={a.id || 'independent'}>
                     <td>
                       {a.id ? <Link href={`/agency/${a.id}`}><b>{a.name}</b></Link> : <b>{a.name}</b>}
-                      {a.verified && <Icon name="verified" size={15} className="ico ico--ok" style={{ marginLeft: 4, verticalAlign: '-2px' }} />}
+                      {a.verified && <Icon name="verified" size={15} className="ico ico--verified" style={{ marginLeft: 4, verticalAlign: '-2px' }} />}
                     </td>
                     <td data-label="Agents">{a.agents}</td>
                     <td data-label="Listings">{a.active}<span className="muted tiny"> / {a.listings}</span></td>

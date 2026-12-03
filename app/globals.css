@@ -1,22 +1,25 @@
 /* ===== Hogarli Roatán — стилістика за референсом ЛУН ===== */
 :root{
   --orange:#ff4800; --orange-soft:#fff1e8;   /* #ff4800 — колір із logo.svg, він і задає бренд */
-  --ink:#0f0f10; --ink-2:#6b6b73; --ink-3:#9a9aa3;
-  --line:#e9e9ee; --bg:#fff; --bg-soft:#f4f4f7; --chip:#f0f0f4;
+  --ink:#0f0f10; --ink-2:#6b6a66; --ink-3:#9c9b96;
+  /* тепла нейтральна шкала (DESIGN.md §1): сіре полотно кабінету, білі картки на ньому */
+  --line:#e9e8e4; --bg:#fff; --bg-soft:#f5f4f1; --chip:#efeeea; --canvas:#f2f1ee;
   --green:#22c55e;
   /* наведення на сірі чипи/кнопки, наведення на помаранчеву, помаранчевий текст на --orange-soft */
-  --chip-hover:#e6e6ec; --orange-hover:#e64100; --orange-ink:#b23a00;
+  --chip-hover:#e5e4df; --orange-hover:#e64100; --orange-ink:#b23a00;
   /* наведення на плитку --bg-soft, вимкнений перемикач, наведення на --danger, наведення на чорну кнопку */
-  --soft-hover:#ececf2; --switch-off:#e2e2e9; --bad-hover:#ffe4e6; --ink-hover:#000;
+  --soft-hover:#ebeae6; --switch-off:#e0dfda; --bad-hover:#ffe4e6; --ink-hover:#000;
   /* темні поверхні: рейка, промо-блоки */
   --dark:#131316; --dark-2:#232329;
   /* статуси: текст + фон пілюлі/плашки. Більше відтінків зеленого/червоного не вводимо */
   --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fff4e5; --bad:#be123c; --bad-bg:#fff1f2;
   --side-w:92px; --head-h:0px;
-  --radius:14px; --radius-lg:20px;
+  --radius:14px; --radius-lg:20px; --radius-xl:24px;
   --shadow:none;
   --shadow-lg:none;
-  --shadow-pop:none;  /* випадні меню й поповери */
+  --shadow-pop:none;  /* старі правила — не використовуємо */
+  /* єдина тінь: лише для шарів, що «плавають» над сторінкою (поповер, меню ⋯, модалка, тост, картка на карті) */
+  --shadow-float:0 12px 40px rgba(15,15,16,.10),0 2px 6px rgba(15,15,16,.04);
   --maxw:1440px;
   /* Єдина шкала, щоб сторінки не розʼїжджались:
      шрифти — шкала ЛУН: 9 12 13 15 16 18 20 24 30 px (заголовки й ціни на телефоні менші, решта — ні);
@@ -37,7 +40,7 @@ body{
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.025em;font-weight:800}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.025em;font-weight:700}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
 .muted{color:var(--ink-2)} .small{font-size:13px} .tiny{font-size:12px}
 code{background:var(--chip);padding:2px 6px;border-radius:6px;font-size:13px}
@@ -111,7 +114,7 @@ code{background:var(--chip);padding:2px 6px;border-radius:6px;font-size:13px}
 
 /* ===== Форми ===== */
 .field{display:flex;flex-direction:column;gap:6px}
-.field > label{font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.field > label{font-size:13px;font-weight:500;color:var(--ink-2)}
 .area-in__label{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .area-in__units{display:inline-flex;background:var(--chip);border-radius:8px;padding:2px}
 .area-in__units button{border:0;background:none;border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;
@@ -369,14 +372,14 @@ textarea.input{resize:vertical;min-height:96px}
 /* ===== Модалка фільтрів ===== */
 .modal{position:fixed;inset:0;z-index:2000;display:none;background:rgba(15,15,16,.45)}
 .modal.is-open{display:block}
-.modal__box{background:#fff;border-radius:var(--radius-lg);width:min(760px,94vw);max-height:92vh;
+.modal__box{background:#fff;border-radius:var(--radius-xl);width:min(760px,94vw);max-height:92vh;
   margin:4vh auto;display:flex;flex-direction:column;overflow:hidden}
 .modal__box--sm{width:min(440px,94vw);padding:28px;max-height:none}
 .modal__head{position:relative;padding:20px 24px;border-bottom:1px solid var(--line);text-align:center;flex:none}
 .modal__head h3{font-size:24px}
-.modal__close{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;
-  border:0;background:none;border-radius:10px;cursor:pointer;display:grid;place-items:center}
-.modal__close:hover{background:var(--bg-soft)}
+.modal__close{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:36px;height:36px;
+  border:0;background:var(--chip);border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.modal__close:hover{background:var(--chip-hover)}
 .modal__body{overflow-y:auto;padding:6px 24px 24px}
 .modal__foot{flex:none;border-top:1px solid var(--line);padding:14px 24px;display:grid;
   grid-template-columns:1fr 1.4fr;gap:14px;background:#fff}
@@ -527,18 +530,18 @@ textarea.input{resize:vertical;min-height:96px}
 .sidenav__add.is-active{background:var(--orange-hover) !important}
 .sidenav__add.is-active svg{color:#fff}
 .sidenav__group + .sidenav__group{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
-.sidenav__title{display:block;padding:8px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.sidenav__title{display:block;padding:12px 12px 4px;font-size:13px;font-weight:500;color:var(--ink-3)}
 .sidenav__count{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-3)}
 .sidenav a.is-active .sidenav__count{color:var(--ink-2)}
 .sidenav__count.is-alert,.sidenav a.is-active .sidenav__count.is-alert{min-width:20px;padding:2px 6px;border-radius:999px;background:var(--orange);color:#fff;text-align:center}
-.profile-head{display:flex;gap:16px;align-items:center;padding:20px;background:var(--bg-soft);border-radius:var(--radius-lg);margin-bottom:24px}
+.profile-head{display:flex;gap:16px;align-items:center;padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .profile-head .ava{width:72px;height:72px;border-radius:50%;object-fit:cover}
 .profile-head h1{font-size:var(--fs-h2)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
-.stat{background:var(--bg-soft);border-radius:var(--radius);padding:16px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .stat b{display:block;font-size:24px;letter-spacing:-.03em;margin-top:4px}
 .table{width:100%;border-collapse:collapse}
-.table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);padding:10px 12px;border-bottom:1px solid var(--line)}
+.table th{text-align:left;font-size:13px;font-weight:500;color:var(--ink-3);padding:10px 12px;border-bottom:1px solid var(--line)}
 .table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
 .table tr:hover td{background:var(--bg-soft)}
 .thumb{width:64px;height:48px;border-radius:8px;object-fit:cover}
@@ -704,6 +707,10 @@ textarea.input{resize:vertical;min-height:96px}
 .rating .ico{fill:currentColor;stroke:none}
 .card__badges .ico,.chip .ico{opacity:.8}
 .ico--ok{color:var(--green);display:inline-block;vertical-align:-3px}
+/* «Проверен» рядом с именем — всегда оранжевый значок (DESIGN.md §7), не зелёная галочка статуса */
+.ico--verified{color:var(--orange);display:inline-block;vertical-align:-3px;flex:none}
+/* все чекбоксы и радио на сайте — чёрные, как «выбрано» (DESIGN.md §0.3), без синего системного */
+input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .with-ico{display:flex;align-items:center;gap:6px}
 .note-ok{display:flex;align-items:flex-start;gap:8px;background:var(--orange-soft);padding:12px 14px;border-radius:12px}
 .link-accent{display:inline-flex;align-items:center;gap:6px;color:var(--orange);font-weight:700}
@@ -1047,7 +1054,6 @@ textarea.input{resize:vertical;min-height:96px}
 .btn .sk--inline{background:var(--chip-hover)}
 /* кабінети: пункти меню, плитки цифр і рядки таблиць */
 .sk--nav{height:40px;border-radius:12px}
-.profile-head .sk{background:var(--chip-hover)}
 .sk-nav{display:grid;gap:6px}
 .sk--stat{min-height:74px;border-radius:var(--radius)}
 .sk--row{height:52px;border-radius:12px}
@@ -1081,8 +1087,7 @@ textarea.input{resize:vertical;min-height:96px}
 
   /* Підпис колонки переїжджає в рядок — інакше «Live» чи «3» ні про що не кажуть */
   .table td[data-label]::before{
-    content:attr(data-label);display:block;font-size:12px;text-transform:uppercase;
-    letter-spacing:.04em;color:var(--ink-3);margin-bottom:2px}
+    content:attr(data-label);display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin-bottom:2px}
   /* Перша клітинка — заголовок картки, підпис їй не потрібен */
   .table td:first-child::before{display:none}
   .table td:first-child{padding-top:0;margin-bottom:4px}
@@ -1094,7 +1099,7 @@ textarea.input{resize:vertical;min-height:96px}
   .table td.td--act:empty{display:none}
 
   /* шапка кабінету: аватар не стискаємо, кнопку переносимо під текст */
-  .profile-head{gap:14px;flex-wrap:wrap;padding:16px}
+  .profile-head{gap:14px;flex-wrap:wrap;padding:0 0 16px}
   .profile-head .ava{width:56px;height:56px;flex:none}
   .profile-head > div:not(.admin-mark){min-width:0;flex:1 1 60%}
   .profile-head h2{font-size:24px}
@@ -1453,7 +1458,7 @@ textarea.input{resize:vertical;min-height:96px}
 .dev-table__acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}
 .row-menu{position:relative;display:inline-flex}
 .row-menu__pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;min-width:180px;
-  padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+  padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-float)}
 .row-menu__pop a{padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
 .row-menu__pop a:hover{background:var(--bg-soft)}
 @media (max-width:860px){
@@ -1538,8 +1543,8 @@ textarea.input{resize:vertical;min-height:96px}
   .table-foot__gap{display:none}
 }
 .link-btn{background:none;border:0;padding:0;color:var(--orange);font:inherit;font-weight:700;cursor:pointer}
-.table tr.group-row td{background:var(--bg-soft);padding:8px 12px}
-.table tr.group-row:hover td{background:var(--bg-soft)}
+.table tr.group-row td{background:var(--bg);padding:12px;border-bottom:1px solid var(--line)}
+.table tr.group-row:hover td{background:var(--bg)}
 .group-row__btn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:inherit;cursor:pointer;text-align:left;margin-right:12px}
 .group-row__txt{display:inline-flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 .group-row__chev{display:inline-flex;transition:transform var(--dur) var(--ease)}
@@ -1713,14 +1718,14 @@ textarea.input{resize:vertical;min-height:96px}
 .dhead__title{font-size:30px;line-height:1.15}
 .dhead__sub{color:var(--ink-2);font-weight:600}
 .dhead__price{font-size:24px;font-weight:800;white-space:nowrap}
-.dnav{position:sticky;top:0;z-index:700;background:#fff;border-bottom:1px solid var(--line);margin:14px 0 20px}
-.dnav__row{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.dnav{position:sticky;top:0;z-index:700;background:#fff;padding:8px 0;margin:14px 0 20px}
+.dnav__row{display:flex;width:max-content;max-width:100%;gap:2px;padding:4px;background:var(--chip);border-radius:var(--radius);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .dnav__row::-webkit-scrollbar{display:none}
-/* той самий вигляд, що й .crm-tab (DESIGN.md §9) */
-.dnav__tab{flex:none;padding:12px 0 14px;font-size:15px;font-weight:600;color:var(--ink-2);white-space:nowrap;text-decoration:none;
-  box-shadow:inset 0 -2px 0 transparent;transition:color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
-.dnav__tab:hover{color:var(--ink);box-shadow:inset 0 -2px 0 var(--line)}
-.dnav__tab.is-on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+/* той самий сегмент, що й .crm-tab (DESIGN.md §9) */
+.dnav__tab{flex:none;padding:8px 14px;border-radius:10px;font-size:15px;font-weight:500;color:var(--ink-2);white-space:nowrap;text-decoration:none;
+  transition:color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.dnav__tab:hover{color:var(--ink)}
+.dnav__tab.is-on{color:var(--ink);background:var(--bg);font-weight:600}
 .dnav ~ .prop .cc-wrap{top:66px;scroll-margin-top:66px}
 .dnav ~ .prop{padding-top:6px}
 .crumbs--foot{padding:16px 0 28px;margin-top:24px;border-top:1px solid var(--line)}
@@ -2028,7 +2033,7 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .an-area__dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
 .an-area__dot--mkt{background:#fff;border:2px solid var(--ink-2);width:12px;height:12px}
 /* адмінська аналітика */
-.an-section{margin:6px 0 -6px;font-size:13px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.an-section{margin:6px 0 -6px;font-size:13px!important;font-weight:500;color:var(--ink-3)}
 .an-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .an-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .an-grid3 h4,.an-grid4 h4{margin-bottom:12px}
@@ -2392,7 +2397,7 @@ html{scroll-behavior:smooth}
 .lf-card__todo .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
 
 .lf__aside-sticky{position:sticky;top:0;display:grid;gap:16px}
-.lf__aside-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.lf__aside-k{font-size:13px;font-weight:500;color:var(--ink-3)}
 .lf-prev{box-shadow:none}
 .lf-prev:hover img{transform:none}
 .lf-prev__q{display:grid;gap:10px;padding:16px;border-radius:var(--radius);background:var(--bg-soft)}
@@ -2484,7 +2489,7 @@ html{scroll-behavior:smooth}
 .notify-row{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .notify-row:last-child{border-bottom:0;padding-bottom:0}
 .notify-row>span{display:grid;gap:2px}
-.notify-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--orange);flex:none}
+.notify-row input[type=checkbox]{width:20px;height:20px;flex:none}
 /* ===== Інструменти покупця: переглянуте, порівняння, пошук на головній, калькулятор ===== */
 .recent--list{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
 .recent--list .section__head h2{font-size:20px}
@@ -2592,7 +2597,7 @@ html{scroll-behavior:smooth}
 .embedw__cell:disabled{cursor:default}
 .embedw__cell:disabled:hover{border-color:transparent}
 .embedw__cell.is-picked{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-soft)}
-.embedw__table tr.is-picked td{background:var(--orange-soft)}
+.embedw__table tr.is-picked td{background:var(--bg-soft)}
 .crm-tabs.embedw__tabs{margin:0}
 .embedw__table td .btn{padding:4px 10px}
 .embedw__form{margin-top:20px;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
@@ -2613,26 +2618,26 @@ html{scroll-behavior:smooth}
 /* ---------- кабінет: CRM заявок, повнота оголошень, масові дії (0053) ---------- */
 .pill--ok{background:var(--ok-bg);color:var(--ok)}
 .input--sm{padding:7px 10px;font-size:13px;border-radius:10px;width:auto;min-width:0}
-/* Вкладки — один стиль на весь сайт (DESIGN.md §9), як у Airbnb: рядок тексту з лінією знизу,
-   вибрана — чорна риска 2px, лічильник — сірий текст поруч; не вміщаються — гортаються вбік */
-.crm-tabs{display:flex;align-items:center;gap:28px;flex-wrap:nowrap;margin:0 0 20px;padding:0;overflow-x:auto;
-  scrollbar-width:none;box-shadow:inset 0 -1px 0 var(--line);scroll-padding:0 24px}
+/* Вкладки — один стиль на весь сайт (DESIGN.md §9): сегмент — сіра доріжка, вибрана вкладка — біла «таблетка»,
+   лічильник — сірий текст поруч; не вміщаються — доріжка гортається вбік */
+.crm-tabs{display:flex;width:max-content;max-width:100%;align-items:center;gap:2px;flex-wrap:nowrap;margin:0 0 20px;padding:4px;
+  background:var(--chip);border-radius:var(--radius);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .crm-tabs::-webkit-scrollbar{display:none}
-.crm-tabs__sep{flex:none;width:1px;height:20px;background:var(--line);margin:0 -8px;align-self:center}
-.crm-tab{flex:none;display:inline-flex;align-items:center;gap:6px;padding:12px 0 14px;border:0;border-radius:0;background:none;
-  font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;
-  box-shadow:inset 0 -2px 0 transparent;transition:color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
-.crm-tab:hover{color:var(--ink);box-shadow:inset 0 -2px 0 var(--line)}
-.crm-tab.is-on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
-.crm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:6px}
-.crm-tab__n{font-size:13px;font-weight:600;color:var(--ink-3)}
+.crm-tabs__sep{flex:none;width:1px;height:18px;background:var(--switch-off);margin:0 6px;align-self:center}
+.crm-tab{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:10px;background:none;
+  font:inherit;font-size:15px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+  transition:color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.crm-tab:hover{color:var(--ink)}
+.crm-tab.is-on{color:var(--ink);background:var(--bg);font-weight:600}
+.crm-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.crm-tab__n{font-size:13px;font-weight:500;color:var(--ink-3)}
 .crm-tab.is-on .crm-tab__n{color:var(--ink-2)}
 .crm-tab.is-zero:not(.is-on){color:var(--ink-3)}
 .crm-tabs .crm-due{flex:none;margin:0 0 0 auto;padding:6px 12px;font-size:13px;white-space:nowrap}
 
 .crm-list{border-top:1px solid var(--line)}
 .crm-head,.crm-row__main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.5fr) 96px 128px 212px;gap:16px;align-items:center}
-.crm-head{padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:700;border-bottom:1px solid var(--line)}
+.crm-head{padding:10px 12px;font-size:13px;color:var(--ink-3);font-weight:500;border-bottom:1px solid var(--line)}
 .crm-row{padding:12px;border-bottom:1px solid var(--line);transition:background var(--dur) var(--ease)}
 .crm-row:hover,.crm-row.is-open{background:var(--bg-soft)}
 .crm-row:last-child{border-bottom:0}
@@ -2696,8 +2701,8 @@ html{scroll-behavior:smooth}
 .q-pop ul{margin:6px 0 8px;padding-left:18px;font-size:13px;color:var(--ink-2);display:grid;gap:4px}
 .table th.td--pick,.table td.td--pick{width:36px;padding-right:0}
 .table td.td--pick input,.table th.td--pick input{width:17px;height:17px;cursor:pointer}
-.table tr.is-picked td{background:var(--orange-soft)}
-.bulk-bar{position:sticky;top:8px;z-index:15;display:grid;gap:8px;background:#fff;border:1px solid var(--ink);
+.table tr.is-picked td{background:var(--bg-soft)}
+.bulk-bar{position:sticky;top:8px;z-index:15;display:grid;gap:8px;background:var(--bg);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;margin:0 0 10px}
 .bulk-bar__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bulk-bar .btn.is-on{background:var(--ink);color:#fff}
@@ -3054,7 +3059,7 @@ html{scroll-behavior:smooth}
 .lp .area-card__top{font-size:20px}
 
 /* цифри: великі й тонкі, як у «95% / 2x / 8yr» */
-.lp .stat{background:transparent;border-radius:0;padding:8px 0;border-top:1px solid rgba(15,15,16,.14)}
+.lp .stat{background:transparent;border:0;border-radius:0;padding:8px 0;border-top:1px solid rgba(15,15,16,.14)}
 .lp .stat b{font-size:clamp(34px,4vw,56px);font-weight:400;letter-spacing:-.05em;line-height:1.05}
 .lp .rounded .stat{background:transparent}
 .lp .stat__text{font-weight:500!important}
@@ -3541,14 +3546,9 @@ a.adm-obj__name:hover{color:var(--orange)}
 /* ===== Адмінка в стилі сайту (DESIGN.md §10) =====
    Як на головній: контент лежить на сторінці без рамок, секції ділить лінія й відступ,
    цифри — плитки з помаранчевою іконкою, головна справа — темна картка з помаранчевою кнопкою. */
-.dash--admin .panel{border:0;border-radius:0;padding:0}
-.dash--admin .panel + .panel,.dash--admin .adm-sec + .adm-sec,.dash--admin .adm-kpis + .adm-sec{
-  margin-top:32px;padding-top:32px;border-top:1px solid var(--line)}
 .dash--admin .panel h3{font-size:20px}
 .dash--admin .adm-head{margin-bottom:24px}
-/* графіки аналітики стоять сіткою: їм потрібна межа — м'яка сіра плашка замість рамки */
-.dash--admin :is(.an-grid2,.an-grid3,.an-grid4) > .panel{background:var(--bg-soft);border-radius:var(--radius);padding:20px}
-.dash--admin .panel + .panel:is(.an-grid2 > *,.an-grid3 > *,.an-grid4 > *){margin-top:0;border-top:0}
+/* графіки аналітики стоять сіткою: їм потрібна межа — тонка рамка --line, як у карток */
 /* активний пункт меню — як у рейці: чорний фон, помаранчева іконка */
 
 .adm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -3705,10 +3705,10 @@ a.adm-obj__name:hover{color:var(--orange)}
 
 /* ===== Онбординг після реєстрації (components/Onboarding.tsx) — модалка «1 of 2», DESIGN.md розділ 10 ===== */
 .modal__box.onb{width:min(880px,94vw);min-height:440px;margin:10vh auto;padding:6px;display:grid;
-  /* радіус і тінь плаваючого шару — з PR #174 (--radius-xl, --shadow-float); до нього — як звичайна модалка */
-  border-radius:var(--radius-xl,var(--radius-lg));box-shadow:var(--shadow-float,none);
+  /* плаваючий шар: радіус 24 і єдина тінь --shadow-float (DESIGN.md, розділ 0) */
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-float);
   grid-template-columns:1fr 1fr;gap:6px;overflow:hidden;animation:modal-rise .36s cubic-bezier(.1,.9,.2,1)}
-.onb__art{position:relative;background:var(--orange-soft);border-radius:calc(var(--radius-xl,var(--radius-lg)) - 6px);overflow:hidden;
+.onb__art{position:relative;background:linear-gradient(160deg,var(--orange-soft) 0%,var(--bg-soft) 100%);border-radius:calc(var(--radius-xl) - 6px);overflow:hidden;
   display:grid;place-items:center;min-height:300px}
 .onb__tile{position:absolute;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);
   display:grid;place-items:center;color:var(--ink)}
@@ -3716,7 +3716,7 @@ a.adm-obj__name:hover{color:var(--orange)}
 .onb__tile--2{left:68%;top:20%} .onb__tile--3{left:8%;top:34%;opacity:.5}
 .onb__tile--4{left:84%;top:34%;opacity:.5} .onb__tile--5{left:24%;top:68%}
 .onb__tile--6{left:46%;top:74%} .onb__tile--7{left:68%;top:68%}
-.onb__pill{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+.onb__pill{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-float);
   border-radius:999px;padding:8px 8px 8px 20px;font-size:16px;font-weight:600;width:min(300px,84%)}
 .onb__pill > svg{color:var(--orange);flex:none}
 .onb__pill > span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3737,7 +3737,7 @@ a.adm-obj__name:hover{color:var(--orange)}
   display:grid;place-items:center;cursor:pointer;transition:background var(--dur) var(--ease)}
 .onb__x:hover,.onb__back:hover{background:var(--chip-hover);color:var(--ink)}
 .onb__back{background:none}
-.onb__title{font-size:20px}
+.onb__title{font-size:20px;font-weight:600;letter-spacing:-.015em}
 .onb__lead{color:var(--ink-2);margin:6px 0 20px}
 .onb__goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .onb__goal{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:1.5px solid var(--line);
@@ -3774,3 +3774,53 @@ a.adm-obj__name:hover{color:var(--orange)}
   .onb__acts{flex:1;flex-wrap:nowrap}
   .onb__acts .btn{flex:1;padding:10px 12px}
 }
+/* назва обʼєкта в таблиці кабінету — один рядок з трикрапкою, повна назва в title */
+.tbl-title{display:block;max-width:420px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl-title:hover{color:var(--orange)}
+@media (max-width:860px){ .tbl-title{white-space:normal;max-width:none} }
+.bulk-bar__clear{margin-left:auto}
+.dash-scope{margin:0 0 16px}
+
+/* ═════ Робочий простір кабінетів і адмінки (DESIGN.md §14–15) ═════
+   Тепле сіре полотно, на ньому білі картки з великим радіусом, без рамок; меню лежить просто на полотні,
+   активний пункт — біла «таблетка». Цифри — великі й спокійні (вага 600). */
+body:has(.dash){background:var(--canvas)}
+body:has(.dash) .shell{background:var(--canvas)}
+.dash .sidenav{border-right:0;padding:0}
+.dash .sidenav a{font-weight:500;color:var(--ink-2)}
+.dash .sidenav a svg{color:var(--ink-3)}
+.dash .sidenav a:hover{background:var(--soft-hover);color:var(--ink)}
+.dash .sidenav a.is-active{background:var(--bg);color:var(--ink);font-weight:600}
+.dash .sidenav a.is-active svg{color:var(--ink)}
+.dash .sidenav__add,.dash .sidenav__add svg{color:#fff !important}
+.dash .sidenav__group + .sidenav__group{border-top:0;margin-top:8px;padding-top:0}
+/* картки: біла панель, радіус 24, без рамки */
+.dash .panel,.dash--admin .adm-sec{background:var(--bg);border:0;border-radius:var(--radius-xl);padding:24px}
+.dash .panel + .panel,.dash .adm-sec + .adm-sec,.dash .adm-kpis + .adm-sec,.dash .stats + .panel{margin-top:16px}
+.dash .panel h3,.dash .adm-sec h2{font-size:20px;font-weight:600}
+.dash :is(.an-grid2,.an-grid3,.an-grid4) > .panel{background:var(--bg);border:0;border-radius:var(--radius-xl);padding:20px;margin-top:0}
+/* аналітика всередині білої картки — графіки на м'якій плашці */
+.dash .panel :is(.an-grid2,.an-grid3,.an-grid4) > .panel{background:var(--bg-soft)}
+.dash .stat,.dash .adm-kpi{background:var(--bg);border:0;border-radius:var(--radius-xl);padding:20px}
+.dash .stat b,.adm-kpi__n{font-weight:600;letter-spacing:-.03em}
+.dash .adm-kpi:hover{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.dash .adm-kpi .tile__ico{background:var(--bg-soft);color:var(--ink)}
+.dash .profile-head{background:var(--bg);border:0;border-radius:var(--radius-xl);padding:20px 24px;margin-bottom:16px}
+.dash .profile-head h2{font-weight:600}
+.dash .adm-head h1{font-weight:600}
+.dash .table tr:hover td{background:var(--bg-soft)}
+.dash .bulk-bar{background:var(--bg-soft);border:0}
+/* профіль у кабінеті: картка зліва й «Personal info» — теж білі картки на полотні */
+.dash .pf-card{border:0;border-radius:var(--radius-xl)}
+.dash .pf-main > .pf-sec{background:var(--bg);border-radius:var(--radius-xl);padding:24px}
+.dash .pf-main > .panel{border-top:0;margin-top:16px;padding:24px}
+.dash .crm-tabs{background:var(--chip)}
+.dash .panel .crm-tabs{background:var(--bg-soft)}
+@media (max-width:860px){
+  .dash .panel,.dash--admin .adm-sec,.dash .profile-head,.dash .pf-main > .pf-sec{border-radius:var(--radius);padding:16px}
+  .dash .stat,.dash .adm-kpi{border-radius:var(--radius);padding:12px}
+}
+/* шари над сторінкою — одна м'яка тінь */
+.toast{box-shadow:var(--shadow-float)}
+/* на телефоні рядок — картка: виділяємо всю картку, а не окремі клітинки */
+@media (max-width:860px){ .table tr.is-picked{background:var(--bg-soft)} .table tr.is-picked td{background:transparent} }
