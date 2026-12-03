@@ -13,6 +13,8 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
     return [
       { title: 'Sales', items: [
         { tab: 'developments', icon: 'building', label: 'Projects' },
+        // компанії-забудовники, яких веде акаунт (їх може бути кілька) — поруч із їхніми проектами
+        { tab: 'developer', icon: 'briefcase', label: 'Companies' },
         { tab: 'listings', icon: 'home', label: 'Units', count: total },
         { tab: 'leads', icon: 'inbox', label: 'Leads', count: newLeads || undefined, alert: true },
         { tab: 'visits', icon: 'calendar', label: 'Visits' },
@@ -23,7 +25,6 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
         { tab: 'promote', icon: 'sparkle', label: 'Promote' },
       ] },
       { title: 'Account', items: [
-        { tab: 'developer', icon: 'briefcase', label: 'Company' },
         { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
         { tab: 'plan', icon: 'wallet', label: 'Plan' },
         { tab: 'profile', icon: 'user', label: 'Profile' },
@@ -34,6 +35,7 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
     { title: 'Sales', items: [
       { tab: 'listings', icon: 'home', label: 'Listings', count: total },
       { tab: 'developments', icon: 'building', label: 'Developments' },
+      { tab: 'developer', icon: 'briefcase', label: 'Developers' },
       { tab: 'import', icon: 'download', label: 'Import' },
       { tab: 'leads', icon: 'inbox', label: 'Leads', count: newLeads || undefined, alert: true },
       { tab: 'visits', icon: 'calendar', label: 'Visits' },
@@ -46,7 +48,6 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
       { tab: 'profile', icon: 'user', label: 'Profile' },
       { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
       { tab: 'plan', icon: 'wallet', label: 'Plan' },
-      { tab: 'developer', icon: 'briefcase', label: 'Developer company' },
     ] },
   ];
 }

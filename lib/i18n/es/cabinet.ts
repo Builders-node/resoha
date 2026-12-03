@@ -992,4 +992,5 @@ export const ES_CABINET: Record<string, string> = {
   'Linked to': 'Vinculado a',
   'No company — link one': 'Sin empresa: vincule una',
   'No projects linked yet. Pick this company as the developer when you add or edit a project.': 'Aún no hay proyectos vinculados. Elija esta empresa como desarrolladora al agregar o editar un proyecto.',
+  'Companies': 'Empresas',
 };
