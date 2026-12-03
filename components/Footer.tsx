@@ -56,6 +56,8 @@ export default async function Footer() {
             <h4>Hogarli</h4>
             <ul>
               <li><Link href={lp('/about')}>{t('About Hogarli')}</Link></li>
+              <li><Link href={lp('/for-developers')}>{t('For developers')}</Link></li>
+              <li><Link href={lp('/press')}>{t('For press')}</Link></li>
               <li><Link href="/privacy">{t('Privacy policy')}</Link></li>
               <li><Link href="/terms">{t('Terms of use')}</Link></li>
               {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}

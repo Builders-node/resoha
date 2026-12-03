@@ -38,6 +38,8 @@ export function GET() {
     `- [Questions and answers](${u('/faq')}): every common buyer question in one place`,
     `- [About Hogarli](${u('/about')})`,
     `- [For agents](${u('/for-agents')})`,
+    `- [For developers: plans and promotion](${u('/for-developers')})`,
+    `- [Press: contacts and citable data](${u('/press')})`,
     '',
     '## Guides',
     ...GUIDES.map((g) => `- [${g.title}](${u(`/guides/${g.slug}`)}): ${plain(g.answer)}`),

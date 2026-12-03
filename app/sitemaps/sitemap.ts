@@ -61,6 +61,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/faq', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/about', { changeFrequency: 'yearly', priority: 0.5 }),
       ...both('/for-agents', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/for-developers', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/press', { changeFrequency: 'monthly', priority: 0.4 }),
       // правові сторінки іспанської адреси не мають
       { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
       { url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 },

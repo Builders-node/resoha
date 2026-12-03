@@ -22,6 +22,7 @@ import { ES_GUIDES_HONDURAS } from './es/guidesHonduras';
 import { ES_MARKETING } from './es/marketing';
 import { ES_ONBOARDING } from './es/onboarding';
 import { ES_CLAIM } from './es/claim';
+import { ES_B2B } from './es/b2b';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -31,6 +32,7 @@ export const ES: Record<string, string> = {
   ...ES_CATALOG,
   ...ES_ACCOUNTS,
   ...ES_LANDING,
+  ...ES_B2B,
   ...ES_LIFECYCLE,
   ...ES_BUYER,
   ...ES_SEARCH,
