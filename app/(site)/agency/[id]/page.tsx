@@ -103,7 +103,7 @@ export default async function AgencyPage({ params }: { params: Promise<{ id: str
               <div>
                 <div className="person__name with-ico">
                   {m.name}
-                  {m.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                  {m.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                 </div>
                 <div className="muted small">{m.isOwner ? t('Owner') : t('Agent')}{m.experience ? ` · ${t('{n} yrs of experience', { n: m.experience })}` : ''}</div>
                 {m.languages.length > 0 && <div className="tiny muted">{t('Speaks {langs}', { langs: m.languages.join(', ') })}</div>}

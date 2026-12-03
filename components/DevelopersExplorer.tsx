@@ -140,7 +140,7 @@ export default function DevelopersExplorer({ devs }: { devs: DevCard[] }) {
                   <div className="devc__body">
                     <b className="devc__name">
                       <span className="devc__clip">{d.name}</span>
-                      {d.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                      {d.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                     </b>
                     <div className="small">
                       <span className="devc__count">{count(d.projects.length)}</span>
@@ -171,7 +171,7 @@ export default function DevelopersExplorer({ devs }: { devs: DevCard[] }) {
                 <div className="devc__body">
                   <b className="devc__name">
                     <span className="devc__clip">{d.name}</span>
-                    {d.verified && <Icon name="verified" size={15} className="ico ico--ok" />}
+                    {d.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                   </b>
                   <div className="small muted">
                     {d.projects.length ? count(d.projects.length) : t('No projects yet')}
