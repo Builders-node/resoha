@@ -48,13 +48,16 @@ export default function Sidebar({ session }: { session: Session | null }) {
   // на /es/... активний пункт рахуємо за шляхом без префікса мови
   const pathname = stripLang(usePathname()).path;
   const lp = useLp();
-  const [menu, setMenu] = useState(false);   // меню «Me» на десктопі: акаунти й вихід
+  const [menu, setMenu] = useState(false);   // меню «More» на десктопі: налаштування, акаунти, вихід
   const t = useT();
   const params = useSearchParams();
   const deal = params.get('deal') ?? '';
   const type = params.get('type') ?? '';
   const inCabinet = session?.role === 'agent' && pathname === '/agent';
   const [cab, setCab] = useState<CabinetState | null>(null);
+  const isAgent = session?.role === 'agent';
+  const profileHref = isAgent ? '/agent?tab=profile' : '/account';
+  const onProfile = isAgent ? pathname === '/agent' && params.get('tab') === 'profile' : pathname === '/account';
 
   useEffect(() => {
     if (!inCabinet) return;
@@ -114,16 +117,23 @@ export default function Sidebar({ session }: { session: Session | null }) {
 
         <div className="sidebar__foot">
           {session ? (
-            // «Me» відкриває меню: кабінет, інші акаунти браузера, вихід
-            <button className="sidelink desk-only" onClick={() => setMenu(!menu)} aria-expanded={menu}>
-              <Avatar className="sidebar__avatar" src={session.avatar} name={session.name} />
-              <span className="sidebar__cap">{t('Me')}</span>
-            </button>
+            // аватар — одразу в профіль (як в Instagram); акаунти й вихід — у «More» нижче
+            <Link href={profileHref} className={`desk-only ${onProfile ? 'is-active' : ''}`}>
+              <span className="sidebar__ico"><Avatar className="sidebar__avatar" src={session.avatar} name={session.name} /></span>
+              <span className="sidebar__cap">{t('Profile')}</span>
+            </Link>
           ) : (
             <AuthLink className="desk-only">
               <span className="sidebar__ico"><Icon name="user" size={22} /></span>
               <span className="sidebar__cap">{t('Sign in')}</span>
             </AuthLink>
+          )}
+          {session && (
+            <button className={`sidelink desk-only ${menu ? 'is-open' : ''}`} onClick={() => setMenu(!menu)}
+              aria-expanded={menu} aria-haspopup="menu">
+              <span className="sidebar__ico"><Icon name="menu" size={22} /></span>
+              <span className="sidebar__cap">{t('More')}</span>
+            </button>
           )}
           {/* хаб «Profile» замість листа «Other»: звичайна сторінка з усіма розділами (як у Airbnb) */}
           <Link href="/menu" className={`sidelink mob-only ${pathname === '/menu' ? 'is-active' : ''}`}>
@@ -137,16 +147,20 @@ export default function Sidebar({ session }: { session: Session | null }) {
 
       {menu && session && (
         <div className="me-menu-wrap" onClick={(e) => e.target === e.currentTarget && setMenu(false)}>
-          <div className="me-menu">
-            <Link className="sheet__me" href={session.role === 'agent' ? '/agent' : '/account'} onClick={() => setMenu(false)}>
-              <Avatar src={session.avatar} name={session.name} />
-              <span>
-                <b>{session.name}</b>
-                <span className="muted small">
-                  {t(session.role === 'agent' ? (session.isOwner ? 'Agency owner' : 'Realtor') : 'Buyer account')}
-                </span>
-              </span>
+          <div className="me-menu" role="menu">
+            <Link className="sheet__item" href={profileHref} onClick={() => setMenu(false)}>
+              <Icon name="sliders" size={19} /> {t('Settings')}
             </Link>
+            <Link className="sheet__item" href="/saved" onClick={() => setMenu(false)}>
+              <Icon name="heart" size={19} /> {t('Saved')}
+            </Link>
+            {isAgent && (
+              <Link className="sheet__item" href="/agent?tab=plan" onClick={() => setMenu(false)}>
+                <Icon name="wallet" size={19} /> {t('Plan & billing')}
+              </Link>
+            )}
+            <hr className="me-menu__sep" />
+            <span className="acc-list__cap">{t('Switch accounts')}</span>
             <AccountSwitcher onDone={() => setMenu(false)} />
             <button className="sheet__item" onClick={logout}>
               <Icon name="logout" size={19} /> {t('Sign out')}

@@ -70,6 +70,8 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/listings?deal=sale&type=land')}>{t('Land & lots')}</Link>
               <Link href={lp('/developments')}>{t('New developments')}</Link>
               <Link href={lp('/land-passport')}>{t('Land passport')}</Link>
+              <Link href={lp('/for-agents')}>{t('For agents')}</Link>
+              <Link href={lp('/for-developers')}>{t('For developers')}</Link>
             </nav>
             <div className="lp-foot__card">
               <h3>{t('Find your place in Honduras')}</h3>
@@ -82,6 +84,8 @@ export default async function LandingLayout({ children }: { children: React.Reac
             <span>© 2026 {OPERATOR}. {t('A listing platform, not a broker.')}</span>
             <nav className="lp-foot__links">
               <Link href={lp('/about')}>{t('About')}</Link>
+              <Link href={lp('/for-developers')}>{t('For developers')}</Link>
+              <Link href={lp('/press')}>{t('For press')}</Link>
               <Link href="/privacy">{t('Privacy')}</Link>
               <Link href="/terms">{t('Terms')}</Link>
               {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
