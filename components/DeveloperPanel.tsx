@@ -9,7 +9,7 @@ import PhotoUploader from './PhotoUploader';
 import { toast } from './Toaster';
 import EmbedSnippets from './EmbedSnippets';
 import VerificationCard from './VerificationCard';
-import type { Developer, Development } from '@/lib/types';
+import { SOCIAL_KEYS, type Developer, type Development } from '@/lib/types';
 import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
 import { fmtNumber } from '@/lib/format';
 import { useT } from './LangProvider';
@@ -264,8 +264,10 @@ function initials(name: string) {
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '·';
 }
 
-export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
+export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = false }: {
   dev: Developer | null;
+  /** у адмінці — ще й рівень сторінки (звичайна / VIP), 0087 */
+  admin?: boolean;
   /** усередині AdminModal: без власної панелі й заголовка, кнопки — у футері вікна */
   modal?: boolean;
   onCancel?: () => void;
@@ -273,6 +275,7 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
 }) {
   const t = useT();
   const [logo, setLogo] = useState<string[]>(dev?.logo ? [dev.logo] : []);
+  const [cover, setCover] = useState<string[]>(dev?.cover ? [dev.cover] : []);
   const [saving, setSaving] = useState(false);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -282,7 +285,11 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
     const res = await fetch(dev ? `/api/developers/${dev.id}` : '/api/developers', {
       method: dev ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...Object.fromEntries(fd.entries()), logo: logo[0] ?? '' }),
+      body: JSON.stringify({
+        ...Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith('social_'))),
+        logo: logo[0] ?? '', cover: cover[0] ?? '',
+        socials: Object.fromEntries(SOCIAL_KEYS.map((k) => [k, String(fd.get(`social_${k}`) ?? '')])),
+      }),
     });
     setSaving(false);
     const data = await res.json().catch(() => ({}));
@@ -293,7 +300,7 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
 
   const form = (
       <form className="form-grid" onSubmit={submit}>
-        <FormFields dev={dev} logo={logo} setLogo={setLogo} />
+        <FormFields dev={dev} logo={logo} setLogo={setLogo} cover={cover} setCover={setCover} admin={admin} />
         {modal ? (
           <div className="full adm-modal__foot">
             {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}
@@ -320,7 +327,18 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false }: {
   );
 }
 
-function FormFields({ dev, logo, setLogo }: { dev: Developer | null; logo: string[]; setLogo: (v: string[]) => void }) {
+const SOCIAL_FIELDS: Record<(typeof SOCIAL_KEYS)[number], [string, string]> = {
+  facebook: ['Facebook', 'facebook.com/yourcompany'],
+  instagram: ['Instagram', 'instagram.com/yourcompany'],
+  tiktok: ['TikTok', 'tiktok.com/@yourcompany'],
+  youtube: ['YouTube', 'youtube.com/@yourcompany'],
+  linkedin: ['LinkedIn', 'linkedin.com/company/yourcompany'],
+};
+
+function FormFields({ dev, logo, setLogo, cover, setCover, admin }: {
+  dev: Developer | null; logo: string[]; setLogo: (v: string[]) => void;
+  cover: string[]; setCover: (v: string[]) => void; admin: boolean;
+}) {
   const t = useT();
   return (
     <>
@@ -339,6 +357,24 @@ function FormFields({ dev, logo, setLogo }: { dev: Developer | null; logo: strin
         <div className="field full"><label>{t('About the company')}</label>
           <textarea className="input" name="about" maxLength={4000} defaultValue={dev?.about}
             placeholder={t('Projects delivered, construction standards, warranty…')} /></div>
+        <div className="field full"><label>{t('Tagline')}</label>
+          <input className="input" name="tagline" maxLength={80} defaultValue={dev?.tagline}
+            placeholder={t('Homes built to last on the Bay Islands')} /></div>
+        <div className="field full"><label>{t('Cover photo')}</label>
+          <PhotoUploader value={cover} onChange={(v) => setCover(v.slice(-1))} max={1} />
+          <span className="tiny muted">{t('Shown behind your logo at the top of the company page on Proyecto Pro.')}</span></div>
+        {SOCIAL_KEYS.map((k) => (
+          <div key={k} className="field"><label>{SOCIAL_FIELDS[k][0]}</label>
+            <input className="input" name={`social_${k}`} maxLength={300} defaultValue={dev?.socials?.[k] ?? ''} placeholder={SOCIAL_FIELDS[k][1]} /></div>
+        ))}
+        {admin && (
+          <div className="field full"><label>{t('Company page')}</label>
+            <select className="input" name="pageTier" defaultValue={dev?.pageTier ?? 'auto'}>
+              <option value="auto">{t('By plan: VIP on Proyecto Pro and Hogarli Ventas')}</option>
+              <option value="vip">{t('Always VIP')}</option>
+              <option value="basic">{t('Always basic')}</option>
+            </select></div>
+        )}
     </>
   );
 }

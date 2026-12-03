@@ -102,6 +102,11 @@ import {
   XIcon as X,
   CopyIcon as Copy,
   ArrowsClockwiseIcon as ArrowsClockwise,
+  InstagramLogoIcon as InstagramLogo,
+  TiktokLogoIcon as TiktokLogo,
+  YoutubeLogoIcon as YoutubeLogo,
+  ThumbsUpIcon as ThumbsUp,
+  ThumbsDownIcon as ThumbsDown,
 } from '@phosphor-icons/react/ssr';
 import type { Icon as PhIcon, IconWeight } from '@phosphor-icons/react';
 
@@ -208,6 +213,11 @@ const ICONS: Record<string, PhIcon> = {
   shield: Shield,
   facebook: FacebookLogo,
   linkedin: LinkedinLogo,
+  instagram: InstagramLogo,
+  tiktok: TiktokLogo,
+  youtube: YoutubeLogo,
+  thumbUp: ThumbsUp,
+  thumbDown: ThumbsDown,
   calc: Calculator,
   lock: LockSimple,
   plan: Blueprint,
@@ -218,7 +228,7 @@ const ICONS: Record<string, PhIcon> = {
   globe: Globe,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
-const FILLED = new Set(['star', 'facebook', 'linkedin']);
+const FILLED = new Set(['star', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube']);
 
 export type IconName = keyof typeof ICONS;
 type Props = Omit<SVGProps<SVGSVGElement>, 'ref'> & { name: string; size?: number; weight?: IconWeight };
