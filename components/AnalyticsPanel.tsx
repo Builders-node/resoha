@@ -414,6 +414,62 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
   );
 }
 
+/* ---------- ЖК: компактна таблиця, сортована за переглядами ---------- */
+
+type DevStat = Data['developments'][number];
+
+function DevTable({ rows }: { rows: DevStat[] }) {
+  const t = useT();
+  const sorted = useMemo(() => [...rows].sort((a, b) => (b.pageViews + b.unitViews) - (a.pageViews + a.unitViews)), [rows]);
+  const max = Math.max(1, ...sorted.map((d) => d.pageViews + d.unitViews));
+  const { rows: page, pager } = usePaged(sorted, String(rows.length));
+  // нуль — сірим, щоб око чіплялося лише за те, що є
+  const num = (n: number) => <span className={n ? '' : 'an-zero'}>{fmtNumber(n)}</span>;
+
+  return (
+    <>
+      <div className="an-scroll">
+        <table className="table an-table an-devt">
+          <thead>
+            <tr>
+              <th>{t('Development')}</th>
+              <th className="an-devt__views">{t('Views')}</th>
+              <th>{t('Contacts')}</th>
+              <th>{t('Leads')}</th>
+              <th>{t('Sold')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {page.map((d) => {
+              const views = d.pageViews + d.unitViews;
+              return (
+                <tr key={d.id}>
+                  <td>
+                    <Link href={`/developments/${d.slug}`} className="tbl-title" title={d.name}>{d.name}</Link>
+                    {d.units > 0 && <div className="tiny muted">{t('{n} units · {a} available', { n: d.units, a: d.available })}</div>}
+                  </td>
+                  <td data-label={t('Views')} className="an-devt__views">
+                    <div className="an-devt__v">
+                      <b>{num(views)}</b>
+                      <span className="an-devt__bar"><span style={{ width: `${Math.round((views / max) * 100)}%` }} /></span>
+                    </div>
+                  </td>
+                  <td data-label={t('Contacts')}>{num(d.contacts)}</td>
+                  <td data-label={t('Leads')}>{num(d.leads)}</td>
+                  <td data-label={t('Sold')}>
+                    {d.units > 0 ? <>{num(d.sold)}<span className="an-zero"> / {d.units}</span></> : <span className="an-zero">—</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {pager}
+    </>
+  );
+}
+
 /* ---------- райони: мої $/ft² проти ринку ---------- */
 
 export function AreaCompare({ areas }: { areas: Data['areas'] }) {
@@ -671,27 +727,7 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
         <div className="panel">
           <h4>{t('Developments')}</h4>
           <p className="muted tiny an-cap">{t('Page views of the development plus views of its units')}</p>
-          <div className="an-devs">
-            {data.developments.map((d) => {
-              const soldPct = d.units ? Math.round((d.sold / d.units) * 100) : 0;
-              return (
-                <Link key={d.id} href={`/developments/${d.slug}`} className="an-dev">
-                  <b>{d.name}</b>
-                  <div className="an-dev__nums">
-                    <span><b>{fmtNumber(d.pageViews + d.unitViews)}</b><span className="tiny muted">views</span></span>
-                    <span><b>{fmtNumber(d.contacts)}</b><span className="tiny muted">contacts</span></span>
-                    <span><b>{d.leads}</b><span className="tiny muted">leads</span></span>
-                  </div>
-                  {d.units > 0 && (
-                    <>
-                      <div className="an-dev__bar"><span style={{ width: `${soldPct}%` }} /></div>
-                      <span className="tiny muted">{d.sold} of {d.units} units sold or rented · {d.available} available</span>
-                    </>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
+          <DevTable rows={data.developments} />
         </div>
       )}
 
