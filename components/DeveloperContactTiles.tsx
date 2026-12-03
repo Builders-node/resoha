@@ -52,7 +52,7 @@ export default function DeveloperContactTiles({ website, phone, email, socials, 
           </button>
         )}</li>
       )}
-      {!phone && email && (
+      {email && (
         <li><a className="devp-tile" href={`mailto:${email}`}>
           <span><span className="devp-tile__l">{t('Email')}</span><b>{email}</b></span>
           <span className="devp-tile__ico"><Icon name="inbox" size={18} /></span>
