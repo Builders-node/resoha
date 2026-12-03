@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import { useT } from './LangProvider';
@@ -76,11 +76,34 @@ function Menu({ label, children }: { label: string; children: React.ReactNode })
   const [open, setOpen] = useState<false | 'pop' | 'sheet'>(false);
   const ref = useRef<HTMLSpanElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  // Поповер рендериться в body з position:fixed — так його не обрізає overflow картки таблиці.
+  // Біля низу екрана відкривається вгору.
+  useLayoutEffect(() => {
+    if (open !== 'pop') return;
+    const btn = ref.current?.getBoundingClientRect();
+    const pop = popRef.current;
+    if (!btn || !pop) return;
+    const h = pop.offsetHeight, w = pop.offsetWidth, gap = 6, edge = 8;
+    const below = btn.bottom + gap + h <= window.innerHeight - edge || btn.top - gap - h < edge;
+    setPos({
+      top: below ? btn.bottom + gap : btn.top - gap - h,
+      left: Math.max(edge, Math.min(btn.right - w, window.innerWidth - w - edge)),
+    });
+  }, [open]);
+  useEffect(() => {
+    if (open !== 'pop') return;
+    const close = () => setOpen(false);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
       const t = e.target as Node;
-      if (!ref.current?.contains(t) && !sheetRef.current?.contains(t)) setOpen(false);
+      if (!ref.current?.contains(t) && !sheetRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false);
     };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', away);
@@ -97,7 +120,11 @@ function Menu({ label, children }: { label: string; children: React.ReactNode })
     <span className="row-menu" ref={ref}>
       <button type="button" className={`btn btn--sm btn--ghost btn--icon ${open ? 'is-on' : ''}`} title={label} aria-label={label}
         aria-haspopup="menu" aria-expanded={!!open} onClick={toggle}><Icon name="more" size={16} /></button>
-      {open === 'pop' && <span className="row-menu__pop" role="menu" onClick={() => setOpen(false)}>{children}</span>}
+      {open === 'pop' && createPortal(
+        <span className="row-menu__pop row-menu__pop--float" role="menu" ref={popRef} onClick={() => setOpen(false)}
+          style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' }}>{children}</span>,
+        document.body,
+      )}
       {open === 'sheet' && createPortal(
         <div className="sheet-wrap row-sheet">
           <div className="sheet" ref={sheetRef}>
