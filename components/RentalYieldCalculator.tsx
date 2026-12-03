@@ -56,16 +56,19 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
       {hint && <span className="tiny muted">{t(hint)}</span>}
     </div>
   );
+  // тип здачі — вкладки-сегмент (DESIGN.md, розділ 9), а не чипи
   const mode = (m: RentMode) => (
-    <button type="button" className={`chip-btn ${v.mode === m ? 'is-on' : ''}`} aria-pressed={v.mode === m} onClick={() => set({ mode: m })}>
+    <button type="button" role="tab" className={`crm-tab ${v.mode === m ? 'is-on' : ''}`} aria-selected={v.mode === m} onClick={() => set({ mode: m })}>
       {t(m === 'nightly' ? 'Holiday rental' : 'Long-term rental')}
     </button>
   );
+  const tone = r.netYield < 0 ? 'bad' : r.netYield >= 0.05 ? 'ok' : 'off';
+  const payback = Number.isFinite(r.payback) && r.payback > 0 ? t('{n} years', { n: Math.round(r.payback * 10) / 10 }) : '—';
 
   const body = (
       <div className="calc__grid">
         <div className="calc__card">
-          <div className="chip-row calc__presets" role="group" aria-label={t('Rental type')}>
+          <div className="crm-tabs yield__tabs" role="tablist" aria-label={t('Rental type')}>
             {mode('nightly')}
             {mode('monthly')}
           </div>
@@ -96,7 +99,19 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
           </div>
         </div>
 
-        <div className="calc__card">
+        <div className="calc__card yield__out">
+          {/* головне — зверху крупно: чиста дохідність, чистими на місяць, окупність */}
+          <div className="yield__hero">
+            <span className="yield__lbl">{t('Net yield')}</span>
+            <span className="yield__big">
+              <b className={r.netYield < 0 ? 'yield__neg' : undefined}>{pct(r.netYield)}</b>
+              <span className={`pill pill--${tone}`}>{t('Gross yield {p}', { p: pct(r.grossYield) })}</span>
+            </span>
+            <span className="yield__mini">
+              <span><span className="yield__lbl">{t('Net per month')}</span><b>{money.amount(Math.round(r.net / 12))}</b></span>
+              <span title={t('Price divided by net income, before financing and closing costs')}><span className="yield__lbl">{t('Payback')}</span><b>{payback}</b></span>
+            </span>
+          </div>
           <dl className="calc__rows">
             <div>
               <dt>{t('Rental revenue per year')}
@@ -111,16 +126,8 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
             ))}
             {r.tax > 0 && <div><dt>{t('Income tax')}</dt><dd>−{money.bare(Math.round(r.tax))}</dd></div>}
             <div className="calc__total">
-              <dt>{t('Net income per year')}<small>{t('{amount} a month', { amount: money.amount(Math.round(r.net / 12)) })}</small></dt>
+              <dt>{t('Net income per year')}</dt>
               <dd><b>{money.amount(Math.round(r.net))}</b></dd>
-            </div>
-            <div className="calc__total calc__total--big">
-              <dt>{t('Net yield')}<small>{t('Gross yield {p}', { p: pct(r.grossYield) })}</small></dt>
-              <dd><b className={r.netYield < 0 ? 'yield__neg' : undefined}>{pct(r.netYield)}</b></dd>
-            </div>
-            <div>
-              <dt>{t('Payback')}<small>{t('Price divided by net income, before financing and closing costs')}</small></dt>
-              <dd>{Number.isFinite(r.payback) ? t('{n} years', { n: Math.round(r.payback * 10) / 10 }) : '—'}</dd>
             </div>
           </dl>
           <p className="tiny muted calc__note">
@@ -128,6 +135,7 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
               occ: AIRDNA.occupancy, rate: AIRDNA.nightly,
             })}{' '}
             {t('Check that the building allows short-term rentals.')}{' '}
+            {t('Payback is the price divided by net income, before financing and closing costs.')}{' '}
             <Link className="link-accent" href={RENTAL_GUIDE}>{t('Roatán rental income guide')} <Icon name="arrowRight" size={14} /></Link>
           </p>
         </div>
@@ -144,7 +152,6 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
   }
 
   const kind = t(v.mode === 'nightly' ? 'Holiday rental' : 'Long-term rental');
-  const tone = r.netYield < 0 ? 'bad' : r.netYield >= 0.05 ? 'ok' : 'off';
   return (
     <>
       <section className="lpc yield-card" id={anchor}>
@@ -159,9 +166,7 @@ export default function RentalYieldCalculator({ price, hoa = 0, island = '', hou
             <span className="lpc__facts">
               <span><span className="lpc__k">{t('Revenue per year')}</span> <b>{money.amount(Math.round(r.gross))}</b></span>
               <span><span className="lpc__k">{t('Net per month')}</span> <b>{money.amount(Math.round(r.net / 12))}</b></span>
-              {Number.isFinite(r.payback) && r.payback > 0 && (
-                <span><span className="lpc__k">{t('Payback')}</span> <b>{t('{n} years', { n: Math.round(r.payback * 10) / 10 })}</b></span>
-              )}
+              {payback !== '—' && <span><span className="lpc__k">{t('Payback')}</span> <b>{payback}</b></span>}
             </span>
             <span className="lpc__more">
               {t('Change the rate, occupancy and costs')}
