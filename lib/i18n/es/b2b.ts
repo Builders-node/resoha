@@ -160,4 +160,9 @@ export const ES_B2B: Record<string, string> = {
   'English and Spanish': 'Inglés y español',
   'Operator': 'Operador',
   'Website': 'Sitio web',
+  'Top agencies of the month': 'Mejores agencias del mes',
+  'A monthly ranking of real-estate agencies on Hogarli, with past months in the archive.': 'Un ranking mensual de agencias inmobiliarias en Hogarli, con los meses anteriores en el archivo.',
+  'Top developers of the month': 'Mejores desarrolladores del mes',
+  'A monthly ranking of developers and their projects on Hogarli, with past months in the archive.': 'Un ranking mensual de desarrolladores y sus proyectos en Hogarli, con los meses anteriores en el archivo.',
+  'Archive': 'Archivo',
 };

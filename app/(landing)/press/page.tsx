@@ -29,6 +29,8 @@ const PRESS_DATA: { href: string; icon: string; title: string; text: string; ext
   { href: '/market/price-index', icon: 'chart', title: 'Hogarli Price Index', text: 'Monthly asking price per m², rents and gross yields in Roatán, San Pedro Sula and Tegucigalpa, with the number of listings behind each figure.', extra: { href: '/market/price-index/data.csv', label: 'Download CSV' } },
   { href: '/market', icon: 'trendUp', title: 'Roatán market report', text: 'Inventory, sales, asking and sold prices, closing costs, taxes and holiday-rental occupancy, every figure with its source.' },
   { href: '/agents/top', icon: 'star', title: 'Top agents of the month', text: 'A monthly ranking of agents by listing quality, how fast they answer buyers and buyer reviews. The method is on the page.' },
+  { href: '/agents/top/agencies', icon: 'users', title: 'Top agencies of the month', text: 'A monthly ranking of real-estate agencies on Hogarli, with past months in the archive.' },
+  { href: '/agents/top/developers', icon: 'building', title: 'Top developers of the month', text: 'A monthly ranking of developers and their projects on Hogarli, with past months in the archive.', extra: { href: '/agents/top/archive', label: 'Archive' } },
   { href: '/rental-yield-calculator', icon: 'calc', title: 'Rental yield calculator', text: 'What a holiday or long-term rental earns in Honduras once costs are paid.' },
   { href: '/land-passport', icon: 'deed', title: 'Land passport', text: 'The eight checks every land buyer should make, from title to slope, and how listings show them.' },
 ];
@@ -125,7 +127,9 @@ export default async function PressPage() {
               <p className="small muted">{t(d.text)}</p>
               <span className="b2b-data__links">
                 <Link className="link-under" href={lp(d.href)}>{t('Open')}</Link>
-                {d.extra && <a className="link-under" href={d.extra.href} download>{t(d.extra.label)}</a>}
+                {d.extra && (d.extra.href.endsWith('.csv')
+                  ? <a className="link-under" href={d.extra.href} download>{t(d.extra.label)}</a>
+                  : <Link className="link-under" href={lp(d.extra.href)}>{t(d.extra.label)}</Link>)}
               </span>
             </div>
           ))}
