@@ -21,6 +21,7 @@ import VerificationAdmin from './VerificationAdmin';
 import PromoAdmin from './PromoAdmin';
 import MapPlacesAdmin from './MapPlacesAdmin';
 import BillingAdmin from './BillingAdmin';
+import AccountsAdmin from './AccountsAdmin';
 import SiteSettingsAdmin from './SiteSettingsAdmin';
 import TabStrip from './TabStrip';
 import RehostPhotos from './RehostPhotos';
@@ -28,7 +29,7 @@ import BrokenPhotos from './BrokenPhotos';
 import { SkInline, SkRows } from './Skeleton';
 import EmptyState from './EmptyState';
 
-export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
+export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
 type Owner = { id: string; name: string; agency: string };
 type Overview = {
@@ -57,6 +58,7 @@ const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }
   { title: 'People', items: [
     { v: 'users', label: 'People', ico: 'users' },
     { v: 'agencies', label: 'Agencies', ico: 'briefcase' },
+    { v: 'accounts', label: 'Accounts', ico: 'key' },
   ] },
   { title: 'Money', items: [
     { v: 'promotions', label: 'Promotions', ico: 'sparkle' },
@@ -112,10 +114,11 @@ export default function AdminPanel({ session }: { session: Session }) {
   const [editing, setEditing] = useState<Listing | null>(null);
   const [adding, setAdding] = useState(false);
   const [editingUser, setEditingUser] = useState<Agent | null>(null);
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   const load = useCallback(async (which: Tab) => {
     // ці вкладки вантажать себе самі
-    if (which === 'analytics' || which === 'featured' || which === 'developments' || which === 'promotions' || which === 'billing' || which === 'moderation' || which === 'verification') return;
+    if (which === 'analytics' || which === 'accounts' || which === 'featured' || which === 'developments' || which === 'promotions' || which === 'billing' || which === 'moderation' || which === 'verification') return;
     setBusy(true);
     const d = await fetch(`/api/admin?section=${which}`).then((r) => r.json());
     if (which === 'overview') { setOverview(d.overview); setCounts(d.overview ?? {}); }
@@ -136,7 +139,7 @@ export default function AdminPanel({ session }: { session: Session }) {
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
     setQ(''); setState(filterFromUrl);
-    setEditing(null); setAdding(false); setEditingUser(null);
+    setEditing(null); setAdding(false); setEditingUser(null); setCreatingAccount(false);
   }, [tab, filterFromUrl]);
 
   async function act(body: Record<string, unknown>, message: string) {
@@ -257,6 +260,11 @@ export default function AdminPanel({ session }: { session: Session }) {
       <div>
         <div className="adm-head">
           <h1>{LABEL.get(tab)}</h1>
+          {tab === 'accounts' && (
+            <button className="btn btn--orange adm-head__act" onClick={() => setCreatingAccount(true)}>
+              <Icon name="plus" size={18} /> Create account
+            </button>
+          )}
           {tab === 'listings' && (
             <button className="btn btn--orange adm-head__act" disabled={owners.length === 0}
               title={owners.length === 0 ? 'There is no realtor account to list under yet' : undefined}
@@ -397,6 +405,7 @@ export default function AdminPanel({ session }: { session: Session }) {
 
         {tab === 'promotions' && <PromoAdmin />}
         {tab === 'billing' && <BillingAdmin />}
+        {tab === 'accounts' && <AccountsAdmin creating={creatingAccount} onCreating={setCreatingAccount} />}
 
         {tab === 'places' && <MapPlacesAdmin />}
 

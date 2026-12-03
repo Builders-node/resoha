@@ -208,6 +208,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
         telegram: '',
       };
     }
+    case 'account_invite':
+      return accountInvite(p);
     case 'price_drop': {
       const c = p as unknown as Card;
       const was = Number(p.oldPrice) || 0;
@@ -559,4 +561,45 @@ function visitIcs(p: Payload, sequence: number) {
     manageUrl: p.manageToken ? manageUrl(p.manageToken) : undefined,
     agent: p.agent ?? null, sequence, kind: c?.development ? 'office' : 'viewing',
   }));
+}
+
+/**
+ * Акаунт, який завів для людини адмін Hogarli (міграція 0081): одноразове посилання на /claim/<token>.
+ * Мову обирає адмін (більшість клієнтів — іспаномовні), тож лист — EN або ES, без змішування.
+ */
+function accountInvite(p: Payload): Message {
+  const es = p.lang === 'es';
+  const url = `${SITE_URL}/claim/${p.token}`;
+  const first = String(p.name ?? '').trim().split(/\s+/)[0];
+  const company = String(p.company ?? '').trim();
+  const until = p.expiresAt
+    ? new Date(p.expiresAt).toLocaleDateString(es ? 'es-HN' : 'en-US', { day: 'numeric', month: 'long' })
+    : '';
+  const what = es
+    ? (p.kind === 'agency' ? `la agencia ${company}` : p.kind === 'developer' ? `la página de ${company}` : 'su perfil de agente')
+    : (p.kind === 'agency' ? `the agency ${company}` : p.kind === 'developer' ? `the ${company} page` : 'your realtor profile');
+  const subject = es
+    ? `${company || 'Su cuenta'} en ${SITE_NAME}: active su acceso`
+    : `${company || 'Your account'} on ${SITE_NAME}: activate your access`;
+  const hello = es ? `Hola${first ? ` ${first}` : ''}:` : `Hi${first ? ` ${first}` : ''},`;
+  const body = es
+    ? `El equipo de ${SITE_NAME} preparó ${what} por usted. Para entrar, cree su contraseña o continúe con Google con este correo; todo pasa a su cuenta.`
+    : `The ${SITE_NAME} team has set up ${what} for you. To get in, create your password or continue with Google using this email, and everything moves to your account.`;
+  const expiry = es
+    ? `El enlace es personal, funciona una sola vez${until ? ` y vence el ${until}` : ''}. Si vence, pídanos uno nuevo.`
+    : `The link is personal, works once${until ? ` and expires on ${until}` : ''}. If it expires, ask us for a new one.`;
+  const cta = es ? 'Activar mi cuenta' : 'Activate my account';
+  const ignore = es ? 'Si no esperaba este correo, ignórelo: sin su clic no pasa nada.'
+    : 'If you didn’t expect this email, ignore it: nothing happens without your click.';
+  const foot = es ? `Recibe este correo porque el equipo de ${SITE_NAME} creó una cuenta para esta dirección.`
+    : `You get this because the ${SITE_NAME} team set up an account for this address.`;
+  return {
+    subject,
+    html: layout(`<p style="margin:0 0 12px">${esc(hello)}</p><p style="margin:0 0 12px">${esc(body)}</p>`
+      + `<p style="margin:0 0 16px">${button(url, cta)}</p>`
+      + `<p style="margin:0 0 8px;color:#777;font-size:13px">${esc(expiry)}</p>`
+      + `<p style="margin:0;color:#777;font-size:13px">${esc(ignore)}</p>`, esc(foot)),
+    text: plain([subject, '', hello, body, '', `${cta}: ${url}`, '', expiry, ignore]),
+    telegram: '',
+  };
 }
