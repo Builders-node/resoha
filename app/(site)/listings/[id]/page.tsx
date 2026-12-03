@@ -616,7 +616,7 @@ export default async function PropertyPage({ params, searchParams }: {
             <div><h2>{t('Other units in {name}', { name: listing.development.name })}</h2></div>
             <Link className="btn btn--ghost" href={lp(`/developments/${listing.development.slug}`)}>{t('See all units')} <Icon name="arrowRight" size={18} /></Link>
           </div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {siblings.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
           </div>
         </section>
@@ -627,7 +627,7 @@ export default async function PropertyPage({ params, searchParams }: {
           <div className="section__head"><div><h2>{premium
             ? t('More from {name}', { name: agent.name })
             : t('Similar listings near {place}', { place: listing.neighborhood })}</h2></div></div>
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {similar.map((l) => <ListingCard key={l.id} listing={l} isFav={favIds.includes(l.id)} />)}
           </div>
         </section>

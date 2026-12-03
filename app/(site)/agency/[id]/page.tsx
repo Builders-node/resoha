@@ -117,7 +117,7 @@ export default async function AgencyPage({ params, searchParams }: {
 
       <section className="section" style={{ paddingTop: 32 }}>
         <div className="section__head"><h2>{t('The team')}</h2></div>
-        <div className="grid grid--4">
+        <div className="grid grid--4 grid--rail">
           {team.map((m) => (
             <Link key={m.id} className="person" href={lp(`/agents/${m.id}`)}>
               <Avatar src={m.avatar} name={m.name} />

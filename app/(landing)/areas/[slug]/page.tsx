@@ -151,7 +151,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           {listings.length > 0 && <Link className="btn btn--primary" href={filterHref}>{t('See all on the map')} <Icon name="arrowRight" size={18} /></Link>}
         </div>
         {listings.length > 0 ? (
-          <div className="grid grid--4">
+          <div className="grid grid--4 grid--rail">
             {listings.slice(0, 8).map((l) => <ListingCard key={l.id} listing={l} />)}
           </div>
         ) : (

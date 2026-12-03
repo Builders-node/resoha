@@ -37,6 +37,8 @@ export default function Gallery({ photos, title }: { photos: string[]; title: st
 
   return (
     <>
+      {/* телефон: свайп-слайдер з усіма фото і лічильником, як у застосунках; сітка — лише на ширшому екрані */}
+      <GallerySlider photos={photos} title={title} onOpen={setOpen} />
       <div className={`gallery gallery--n${shown.length}`}>
         {shown.map((p, i) => (
           <button key={`${i}-${p}`} type="button" className="gallery__tile" onClick={() => setOpen(i)}
@@ -51,6 +53,31 @@ export default function Gallery({ photos, title }: { photos: string[]; title: st
       </div>
       {open !== null && <Lightbox photos={photos} title={title} start={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+/** Слайдер фото для телефона: горизонтальний скрол зі snap, лічильник «3 / 24», тап відкриває перегляд. */
+function GallerySlider({ photos, title, onOpen }: { photos: string[]; title: string; onOpen: (i: number) => void }) {
+  const t = useT();
+  const [i, setI] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const onScroll = () => {
+    const el = track.current;
+    if (!el || !el.clientWidth) return;
+    setI(Math.min(photos.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
+  };
+  return (
+    <div className="gslider">
+      <div className="gslider__track" ref={track} onScroll={onScroll}>
+        {photos.map((p, k) => (
+          <button key={`${k}-${p}`} type="button" className="gslider__slide" onClick={() => onOpen(k)}
+            aria-label={t('Open photo {n} of {total}', { n: k + 1, total: photos.length })}>
+            <Photo src={p} alt={`${title} — ${t('photo {n}', { n: k + 1 })}`} eager={k === 0} sizes="100vw" />
+          </button>
+        ))}
+      </div>
+      {photos.length > 1 && <span className="gslider__count" aria-hidden="true">{i + 1} / {photos.length}</span>}
+    </div>
   );
 }
 
