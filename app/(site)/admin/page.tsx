@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import AdminPanel from '@/components/AdminPanel';
 import AuthLink from '@/components/AuthLink';
+import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import { getSession } from '@/lib/session';
 
@@ -11,19 +12,15 @@ export default async function AdminPage() {
 
   if (!session?.isAdmin) {
     return (
-      <div className="wrap" style={{ padding: '80px 0' }}>
-        <div className="panel" style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center' }}>
-          <div className="empty__ico"><Icon name="deed" size={40} /></div>
-          <h2 style={{ marginTop: 10 }}>Admin area</h2>
-          <p className="muted" style={{ margin: '10px 0 24px' }}>
-            {session
-              ? 'This account does not have platform admin rights.'
-              : 'Sign in with an admin account to moderate listings, agencies and reviews.'}
-          </p>
+      <div className="wrap gate">
+        <EmptyState icon={<Icon name="deed" size={32} />} title="Admin area"
+          text={session
+            ? 'This account does not have platform admin rights.'
+            : 'Sign in with an admin account to moderate listings, agencies and reviews.'}>
           {session
-            ? <Link className="btn btn--primary btn--lg btn--block" href="/">Back to the site</Link>
-            : <AuthLink className="btn btn--primary btn--lg btn--block">Sign in</AuthLink>}
-        </div>
+            ? <Link className="btn btn--primary" href="/">Back to the site</Link>
+            : <AuthLink className="btn btn--primary">Sign in</AuthLink>}
+        </EmptyState>
       </div>
     );
   }

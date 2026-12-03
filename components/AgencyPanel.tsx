@@ -336,7 +336,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
                 <tr>
                   <td data-label={t('Agent')}>
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <Avatar src={m.avatar} name={m.name} style={{ width: 34, height: 34, fontSize: 12 }} />
+                      <Avatar src={m.avatar} name={m.name} className="ava--34" />
                       <div>
                         <div style={{ fontWeight: 600 }}>
                           {m.name}{' '}

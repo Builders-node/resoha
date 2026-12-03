@@ -30,6 +30,7 @@ import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { announceCabinet } from '@/lib/cabinetBus';
 import { SkDashboard } from './Skeleton';
 import { ask } from './Confirm';
+import EmptyState from './EmptyState';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
 type Member = Agent & { listings?: number };
@@ -294,8 +295,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               />
             )}
             {listings.length === 0 && (
-              <div className="empty"><div className="empty__ico"><Icon name="inbox" size={40} /></div>
-                {t('No listings yet — add your first one from the tab above.')}</div>
+              <EmptyState icon={<Icon name="inbox" size={32} />} title={t('No listings yet')} text={t('Add your first one from the tab above.')} />
             )}
           </div>
         )}

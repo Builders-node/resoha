@@ -15,6 +15,7 @@ import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import EmptyState from './EmptyState';
 
 type Payments = 'stripe' | 'stripe-test' | 'manual';
 type Data = {
@@ -214,10 +215,7 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
         </div>
 
         {kinds.length === 0 ? (
-          <div className="empty">
-            <div className="empty__ico"><Icon name="sparkle" size={40} /></div>
-            {t('Add a listing or a development first — then you can promote it here.')}
-          </div>
+          <EmptyState icon={<Icon name="sparkle" size={32} />} title={t('Nothing to promote yet')} text={t('Add a listing or a development first — then you can promote it here.')} />
         ) : (
           <div className="promo__steps">
             <div className="promo__step">
