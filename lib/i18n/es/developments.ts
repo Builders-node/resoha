@@ -214,5 +214,6 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
   'Construction stage': 'Etapa de construcción',
   'Built, %': 'Avance de obra, %',
   'The whole project; buildings keep their own stage.': 'Del proyecto completo; cada edificio conserva su propia etapa.',
+  'With one building it also sets the building; with several it follows the least ready one.': 'Con un solo edificio también fija la etapa del edificio; con varios sigue al menos avanzado.',
   'Shown while under construction. Leave empty if unknown.': 'Se muestra mientras está en construcción. Déjalo vacío si no lo sabes.',
 };
