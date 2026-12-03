@@ -11,23 +11,8 @@ import AccountSwitcher from './AccountSwitcher';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { stripLang } from '@/lib/i18n/paths';
-import { goCabinetTab, lastCabinet, type CabinetState } from '@/lib/cabinetBus';
-import type { Tab } from '@/lib/agentTabs';
 
 /** Нижня панель кабінету на телефоні: те, з чим ріелтор працює щодня. Решта — у хабі «Profile» (/menu). */
-const CAB_BAR: { tab: Tab; ico: string; cap: string }[] = [
-  { tab: 'leads', ico: 'inbox', cap: 'Leads' },
-  { tab: 'listings', ico: 'home', cap: 'Listings' },
-  { tab: 'new', ico: 'plus', cap: 'Add' },
-  { tab: 'visits', ico: 'calendar', cap: 'Visits' },
-];
-// забудовнику: проєкти замість «оголошень», компанія замість «developer company»
-const CAB_BAR_DEV: { tab: Tab; ico: string; cap: string }[] = [
-  { tab: 'leads', ico: 'inbox', cap: 'Leads' },
-  { tab: 'developments', ico: 'building', cap: 'Projects' },
-  { tab: 'listings', ico: 'home', cap: 'Units' },
-  { tab: 'visits', ico: 'calendar', cap: 'Visits' },
-];
 type Match = (path: string, deal: string, type: string) => boolean;
 
 const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; mobOnly?: boolean; match: Match }[] = [
@@ -54,22 +39,11 @@ export default function Sidebar({ session }: { session: Session | null }) {
   const params = useSearchParams();
   const deal = params.get('deal') ?? '';
   const type = params.get('type') ?? '';
-  const inCabinet = session?.role === 'agent' && pathname === '/agent';
-  const [cab, setCab] = useState<CabinetState | null>(null);
   const isAgent = session?.role === 'agent';
   // профіль один для всіх ролей
   const onProfile = pathname === '/profile';
 
-  useEffect(() => {
-    if (!inCabinet) return;
-    const on = (e: Event) => setCab((e as CustomEvent<CabinetState>).detail);
-    window.addEventListener('cabinet:state', on);
-    // кабінет міг оголосити вкладку раніше, ніж ми підписались
-    const id = requestAnimationFrame(() => setCab(lastCabinet()));
-    return () => { window.removeEventListener('cabinet:state', on); cancelAnimationFrame(id); };
-  }, [inCabinet]);
-
-  const goTab = (tab: Tab) => goCabinetTab(tab);
+  // у кабінеті на телефоні та сама нижня панель, що й на всьому сайті: розділи кабінету — стрічкою вкладок угорі й у хабі /menu
 
   // після переходу лист має закриватись сам
   useEffect(() => { setMenu(false); }, [pathname]);
@@ -91,23 +65,12 @@ export default function Sidebar({ session }: { session: Session | null }) {
         </Link>
 
 
-        {NAV.filter((n) => !(n.mobOnly && inCabinet)).map((n) => (
+        {NAV.map((n) => (
           <Link key={n.cap} href={lp(n.href)}
-            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly || inCabinet ? 'desk-only' : ''} ${n.mobOnly ? 'mob-only' : ''}`}>
+            className={`${n.match(pathname, deal, type) ? 'is-active' : ''} ${n.deskOnly ? 'desk-only' : ''} ${n.mobOnly ? 'mob-only' : ''}`}>
             <span className="sidebar__ico"><Icon name={n.ico} size={22} /></span>
             <span className="sidebar__cap">{t(n.cap)}</span>
           </Link>
-        ))}
-
-        {inCabinet && (cab?.developer ? CAB_BAR_DEV : CAB_BAR).map((c) => (
-          <button key={c.tab} type="button" onClick={() => goTab(c.tab)}
-            className={`sidelink mob-only ${c.tab === 'new' ? 'sidelink--add' : ''} ${cab?.tab === c.tab ? 'is-active' : ''}`}>
-            <span className="sidebar__ico">
-              <Icon name={c.ico} size={c.tab === 'new' ? 24 : 22} />
-              {c.tab === 'leads' && (cab?.newLeads ?? 0) > 0 && <span className="sidebar__dot">{cab!.newLeads}</span>}
-            </span>
-            <span className="sidebar__cap">{t(c.cap)}</span>
-          </button>
         ))}
 
         <div className="sidebar__foot">

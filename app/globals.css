@@ -3470,9 +3470,7 @@ a.biz-topic:hover{outline-color:var(--ink)}
   .sidebar button.sidelink--add{opacity:1}
   .sidebar button.sidelink--add .sidebar__ico{width:40px;height:28px;border-radius:10px;background:var(--orange);color:#fff}
   .sidebar button.sidelink--add.is-active .sidebar__ico{color:#fff}
-  .dash > .sidenav{display:none}
-  /* в адмінці нижня панель не знає розділів — лишаємо стрічку вкладок */
-  .dash--admin > .sidenav{display:flex}
+  /* нижня панель однакова на всьому сайті, тож розділи кабінету й адмінки — стрічкою вкладок угорі */
   .dash{padding-top:16px}
   .stats.stats--dash{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
   .stats--dash .stat{padding:8px 10px;border-radius:12px}
