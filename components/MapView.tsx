@@ -23,6 +23,8 @@ export type Pin = {
   id: string; lat: number; lng: number; price: number; deal: Deal; type?: PropertyType;
   /** напис на піні замість ціни (напр. назва ЖК без цін) */
   label?: string;
+  /** «Logo on the map» (0084): кругле лого забудовника на піні поруч із написом */
+  logo?: string;
   /** готова картка для попапа — тоді нічого не підвантажуємо (ЖК на сторінці новобудов) */
   card?: PinCard;
 };
@@ -462,6 +464,12 @@ export default function MapView({
       face.className = detail ? 'price-pin price-pin--hero' : 'price-pin';
       face.classList.toggle('is-active', l.id === activeIdRef.current);
       face.textContent = l.label ?? money.short(l.price, l.deal, lang);
+      if (l.logo && !detail) {
+        face.classList.add('price-pin--brand');
+        const img = document.createElement('img');
+        img.src = l.logo; img.alt = ''; img.className = 'price-pin__logo';
+        face.prepend(img);
+      }
       // цінник висить над будинком, як прапорець, — сам будинок і сяйво під ним лишаються видні
       const mk = new ml.Marker({ element: node, anchor: 'bottom', offset: detail ? [0, -30] : [0, -12] })
         .setLngLat([l.lng, l.lat])

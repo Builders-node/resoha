@@ -3,7 +3,7 @@ import Logo from './Logo';
 import LangSwitch from './LangSwitch';
 import CurrencySwitch from './CurrencySwitch';
 import SocialLinks from './SocialLinks';
-import { CONTACT_EMAIL, OPERATOR } from '@/lib/site';
+import { CONTACT_EMAIL, CONTACT_WHATSAPP, OPERATOR } from '@/lib/site';
 import { getT, getLp } from '@/lib/i18n/server';
 
 export default async function Footer() {
@@ -45,19 +45,21 @@ export default async function Footer() {
             </ul>
           </div>
           <div>
-            <h4>{t('Accounts')}</h4>
+            <h4>{t('Hogarli for business')}</h4>
             <ul>
-              <li><Link href="/account">{t('Buyer account')}</Link></li>
+              <li><Link href={lp('/for-agents')}>{t('For agents')}</Link></li>
+              <li><Link href={lp('/for-developers')}>{t('For developers')}</Link></li>
+              <li><Link href={lp('/for-owners')}>{t('For owners')}</Link></li>
+              <li><Link href={lp('/press')}>{t('For press')}</Link></li>
               <li><Link href="/agent">{t('Agent dashboard')}</Link></li>
-              <li><Link href={lp('/for-agents')}>{t('List your properties')}</Link></li>
             </ul>
           </div>
           <div>
             <h4>Hogarli</h4>
             <ul>
               <li><Link href={lp('/about')}>{t('About Hogarli')}</Link></li>
-              <li><Link href={lp('/for-developers')}>{t('For developers')}</Link></li>
-              <li><Link href={lp('/press')}>{t('For press')}</Link></li>
+              <li><Link href={lp('/faq')}>{t('Help and FAQ')}</Link></li>
+              {CONTACT_WHATSAPP && <li><a href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">{t('Support on WhatsApp')}</a></li>}
               <li><Link href="/privacy">{t('Privacy policy')}</Link></li>
               <li><Link href="/terms">{t('Terms of use')}</Link></li>
               {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}

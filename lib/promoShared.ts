@@ -43,7 +43,9 @@ export const KIND_LABEL: Record<PromoKind, string> = {
 
 /* ---------- види просування (міграція 0060) ---------- */
 
-export type PromoProduct = 'featured' | 'top' | 'highlight' | 'homepage' | 'bump' | 'premium_agent';
+export type PromoProduct = 'featured' | 'top' | 'highlight' | 'homepage' | 'bump' | 'premium_agent'
+  /** лише для ЖК (міграція 0084) */
+  | 'offer' | 'recommend' | 'map_logo';
 
 /**
  * Усе про види просування — в одному місці: назва, що дає, для чого доступний.
@@ -73,6 +75,18 @@ export const PROMO_PRODUCTS: Record<PromoProduct, { label: string; icon: string;
   premium_agent: {
     label: 'Premium agent', icon: 'verified', kinds: ['listing'],
     blurb: 'On the listing page buyers see only you: no other agents’ listings next to it.',
+  },
+  offer: {
+    label: 'Special offer', icon: 'tag', kinds: ['development'],
+    blurb: 'Your offer goes first on the Offers page and gets an offer badge on the catalog card and the map.',
+  },
+  recommend: {
+    label: 'Recommended on other projects', icon: 'building', kinds: ['development'],
+    blurb: 'Your project appears under “Recommended developments” on the pages of other projects.',
+  },
+  map_logo: {
+    label: 'Logo on the map', icon: 'pin', kinds: ['development'],
+    blurb: 'On the developments map your pin shows the developer logo, the project name and the price from.',
   },
 };
 export const PROMO_PRODUCT_KEYS = Object.keys(PROMO_PRODUCTS) as PromoProduct[];

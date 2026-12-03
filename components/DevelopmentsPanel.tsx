@@ -476,7 +476,8 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
     <SectionForm title={t('Overview')} hint={t('Name, developer and the description at the top of the page.')}
       onSave={async (fd) => {
         const developer = await picker.resolve();
-        if (developer) await patch({ ...entries(fd), ...developer });
+        const { offerTitle, offerText, offerUntil, ...rest } = entries(fd);
+        if (developer) await patch({ ...rest, ...developer, offer: { title: offerTitle, text: offerText, until: offerUntil } });
       }}>
       {todo.length > 0 && (
         <div className="dev-mgr__todo">
@@ -513,6 +514,20 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
       </Card>
       <Card title={t('Description')} note={t('What makes this project special: location, views, finishes, who it suits…')}>
         <textarea className="input" name="text" rows={7} maxLength={8000} defaultValue={dev.text} aria-label={t('Description')} />
+      </Card>
+      {/* спецпропозиція — безкоштовно на сторінці ЖК і на вітрині /developments/offers (0084) */}
+      <Card title={t('Special offer')}
+        note={t('A discount, a payment plan or a bonus for buyers. Shown on the project page and on the Offers page. Leave the title empty to remove it.')}>
+        <div className="form-grid">
+          <div className="field full"><label>{t('Offer title')}</label>
+            <input className="input" name="offerTitle" maxLength={80} defaultValue={dev.offer.title}
+              placeholder={t('5% off for full payment until March')} /></div>
+          <div className="field full"><label>{t('Details')}</label>
+            <textarea className="input" name="offerText" rows={3} maxLength={400} defaultValue={dev.offer.text} /></div>
+          <div className="field"><label>{t('Valid until')}</label>
+            <input className="input" name="offerUntil" type="date" defaultValue={dev.offer.until} />
+            <span className="tiny muted">{t('After this date the offer is hidden. Leave empty for no end date.')}</span></div>
+        </div>
       </Card>
       <Card title={t('Delete development')} note={t('Its units stay as separate listings.')}
         action={<button type="button" className="btn btn--danger btn--sm" onClick={onDelete}><Icon name="trash" size={16} /> {t('Delete')}</button>}>

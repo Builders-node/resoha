@@ -481,6 +481,20 @@ UPPERCASE не используем, кроме подписей рейки `.si
 
 ---
 
+### 11.1. Реклама ЖК (миграция 0084)
+
+Три платных формата только для ЖК, рядом с Featured (`PROMO_PRODUCTS` в `lib/promoShared.ts`, цены — `promo_packages`):
+
+- **Special offer** — спецпредложение забудовника. Текст пишется бесплатно в редакторе ЖК (Overview → «Special offer»: заголовок,
+  пара предложений, «Valid until»). На странице ЖК под цифрами — плашка `.dev-offer` (`--orange-soft`, радиус 16, иконка `tag`
+  в белом круге, одна `--primary` «Ask about the offer» → `#contact`). Все живые предложения — на витрине `/developments/offers`
+  (белые карточки `.offer-card` с рамкой `--line`, предложение — `.pill--warn`). Оплаченные — первыми с бейджем «Sponsored»,
+  на карточке каталога бейдж `badge--accent` «Special offer», в попапе карты — текст предложения.
+- **Recommended on other projects** — секция «Recommended developments» с подписью «Sponsored» внизу страницы чужого ЖК:
+  до трёх `.ov`-карточек лентой `.grid--rail`, порядок случайный.
+- **Logo on the map** — пин `.price-pin--brand`: круглое лого забудовника 24px (без лого — фото ЖК), название и цена «от»,
+  рамка `--orange`. Без тени.
+
 ## 12. Таблицы
 
 **Все списки в кабинетах и админке — таблицы `.table`** (в админке `.table.adm-table`). Карточек-списков нет.
@@ -581,6 +595,9 @@ UPPERCASE не используем, кроме подписей рейки `.si
   (номер места серым перед названием, на телефоне — карточки с `data-label`) → ссылка «Earlier months and years» → «How the ranking works».
   Архив — годы `h2`, строки через линию: месяц слева, ссылки `.link-under` справа. Пусто — `EmptyState`.
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
+- **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
+  (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile
+  (`/menu`) — группа рядов `.hub-row` после Explore, за ней группа «Help» (FAQ и поддержка). Ссылки не дублируем в других колонках.
 - **Соцсети** `SocialLinks` (`.social`, сейчас Facebook и LinkedIn): круглые кнопки 36px с иконкой 18px под описанием
   в обоих футерах; белые с рамкой `--line` в `.footer`, тёмные в `.lp-foot`. Ссылки — `SOCIAL_LINKS` в `lib/site.ts`,
   они же идут в `sameAs` разметки Organization.
@@ -661,7 +678,9 @@ UPPERCASE не используем, кроме подписей рейки `.si
   прессы — пастельные `.guide-card` со ссылками `.link-under`. Пресс-кит `#press-kit` на `/press`: белые плитки `.b2b-kit` с превью
   (тёмное `--dark` для белых версий) и ссылками SVG/PNG, цвета `.b2b-swatches` из токенов, правила «Please do / don’t» плашками;
   файлы — `public/brand/kit/`, архив `public/brand/hogarli-press-kit.zip` (меняя логотип, пересобираем оба). Цены тарифов и пакетов берутся
-  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. Ссылки — в обоих футерах и в Profile → Explore.
+  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. Ссылки — группой «Hogarli for business» (раздел 14).
+- **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
+  подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
 ---
 

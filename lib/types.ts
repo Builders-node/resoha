@@ -193,6 +193,13 @@ export interface DevFinance {
   banks: string[];             // банки-партнери для іпотеки
 }
 
+/** Спецпропозиція ЖК: заголовок, пару речень і до якого числа (YYYY-MM-DD, порожньо — без строку). */
+export type DevelopmentOffer = { title: string; text: string; until: string };
+
+/** Пропозиція діє: є заголовок і строк ще не минув. */
+export const offerLive = (o: DevelopmentOffer, today = new Date().toISOString().slice(0, 10)) =>
+  Boolean(o.title) && (!o.until || o.until >= today);
+
 export interface Development {
   id: string;
   slug: string;
@@ -247,7 +254,11 @@ export interface Development {
   createdAt: string;
   featured: boolean;           // відмічено адміном для головної
   featuredRank: number;
-  /** Вкладка «Resident guide»: що є в будинку, спільнота, здоровʼя (міграція 0084). Немає — вкладку не показуємо. */
+  /** живі платні види просування ЖК: offer, recommend, map_logo (0084) */
+  promoFlags: string[];
+  /** спецпропозиція забудовника на сторінці ЖК і на /developments/offers (0084) */
+  offer: DevelopmentOffer;
+  /** Вкладка «Resident guide»: що є в будинку, спільнота, здоровʼя (міграція 0086). Немає — вкладку не показуємо. */
   guide?: DevGuide | null;
 }
 

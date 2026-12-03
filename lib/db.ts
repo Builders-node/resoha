@@ -12,7 +12,7 @@ import { cleanSchedule } from './visits';
 import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
-import type { DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import type { DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
@@ -644,9 +644,21 @@ const mapDevelopment = (r: Row): Development => ({
   agentId: r.agent_id, agencyId: r.agency_id, active: r.active, planWait: !!r.plan_wait, createdAt: r.created_at,
   // до міграції 0044 колонок немає
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
-  // до міграції 0086 колонки немає
+  // до міграцій 0084/0086 колонок немає
   guide: cleanGuide(r.guide),
+  promoFlags: r.promo_flags ?? [], offer: cleanOffer(r.offer),
 });
+
+/** Спецпропозиція з форми чи з бази — лише відомі поля й розумна довжина. */
+function cleanOffer(v: unknown): DevelopmentOffer {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const until = String(o.until ?? '').trim();
+  return {
+    title: String(o.title ?? '').trim().slice(0, 80),
+    text: String(o.text ?? '').trim().slice(0, 400),
+    until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : '',
+  };
+}
 
 export async function getDevelopment(slugOrId: string): Promise<Development | null> {
   const isId = /^[0-9a-f-]{36}$/i.test(slugOrId);
@@ -707,6 +719,7 @@ function developmentRow(input: Record<string, unknown>): Row {
   if (input.guide !== undefined) row.guide = cleanGuide(input.guide);
   if (input.payment !== undefined) row.payment = String(input.payment).trim().slice(0, 2000);
   if (input.finance !== undefined) row.finance = cleanFinance(input.finance);
+  if (input.offer !== undefined) row.offer = cleanOffer(input.offer);
   if (input.amenities !== undefined) row.amenities = splitList(input.amenities);
   if (input.floors !== undefined) row.floors = intOrNull(input.floors);
   if (input.hoa !== undefined) row.hoa = intOrNull(input.hoa);
@@ -755,6 +768,12 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
   if (error && ('stage' in row || 'progress' in row) && /stage|progress/.test(error.message ?? '')) {
     delete row.stage; delete row.progress;
     if (Object.keys(row).length) ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
+  }
+  // до міграції 0084 спецпропозиції немає
+  if (error && 'offer' in row && /offer/.test(error.message ?? '')) {
+    delete row.offer;
+    if (!Object.keys(row).length) throw new Error('Special offers need a database update (migration 0084)');
+    ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
   if (error && 'schedule' in row && /schedule/.test(error.message ?? '')) {
     delete row.schedule;
