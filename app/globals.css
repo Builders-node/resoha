@@ -4094,3 +4094,25 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 @media (max-width:860px){
   .dash .panel.lf .lf__bar,.dash .panel.lf--edit .lf__bar{margin:24px -16px -16px;padding:12px 16px 16px;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 }
+
+/* ---- Шапка агента: інфо зліва, контакти — біла картка справа (03.12.2026) ---- */
+.agent-hero__main{display:grid;grid-template-columns:auto minmax(0,1fr) 300px;gap:28px;align-items:center}
+.agent-hero__title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.agent-hero__title .agent-hero__kicker{margin:0}
+.agent-hero .top-pill{margin-top:14px}
+.agent-hero__contact{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;display:grid;gap:12px}
+.agent-hero__contact-k{font-size:13px;font-weight:500;color:var(--ink-2)}
+.agent-hero__contact .agent-hero__actions{display:grid;gap:8px;margin:0}
+.agent-hero__contact .btn{width:100%;justify-content:center}
+.agent-hero__contact .btn--ghost{background:var(--chip)}
+.agent-hero__contact .btn--ghost:hover{background:var(--chip-hover)}
+@media (max-width:1080px){
+  .agent-hero__main{grid-template-columns:auto minmax(0,1fr)}
+  .agent-hero__contact{grid-column:1 / -1}
+  .agent-hero__contact .agent-hero__actions{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+}
+@media (max-width:860px){
+  .agent-hero__main{display:flex}
+  .agent-hero__title{justify-content:center}
+  .agent-hero__contact{width:100%}
+}
