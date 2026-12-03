@@ -37,3 +37,32 @@ export async function acceptHandover(token: string) {
   if (error) return { error: missingSchema(error) ? NEEDS_UPDATE : error.message };
   return { developer: data as { id: string; slug: string; name: string } };
 }
+
+export type HandoverStatus = {
+  /** ЖК і юніти, що перейдуть разом із профілем */
+  projects: number;
+  units: number;
+  handover: null | {
+    /** лише в живого посилання — щоб скопіювати ще раз */
+    token: string | null;
+    email: string;
+    createdAt: string;
+    expiresAt: string;
+    acceptedAt: string | null;
+    status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  };
+};
+
+/** Що перейде і чи вже є посилання (0083): лише власник профілю або адмін */
+export async function handoverStatus(developerId: string) {
+  const { data, error } = await (await supabaseServer()).rpc('developer_handover_status', { p_developer: developerId });
+  if (error) return { error: missingSchema(error) ? NEEDS_UPDATE : error.message };
+  return { status: data as HandoverStatus };
+}
+
+/** Скасувати відкрите посилання — профіль лишається за власником */
+export async function revokeHandover(developerId: string) {
+  const { error } = await (await supabaseServer()).rpc('revoke_developer_handover', { p_developer: developerId });
+  if (error) return { error: missingSchema(error) ? NEEDS_UPDATE : error.message };
+  return { ok: true };
+}
