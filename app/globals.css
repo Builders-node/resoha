@@ -4094,3 +4094,66 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 @media (max-width:860px){
   .dash .panel.lf .lf__bar,.dash .panel.lf--edit .lf__bar{margin:24px -16px -16px;padding:12px 16px 16px;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 }
+
+/* ---- Шапка агента: інфо зліва, контакти — біла картка справа (03.12.2026) ---- */
+.agent-hero__main{display:grid;grid-template-columns:auto minmax(0,1fr) 300px;gap:28px;align-items:start}
+.agent-hero__title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.agent-hero__title .agent-hero__kicker{margin:0}
+.agent-hero .top-pill{margin-top:14px}
+.agent-hero__contact{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;display:grid;gap:12px}
+.agent-hero__contact-k{font-size:13px;font-weight:500;color:var(--ink-2)}
+.agent-hero__contact .agent-hero__actions{display:grid;gap:8px;margin:0}
+.agent-hero__contact .btn{width:100%;justify-content:center}
+.agent-hero__contact .btn--ghost{background:var(--chip)}
+.agent-hero__contact .btn--ghost:hover{background:var(--chip-hover)}
+@media (max-width:1080px){
+  .agent-hero__main{grid-template-columns:auto minmax(0,1fr)}
+  .agent-hero__contact{grid-column:1 / -1}
+  .agent-hero__contact .agent-hero__actions{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+}
+@media (max-width:860px){
+  .agent-hero__main{display:flex}
+  .agent-hero__title{justify-content:center}
+  .agent-hero__contact{width:100%}
+}
+
+/* ---- Шапка агента v3: цифри — компактний рядок під іменем, без окремих карток (03.12.2026) ---- */
+.agent-hero__main{padding:28px}
+.agent-hero__ava .org__avatar{width:96px;height:96px}
+.agent-hero .agent-hero__facts{display:flex;flex-wrap:wrap;gap:0;padding:0;margin:20px 0 0;background:none;border:0}
+.agent-hero .agent-hero__fact,.agent-hero .agent-hero__fact:first-child{background:none;box-shadow:none;border-radius:0;border:0;
+  border-left:1px solid var(--line-strong);padding:0 24px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.agent-hero .agent-hero__fact:first-child{border-left:0;padding-left:0}
+.agent-hero .agent-hero__fact dt{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-2)}
+.agent-hero .agent-hero__fact dd{margin:0;font-size:20px;font-weight:500;letter-spacing:-.02em}
+.agent-hero .agent-hero__fact .agent-hero__place{font-size:20px}
+.agent-hero .agent-hero__about{margin-top:20px;font-size:15px}
+@media (max-width:860px){
+  .agent-hero__main{padding:24px 16px 16px}
+  .agent-hero .agent-hero__facts{justify-content:center;row-gap:12px}
+  .agent-hero .agent-hero__fact,.agent-hero .agent-hero__fact:nth-child(-n+2),.agent-hero .agent-hero__fact:nth-child(even){padding:0 16px;border-top:0;border-left:1px solid var(--line-strong)}
+  .agent-hero .agent-hero__fact:first-child{border-left:0}
+  .agent-hero .agent-hero__fact:last-child:nth-child(odd){grid-column:auto}
+}
+@media (max-width:860px){
+  .agent-hero__main{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;text-align:left;align-items:start}
+  .agent-hero__ava .org__avatar{width:72px;height:72px}
+  .agent-hero__badge{width:26px;height:26px;right:-2px;bottom:-2px}
+  .agent-hero__title,.agent-hero__meta{justify-content:flex-start}
+  .agent-hero h1{font-size:24px}
+  .agent-hero__info{display:contents}
+  .agent-hero__title,.agent-hero__meta,.agent-hero .top-pill{grid-column:2}
+  .agent-hero__title{grid-row:1}
+  .agent-hero .agent-hero__facts,.agent-hero .agent-hero__about,.agent-hero__contact{grid-column:1 / -1;margin-top:0}
+  .agent-hero .top-pill{margin-top:0;justify-self:start}
+  .agent-hero .agent-hero__facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;justify-content:start}
+  .agent-hero .agent-hero__fact,.agent-hero .agent-hero__fact:first-child,.agent-hero .agent-hero__fact:nth-child(-n+2),.agent-hero .agent-hero__fact:nth-child(even){border:0;padding:0}
+  .agent-hero .agent-hero__about{margin-left:0}
+}
+@media (max-width:860px){
+  .agent-hero__main{row-gap:6px}
+  .agent-hero__ava{grid-row:1 / span 2}
+  .agent-hero__meta{grid-row:2;margin-top:0}
+  .agent-hero .top-pill{grid-column:1 / -1;margin-top:10px}
+  .agent-hero .agent-hero__facts,.agent-hero .agent-hero__about,.agent-hero__contact{margin-top:10px}
+}

@@ -91,8 +91,10 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
             {agent.verified && <span className="agent-hero__badge" title={t('Verified')}><Icon name="verified" size={18} /></span>}
           </div>
           <div className="agent-hero__info">
-            <span className="agent-hero__kicker">{t(agent.isOwner ? 'Owner' : 'Agent')}</span>
-            <h1>{agent.name}</h1>
+            <div className="agent-hero__title">
+              <h1>{agent.name}</h1>
+              <span className="agent-hero__kicker">{t(agent.isOwner ? 'Owner' : 'Agent')}</span>
+            </div>
             <div className="agent-hero__meta">
               {agency
                 ? <Link className="agent-hero__agency" href={lp(`/agency/${agency.id}`)}><Icon name="building" size={16} />{agency.name}</Link>
@@ -103,10 +105,21 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
             </div>
             {myRank && ranking && (
               <Link className="top-pill" href={lp('/agents/top')}>
-                <Icon name="star" size={15} /> {t('Top agent #{n} · {month}', { n: myRank.rank, month: periodLabel(ranking.period, lang) })}
+                <Icon name="star" size={16} /> {t('Top agent #{n} · {month}', { n: myRank.rank, month: periodLabel(ranking.period, lang) })}
               </Link>
             )}
+            <dl className="agent-hero__facts">
+              {facts.map((f) => (
+                <div key={f.label} className="agent-hero__fact">
+                  <dd>{f.value}{f.note && <small>{f.note}</small>}</dd>
+                  <dt>{f.label}</dt>
+                </div>
+              ))}
+            </dl>
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
+          </div>
+          <aside className="agent-hero__contact">
+            <span className="agent-hero__contact-k">{t('Contact {name}', { name: agent.name.split(' ')[0] })}</span>
             <div className="agent-hero__actions">
               {/* Порожній телефон давав живу кнопку WhatsApp, що вела на wa.me без номера. */}
               {agent.phone && (
@@ -125,17 +138,9 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
                 <span className="muted small">{t('No phone on file — use the enquiry form on a listing')}</span>
               )}
             </div>
-          </div>
+          </aside>
         </div>
 
-        <dl className="agent-hero__facts">
-          {facts.map((f) => (
-            <div key={f.label} className="agent-hero__fact">
-              <dt>{f.label}</dt>
-              <dd>{f.value}{f.note && <small>{f.note}</small>}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
       <AgentListings listings={listings} favIds={favIds} />
