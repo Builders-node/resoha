@@ -914,4 +914,9 @@ export const ES_CABINET: Record<string, string> = {
   'from': 'desde',
   'Roatán time. Buyers get reminders 24 hours and 1 hour before the visit, with a link to move or cancel it. You get the same reminders.': 'Hora de Roatán. Los compradores reciben recordatorios 24 horas y 1 hora antes de la visita, con un enlace para moverla o cancelarla. Usted recibe los mismos recordatorios.',
   '{n} units · {a} available': '{n} unidades · {a} disponibles',
+  'Pinned': 'Fijadas',
+  'Pin to the top': 'Fijar arriba',
+  'Unpin': 'Desfijar',
+  'Pinned to the top': 'Fijada arriba',
+  'Unpinned': 'Desfijada',
 };

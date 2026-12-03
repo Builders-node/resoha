@@ -1066,6 +1066,24 @@ export async function toggleFavorite(userId: string, listingId: string): Promise
   return true;
 }
 
+/* ---------- закріплені рядки (міграція 0082) ---------- */
+export type PinKind = 'developer' | 'agency' | 'development';
+export const PIN_KINDS: PinKind[] = ['developer', 'agency', 'development'];
+
+export async function getPins(userId: string, kind: PinKind): Promise<string[]> {
+  const { data } = await (await db()).from('pins').select('target_id')
+    .eq('user_id', userId).eq('kind', kind).order('created_at');
+  return (data ?? []).map((r: Row) => r.target_id);
+}
+
+export async function setPin(userId: string, kind: PinKind, targetId: string, on: boolean): Promise<void> {
+  const client = await db();
+  const { error } = on
+    ? await client.from('pins').upsert({ user_id: userId, kind, target_id: targetId }, { onConflict: 'user_id,kind,target_id', ignoreDuplicates: true })
+    : await client.from('pins').delete().eq('user_id', userId).eq('kind', kind).eq('target_id', targetId);
+  if (error) throw new Error(error.message);
+}
+
 /* ---------- leads ---------- */
 export async function listLeads(): Promise<Lead[]> {
   // RLS сама віддає потрібний зріз: ріелтору — його заявки, власнику — по всій агенції,

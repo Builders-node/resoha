@@ -3381,6 +3381,8 @@ button.chess__cell{font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .co-row__name{display:flex;align-items:center;gap:6px;min-width:0;font-size:15px}
 .co-row__name > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .co-row__name .ico{flex:none}
+/* закріплений рядок: шпилька біля назви (кабінет і адмінка) */
+.pin-mark{color:var(--ink-2);flex:none}
 .co-row__meta{display:flex;min-width:0;font-size:13px;color:var(--ink-2)}
 .co-row__meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .co-row__meta span + span::before{content:"·";margin:0 6px;color:var(--ink-3)}
