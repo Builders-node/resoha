@@ -17,6 +17,8 @@ export const ES_SHELL: Record<string, string> = {
   'Other': 'Más',
   'Explore': 'Explorar',
   'Settings': 'Ajustes',
+  'Switch accounts': 'Cambiar de cuenta',
+  'Plan & billing': 'Plan y facturación',
   'Language and currency': 'Idioma y moneda',
   'Sign in to save listings and get alerts': 'Inicie sesión para guardar propiedades y recibir alertas',
   'One account for buyers, realtors and developers.': 'Una cuenta para compradores, agentes y desarrolladores.',
