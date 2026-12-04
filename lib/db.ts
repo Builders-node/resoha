@@ -14,6 +14,7 @@ import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
 import { SOCIAL_KEYS } from './types';
 import type { DeveloperSocials, DeveloperLeader, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import { cleanBrandColor } from './brandColor';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
@@ -815,6 +816,7 @@ const mapDeveloper = (r: Row): Developer => ({
   cover: r.cover ?? '', tagline: r.tagline ?? '', socials: cleanSocials(r.socials),
   pageTier: r.page_tier === 'vip' || r.page_tier === 'basic' ? r.page_tier : 'auto',
   leader: cleanLeader(r.leader),
+  brandColor: cleanBrandColor(r.brand_color),
 });
 
 /** Керівник компанії (0089): імʼя, посада й фото — короткі рядки */
@@ -911,6 +913,8 @@ function developerRow(input: Record<string, unknown>): Row {
   if (typeof input.tagline === 'string') row.tagline = input.tagline.trim().slice(0, 80);
   if (input.socials !== undefined) row.socials = cleanSocials(input.socials);
   if (input.leader !== undefined) row.leader = cleanLeader(input.leader);
+  // колір бренду — лише VIP (решту відсіче тригер developers_brand_guard, 0090)
+  if (input.brandColor !== undefined) row.brand_color = cleanBrandColor(input.brandColor);
   // рівень сторінки — лише адмін (решту відсіче тригер developers_guard)
   if (input.pageTier === 'auto' || input.pageTier === 'basic' || input.pageTier === 'vip') row.page_tier = input.pageTier;
   return row;
@@ -940,6 +944,12 @@ export async function updateDeveloper(id: string, input: Record<string, unknown>
   let { data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle();
   // до міграції 0087 обкладинки, гасла й соцмереж немає — решту зберігаємо
   // до міграції 0089 керівника немає — решту зберігаємо
+  // до міграції 0090 кольору бренду немає — решту зберігаємо
+  if (error && /brand_color/.test(error.message ?? '')) {
+    delete row.brand_color;
+    if (!Object.keys(row).length) throw new Error('The brand colour needs a database update (migration 0090)');
+    ({ data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle());
+  }
   if (error && /leader/.test(error.message ?? '')) {
     delete row.leader;
     if (!Object.keys(row).length) throw new Error('The company leader needs a database update (migration 0089)');

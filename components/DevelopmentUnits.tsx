@@ -5,6 +5,7 @@ import { SQFT_PER_M2, groupUnits, salesLabel, statusLabel, toM2, type SalesStatu
 import type { Deal, Listing } from '@/lib/types';
 import { getLp, getT } from '@/lib/i18n/server';
 import { getMoney } from '@/lib/currencyServer';
+import { brandVars } from '@/lib/brandColor';
 
 const span = (r: [number, number] | null, fmt: (n: number) => string, unit = '') =>
   !r ? '—' : r[0] === r[1] ? `${fmt(r[0])}${unit}` : `${fmt(r[0])} – ${fmt(r[1])}${unit}`;
@@ -15,7 +16,7 @@ const m2 = (n: number) => String(Math.round(n * 10) / 10);
  * рядок на тип квартир із діапазонами, а по кліку — список квартир із посиланнями.
  * Окремо для продажу й оренди. Без клієнтського JS: розкриття тримає <details>.
  */
-export default async function DevelopmentUnits({ units, buildings, developer, developerHref, developerVerified = false, developerLogo, completion, sales, contactHref }: {
+export default async function DevelopmentUnits({ units, buildings, developer, developerHref, developerVerified = false, developerLogo, brandColor, completion, sales, contactHref }: {
   units: Listing[];
   /** id → назва дому; лише коли домів кілька — тоді в таблиці зʼявляється колонка «Building» */
   buildings?: Record<string, string>;
@@ -26,6 +27,8 @@ export default async function DevelopmentUnits({ units, buildings, developer, de
   developerVerified?: boolean;
   /** логотип компанії перед «Project by», як у LUN */
   developerLogo?: string;
+  /** колір бренду VIP-забудовника (0090): заливає смугу «Project by», текст — білий або чорний */
+  brandColor?: string;
   completion: string;
   sales: SalesStatus;
   contactHref: string;
@@ -42,7 +45,7 @@ export default async function DevelopmentUnits({ units, buildings, developer, de
 
   return (
     <div className="dev__box">
-      <div className="dev__boxhead">
+      <div className={`dev__boxhead${brandColor ? ' dev__boxhead--brand' : ''}`} style={brandColor ? brandVars(brandColor) : undefined}>
         <span className="muted dev__byline">
           {developer && developerLogo && <img className="dev__bylogo" src={photoUrl(developerLogo)} alt="" />}
           {developer ? <>{t('Project by')} {developerHref

@@ -73,5 +73,18 @@ export const ES_DEVELOPER_PAGE: Record<string, string> = {
   'CEO': 'Director general',
   'Leader photo': 'Foto del director',
   'Shown with your logo and story on the company page on Proyecto Pro.': 'Se muestra con su logotipo y su historia en la página de la empresa con Proyecto Pro.',
+  'Brand colour': 'Color de marca',
+  'No colour': 'Sin color',
+  'Custom colour': 'Color propio',
+  'Pick any colour': 'Elija cualquier color',
+  'Your own colour': 'Su propio color',
+  'Colour code': 'Código de color',
+  'Shown only while the page is VIP.': 'Se muestra solo mientras la página sea VIP.',
+  'Fills the “Project by” strip on your project pages; dark colours also fill the top of your company page when it has no cover photo. Text turns white or black to stay readable.':
+    'Rellena la franja «Proyecto de» en las páginas de sus proyectos; los colores oscuros también rellenan la cabecera de la página de la empresa si no tiene foto de portada. El texto pasa a blanco o negro para que se lea bien.',
+  'Pick a brand colour for your project pages on Proyecto Pro and Hogarli Ventas.': 'Elija un color de marca para las páginas de sus proyectos con Proyecto Pro y Hogarli Ventas.',
+  'See plans': 'Ver planes',
+  'Brand colour is available on Proyecto Pro and Hogarli Ventas': 'El color de marca está disponible con Proyecto Pro y Hogarli Ventas',
+  'The brand colour needs a database update (migration 0090)': 'El color de marca necesita una actualización de la base de datos (migración 0090)',
   'The company leader needs a database update (migration 0089)': 'El director de la empresa requiere una actualización de la base de datos (migración 0089)',
 };
