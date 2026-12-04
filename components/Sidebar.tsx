@@ -8,6 +8,8 @@ import type { Session } from '@/lib/types';
 import Avatar from './Avatar';
 import AuthLink from './AuthLink';
 import AccountSwitcher from './AccountSwitcher';
+import LangSwitch from './LangSwitch';
+import CurrencySwitch from './CurrencySwitch';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { stripLang } from '@/lib/i18n/paths';
@@ -122,6 +124,16 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name="deed" size={19} /> {t('Admin panel')}
               </Link>
             )}
+            {(isAgent || session.isAdmin) && <hr className="me-menu__sep" />}
+            {/* мова й валюта — ті самі перемикачі, що у футері та хабі /menu */}
+            <div className="me-menu__pref">
+              <Icon name="globe" size={19} /> <span>{t('Language')}</span>
+              <LangSwitch />
+            </div>
+            <div className="me-menu__pref">
+              <Icon name="currency" size={19} /> <span>{t('Currency')}</span>
+              <CurrencySwitch />
+            </div>
             <hr className="me-menu__sep" />
             <span className="acc-list__cap">{t('Switch accounts')}</span>
             <AccountSwitcher onDone={() => setMenu(false)} />

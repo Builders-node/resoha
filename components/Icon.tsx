@@ -8,6 +8,7 @@ import {
   ArrowsVerticalIcon as ArrowsVertical,
   BarricadeIcon as Barricade,
   BathtubIcon as Bathtub,
+  CurrencyCircleDollarIcon as CurrencyCircleDollar,
   BedIcon as Bed,
   BellIcon as Bell,
   GlobeIcon as Globe,
@@ -230,6 +231,7 @@ const ICONS: Record<string, PhIcon> = {
   copy: Copy,
   refresh: ArrowsClockwise,
   globe: Globe,
+  currency: CurrencyCircleDollar,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
