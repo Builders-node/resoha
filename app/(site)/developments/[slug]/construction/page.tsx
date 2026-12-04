@@ -24,9 +24,8 @@ export default async function ConstructionPage({ params, searchParams }: Props) 
       {buildings.length > 0 && (
         <section className="dev" style={{ marginTop: 0 }}>
           <h2 className="dev__title">{t(buildings.length > 1 ? 'Buildings' : 'Construction status')}</h2>
-          {/* у вкладці картка дому веде на фото саме цього дому; без фото — картка без посилання */}
-          <DevelopmentBuildings buildings={buildings} units={units} devName={dev.name} fallbackPhoto={dev.photos[0] ?? ''}
-            hrefFor={(b) => progress.some((e) => e.buildingId === b.id) ? `${base}/construction?building=${b.id}#site-photos` : null} />
+          {/* картка веде на сторінку дому: стадії, фото й квартири саме цього дому */}
+          <DevelopmentBuildings buildings={buildings} units={units} devName={dev.name} fallbackPhoto={dev.photos[0] ?? ''} base={base} />
         </section>
       )}
       <section className="dev" id="site-photos">

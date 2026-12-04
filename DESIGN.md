@@ -657,6 +657,11 @@ UPPERCASE не используем, кроме подписей рейки `.si
   в шапке редактора ЖК); в карточке статуса справа — «Important information» (иконка `info` цвета `--warn`, текст 13 `--ink-2`);
   раздел «Financing» — три плашки `.fin-cards` (`--panel` радиус 16, полоска сверху 4px: `--green` — есть, `--chip` — нет):
   рассрочка застройщика, ипотека банков, спецпредложение.
+- **Страница дома ЖК** `/developments/<slug>/buildings/<id>` (вкладка Construction активна): ссылка «← All buildings», фото дома
+  `.bpage__photo` (радиус 24, нет фото — заглушка), цифры `.specs` (стадия со шкалой, этажи, юниты «N available», сдача; пусто — серым
+  «Not specified»), «Construction stages» — серая плашка `.bstages`: пройденные — зелёный круг с галочкой, текущая — оранжевая точка,
+  будущие — серые; «Site photos» и «Availability by floor» — `EmptyState`, если пусто; «Other buildings» — карточки `.bld`.
+  Карточка дома на обзоре и на Construction всегда ведёт сюда.
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
 - **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
   (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile

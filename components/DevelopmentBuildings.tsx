@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { BUILDING_STAGES, stageIndex, stageLabel } from '@/lib/units';
 import type { Building, Listing } from '@/lib/types';
 import { getT } from '@/lib/i18n/server';
@@ -5,17 +6,16 @@ import OptImg from './OptImg';
 
 /**
  * «Статус будівництва»: картка на кожен дім ЖК — фото, назва, стадія зі шкалою,
- * поверхи й кількість квартир, термін здачі, адреса. Клік веде до шахматки цього дому.
+ * поверхи й кількість квартир, термін здачі, адреса. Клік веде на сторінку цього дому.
  */
-export default async function DevelopmentBuildings({ buildings, units, fallbackPhoto, hrefFor, devName }: {
+export default async function DevelopmentBuildings({ buildings, units, fallbackPhoto, base, devName }: {
   buildings: Building[];
   /** Назва ЖК для alt фото: «Darien Village, Building C» */
   devName: string;
   units: Listing[];
   fallbackPhoto: string;
-  /** Куди веде картка; за замовчуванням — до шахматки дому на тій самій сторінці.
-   *  null — за карткою нічого немає (ні квартир, ні фото): картка без посилання. */
-  hrefFor?: (b: Building) => string | null;
+  /** Адреса ЖК (/developments/slug, з мовою): картка веде на сторінку дому base/buildings/id */
+  base: string;
 }) {
   const t = await getT();
   return (
@@ -25,11 +25,8 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
         const step = stageIndex(b.stage);
         const photo = b.photo || fallbackPhoto;
         const done = b.stage === 'built' || b.stage === 'delivered';
-        // шахматка дому є лише тоді, коли в ньому є квартири; інакше посилання вело б у нікуди
-        const href = hrefFor ? hrefFor(b) : count > 0 ? `#bld-${b.id}` : null;
-        const Tag = href ? 'a' : 'div';
         return (
-          <Tag key={b.id} {...(href ? { href } : {})} className={`bld${href ? '' : ' bld--static'}`}>
+          <Link key={b.id} href={`${base}/buildings/${b.id}`} className="bld">
             {photo
               ? <OptImg src={photo} alt={`${devName}, ${b.name}`} className="bld__img" sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 360px" />
               : <div className="bld__img bld__img--empty" />}
@@ -47,7 +44,7 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
                 {b.address && <li>{b.address}</li>}
               </ul>
             </div>
-          </Tag>
+          </Link>
         );
       })}
     </div>
