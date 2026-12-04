@@ -13,8 +13,9 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
   devName: string;
   units: Listing[];
   fallbackPhoto: string;
-  /** Куди веде картка; за замовчуванням — до шахматки дому на тій самій сторінці */
-  hrefFor?: (b: Building) => string;
+  /** Куди веде картка; за замовчуванням — до шахматки дому на тій самій сторінці.
+   *  null — за карткою нічого немає (ні квартир, ні фото): картка без посилання. */
+  hrefFor?: (b: Building) => string | null;
 }) {
   const t = await getT();
   return (
@@ -24,8 +25,11 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
         const step = stageIndex(b.stage);
         const photo = b.photo || fallbackPhoto;
         const done = b.stage === 'built' || b.stage === 'delivered';
+        // шахматка дому є лише тоді, коли в ньому є квартири; інакше посилання вело б у нікуди
+        const href = hrefFor ? hrefFor(b) : count > 0 ? `#bld-${b.id}` : null;
+        const Tag = href ? 'a' : 'div';
         return (
-          <a key={b.id} href={hrefFor ? hrefFor(b) : `#bld-${b.id}`} className="bld">
+          <Tag key={b.id} {...(href ? { href } : {})} className={`bld${href ? '' : ' bld--static'}`}>
             {photo
               ? <OptImg src={photo} alt={`${devName}, ${b.name}`} className="bld__img" sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 360px" />
               : <div className="bld__img bld__img--empty" />}
@@ -43,7 +47,7 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
                 {b.address && <li>{b.address}</li>}
               </ul>
             </div>
-          </a>
+          </Tag>
         );
       })}
     </div>

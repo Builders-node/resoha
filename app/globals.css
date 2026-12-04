@@ -1702,6 +1702,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .bld__img--empty{background:linear-gradient(160deg,#4a4a55,#1d1d22)}
 .bld::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%)}
 .bld:hover .bld__img{transform:scale(1.03)}
+.bld--static:hover .bld__img{transform:none}
 .bld__img{transition:transform .3s}
 .bld__name{position:absolute;z-index:1;top:14px;left:14px;background:rgba(15,15,16,.85);padding:4px 10px;border-radius:8px;font-size:13px;font-weight:600}
 .bld__body{position:absolute;z-index:1;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px}
