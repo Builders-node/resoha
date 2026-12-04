@@ -1630,6 +1630,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .dev__boxhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;background:var(--chip)}
 .dev__by{color:var(--ink);font-size:18px;text-decoration:underline;text-underline-offset:3px}
 .dev__ask{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+/* колір бренду VIP-забудовника (0090): смуга «Project by» заливається, текст — --brand-ink (білий або чорний за контрастом) */
+.dev__boxhead--brand{background:var(--brand);color:var(--brand-ink)}
+.dev__boxhead--brand .dev__byline,.dev__boxhead--brand .dev__by{color:var(--brand-ink)}
+.dev__boxhead--brand .dev__ask{border-color:transparent}
 .dev__body{padding:8px 24px 10px}
 .dev__top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 0 14px;border-bottom:1px solid var(--line)}
 .dev__field{display:flex;flex-direction:column;gap:2px;border:1px solid #d6d6dd;border-radius:10px;padding:8px 14px;min-width:180px;background:#fff}
@@ -4880,6 +4884,9 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .devp-hero__stats b{font-size:var(--fs-h1);font-weight:400;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .devp-hero__stats span{font-size:15px;color:rgba(255,255,255,.82)}
 .devp-hero:not(.devp-hero--photo) .devp-tile{background:var(--dark-2);color:#fff}
+.devp-hero--brand{background:var(--brand)}
+.devp-hero--brand:not(.devp-hero--photo) .devp-tile{background:rgba(255,255,255,.14)}
+.devp-hero--brand:not(.devp-hero--photo) .devp-tile:hover{background:rgba(255,255,255,.22)}
 /* VIP: картка бренду */
 .devp-brand{margin-top:24px;background:var(--panel);border-radius:var(--radius-xl);padding:24px;
   display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:center}
@@ -5053,3 +5060,17 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
   .dsel__search input{font-size:16px}
   .dsel__opt{min-height:44px}
 }
+
+/* Колір бренду в правці забудовника (0090): кружки 32px, вибраний — кільце --ink; превʼю смуги «Project by» */
+.brand-pick__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand-pick__sw{width:32px;height:32px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(15,15,16,.08);transition:box-shadow var(--dur) var(--ease)}
+.brand-pick__sw.is-on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.brand-pick__sw--none{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line-strong);overflow:hidden}
+.brand-pick__sw--none::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:1.5px;background:var(--bad);transform:rotate(45deg)}
+.brand-pick__sw--none.is-on{box-shadow:inset 0 0 0 1px var(--line-strong),0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.brand-pick__sw--custom{display:grid;place-items:center;background:var(--chip);color:var(--ink-2)}
+.brand-pick__sw--custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.brand-pick__preview{align-self:stretch;margin-top:4px;border-radius:var(--radius);padding:12px 16px;background:var(--brand);color:var(--brand-ink);font-size:15px}
+.brand-pick__preview b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:860px){.brand-pick__sw{width:40px;height:40px}}

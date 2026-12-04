@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { brandOnWhiteText, brandVars } from '@/lib/brandColor';
 import { localized, metaDescription } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -116,6 +117,8 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
     ...(dev.founded ? [{ n: dev.founded, label: t('founded'), sub: '', icon: 'calendar' }] : []),
   ];
 
+  // колір бренду (0090) заливає шапку без обкладинки — лише темний, щоб білий текст шапки читався
+  const heroBrand = vip && !dev.cover && dev.brandColor && brandOnWhiteText(dev.brandColor) ? dev.brandColor : '';
   const tiles = <DeveloperContactTiles website={dev.website} phone={dev.phone} email={dev.email} socials={dev.socials} hero={vip && !!dev.cover} />;
 
   return (
@@ -123,7 +126,8 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
       <JsonLd data={graph(...developerLd(dev, projects))} />
 
       {vip ? (
-        <header className={`devp-hero${dev.cover ? ' devp-hero--photo' : ''}`}>
+        <header className={`devp-hero${dev.cover ? ' devp-hero--photo' : ''}${heroBrand ? ' devp-hero--brand' : ''}`}
+          style={heroBrand ? brandVars(heroBrand) : undefined}>
           {dev.cover && <Photo className="devp-hero__bg" src={dev.cover} alt="" label="" eager sizes="100vw" />}
           <div className="devp-hero__in">
             <Photo className="devp-hero__logo" src={dev.logo} alt={dev.name} label="" eager />

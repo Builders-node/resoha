@@ -22,7 +22,7 @@ import { DEAL_LABELS, fmtNumber } from '@/lib/format';
 import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
 import { getMoney } from '@/lib/currencyServer';
-import { getDeveloper } from '@/lib/db';
+import { developerVip, getDeveloper } from '@/lib/db';
 import { loadRecommended } from '@/lib/devHub';
 import { offerLive } from '@/lib/types';
 import Photo from '@/components/Photo';
@@ -64,6 +64,8 @@ export default async function DevelopmentPage({ params, searchParams }: {
     loadRecommended(dev.id),
   ]);
   const t = makeT(lang);
+  // колір бренду показуємо лише поки сторінка забудовника VIP (0090)
+  const brandColor = company?.brandColor && (await developerVip(company.id)) ? company.brandColor : undefined;
   await trackAfterResponse({ developmentId: dev.id }, 'dev_view', { utm: (await searchParams).utm_source });
   await trackPromo('development', [{ id: dev.id, featured: dev.featured, promo: dev.promoFlags }], 'click');
 
@@ -128,7 +130,7 @@ export default async function DevelopmentPage({ params, searchParams }: {
           {units.length > 0 && <Link className="dev__more" href={`${base}/layouts`}>{t('Layouts')} →</Link>}
         </div>
         <DevelopmentUnits units={units}
-          buildings={buildings.length > 1 ? Object.fromEntries(buildings.map((b) => [b.id, b.name])) : undefined} developer={dev.developer} developerHref={dev.developerId ? `/developers/${company?.slug ?? dev.developerId}` : undefined} developerVerified={!!company?.verified} developerLogo={company?.logo || undefined} completion={dev.completion} sales={dev.sales}
+          buildings={buildings.length > 1 ? Object.fromEntries(buildings.map((b) => [b.id, b.name])) : undefined} developer={dev.developer} developerHref={dev.developerId ? `/developers/${company?.slug ?? dev.developerId}` : undefined} developerVerified={!!company?.verified} developerLogo={company?.logo || undefined} brandColor={brandColor} completion={dev.completion} sales={dev.sales}
           contactHref="#contact" />
         {units.length > 0 && <DevInfoVote developmentId={dev.id} />}
         <ul className="dev__facts">

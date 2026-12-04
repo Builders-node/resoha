@@ -295,6 +295,8 @@ export interface Developer {
   pageTier: 'auto' | 'basic' | 'vip';
   /** 0089: керівник компанії у VIP-картці бренду — фото, імʼя, посада */
   leader: DeveloperLeader;
+  /** 0090: колір бренду «#rrggbb» (лише VIP) — смуга «Project by» і шапка VIP-сторінки */
+  brandColor: string;
 }
 
 export type DeveloperLeader = { name: string; role: string; photo: string };
