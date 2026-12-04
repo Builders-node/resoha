@@ -37,12 +37,38 @@ export default function Motion() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const seen = new WeakSet<Element>();
       const triggers: ScrollTrigger[] = [];
+      /** сховані й ще не показані: чекають, поки до них дійде прокрутка */
+      const waiting = new Set<Element>();
 
-      const reveal = (els: Element[]) =>
-        gsap.to(els, {
+      const reveal = (els: Element[]) => {
+        els.forEach((el) => waiting.delete(el));
+        return gsap.to(els, {
           autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true,
           clearProps: 'opacity,visibility,transform',
         });
+      };
+
+      /*
+       * Список змінився без прокрутки (пошук, фільтр, вкладка): React лишає ті самі вузли,
+       * і картка, схована «нижче екрана», піднімається нагору — а ScrollTrigger про це не знає,
+       * бо прокрутки не було. Тож показуємо все сховане, що тепер у видимій частині.
+       */
+      const recheck = () => {
+        const now: Element[] = [];
+        waiting.forEach((el) => {
+          if (!el.isConnected) { waiting.delete(el); return; }
+          const scroller = scrollerOf(el);
+          const bottom = scroller === window ? innerHeight : (scroller as Element).getBoundingClientRect().bottom;
+          if (el.getBoundingClientRect().top <= bottom) now.push(el);
+        });
+        if (now.length) reveal(now);
+        ScrollTrigger.refresh();
+      };
+      let raf = 0;
+      const scheduleRecheck = () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(recheck);
+      };
 
       const setup = (els: Element[], fresh: boolean) => {
         const below = new Map<Element | Window, Element[]>();
@@ -66,6 +92,7 @@ export default function Motion() {
         });
         below.forEach((list, scroller) => {
           gsap.set(list, { autoAlpha: 0, y: 24 });
+          list.forEach((el) => waiting.add(el));
           triggers.push(...ScrollTrigger.batch(list, {
             scroller: scroller === window ? undefined : (scroller as Element),
             start: 'top 92%', once: true, onEnter: (batch) => reveal(batch),
@@ -91,11 +118,13 @@ export default function Motion() {
           n.querySelectorAll(REVEAL).forEach((c) => added.push(c));
         });
         if (added.length) setup(added, true);
+        if (waiting.size) scheduleRecheck();
       });
       if (main) mo.observe(main, { childList: true, subtree: true });
 
       return () => {
         mo.disconnect();
+        cancelAnimationFrame(raf);
         triggers.forEach((t) => t.kill());
       };
     });
