@@ -78,19 +78,19 @@ export default function SalesOffice({ name, address, schedule, note, phone, what
         <div className="sales__acts">
           {visitHref && (
             <Link className="cc__btn sales__visit" href={visitHref}>
-              <Icon name="calendar" size={22} /> {t('Book a visit')}
+              <Icon name="calendar" size={22} /> <span className="cc__lbl">{t('Book a visit')}</span>
             </Link>
           )}
           {phone && (shown ? (
-            <a className="cc__btn sales__btn" href={`tel:+${digits(phone)}`}><Icon name="phone" size={20} /> {phone}</a>
+            <a className="cc__btn sales__btn" href={`tel:+${digits(phone)}`}><Icon name="phone" size={20} /> <span className="cc__lbl">{phone}</span></a>
           ) : (
             <button className="cc__btn sales__btn" onClick={() => { setShown(true); track('phone'); }}>
-              <Icon name="phone" size={20} /> {t('Show phone')}
+              <Icon name="phone" size={20} /> <span className="cc__lbl">{t('Show phone')}</span>
             </button>
           ))}
           {waHref && (
             <a className="cc__btn cc__btn--wa sales__btn" href={waHref} target="_blank" rel="noreferrer" onClick={() => track('whatsapp')}>
-              <WhatsAppMark /> {t('Message on {app}', { app: 'WhatsApp' })}
+              <WhatsAppMark /> <span className="cc__lbl">{t('Message on {app}', { app: 'WhatsApp' })}</span>
             </a>
           )}
         </div>

@@ -255,11 +255,11 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
 
           {agent.phone && (shown ? (
             <a className="cc__btn cc__btn--phone" href={`tel:+${digits(agent.phone)}`}>
-              <Icon name="phone" size={22} /> {agent.phone}
+              <Icon name="phone" size={22} /> <span className="cc__lbl">{agent.phone}</span>
             </a>
           ) : (
             <button className="cc__btn cc__btn--phone" onClick={() => { setShown(true); track('phone'); }}>
-              <Icon name="phone" size={22} /> {t('Show phone')}
+              <Icon name="phone" size={22} /> <span className="cc__lbl">{t('Show phone')}</span>
             </button>
           ))}
 
@@ -272,7 +272,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                     if (m.key === 'wa') noteWhatsApp();
                   }}>
                   {/* на пів ширини картки влазить лише назва месенджера */}
-                  {m.mark} {messengers.length % 2 && i === 0 ? t('Message on {app}', { app: m.label }) : m.label}
+                  {m.mark} <span className="cc__lbl">{messengers.length % 2 && i === 0 ? t('Message on {app}', { app: m.label }) : m.label}</span>
                 </a>
               ))}
             </div>

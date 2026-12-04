@@ -746,6 +746,11 @@ function LocationSection({ dev, patch, onVisit }: {
             <input className="input" name="office" maxLength={160} defaultValue={dev.office} placeholder={t('Leave empty if on site')} /></div>
           <div className="field"><label>{t('Project website')}</label>
             <input className="input" name="website" maxLength={200} defaultValue={dev.website} placeholder="example.com" /></div>
+          <div className="field"><label>{t('Sales office phone')}</label>
+            <input className="input" name="salesPhone" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesPhone} placeholder="+504 9999 9999" /></div>
+          <div className="field"><label>{t('Sales office WhatsApp')}</label>
+            <input className="input" name="salesWhatsapp" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesWhatsapp} placeholder={t('Same as the phone')} /></div>
+          <p className="small muted full">{t('Shown in “Sales office contacts” on the project page. Leave empty to use the phone and WhatsApp from your profile.')}</p>
         </div>
       </Card>
       <Card title={t('Sales office hours')}
