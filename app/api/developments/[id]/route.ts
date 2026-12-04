@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { deleteDevelopment, getDevelopment, queryListings, updateDevelopment } from '@/lib/db';
+import { salesTeam } from '@/lib/salesTeam';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -16,6 +17,15 @@ export async function GET(_req: Request, { params }: Ctx) {
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
   const patch = await req.json().catch(() => ({}));
+  // контактом відділу продажів можна поставити лише людину з команди цього проекту
+  if (typeof patch.salesContactId === 'string' && patch.salesContactId) {
+    const dev = await getDevelopment(id);
+    if (!dev) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    const team = await salesTeam(dev);
+    if (!team.some((m) => m.id === patch.salesContactId)) {
+      return NextResponse.json({ error: 'Pick someone from the project team' }, { status: 400 });
+    }
+  }
   try {
     const development = await updateDevelopment(id, patch);
     if (!development) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

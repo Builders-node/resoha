@@ -245,6 +245,7 @@ export interface Development {
   hours: string;               // години роботи відділу продажів вільним текстом: примітка до графіка
   salesPhone: string;          // телефон відділу продажів (0091); порожньо — телефон агента з профілю
   salesWhatsapp: string;       // WhatsApp відділу продажів; порожньо — той самий номер, що й телефон
+  salesContactId: string | null; // людина з команди як контакт відділу продажів (0092); тоді телефон і WhatsApp — її
   schedule: WeekSchedule;      // графік по днях — з нього слоти запису на візит; [] — не задано
   visitCapacity: number;       // скільки візитів в один слот (0055)
   blackoutDates: string[];     // «YYYY-MM-DD», коли відділ продажів зачинений: свята
