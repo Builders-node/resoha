@@ -24,12 +24,12 @@ export default async function ConstructionPage({ params, searchParams }: Props) 
       {buildings.length > 0 && (
         <section className="dev" style={{ marginTop: 0 }}>
           <h2 className="dev__title">{t(buildings.length > 1 ? 'Buildings' : 'Construction status')}</h2>
-          {/* у вкладці картка дому веде на фото саме цього дому */}
+          {/* у вкладці картка дому веде на фото саме цього дому; без фото — картка без посилання */}
           <DevelopmentBuildings buildings={buildings} units={units} devName={dev.name} fallbackPhoto={dev.photos[0] ?? ''}
-            hrefFor={(b) => `${base}/construction?building=${b.id}`} />
+            hrefFor={(b) => progress.some((e) => e.buildingId === b.id) ? `${base}/construction?building=${b.id}#site-photos` : null} />
         </section>
       )}
-      <section className="dev">
+      <section className="dev" id="site-photos">
         <h2 className="dev__title">{t('Site photos')}</h2>
         <DevelopmentProgress entries={progress} buildings={buildings} building={building} base={base} name={dev.name} />
       </section>
