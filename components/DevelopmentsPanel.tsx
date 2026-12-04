@@ -27,6 +27,7 @@ import { planWaitNotice, usePlanGuard } from './PlanLimit';
 import { usePins } from './usePins';
 import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
 import DeveloperSelect from './DeveloperSelect';
+import Avatar from './Avatar';
 import { fmtNumber } from '@/lib/format';
 
 /**
@@ -746,12 +747,8 @@ function LocationSection({ dev, patch, onVisit }: {
             <input className="input" name="office" maxLength={160} defaultValue={dev.office} placeholder={t('Leave empty if on site')} /></div>
           <div className="field"><label>{t('Project website')}</label>
             <input className="input" name="website" maxLength={200} defaultValue={dev.website} placeholder="example.com" /></div>
-          <div className="field"><label>{t('Sales office phone')}</label>
-            <input className="input" name="salesPhone" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesPhone} placeholder="+504 9999 9999" /></div>
-          <div className="field"><label>{t('Sales office WhatsApp')}</label>
-            <input className="input" name="salesWhatsapp" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesWhatsapp} placeholder={t('Same as the phone')} /></div>
-          <p className="small muted full">{t('Shown in “Sales office contacts” on the project page. Leave empty to use the phone and WhatsApp from your profile.')}</p>
         </div>
+        <SalesContactField dev={dev} />
       </Card>
       <Card title={t('Sales office hours')}
         note={t('Buyers book a visit in 30-minute slots inside these hours (Honduras time). Switch every day off to turn booking off.')}
@@ -785,6 +782,67 @@ function LocationSection({ dev, patch, onVisit }: {
         {visit.fields}
       </Card>
     </SectionForm>
+  );
+}
+
+type TeamPerson = { id: string; name: string; avatar: string; phone: string; whatsapp: string };
+
+/**
+ * Хто відповідає покупцям у «Sales office contacts»: людина з команди проекту (її ім'я, фото й номери)
+ * або свої номери відділу продажів. Значення йдуть у форму розділу прихованим полем і звичайними полями.
+ */
+function SalesContactField({ dev }: { dev: Development }) {
+  const t = useT();
+  const [mode, setMode] = useState<'team' | 'own'>(dev.salesContactId ? 'team' : 'own');
+  const [pick, setPick] = useState(dev.salesContactId ?? '');
+  const [team, setTeam] = useState<TeamPerson[] | null>(null);
+  useEffect(() => {
+    fetch(`/api/developments/${dev.id}/team`).then((r) => r.json())
+      .then((d) => setTeam(d.members ?? []))
+      .catch(() => setTeam([]));
+  }, [dev.id]);
+  return (
+    <div className="sc-field dsec__after">
+      <label className="sc-field__lbl">{t('Who answers buyers')}</label>
+      <div className="crm-tabs" role="tablist" aria-label={t('Who answers buyers')}>
+        <button type="button" role="tab" aria-selected={mode === 'team'} className={`crm-tab${mode === 'team' ? ' is-on' : ''}`}
+          onClick={() => setMode('team')}>{t('Someone from the team')}</button>
+        <button type="button" role="tab" aria-selected={mode === 'own'} className={`crm-tab${mode === 'own' ? ' is-on' : ''}`}
+          onClick={() => setMode('own')}>{t('Own contact')}</button>
+      </div>
+      <input type="hidden" name="salesContactId" value={mode === 'team' ? pick : ''} />
+      {mode === 'team' ? (
+        team === null ? <SkRows n={2} title={false} /> : team.length ? (
+          <>
+            <div className="sc-pick" role="radiogroup" aria-label={t('Someone from the team')}>
+              {team.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={pick === m.id}
+                  className={`sc-pick__row${pick === m.id ? ' is-on' : ''}`} onClick={() => setPick(m.id)}>
+                  <Avatar src={m.avatar} name={m.name} className="ava--44" />
+                  <span className="sc-pick__who">
+                    <b>{m.name || t('No name yet')}</b>
+                    <span className="small muted">{m.phone || t('No phone in the profile')}</span>
+                  </span>
+                  {pick === m.id && <Icon name="check" size={20} />}
+                </button>
+              ))}
+            </div>
+            <p className="small muted">{t('The project page shows this person’s name, photo, phone and WhatsApp from their profile.')}</p>
+            {!pick && <p className="small err-text">{t('Pick a person, or switch to “Own contact”.')}</p>}
+          </>
+        ) : <p className="small muted">{t('Nobody in the team yet. Invite people on the Team tab, or add your own contact.')}</p>
+      ) : (
+        <>
+          <div className="form-grid">
+            <div className="field"><label>{t('Sales office phone')}</label>
+              <input className="input" name="salesPhone" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesPhone} placeholder="+504 9999 9999" /></div>
+            <div className="field"><label>{t('Sales office WhatsApp')}</label>
+              <input className="input" name="salesWhatsapp" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesWhatsapp} placeholder={t('Same as the phone')} /></div>
+          </div>
+          <p className="small muted">{t('Shown in “Sales office contacts” on the project page. Leave empty to use the phone and WhatsApp from your profile.')}</p>
+        </>
+      )}
+    </div>
   );
 }
 

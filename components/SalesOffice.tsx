@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { WhatsAppMark } from './AgentContact';
 import Icon from './Icon';
 import Photo from './Photo';
+import Avatar from './Avatar';
 import { useT } from './LangProvider';
 import { scheduleLines, type WeekSchedule } from '@/lib/visits';
 import { gaLead } from '@/lib/gtag';
@@ -14,7 +15,7 @@ const digits = (v: string) => v.replace(/[^\d]/g, '');
  * «Контакти відділу продажів», як у LUN: адреса, графік по днях і три дії — записатись
  * на візит, показати телефон, написати у WhatsApp (на цьому ринку замість Viber).
  */
-export default function SalesOffice({ name, address, schedule, note, phone, whatsapp, visitHref, logo, listingId, developmentId, agentId, card }: {
+export default function SalesOffice({ name, address, schedule, note, phone, whatsapp, visitHref, logo, listingId, developmentId, agentId, card, person }: {
   name: string;
   address: string;
   schedule: WeekSchedule;
@@ -32,6 +33,8 @@ export default function SalesOffice({ name, address, schedule, note, phone, what
   agentId?: string;
   /** Вкладка «Contacts»: вузька картка поверх карти, логотип над нею, кнопки — під графіком */
   card?: boolean;
+  /** Людина з команди, яку обрали контактом відділу продажів */
+  person?: { name: string; avatar: string };
 }) {
   const t = useT();
   const [shown, setShown] = useState(false);
@@ -55,6 +58,12 @@ export default function SalesOffice({ name, address, schedule, note, phone, what
         <div className="sales__info">
           <h2 className="sales__title">{t('Sales office contacts')}</h2>
           {address && <p className="sales__addr">{address}</p>}
+          {person && (
+            <div className="sales__person">
+              <Avatar src={person.avatar} name={person.name} className="ava--44" />
+              <span><b>{person.name}</b><span className="small muted">{t('Sales manager')}</span></span>
+            </div>
+          )}
           {(lines.length > 0 || note) && (
             <div className="sales__hours">
               <span className="sales__ico"><Icon name="headset" size={26} /></span>
