@@ -4838,6 +4838,9 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .devp{padding-top:32px;padding-bottom:60px}
 .devp__h1{margin-bottom:20px}
 .devp-sec{margin-top:44px}
+.devp-map{position:relative;height:520px;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--line)}
+.devp-map > div{position:absolute;inset:0}
+@media (max-width:860px){.devp-map{height:360px}}
 .devp-head{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:stretch}
 .devp-head__logo{background:var(--panel);border-radius:var(--radius-xl);display:grid;place-items:center;padding:24px;min-height:180px}
 .devp-head__logo img,.devp-head__logo .nophoto{max-width:100%;max-height:140px;object-fit:contain;border-radius:var(--radius-lg)}
@@ -4885,6 +4888,10 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .devp-brand__text{display:grid;gap:12px;justify-items:start}
 .devp-brand__text p{margin:0;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .devp-brand__text .btn{background:var(--bg)}
+.devp-brand__face{width:120px;height:120px;border-radius:50%;object-fit:cover;background:var(--bg)}
+.devp-brand__person{font-size:24px;font-weight:600;letter-spacing:-.025em}
+.devp-brand__role{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.devp-brand__mini{width:28px;height:28px;border-radius:50%;object-fit:contain;background:var(--bg);flex:none}
 /* VIP: новини — білі картки на сірій плашці */
 .devp-news{list-style:none;margin:0;padding:16px;background:var(--panel);border-radius:var(--radius-xl);
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -4910,6 +4917,8 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 @media (max-width:1080px){
   .devp-news{grid-template-columns:repeat(2,minmax(0,1fr))}
   .devp-brand{grid-template-columns:auto minmax(0,1fr)}
+  .devp-brand__face{width:72px;height:72px}
+  .devp-brand__person{font-size:20px}
   .devp-brand__text{grid-column:1 / -1}
 }
 @media (max-width:860px){

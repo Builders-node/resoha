@@ -13,7 +13,7 @@ import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
 import { SOCIAL_KEYS } from './types';
-import type { DeveloperSocials, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import type { DeveloperSocials, DeveloperLeader, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
 /**
@@ -814,15 +814,25 @@ const mapDeveloper = (r: Row): Developer => ({
   verified: !!r.verified, createdAt: r.created_at,
   cover: r.cover ?? '', tagline: r.tagline ?? '', socials: cleanSocials(r.socials),
   pageTier: r.page_tier === 'vip' || r.page_tier === 'basic' ? r.page_tier : 'auto',
+  leader: cleanLeader(r.leader),
 });
+
+/** Керівник компанії (0089): імʼя, посада й фото — короткі рядки */
+function cleanLeader(v: unknown): DeveloperLeader {
+  const src = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+  const s = (k: string, n: number) => String(src[k] ?? '').trim().slice(0, n);
+  return { name: s('name', 80), role: s('role', 80), photo: s('photo', 500) };
+}
 
 /** Офіційні сторінки: лише https-посилання на відомі мережі */
 function cleanSocials(v: unknown): DeveloperSocials {
   const src = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
   const out: DeveloperSocials = {};
   for (const k of SOCIAL_KEYS) {
-    const raw = String(src[k] ?? '').trim();
+    let raw = String(src[k] ?? '').trim();
     if (!raw) continue;
+    // Telegram пишуть як «@channel» — це t.me/channel
+    if (k === 'telegram' && /^@?[a-z0-9_]{4,}$/i.test(raw)) raw = `https://t.me/${raw.replace(/^@/, '')}`;
     const url = safeUrl(/^[a-z]+:/i.test(raw) ? raw : `https://${raw}`);
     if (url) out[k] = url.slice(0, 300);
   }
@@ -900,6 +910,7 @@ function developerRow(input: Record<string, unknown>): Row {
   if (input.cover !== undefined) row.cover = String(input.cover ?? '').trim().slice(0, 500);
   if (typeof input.tagline === 'string') row.tagline = input.tagline.trim().slice(0, 80);
   if (input.socials !== undefined) row.socials = cleanSocials(input.socials);
+  if (input.leader !== undefined) row.leader = cleanLeader(input.leader);
   // рівень сторінки — лише адмін (решту відсіче тригер developers_guard)
   if (input.pageTier === 'auto' || input.pageTier === 'basic' || input.pageTier === 'vip') row.page_tier = input.pageTier;
   return row;
@@ -928,6 +939,12 @@ export async function updateDeveloper(id: string, input: Record<string, unknown>
   const client = await db();
   let { data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle();
   // до міграції 0087 обкладинки, гасла й соцмереж немає — решту зберігаємо
+  // до міграції 0089 керівника немає — решту зберігаємо
+  if (error && /leader/.test(error.message ?? '')) {
+    delete row.leader;
+    if (!Object.keys(row).length) throw new Error('The company leader needs a database update (migration 0089)');
+    ({ data, error } = await client.from('developers').update(row).eq('id', id).select('*').maybeSingle());
+  }
   if (error && /cover|tagline|socials|page_tier/.test(error.message ?? '')) {
     delete row.cover; delete row.tagline; delete row.socials; delete row.page_tier;
     if (!Object.keys(row).length) throw new Error('Cover, tagline and social pages need a database update (migration 0087)');

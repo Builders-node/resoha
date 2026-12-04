@@ -66,4 +66,12 @@ export const ES_DEVELOPER_PAGE: Record<string, string> = {
   'Buildings A and B are delivered; works continue on building C.': 'Los edificios A y B están entregados; las obras siguen en el edificio C.',
   '1 buyer says prices are out of date': '1 comprador indica precios desactualizados',
   '{n} buyers say prices are out of date': '{n} compradores indican precios desactualizados',
+  'Projects and sales offices of {name} on the map': 'Proyectos y oficinas de ventas de {name} en el mapa',
+  'Company leader': 'Director de la empresa',
+  'Full name': 'Nombre completo',
+  'Position': 'Cargo',
+  'CEO': 'Director general',
+  'Leader photo': 'Foto del director',
+  'Shown with your logo and story on the company page on Proyecto Pro.': 'Se muestra con su logotipo y su historia en la página de la empresa con Proyecto Pro.',
+  'The company leader needs a database update (migration 0089)': 'El director de la empresa requiere una actualización de la base de datos (migración 0089)',
 };

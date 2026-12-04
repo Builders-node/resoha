@@ -5,10 +5,10 @@ import { useT } from './LangProvider';
 import type { DeveloperSocials, SocialKey } from '@/lib/types';
 
 const SOCIAL_NAMES: Record<SocialKey, string> = {
-  facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn',
+  facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', telegram: 'Telegram',
 };
 const SOCIAL_CAPTIONS: Record<SocialKey, string> = {
-  facebook: 'Official page', instagram: 'Official profile', tiktok: 'Official profile', youtube: 'Official channel', linkedin: 'Company page',
+  facebook: 'Official page', instagram: 'Official profile', tiktok: 'Official profile', youtube: 'Official channel', linkedin: 'Company page', telegram: 'Official channel',
 };
 
 /** «+504 9999 …» — середину номера ховаємо до натискання «Show», як у LUN */

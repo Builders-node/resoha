@@ -293,9 +293,13 @@ export interface Developer {
   tagline: string;
   socials: DeveloperSocials;
   pageTier: 'auto' | 'basic' | 'vip';
+  /** 0089: керівник компанії у VIP-картці бренду — фото, імʼя, посада */
+  leader: DeveloperLeader;
 }
 
-export const SOCIAL_KEYS = ['facebook', 'instagram', 'tiktok', 'youtube', 'linkedin'] as const;
+export type DeveloperLeader = { name: string; role: string; photo: string };
+
+export const SOCIAL_KEYS = ['facebook', 'instagram', 'tiktok', 'youtube', 'linkedin', 'telegram'] as const;
 export type SocialKey = (typeof SOCIAL_KEYS)[number];
 export type DeveloperSocials = Partial<Record<SocialKey, string>>;
 
