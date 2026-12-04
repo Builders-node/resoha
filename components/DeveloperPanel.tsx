@@ -364,12 +364,20 @@ function BrandColorField({ name, value, onChange, vip, admin }: {
               <button key={c} type="button" role="radio" aria-checked={value === c} title={c} aria-label={c}
                 className={`brand-pick__sw${value === c ? ' is-on' : ''}`} style={{ background: c }} onClick={() => onChange(c)} />
             ))}
-            <label className={`brand-pick__sw brand-pick__sw--custom${custom ? ' is-on' : ''}`} title={t('Custom colour')}
+          </div>
+          {/* свій колір: повний вибір кольору або hex-код руками */}
+          <div className="brand-pick__own">
+            <label className={`brand-pick__sw brand-pick__sw--custom${custom ? ' is-on' : ''}`} title={t('Pick any colour')}
               style={custom ? { background: value } : undefined}>
               {!custom && <Icon name="plus" size={16} />}
-              <input type="color" aria-label={t('Custom colour')} value={value || '#c62828'}
+              <input type="color" aria-label={t('Pick any colour')} value={value || '#c62828'}
                 onChange={(e) => onChange(cleanBrandColor(e.target.value))} />
             </label>
+            <span className="small">{t('Your own colour')}</span>
+            <input key={value} className="input input--sm brand-pick__hex" defaultValue={value} placeholder="#c62828" maxLength={7}
+              aria-label={t('Colour code')} spellCheck={false}
+              onBlur={(e) => { const c = cleanBrandColor(e.target.value); if (c || !e.target.value.trim()) onChange(c); else e.target.value = value; }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); } }} />
           </div>
           {value && (
             <div className="brand-pick__preview" style={brandVars(value)} aria-hidden>
