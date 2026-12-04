@@ -58,6 +58,8 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
   'All {n}': 'Los {n}',
   'Checked': 'Verificado',
   'All news': 'Todas las noticias',
+  'More news from {name}': 'Más noticias de {name}',
+  '{name}: news from the project.': '{name}: noticias del proyecto.',
   'Site photos': 'Fotos de la obra',
   'Project by': 'Proyecto de',
   '{n} of {total} open': '{n} de {total} disponibles',

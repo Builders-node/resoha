@@ -11,7 +11,8 @@ import { fromParams, toQuery } from '@/lib/filters';
 import { catalogUrl, loadCatalogPage } from '@/lib/catalogSeo';
 import { cloneMap } from '@/lib/clones';
 import { supabaseAnon } from '@/lib/supabase/anon';
-import { both, sitemapDevelopments, sitemapIds, sitemapListings } from '@/lib/sitemapData';
+import { both, sitemapDevelopments, sitemapIds, sitemapListings, sitemapNews } from '@/lib/sitemapData';
+import { newsPath } from '@/lib/newsUrl';
 
 /**
  * Карта сайту кількома файлами (/sitemaps/sitemap/<id>.xml), список файлів — у /sitemap.xml.
@@ -75,7 +76,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
   }
 
   if (key === 'developments') {
-    const [developments, developers] = await Promise.all([sitemapDevelopments(), listDevelopers()]);
+    const [developments, developers, news] = await Promise.all([sitemapDevelopments(), listDevelopers(), sitemapNews().catch(() => [])]);
     const withProjects = new Set(developments.map((d) => d.developerId));
     return [
       ...both('/developments', { changeFrequency: 'weekly', priority: 0.8 }),
@@ -88,6 +89,11 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
         ...(d.units ? both(`/developments/${d.slug}/layouts`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.6 }) : []),
         ...(RESIDENT_GUIDES[d.slug] ? both(`/developments/${d.slug}/guide`, { lastModified: new Date(d.createdAt), changeFrequency: 'weekly', priority: 0.6 }) : []),
       ]),
+      // кожна новина ЖК — окрема сторінка; список новин теж
+      ...[...new Set(news.map((n) => n.devSlug))].flatMap((s) => both(`/developments/${s}/news`, { changeFrequency: 'weekly', priority: 0.5 })),
+      ...news.flatMap((n) => both(newsPath(n.devSlug, n), {
+        lastModified: new Date(n.publishedOn), changeFrequency: 'monthly', priority: 0.5, images: n.photo ? [n.photo] : undefined,
+      })),
       ...both('/developers', { changeFrequency: 'weekly', priority: 0.6 }),
       // забудовник без жодного ЖК — тонка сторінка з noindex; з'явиться в карті з першим проєктом
       ...developers.filter((d) => withProjects.has(d.id))

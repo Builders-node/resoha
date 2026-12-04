@@ -17,6 +17,7 @@ import { trackPromo } from '@/lib/promo';
 import { developmentContext, developmentMetadata } from '@/lib/developmentPage';
 import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { fmtDay, fmtMonth, stageGroup, stageLabel, toM2 } from '@/lib/units';
+import { newsPath } from '@/lib/newsUrl';
 import StageTrack from '@/components/StageTrack';
 import { DEAL_LABELS, fmtNumber } from '@/lib/format';
 import { getLang, getLp } from '@/lib/i18n/server';
@@ -310,7 +311,7 @@ export default async function DevelopmentPage({ params, searchParams }: {
           <ul className="dteaser-list">
             {news.slice(0, 3).map((n) => (
               <li key={n.id}><span className="small muted" style={{ minWidth: 110 }}>{fmtDay(n.publishedOn, lang)}</span>
-                <Link href={`${base}/news#n-${n.id}`}>{n.title}</Link></li>
+                <Link href={lp(newsPath(dev.slug, n))}>{n.title}</Link></li>
             ))}
           </ul>
         </section>
