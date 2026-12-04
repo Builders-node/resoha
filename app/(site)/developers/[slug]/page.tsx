@@ -6,6 +6,8 @@ import Icon from '@/components/Icon';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Photo from '@/components/Photo';
 import DeveloperContactTiles from '@/components/DeveloperContactTiles';
+import DeveloperMap from '@/components/DeveloperMap';
+import type { Pin } from '@/components/MapView';
 import EmptyState from '@/components/EmptyState';
 import {
   developerVip, getDeveloper, listBuildingsFor, listDevelopers, listDevelopments, listNewsFor, queryListings,
@@ -77,6 +79,21 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
     .sort((a, b) => Number(a.p.sales === 'closed') - Number(b.p.sales === 'closed'));
   const byId = new Map(projects.map((p) => [p.id, p]));
 
+  // карта: усі ЖК з координатами; відділ продажів — у картці піна (своїх координат у нього немає)
+  const pins: Pin[] = projects.map((p, i) => ({ p, from: fromPrice(units[i].filter((x) => x.deal === 'sale')) }))
+    .filter(({ p }) => p.lat && p.lng)
+    .map(({ p, from }) => ({
+      id: p.id, lat: p.lat, lng: p.lng, price: 0, deal: 'sale' as const, label: p.name,
+      card: {
+        href: `/developments/${p.slug}`,
+        title: p.name,
+        meta: p.office ? `${t('Sales office')}: ${p.office}` : [p.neighborhood, p.island].filter(Boolean).join(' · '),
+        price: p.sales !== 'closed' && from !== null ? t('From {price}', { price: money.amount(from) }) : '',
+        photo: p.photos[0],
+        badge: projectBadge(p, t),
+      },
+    }));
+
   // «Ще забудовники»: у кого є ЖК; фото — обкладинка або перше фото їхнього ЖК
   const others = everyone.filter((d) => d.id !== dev.id).map((d) => {
     const own = all.filter((p) => p.developerId === d.id);
@@ -147,14 +164,30 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
         </>
       )}
 
-      {/* VIP: картка бренду — логотип, гасло й перші рядки «про компанію» */}
-      {vip && (dev.tagline || dev.about) && (
-        <section className="devp-brand">
-          <Photo className="devp-brand__logo" src={dev.logo} alt="" label="" />
-          <div className="devp-brand__name">
-            <b>{dev.name}</b>
-            {dev.tagline && <span className="muted">{dev.tagline}</span>}
-          </div>
+      {/* VIP: картка бренду — керівник (як у LUN) або логотип, гасло й перші рядки «про компанію» */}
+      {vip && (dev.tagline || dev.about || dev.leader.name) && (
+        <section className={`devp-brand${dev.leader.name ? ' devp-brand--leader' : ''}`}>
+          {dev.leader.name ? (
+            <>
+              <Photo className="devp-brand__face" src={dev.leader.photo || dev.logo} alt={dev.leader.name} label="" />
+              <div className="devp-brand__name">
+                <b className="devp-brand__person">{dev.leader.name}</b>
+                <span className="devp-brand__role">
+                  {dev.logo && <Photo className="devp-brand__mini" src={dev.logo} alt="" label="" />}
+                  <span>{[dev.leader.role, dev.name].filter(Boolean).join(' · ')}</span>
+                </span>
+                {dev.tagline && <span className="muted">{dev.tagline}</span>}
+              </div>
+            </>
+          ) : (
+            <>
+              <Photo className="devp-brand__logo" src={dev.logo} alt="" label="" />
+              <div className="devp-brand__name">
+                <b>{dev.name}</b>
+                {dev.tagline && <span className="muted">{dev.tagline}</span>}
+              </div>
+            </>
+          )}
           {dev.about && (
             <div className="devp-brand__text">
               <p>{dev.about.split('\n').find((l) => l.trim())}</p>
@@ -223,6 +256,13 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
           </div>
         )}
       </section>
+
+      {pins.length > 0 && (
+        <section className="devp-sec">
+          <h2 className="sec-title">{t('Projects and sales offices of {name} on the map', { name: dev.name })}</h2>
+          <DeveloperMap pins={pins} />
+        </section>
+      )}
 
       {others.length > 0 && (
         <section className="devp-sec">
