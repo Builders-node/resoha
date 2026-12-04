@@ -216,4 +216,17 @@ export const ES_DEVELOPMENTS: Record<string, string> = {
   'The whole project; buildings keep their own stage.': 'Del proyecto completo; cada edificio conserva su propia etapa.',
   'With one building it also sets the building; with several it follows the least ready one.': 'Con un solo edificio también fija la etapa del edificio; con varios sigue al menos avanzado.',
   'Shown while under construction. Leave empty if unknown.': 'Se muestra mientras está en construcción. Déjalo vacío si no lo sabes.',
+  // сторінка дому ЖК (грудень 2026)
+  '{name}: construction stage, site photos and units of this building.': '{name}: etapa de construcción, fotos de la obra y unidades de este edificio.',
+  'All buildings': 'Todos los edificios',
+  'No photo of this building yet': 'Aún no hay foto de este edificio',
+  '{n} available': '{n} disponibles',
+  'Construction stages': 'Etapas de construcción',
+  'Current stage': 'Etapa actual',
+  'Upcoming': 'Próxima',
+  'No site photos yet': 'Aún no hay fotos de la obra',
+  'Monthly photos from the construction site will appear here.': 'Aquí aparecerán las fotos mensuales de la obra.',
+  'No units listed yet': 'Aún no hay unidades publicadas',
+  'The developer hasn’t published units for this building — ask the agent about availability.': 'El desarrollador aún no ha publicado unidades de este edificio: pregunte al agente por la disponibilidad.',
+  'Other buildings': 'Otros edificios',
 };
