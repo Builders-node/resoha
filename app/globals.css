@@ -2277,6 +2277,9 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .sales__week dt{color:var(--ink-3)}
 .sales__week dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sales__note{margin:8px 0 0}
+/* людина з команди, обрана контактом відділу продажів */
+.sales__person{display:flex;align-items:center;gap:12px;margin-top:16px}
+.sales__person b{display:block;font-size:15px;font-weight:600}
 /* дві кнопки в ряд, лише якщо кожній є 220px; інакше — одна під одною */
 .sales__acts{flex:1 1 360px;min-width:0;max-width:480px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 .sales__acts .cc__btn{min-width:0;height:52px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}
@@ -5128,3 +5131,16 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .brand-pick__own{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .brand-pick__hex{width:112px;font-variant-numeric:tabular-nums;text-transform:lowercase}
 @media (max-width:860px){.brand-pick__sw{width:40px;height:40px}}
+
+/* Редактор ЖК: хто відповідає покупцям у «Sales office contacts» — людина з команди або свої номери */
+.sc-field{display:grid;gap:12px}
+.sc-field__lbl{font-size:13px;font-weight:500;color:var(--ink-2)}
+.sc-pick{display:grid;gap:8px}
+.sc-pick__row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1px solid var(--line-strong);
+  border-radius:var(--radius);background:transparent;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+  transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.sc-pick__row:hover{border-color:var(--ink-3)}
+.sc-pick__row.is-on{border-color:transparent;background:var(--bg);box-shadow:var(--shadow-soft)}
+.sc-pick__row > svg{margin-left:auto;flex:none;color:var(--orange)}
+.sc-pick__who{display:grid;gap:2px;min-width:0}
+.sc-pick__who b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

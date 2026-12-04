@@ -437,6 +437,7 @@ export const ES_CATALOG: Record<string, string> = {
 
   // Відділ продажів ЖК і запис на візит
   'Sales office contacts': 'Contactos de la oficina de ventas',
+  'Sales manager': 'Responsable de ventas',
   'Sales office': 'Oficina de ventas',
   'Hi, I have a question about {what}': 'Hola, tengo una pregunta sobre {what}',
   'Book a visit': 'Agendar una visita',
