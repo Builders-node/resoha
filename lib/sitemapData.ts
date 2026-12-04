@@ -111,3 +111,18 @@ export async function sitemapIds(): Promise<string[]> {
   const chunks = Math.max(1, Math.ceil(listings / LISTINGS_PER_SITEMAP));
   return ['pages', 'developments', 'people', ...Array.from({ length: chunks }, (_, i) => `listings-${i}`)];
 }
+
+export type SitemapNews = { devSlug: string; id: string; title: string; publishedOn: string; photo: string };
+
+/** Новини активних ЖК — кожна має свою сторінку /developments/<slug>/news/<назва>-<id> */
+export async function sitemapNews(): Promise<SitemapNews[]> {
+  const db = await supabaseServer();
+  const { data, error } = await db.from('development_news')
+    .select('id, title, photo, published_on, developments!inner(slug, active)')
+    .eq('developments.active', true).order('published_on', { ascending: false }).limit(5000);
+  if (error) return [];
+  return (data ?? []).map((r) => {
+    const d = (Array.isArray(r.developments) ? r.developments[0] : r.developments) as { slug: string } | null;
+    return { devSlug: d?.slug ?? '', id: r.id as string, title: r.title as string, publishedOn: r.published_on as string, photo: (r.photo as string | null) ?? '' };
+  }).filter((n) => n.devSlug);
+}

@@ -17,6 +17,7 @@ import { developerStats } from '@/lib/developerStats';
 import { getMoney } from '@/lib/currencyServer';
 import { SITE_NAME } from '@/lib/site';
 import { fmtDay, fromPrice, groupUnits, salesLabel } from '@/lib/units';
+import { newsPath } from '@/lib/newsUrl';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
 import { offerLive, type Development } from '@/lib/types';
 import JsonLd from '@/components/JsonLd';
@@ -210,7 +211,7 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
               const p = byId.get(n.developmentId);
               return (
                 <li key={n.id}>
-                  <Link className="devp-news__item" href={lp(`/developments/${p?.slug ?? ''}/news#n-${n.id}`)}>
+                  <Link className="devp-news__item" href={lp(p ? newsPath(p.slug, n) : '/developments')}>
                     <Photo className="devp-news__img" src={n.photo || p?.photos[0] || dev.logo} alt="" label="" />
                     <span className="devp-news__body">
                       <span className="small muted">{fmtDay(n.publishedOn, lang)}{p && ` · ${p.name}`}</span>
