@@ -1703,22 +1703,43 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 }
 
 /* Доми ЖК: картки «статус будівництва» як у LUN */
-/* Сторінка дому ЖК (/developments/slug/buildings/id) */
-.bpage__back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2)}
-.bpage__photo{position:relative;aspect-ratio:16/9;border-radius:var(--radius-xl);overflow:hidden;background:var(--dark)}
-.bpage__photo img,.bpage__photo .nophoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bpage__photo .nophoto{background:var(--panel);color:var(--ink-3)}
-.bpage__none{color:var(--ink-3);font-weight:500}
-.bstages{list-style:none;margin:0;padding:20px 24px;background:var(--panel);border-radius:var(--radius-xl);display:flex;flex-direction:column}
-.bstages__i{position:relative;display:flex;gap:14px;align-items:flex-start;padding:10px 0}
-.bstages__i > span:last-child{display:flex;flex-direction:column;gap:2px}
-.bstages__i b{font-size:15px;font-weight:600}
-.bstages__i:not(:last-child)::before{content:'';position:absolute;left:11px;top:38px;bottom:-6px;width:2px;border-radius:2px;background:var(--line)}
-.bstages__i.is-done:not(:last-child)::before{background:var(--green)}
-.bstages__dot{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:#fff}
-.is-done > .bstages__dot{background:var(--green)}
-.is-now > .bstages__dot{background:var(--orange-soft);box-shadow:inset 0 0 0 6px var(--orange-soft),inset 0 0 0 12px var(--orange)}
-.is-next b{color:var(--ink-2)}
+/* Моніторинг будівництва на вкладці Construction, як у LUN: вибір дому, стадії, фото по місяцях */
+.bld.is-on{box-shadow:inset 0 0 0 3px var(--orange)}
+.bld.is-on::after{box-shadow:inset 0 0 0 3px var(--orange);border-radius:inherit}
+.bmon{scroll-margin-top:72px}
+.bmon__tabs{margin-bottom:16px}
+.bmon__panel{background:var(--panel);border-radius:var(--radius-xl);padding:24px}
+.bmon__head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.bmon__name{font-size:20px;font-weight:600;margin:0}
+.bmon__none{color:var(--ink-3);font-weight:500}
+.bmon__steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bmon__step{position:relative;display:flex;flex-direction:column;gap:4px;padding-right:12px}
+.bmon__step b{font-size:15px;font-weight:600;margin-top:8px}
+.bmon__step:not(:last-child)::before{content:'';position:absolute;left:30px;right:6px;top:11px;height:2px;border-radius:2px;background:var(--line)}
+.bmon__step.is-done:not(:last-child)::before{background:var(--green)}
+.bmon__dot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:#fff}
+.is-done > .bmon__dot{background:var(--green)}
+.is-now > .bmon__dot{background:var(--orange-soft);box-shadow:inset 0 0 0 6px var(--orange-soft),inset 0 0 0 12px var(--orange)}
+.bmon__step.is-next b{color:var(--ink-2)}
+.bmon__facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 0}
+.bmon__facts > div{background:var(--bg);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow-soft)}
+.bmon__facts dt{font-size:13px;font-weight:500;color:var(--ink-2)}
+.bmon__facts dd{margin:4px 0 0;font-size:16px;font-weight:600}
+.bmon__sub{font-size:20px;font-weight:600;margin:32px 0 12px}
+.bmon__months{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.bmon__months::-webkit-scrollbar{display:none}
+.bmon__months .chip-btn{flex:none}
+.bmon__month > p{margin:0 0 4px}
+@media (max-width:860px){
+  .bmon__panel{padding:16px}
+  .bmon__steps{grid-template-columns:minmax(0,1fr);gap:0}
+  .bmon__step{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:14px;padding:8px 0}
+  .bmon__step b{margin-top:0;grid-column:2}
+  .bmon__step .small{grid-column:2}
+  .bmon__dot{grid-row:1 / span 2}
+  .bmon__step:not(:last-child)::before{left:11px;right:auto;top:38px;bottom:-6px;width:2px;height:auto}
+  .bmon__facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .bld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .bld{position:relative;display:block;aspect-ratio:3/4;border-radius:var(--radius-lg);overflow:hidden;color:#fff;background:#2a2a30}
 .bld__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

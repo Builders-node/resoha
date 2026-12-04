@@ -6,16 +6,18 @@ import OptImg from './OptImg';
 
 /**
  * «Статус будівництва»: картка на кожен дім ЖК — фото, назва, стадія зі шкалою,
- * поверхи й кількість квартир, термін здачі, адреса. Клік веде на сторінку цього дому.
+ * поверхи й кількість квартир, термін здачі, адреса. Клік відкриває стадії й фото цього дому на вкладці Construction.
  */
-export default async function DevelopmentBuildings({ buildings, units, fallbackPhoto, base, devName }: {
+export default async function DevelopmentBuildings({ buildings, units, fallbackPhoto, base, devName, selected }: {
   buildings: Building[];
   /** Назва ЖК для alt фото: «Darien Village, Building C» */
   devName: string;
   units: Listing[];
   fallbackPhoto: string;
-  /** Адреса ЖК (/developments/slug, з мовою): картка веде на сторінку дому base/buildings/id */
+  /** Адреса ЖК (/developments/slug, з мовою): картка відкриває моніторинг цього дому на вкладці Construction */
   base: string;
+  /** вибраний дім на вкладці Construction — його картка обведена */
+  selected?: string;
 }) {
   const t = await getT();
   return (
@@ -26,7 +28,8 @@ export default async function DevelopmentBuildings({ buildings, units, fallbackP
         const photo = b.photo || fallbackPhoto;
         const done = b.stage === 'built' || b.stage === 'delivered';
         return (
-          <Link key={b.id} href={`${base}/buildings/${b.id}`} className="bld">
+          <Link key={b.id} href={`${base}/construction?building=${b.id}#construction`} scroll={!selected}
+            className={`bld${selected === b.id ? ' is-on' : ''}`} aria-current={selected === b.id ? 'true' : undefined}>
             {photo
               ? <OptImg src={photo} alt={`${devName}, ${b.name}`} className="bld__img" sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 360px" />
               : <div className="bld__img bld__img--empty" />}
