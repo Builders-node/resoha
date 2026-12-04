@@ -106,6 +106,7 @@ import {
   InstagramLogoIcon as InstagramLogo,
   TiktokLogoIcon as TiktokLogo,
   YoutubeLogoIcon as YoutubeLogo,
+  TelegramLogoIcon as TelegramLogo,
   ThumbsUpIcon as ThumbsUp,
   ThumbsDownIcon as ThumbsDown,
 } from '@phosphor-icons/react/ssr';
@@ -218,6 +219,7 @@ const ICONS: Record<string, PhIcon> = {
   instagram: InstagramLogo,
   tiktok: TiktokLogo,
   youtube: YoutubeLogo,
+  telegram: TelegramLogo,
   thumbUp: ThumbsUp,
   thumbDown: ThumbsDown,
   calc: Calculator,
@@ -230,7 +232,7 @@ const ICONS: Record<string, PhIcon> = {
   globe: Globe,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
-const FILLED = new Set(['star', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube']);
+const FILLED = new Set(['star', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
 
 export type IconName = keyof typeof ICONS;
 type Props = Omit<SVGProps<SVGSVGElement>, 'ref'> & { name: string; size?: number; weight?: IconWeight };

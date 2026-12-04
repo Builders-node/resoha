@@ -276,6 +276,7 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
   const t = useT();
   const [logo, setLogo] = useState<string[]>(dev?.logo ? [dev.logo] : []);
   const [cover, setCover] = useState<string[]>(dev?.cover ? [dev.cover] : []);
+  const [leaderPhoto, setLeaderPhoto] = useState<string[]>(dev?.leader?.photo ? [dev.leader.photo] : []);
   const [saving, setSaving] = useState(false);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -286,9 +287,10 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
       method: dev ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ...Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith('social_'))),
+        ...Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith('social_') && !k.startsWith('leader_'))),
         logo: logo[0] ?? '', cover: cover[0] ?? '',
         socials: Object.fromEntries(SOCIAL_KEYS.map((k) => [k, String(fd.get(`social_${k}`) ?? '')])),
+        leader: { name: String(fd.get('leader_name') ?? ''), role: String(fd.get('leader_role') ?? ''), photo: leaderPhoto[0] ?? '' },
       }),
     });
     setSaving(false);
@@ -300,7 +302,7 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
 
   const form = (
       <form className="form-grid" onSubmit={submit}>
-        <FormFields dev={dev} logo={logo} setLogo={setLogo} cover={cover} setCover={setCover} admin={admin} />
+        <FormFields dev={dev} logo={logo} setLogo={setLogo} cover={cover} setCover={setCover} leaderPhoto={leaderPhoto} setLeaderPhoto={setLeaderPhoto} admin={admin} />
         {modal ? (
           <div className="full adm-modal__foot">
             {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}
@@ -333,11 +335,13 @@ const SOCIAL_FIELDS: Record<(typeof SOCIAL_KEYS)[number], [string, string]> = {
   tiktok: ['TikTok', 'tiktok.com/@yourcompany'],
   youtube: ['YouTube', 'youtube.com/@yourcompany'],
   linkedin: ['LinkedIn', 'linkedin.com/company/yourcompany'],
+  telegram: ['Telegram', '@yourchannel'],
 };
 
-function FormFields({ dev, logo, setLogo, cover, setCover, admin }: {
+function FormFields({ dev, logo, setLogo, cover, setCover, leaderPhoto, setLeaderPhoto, admin }: {
   dev: Developer | null; logo: string[]; setLogo: (v: string[]) => void;
-  cover: string[]; setCover: (v: string[]) => void; admin: boolean;
+  cover: string[]; setCover: (v: string[]) => void;
+  leaderPhoto: string[]; setLeaderPhoto: (v: string[]) => void; admin: boolean;
 }) {
   const t = useT();
   return (
@@ -363,6 +367,13 @@ function FormFields({ dev, logo, setLogo, cover, setCover, admin }: {
         <div className="field full"><label>{t('Cover photo')}</label>
           <PhotoUploader value={cover} onChange={(v) => setCover(v.slice(-1))} max={1} />
           <span className="tiny muted">{t('Shown behind your logo at the top of the company page on Proyecto Pro.')}</span></div>
+        <div className="field"><label>{t('Company leader')}</label>
+          <input className="input" name="leader_name" maxLength={80} defaultValue={dev?.leader?.name} placeholder={t('Full name')} /></div>
+        <div className="field"><label>{t('Position')}</label>
+          <input className="input" name="leader_role" maxLength={80} defaultValue={dev?.leader?.role} placeholder={t('CEO')} /></div>
+        <div className="field full"><label>{t('Leader photo')}</label>
+          <PhotoUploader value={leaderPhoto} onChange={(v) => setLeaderPhoto(v.slice(-1))} max={1} />
+          <span className="tiny muted">{t('Shown with your logo and story on the company page on Proyecto Pro.')}</span></div>
         {SOCIAL_KEYS.map((k) => (
           <div key={k} className="field"><label>{SOCIAL_FIELDS[k][0]}</label>
             <input className="input" name={`social_${k}`} maxLength={300} defaultValue={dev?.socials?.[k] ?? ''} placeholder={SOCIAL_FIELDS[k][1]} /></div>
