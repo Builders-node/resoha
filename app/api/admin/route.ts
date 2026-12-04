@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   adminDeleteListing, adminListAgencies, adminListLog, adminListOwners, adminListReviews, adminListUsers,
-  adminLog, adminOverview, adminSetAgencyFlags, adminSetListingFlags, adminSetProfileFlags,
+  adminLog, adminOverview, adminSetAgencyFlags, adminSetListingFlags, adminSetProfileFlags, adminMakeRealtor,
   adminDeleteReview, adminUpdateProfile, listLeads, queryListings,
   adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners,
 } from '@/lib/db';
@@ -55,6 +55,7 @@ export async function GET(req: Request) {
 
 type Action =
   | { kind: 'profile'; id: string; verified?: boolean; active?: boolean; isAdmin?: boolean }
+  | { kind: 'profile'; id: string; makeRealtor: true }
   | { kind: 'profile'; id: string; edit: Record<string, unknown> }
   | { kind: 'agency'; id: string; verified?: boolean }
   | { kind: 'listing'; id: string; featured?: boolean; active?: boolean }
@@ -77,6 +78,7 @@ function describe(body: Action): string {
   if (body.kind === 'agency') return body.verified ? 'agency.verify' : 'agency.unverify';
   if (body.kind === 'profile') {
     if ('edit' in body) return 'profile.edit';
+    if ('makeRealtor' in body) return 'profile.make_realtor';
     if (body.isAdmin !== undefined) return body.isAdmin ? 'profile.grant_admin' : 'profile.revoke_admin';
     if (body.active !== undefined) return body.active ? 'profile.restore' : 'profile.suspend';
     if (body.verified !== undefined) return body.verified ? 'profile.verify' : 'profile.unverify';
@@ -125,6 +127,13 @@ export async function POST(req: Request) {
             ? e.languages.map((l) => String(l).trim().slice(0, 40)).filter(Boolean).slice(0, 10) : undefined,
         });
         if (!item) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
+        await record('profile');
+        return NextResponse.json({ item });
+      }
+      // покупець → ріелтор у тому ж акаунті; назад не повертаємо (оголошення й заявки тримаються на ролі agent)
+      if ('makeRealtor' in body) {
+        const item = await adminMakeRealtor(body.id);
+        if (!item) return NextResponse.json({ error: 'This account is already a realtor or was not found' }, { status: 400 });
         await record('profile');
         return NextResponse.json({ item });
       }

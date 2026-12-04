@@ -722,6 +722,18 @@ export default function AdminPanel({ session }: { session: Session }) {
                               ),
                             }] : []),
                             ...(u.role === 'agent' ? [{ label: 'Open public profile', icon: 'eye', href: `/agents/${u.id}`, menu: true }] : []),
+                            ...(u.role !== 'agent' ? [{
+                              label: 'Make realtor…', icon: 'briefcase', menu: true,
+                              onClick: () => confirmAct(
+                                {
+                                  title: `Make ${u.name} a realtor?`,
+                                  text: 'Same account: saved listings and searches stay. They get the realtor dashboard and can publish listings. This can’t be switched back to buyer.',
+                                  confirmLabel: 'Make realtor',
+                                },
+                                { kind: 'profile', id: u.id, makeRealtor: true, targetName: u.name },
+                                `${u.name} is a realtor now`,
+                              ),
+                            }] : []),
                             ...(u.id !== session.id ? [{
                               label: u.isAdmin ? 'Revoke admin rights…' : 'Make admin…', icon: 'shield', danger: u.isAdmin, menu: true,
                               onClick: () => confirmAct(
@@ -859,7 +871,7 @@ const LOG_VERB: Record<string, string> = {
   on: 'turned on', off: 'turned off', block: 'blocked', unblock: 'unblocked', hide: 'hidden', unhide: 'shown again',
   delete: 'deleted', remove: 'removed', approve: 'approved', reject: 'rejected', resolve: 'resolved', dismiss: 'dismissed',
   publish: 'published', unpublish: 'unpublished', edit: 'edited', update: 'updated', role: 'role changed',
-  restore: 'restored', suspend: 'suspended', grant_admin: 'made admin', revoke_admin: 'admin rights removed',
+  restore: 'restored', suspend: 'suspended', grant_admin: 'made admin', make_realtor: 'made a realtor', revoke_admin: 'admin rights removed',
   create: 'created', refund: 'refunded', grant: 'granted', revoke: 'revoked', override: 'limit override set',
   override_clear: 'limit override cleared', limits_on: 'limits turned on', limits_off: 'limits turned off',
 };

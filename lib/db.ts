@@ -1389,6 +1389,14 @@ export async function adminSetProfileFlags(id: string, patch: { verified?: boole
   return data ? mapAgent(data) : null;
 }
 
+/** Адмін робить покупця ріелтором у тому ж акаунті. Лише user → agent; null — уже ріелтор або нема. */
+export async function adminMakeRealtor(id: string) {
+  const { data, error } = await (await db()).from('profiles').update({ role: 'agent' })
+    .eq('id', id).eq('role', 'user').select(AGENT_FULL_COLS).maybeSingle();
+  if (error) throw error;
+  return data ? mapAgent(data) : null;
+}
+
 /** Правка чужого профілю адміном: контакти ріелтора, без прав і статусів. */
 export async function adminUpdateProfile(id: string, patch: {
   name?: string; phone?: string; whatsapp?: string; about?: string; experience?: number; languages?: string[];
