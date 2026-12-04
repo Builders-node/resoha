@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { deleteDeveloper, getDeveloper, updateDeveloper } from '@/lib/db';
+import { deleteDeveloper, developerVip, getDeveloper, updateDeveloper } from '@/lib/db';
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, { params }: Ctx) {
   const developer = await getDeveloper((await params).id);
   if (!developer) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  return NextResponse.json({ developer });
+  // vip — щоб форма знала, чи можна обрати колір бренду (0090)
+  return NextResponse.json({ developer, vip: await developerVip(developer.id) });
 }
 
 /** Права задає RLS: власник профілю або адмін */

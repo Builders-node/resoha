@@ -10,7 +10,8 @@ import { toast } from './Toaster';
 import EmbedSnippets from './EmbedSnippets';
 import VerificationCard from './VerificationCard';
 import { SOCIAL_KEYS, type Developer, type Development } from '@/lib/types';
-import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
+import { goCabinetTab, openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
+import { BRAND_SWATCHES, brandVars, cleanBrandColor } from '@/lib/brandColor';
 import { fmtNumber } from '@/lib/format';
 import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
@@ -277,7 +278,16 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
   const [logo, setLogo] = useState<string[]>(dev?.logo ? [dev.logo] : []);
   const [cover, setCover] = useState<string[]>(dev?.cover ? [dev.cover] : []);
   const [leaderPhoto, setLeaderPhoto] = useState<string[]>(dev?.leader?.photo ? [dev.leader.photo] : []);
+  const [brand, setBrand] = useState(dev?.brandColor ?? '');
+  // колір бренду — лише VIP (0090); статус VIP знає сервер
+  const [vip, setVip] = useState<boolean | null>(dev ? null : false);
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!dev) return;
+    let live = true;
+    fetch(`/api/developers/${dev.id}`).then((r) => r.json()).then((d) => { if (live) setVip(!!d.vip); }).catch(() => { if (live) setVip(false); });
+    return () => { live = false; };
+  }, [dev]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -291,6 +301,8 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
         logo: logo[0] ?? '', cover: cover[0] ?? '',
         socials: Object.fromEntries(SOCIAL_KEYS.map((k) => [k, String(fd.get(`social_${k}`) ?? '')])),
         leader: { name: String(fd.get('leader_name') ?? ''), role: String(fd.get('leader_role') ?? ''), photo: leaderPhoto[0] ?? '' },
+        // не чіпаємо колір, якщо його не можна міняти — тоді тригер не спрацює зайвий раз
+        ...(dev && (vip || admin) && brand !== (dev.brandColor ?? '') ? { brandColor: brand } : {}),
       }),
     });
     setSaving(false);
@@ -303,6 +315,7 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
   const form = (
       <form className="form-grid" onSubmit={submit}>
         <FormFields dev={dev} logo={logo} setLogo={setLogo} cover={cover} setCover={setCover} leaderPhoto={leaderPhoto} setLeaderPhoto={setLeaderPhoto} admin={admin} />
+        {dev && <BrandColorField name={dev.name} value={brand} onChange={setBrand} vip={vip} admin={admin} />}
         {modal ? (
           <div className="full adm-modal__foot">
             {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}
@@ -325,6 +338,54 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
         </p>
       )}
       {form}
+    </div>
+  );
+}
+
+/**
+ * Колір бренду (як у LUN): смуга «Project by» на сторінках ЖК і шапка VIP-сторінки.
+ * Готові кольори + свій; превʼю смуги одразу під вибором. Без VIP — поле закрите з посиланням на тариф.
+ */
+function BrandColorField({ name, value, onChange, vip, admin }: {
+  name: string; value: string; onChange: (v: string) => void; vip: boolean | null; admin: boolean;
+}) {
+  const t = useT();
+  const open = admin || vip === true;
+  const custom = value && !BRAND_SWATCHES.includes(value);
+  return (
+    <div className="field full brand-pick">
+      <label>{t('Brand colour')}</label>
+      {vip === null && !admin ? <span className="tiny muted">…</span> : open ? (
+        <>
+          <div className="brand-pick__row" role="radiogroup" aria-label={t('Brand colour')}>
+            <button type="button" role="radio" aria-checked={!value} title={t('No colour')} aria-label={t('No colour')}
+              className={`brand-pick__sw brand-pick__sw--none${!value ? ' is-on' : ''}`} onClick={() => onChange('')} />
+            {BRAND_SWATCHES.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={value === c} title={c} aria-label={c}
+                className={`brand-pick__sw${value === c ? ' is-on' : ''}`} style={{ background: c }} onClick={() => onChange(c)} />
+            ))}
+            <label className={`brand-pick__sw brand-pick__sw--custom${custom ? ' is-on' : ''}`} title={t('Custom colour')}
+              style={custom ? { background: value } : undefined}>
+              {!custom && <Icon name="plus" size={16} />}
+              <input type="color" aria-label={t('Custom colour')} value={value || '#c62828'}
+                onChange={(e) => onChange(cleanBrandColor(e.target.value))} />
+            </label>
+          </div>
+          {value && (
+            <div className="brand-pick__preview" style={brandVars(value)} aria-hidden>
+              <span>{t('Project by')}</span> <b>{name}</b>
+            </div>
+          )}
+          <span className="tiny muted">
+            {t(admin && !vip ? 'Shown only while the page is VIP.' : 'Fills the “Project by” strip on your project pages; dark colours also fill the top of your company page when it has no cover photo. Text turns white or black to stay readable.')}
+          </span>
+        </>
+      ) : (
+        <span className="tiny muted">
+          {t('Pick a brand colour for your project pages on Proyecto Pro and Hogarli Ventas.')}{' '}
+          <button type="button" className="link-under" onClick={() => goCabinetTab('plan')}>{t('See plans')}</button>
+        </span>
+      )}
     </div>
   );
 }
