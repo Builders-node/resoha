@@ -997,6 +997,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .acc-list{display:grid;gap:2px;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .me-menu__sep{border:0;border-top:1px solid var(--line);margin:6px 0}
 .me-menu > .acc-list__cap{padding:4px 12px 2px}
+.me-menu__pref{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 6px 6px 12px;font-size:15px;font-weight:500;color:var(--ink)}
+.me-menu__pref > svg{color:var(--ink-2);flex:none}
+.me-menu__pref > span{flex:1;min-width:0}
 .sidebar button.sidelink.is-open{background:var(--dark-2)}
 .acc-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 4px;border:0;background:none;border-radius:10px;
   font:inherit;color:var(--ink);cursor:pointer;text-align:left}
