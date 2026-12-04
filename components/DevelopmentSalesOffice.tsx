@@ -10,7 +10,9 @@ export default async function DevelopmentSalesOffice({ ctx, card }: { ctx: DevCo
     <SalesOffice name={dev.name}
       address={dev.office || [dev.address, dev.neighborhood].filter(Boolean).join(', ')}
       schedule={dev.schedule} note={dev.hours}
-      phone={agent.phone} whatsapp={agent.whatsapp}
+      // свій номер відділу продажів — з редактора ЖК, інакше контакти агента з профілю
+      phone={dev.salesPhone || agent.phone}
+      whatsapp={dev.salesPhone || dev.salesWhatsapp ? (dev.salesWhatsapp || dev.salesPhone) : agent.whatsapp}
       visitHref={dev.schedule.length && leadUnit ? `${base}/visit` : null}
       logo={developer?.logo || undefined} listingId={leadUnit?.id}
       developmentId={dev.id} agentId={agent.id} card={card} />

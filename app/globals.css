@@ -486,6 +486,9 @@ textarea.input{resize:vertical;min-height:96px}
 .cc__btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:8px;
   cursor:pointer;font:inherit;color:#fff;transition:filter var(--dur) var(--ease)}
 .cc__btn:hover{filter:brightness(1.1)}
+/* підпис не вилазить за кнопку: довгий переклад переноситься на другий рядок, іконка не стискається */
+.cc__btn > svg{flex:none}
+.cc__lbl{min-width:0;overflow:hidden;white-space:normal;line-height:1.2;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .cc__btn--phone{margin-top:16px;height:48px;background:#000;font-size:15px;font-weight:500}
 .cc__msgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .cc__msgs--odd > :first-child{grid-column:1/-1}
@@ -2274,8 +2277,9 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .sales__week dt{color:var(--ink-3)}
 .sales__week dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sales__note{margin:8px 0 0}
-.sales__acts{flex:1 1 260px;max-width:440px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.sales__acts .cc__btn{height:52px;padding:0 12px;font-size:15px;font-weight:600;white-space:nowrap}
+/* дві кнопки в ряд, лише якщо кожній є 220px; інакше — одна під одною */
+.sales__acts{flex:1 1 360px;min-width:0;max-width:480px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.sales__acts .cc__btn{min-width:0;height:52px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}
 .sales__visit{grid-column:1/-1;background:#000}
 .sales__btn{background:#000}
 .sales__btn.cc__btn--wa{background:#25d366}
