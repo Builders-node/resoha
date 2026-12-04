@@ -1700,13 +1700,28 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 }
 
 /* Доми ЖК: картки «статус будівництва» як у LUN */
+/* Сторінка дому ЖК (/developments/slug/buildings/id) */
+.bpage__back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2)}
+.bpage__photo{position:relative;aspect-ratio:16/9;border-radius:var(--radius-xl);overflow:hidden;background:var(--dark)}
+.bpage__photo img,.bpage__photo .nophoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bpage__photo .nophoto{background:var(--panel);color:var(--ink-3)}
+.bpage__none{color:var(--ink-3);font-weight:500}
+.bstages{list-style:none;margin:0;padding:20px 24px;background:var(--panel);border-radius:var(--radius-xl);display:flex;flex-direction:column}
+.bstages__i{position:relative;display:flex;gap:14px;align-items:flex-start;padding:10px 0}
+.bstages__i > span:last-child{display:flex;flex-direction:column;gap:2px}
+.bstages__i b{font-size:15px;font-weight:600}
+.bstages__i:not(:last-child)::before{content:'';position:absolute;left:11px;top:38px;bottom:-6px;width:2px;border-radius:2px;background:var(--line)}
+.bstages__i.is-done:not(:last-child)::before{background:var(--green)}
+.bstages__dot{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);color:#fff}
+.is-done > .bstages__dot{background:var(--green)}
+.is-now > .bstages__dot{background:var(--orange-soft);box-shadow:inset 0 0 0 6px var(--orange-soft),inset 0 0 0 12px var(--orange)}
+.is-next b{color:var(--ink-2)}
 .bld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .bld{position:relative;display:block;aspect-ratio:3/4;border-radius:var(--radius-lg);overflow:hidden;color:#fff;background:#2a2a30}
 .bld__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bld__img--empty{background:linear-gradient(160deg,#4a4a55,#1d1d22)}
 .bld::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%)}
 .bld:hover .bld__img{transform:scale(1.03)}
-.bld--static:hover .bld__img{transform:none}
 .bld__img{transition:transform .3s}
 .bld__name{position:absolute;z-index:1;top:14px;left:14px;background:rgba(15,15,16,.85);padding:4px 10px;border-radius:8px;font-size:13px;font-weight:600}
 .bld__body{position:absolute;z-index:1;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px}
