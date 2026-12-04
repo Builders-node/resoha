@@ -5073,4 +5073,7 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
 .brand-pick__sw--custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .brand-pick__preview{align-self:stretch;margin-top:4px;border-radius:var(--radius);padding:12px 16px;background:var(--brand);color:var(--brand-ink);font-size:15px}
 .brand-pick__preview b{text-decoration:underline;text-underline-offset:3px}
+/* свой цвет: кружок с полным выбором + поле hex-кода */
+.brand-pick__own{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.brand-pick__hex{width:112px;font-variant-numeric:tabular-nums;text-transform:lowercase}
 @media (max-width:860px){.brand-pick__sw{width:40px;height:40px}}

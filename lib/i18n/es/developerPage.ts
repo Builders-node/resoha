@@ -76,6 +76,9 @@ export const ES_DEVELOPER_PAGE: Record<string, string> = {
   'Brand colour': 'Color de marca',
   'No colour': 'Sin color',
   'Custom colour': 'Color propio',
+  'Pick any colour': 'Elija cualquier color',
+  'Your own colour': 'Su propio color',
+  'Colour code': 'Código de color',
   'Shown only while the page is VIP.': 'Se muestra solo mientras la página sea VIP.',
   'Fills the “Project by” strip on your project pages; dark colours also fill the top of your company page when it has no cover photo. Text turns white or black to stay readable.':
     'Rellena la franja «Proyecto de» en las páginas de sus proyectos; los colores oscuros también rellenan la cabecera de la página de la empresa si no tiene foto de portada. El texto pasa a blanco o negro para que se lea bien.',
