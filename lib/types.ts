@@ -243,6 +243,8 @@ export interface Development {
   tour: string;                // тур 360 або облёт дроном: Matterport, Kuula, YouTube 360
   office: string;              // адреса відділу продажів
   hours: string;               // години роботи відділу продажів вільним текстом: примітка до графіка
+  salesPhone: string;          // телефон відділу продажів (0091); порожньо — телефон агента з профілю
+  salesWhatsapp: string;       // WhatsApp відділу продажів; порожньо — той самий номер, що й телефон
   schedule: WeekSchedule;      // графік по днях — з нього слоти запису на візит; [] — не задано
   visitCapacity: number;       // скільки візитів в один слот (0055)
   blackoutDates: string[];     // «YYYY-MM-DD», коли відділ продажів зачинений: свята

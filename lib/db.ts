@@ -640,6 +640,8 @@ const mapDevelopment = (r: Row): Development => ({
   projectClass: r.project_class ?? '', walls: r.walls ?? '', insulation: r.insulation ?? '', climate: r.climate ?? '',
   ceiling: r.ceiling ?? '', finish: r.finish ?? '', territory: r.territory ?? '', backupPower: r.backup_power ?? '',
   water: r.water ?? '', video: r.video ?? '', tour: r.tour ?? '', office: r.office ?? '', hours: r.hours ?? '',
+  // до міграції 0091 колонок немає — тоді телефон агента
+  salesPhone: r.sales_phone ?? '', salesWhatsapp: r.sales_whatsapp ?? '',
   schedule: cleanSchedule(r.schedule),
   // до міграції 0055 колонок немає
   visitCapacity: r.visit_capacity ?? 1, blackoutDates: r.blackout_dates ?? [],
@@ -714,6 +716,8 @@ function developmentRow(input: Record<string, unknown>): Row {
   }
   if (typeof input.office === 'string') row.office = input.office.trim().slice(0, 160);
   if (typeof input.hours === 'string') row.hours = input.hours.trim().slice(0, 200);
+  if (typeof input.salesPhone === 'string') row.sales_phone = input.salesPhone.trim().slice(0, 40);
+  if (typeof input.salesWhatsapp === 'string') row.sales_whatsapp = input.salesWhatsapp.trim().slice(0, 40);
   if (input.schedule !== undefined) row.schedule = cleanSchedule(input.schedule);
   for (const k of ['video', 'tour'] as const) if (input[k] !== undefined) row[k] = safeUrl(String(input[k] ?? '').trim()).slice(0, 500);
   for (const [k, col] of DEVELOPMENT_SPECS) if (typeof input[k] === 'string') row[col] = (input[k] as string).trim().slice(0, 120);
@@ -786,6 +790,12 @@ export async function updateDevelopment(id: string, input: Record<string, unknow
   }
   if (error && 'schedule' in row && /schedule/.test(error.message ?? '')) {
     delete row.schedule;
+    ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
+  }
+  // до міграції 0091 окремих контактів відділу продажів немає
+  if (error && ('sales_phone' in row || 'sales_whatsapp' in row) && /sales_phone|sales_whatsapp/.test(error.message ?? '')) {
+    delete row.sales_phone; delete row.sales_whatsapp;
+    if (!Object.keys(row).length) throw new Error('Sales office phone needs a database update (migration 0091)');
     ({ data, error } = await client.from('developments').update(row).eq('id', id).select('*').maybeSingle());
   }
   if (error) throw error;
