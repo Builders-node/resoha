@@ -103,6 +103,8 @@ export default function MenuHub({ session }: { session: Session | null }) {
       {/* як «Інше» у LUN: окремі входи для бізнесу, преси й підтримки */}
       <section className="hub__group">
         <h2 className="hub__h">{t('Hogarli for business')}</h2>
+        {/* покупець стає ріелтором у цьому ж акаунті — екран BecomeRealtor у /agent */}
+        {!agent && session && <Row href="/agent" ico="briefcase" label={t('Become a realtor')} />}
         <Row href={lp('/for-agents')} ico="briefcase" label={t('For agents')} />
         <Row href={lp('/for-developers')} ico="building" label={t('For developers')} />
         <Row href={lp('/for-owners')} ico="key" label={t('For owners')} />
