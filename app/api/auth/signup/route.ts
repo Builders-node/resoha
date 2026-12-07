@@ -4,11 +4,14 @@ import { currentUser, toSession } from '@/lib/session';
 import { mapAgency } from '@/lib/db';
 import { captchaOk, looksAutomated, withinLimit } from '@/lib/guard';
 import { readFirstTouch } from '@/lib/firstTouch';
+import { safePath } from '@/lib/site';
 
 type Body = {
   mode?: 'buyer' | 'agent' | 'agency';
   name?: string; email?: string; password?: string; phone?: string;
   agencyName?: string; inviteCode?: string;
+  /** куди повернути людину з листа «Confirm your email» (сторінка запрошення, кабінет) */
+  next?: string;
   website?: string; ts?: number;   // приманка й час появи форми — див. lib/guard.ts
 };
 
@@ -41,6 +44,11 @@ export async function POST(req: Request) {
   // показуємо частину пошти до «@», щоб шапка, аватар і картка ріелтора не були порожні.
   const name = b.name?.trim() || b.email.split('@')[0];
 
+  // мова листів Supabase Auth (supabase/templates/*.html читають .Data.lang)
+  const lang = /(?:^|;\s*)lang=es(?:;|$)/.test(req.headers.get('cookie') ?? '') ? 'es' : 'en';
+  const origin = new URL(req.url).origin;
+  const back = `${origin}/auth/callback?next=${encodeURIComponent(safePath(b.next, mode === 'buyer' ? '/' : '/agent'))}`;
+
   const supabase = await supabaseServer();
   const { data: signUp, error } = await supabase.auth.signUp({
     email: b.email,
@@ -50,7 +58,9 @@ export async function POST(req: Request) {
         name, role: mode === 'buyer' ? 'user' : 'agent', phone: b.phone ?? '',
         // звідки людина прийшла вперше — адмінка показує це в People → Account details
         signup_source: readFirstTouch(req.headers.get('cookie'), 'email'),
+        lang,
       },
+      emailRedirectTo: back,
     },
   });
   if (error) {

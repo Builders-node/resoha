@@ -25,6 +25,12 @@ export const SOCIAL_LINKS: { name: string; icon: string; url: string }[] = [
   { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/hogarli/' },
 ];
 
+/**
+ * Сторінки-запрошення (агенція, передача забудовника, акаунт від адміна): після входу чи реєстрації
+ * людина має повернутись саме сюди, а не в кабінет, інакше запрошення губиться.
+ */
+export const isInvitePath = (p: string | null | undefined) => !!p && /^\/(invite|claim|developer\/claim)\/[0-9a-f]+/i.test(p);
+
 /** Шлях для редиректу після входу: лише всередині сайту, щоб ?next= не вів на чужий домен. */
 export function safePath(v: string | null | undefined, fallback = '/') {
   return v && v.startsWith('/') && !v.startsWith('//') && !v.includes('\\') ? v : fallback;
