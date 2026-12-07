@@ -3,6 +3,7 @@ import { TITLE_LIMIT, localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Crumbs from '@/components/Crumbs';
+import EverySubCard from '@/components/EverySubCard';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
@@ -117,6 +118,8 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
           <h2>{t('What to check before buying')}</h2>
           <ul>{a.considerations.map((h) => <li key={h}><Rich text={t(h)} /></li>)}</ul>
+
+          {region === 'Roatán' && <EverySubCard t={t} lang={lang} from={`area-${a.slug}`} />}
         </div>
 
         <aside className="panel page__aside">

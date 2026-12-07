@@ -7,6 +7,7 @@ import AdSlot from '@/components/AdSlot';
 import BlogCover from '@/components/BlogCover';
 import Blocks from '@/components/Blocks';
 import Crumbs from '@/components/Crumbs';
+import EverySubCard from '@/components/EverySubCard';
 import Faq from '@/components/Faq';
 import Figure from '@/components/Figure';
 import Icon from '@/components/Icon';
@@ -24,6 +25,10 @@ import { articleLd, breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
+
+/** гайды про жизнь на Роатане — под ними блок EverySub (месячные подписки на жизнь на острове) */
+const EVERYSUB_GUIDES = new Set(['cost-of-living-in-roatan', 'best-areas-to-live-in-roatan', 'is-roatan-safe',
+  'west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'roatan-rental-income']);
 export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -129,6 +134,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <Faq items={lg.faq} open={lg.faq.length} />
             </section>
           )}
+
+          {EVERYSUB_GUIDES.has(g.slug) && <EverySubCard t={t} lang={lang} from={`guide-${g.slug}`} />}
 
           <section id="sources">
             <h2>{t('Sources')}</h2>

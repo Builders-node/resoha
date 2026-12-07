@@ -5,6 +5,7 @@ import {
   ArrowLeftIcon as ArrowLeft,
   ArrowRightIcon as ArrowRight,
   ArrowUpIcon as ArrowUp,
+  ArrowUpRightIcon as ArrowUpRight,
   ArrowsVerticalIcon as ArrowsVertical,
   BarricadeIcon as Barricade,
   BathtubIcon as Bathtub,
@@ -230,6 +231,7 @@ const ICONS: Record<string, PhIcon> = {
   compare: Columns,
   copy: Copy,
   refresh: ArrowsClockwise,
+  external: ArrowUpRight,
   globe: Globe,
   currency: CurrencyCircleDollar,
 };
