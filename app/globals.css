@@ -4553,6 +4553,41 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl__note{margin:12px 0 16px}
 @media (max-width:560px){ .log-dl > div{grid-template-columns:minmax(0,1fr);gap:4px} }
 
+/* Адмінка → People: «Account details» (PersonDetails). Шапка акаунта, KPI — білі картки на сірій плашці (§0.2),
+   нижче — рядки .log-dl і коротка історія дій адмінів. */
+.ava.ava--72{width:72px;height:72px;flex:none}
+.ava--ini.ava--72{font-size:24px}
+.acc{display:grid;gap:16px}
+.acc__head{display:flex;align-items:center;gap:16px;min-width:0}
+.acc__who{display:grid;gap:6px;min-width:0}
+.acc__who .small{overflow-wrap:anywhere}
+.acc__name{display:inline-flex;align-items:center;gap:6px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.acc__kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:var(--panel);
+  border-radius:var(--radius-xl);padding:12px}
+.acc__kpi{display:flex;flex-direction:column;gap:8px;min-height:120px;background:var(--bg);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-soft);padding:16px}
+.acc__kpi.sk{background:var(--bg);box-shadow:none;opacity:.7}
+.acc__kpi-l{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;font-weight:500;
+  color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.acc__kpi-l .ico,.acc__kpi-l svg{color:var(--ink-2);flex:none}
+.acc__kpi b{margin-top:4px;font-size:var(--fs-h2);font-weight:400;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.acc__kpi .small{line-height:1.35;margin-top:auto}
+.acc__title{margin:8px 0 -4px;font-size:16px;font-weight:600}
+.acc__dl dd .pill{align-self:center}
+.acc__log{list-style:none;margin:0;padding:4px 16px;background:var(--panel);border-radius:var(--radius-lg)}
+.acc__log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
+  border-bottom:1px solid var(--line)}
+.acc__log li:last-child{border-bottom:0}
+.acc__log .pill{background:var(--bg)}
+.acc__log-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){
+  .acc__kpis{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px}
+  .acc__kpi{min-height:104px;padding:12px}
+  .acc__head .ava--72{width:56px;height:56px}
+  .acc__log li{grid-template-columns:minmax(0,1fr) auto}
+  .acc__log-who{grid-column:1 / -1;grid-row:2}
+}
+
 /* передача компанії: що перейде, попередження, стан посилання (HandoverModal) */
 .ho{display:flex;flex-direction:column;gap:20px}
 .ho__status{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--radius-lg);background:var(--panel)}
