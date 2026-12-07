@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readFirstTouch } from '@/lib/firstTouch';
 import { supabaseServer } from '@/lib/supabase/server';
 import { currentUser } from '@/lib/session';
 import { withinLimit } from '@/lib/guard';
@@ -35,7 +36,10 @@ export async function POST(req: Request) {
       const { data, error } = await supabase.auth.signUp({
         email: invite.email, password,
         options: {
-          data: { name: invite.name || invite.email.split('@')[0], role: 'agent', phone: '' },
+          data: {
+            name: invite.name || invite.email.split('@')[0], role: 'agent', phone: '',
+            signup_source: readFirstTouch(req.headers.get('cookie'), 'invite'),
+          },
           emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/claim/${token}`)}`,
         },
       });

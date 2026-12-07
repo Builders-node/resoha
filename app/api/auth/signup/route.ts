@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { currentUser, toSession } from '@/lib/session';
 import { mapAgency } from '@/lib/db';
 import { captchaOk, looksAutomated, withinLimit } from '@/lib/guard';
+import { readFirstTouch } from '@/lib/firstTouch';
 
 type Body = {
   mode?: 'buyer' | 'agent' | 'agency';
@@ -45,7 +46,11 @@ export async function POST(req: Request) {
     email: b.email,
     password: b.password,
     options: {
-      data: { name, role: mode === 'buyer' ? 'user' : 'agent', phone: b.phone ?? '' },
+      data: {
+        name, role: mode === 'buyer' ? 'user' : 'agent', phone: b.phone ?? '',
+        // звідки людина прийшла вперше — адмінка показує це в People → Account details
+        signup_source: readFirstTouch(req.headers.get('cookie'), 'email'),
+      },
     },
   });
   if (error) {
