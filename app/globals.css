@@ -4574,6 +4574,7 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .acc__kpi .small{line-height:1.35;margin-top:auto}
 .acc__title{margin:8px 0 -4px;font-size:16px;font-weight:600}
 .acc__dl dd .pill{align-self:center}
+.acc__src{overflow-wrap:anywhere}
 .acc__log{list-style:none;margin:0;padding:4px 16px;background:var(--panel);border-radius:var(--radius-lg)}
 .acc__log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
   border-bottom:1px solid var(--line)}

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import { safePath } from '@/lib/site';
 import { supabaseServer } from '@/lib/supabase/server';
+import { readFirstTouch } from '@/lib/firstTouch';
 
 /**
  * Обмін коду на сесію. Сюди приходять підтвердження пошти, скидання пароля
@@ -44,6 +45,11 @@ export async function GET(req: Request) {
     const created = u?.created_at ? Date.parse(u.created_at) : 0;
     if (u?.app_metadata?.provider === 'google' && Date.now() - created < 2 * 60_000) {
       signup = becameAgent ? 'google_agent' : 'google';
+      // звідки людина прийшла вперше: для пошти це пише signup, для Google — тут
+      if (!u.user_metadata?.signup_source) {
+        const { error: e } = await supabase.auth.updateUser({ data: { signup_source: readFirstTouch(req.headers.get('cookie'), 'google') } });
+        if (e) console.error('signup_source failed:', e.message);
+      }
     }
     // перші кроки (components/Onboarding.tsx): новий акаунт через Google або щойно підтверджена пошта.
     // Скидання пароля теж іде сюди, але пошта тоді підтверджена давно — модалку не покажемо
