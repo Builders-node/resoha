@@ -6,6 +6,7 @@ import {
   adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners,
 } from '@/lib/db';
 import { currentUser } from '@/lib/session';
+import { adminPersonStats } from '@/lib/adminPerson';
 
 /** Дані для адмінки. Права ще раз перевіряє RLS — тут просто відсікаємо зайві запити. */
 export async function GET(req: Request) {
@@ -40,6 +41,13 @@ export async function GET(req: Request) {
       return NextResponse.json({ items: await adminListAgencies() });
     case 'users':
       return NextResponse.json({ items: await adminListUsers() });
+    // «Account details» — цифри одного акаунта для вікна в People
+    case 'person':
+    {
+      const id = new URL(req.url).searchParams.get('id') ?? '';
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Bad id' }, { status: 400 });
+      return NextResponse.json({ stats: await adminPersonStats(id) });
+    }
     case 'reviews':
       return NextResponse.json({ items: await adminListReviews() });
     // Заявки адмін бачить усі (так дозволяє leads_read), але не редагує:

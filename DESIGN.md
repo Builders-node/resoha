@@ -710,6 +710,13 @@ UPPERCASE не используем, кроме подписей рейки `.si
   Карандаш открывает **ту же** форму, что у клиента в кабинете (`DeveloperForm`, `DevelopmentManager`), сверху плашка
   `OnBehalfNote` (`.on-behalf`, `--warn-bg`: «вы правите от имени клиента») и строка связей `.co-links` (серые пилюли
   `.co-link`: владелец, N проектов, N объектов, страница). Звезда «на главной» осталась на вкладке Projects второй иконкой.
+- **People → «Account details»** (`components/PersonDetails.tsx`): клик по строке открывает широкую модалку только для чтения.
+  Шапка — аватар 72 (56 на телефоне), имя 20/600 с `verified`, email, пилюли роли и статуса. Цифры — белые карточки `.acc__kpi`
+  с `--shadow-soft` на серой плашке `.acc__kpis` (4 в ряд, 2 на телефоне; подпись капителями 12/500, иконка справа, число 24/400,
+  пояснение 13 `--ink-2`). Риелтору: Listings, Views, Enquiries, Deals, Reviews, Answered in 24h, Contacts за 30 дней, Viewings booked;
+  покупателю: Saved listings, Saved searches, Enquiries sent, Reviews written. Ниже «Account» строками `.log-dl` (Joined, Last sign-in,
+  способ входа, контакты, агентство и роль, тариф, проверка, продвижение, застройщики, ID) и «Admin history» — последние 5 записей журнала.
+  Внизу «Open public profile» ссылкой и `--primary` «Edit profile». Вход и чужое «Saved» — через RPC `admin_person_private` (миграция 0093).
 - **Accounts** (`components/AccountsAdmin.tsx`) — аккаунты «под ключ»: таблица приглашений со статусами-пилюлями
   (Not sent `--off`, Sent `--info`, Opened `--warn`, Activated `--on`, Expired `--bad`), создание и правка — в `AdminModal`,
   выбор типа и «новая / уже на сайте» — вкладки `.crm-tabs`. Страница активации `/claim/<token>` — `.auth__card` + `.claim__*`,
