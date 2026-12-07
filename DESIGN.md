@@ -735,6 +735,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   покупателю: Saved listings, Saved searches, Enquiries sent, Reviews written. Ниже «Account» строками `.log-dl` (Joined, Last sign-in,
   способ входа, контакты, агентство и роль, тариф, проверка, продвижение, застройщики, ID) и «Admin history» — последние 5 записей журнала.
   Внизу «Open public profile» ссылкой и `--primary` «Edit profile». Вход и чужое «Saved» — через RPC `admin_person_private` (миграция 0093).
+  «Came from» — откуда человек пришёл впервые: пастельная пилюля источника (реклама `--warn`, поиск и UTM-кампания `--info`,
+  соцсеть `--violet`, ссылка с сайта и Direct `--off`, приглашение `--ink`) и строка 13 `--ink-2`: кампания, сайт-источник, первая
+  страница, способ регистрации. Пишет `proxy.ts` в кукі `hg_ft` при первом визите (`lib/firstTouch.ts`), регистрация переносит в
+  `user_metadata.signup_source` (миграция 0094). Старые аккаунты — «Unknown».
 - **Accounts** (`components/AccountsAdmin.tsx`) — аккаунты «под ключ»: таблица приглашений со статусами-пилюлями
   (Not sent `--off`, Sent `--info`, Opened `--warn`, Activated `--on`, Expired `--bad`), создание и правка — в `AdminModal`,
   выбор типа и «новая / уже на сайте» — вкладки `.crm-tabs`. Страница активации `/claim/<token>` — `.auth__card` + `.claim__*`,

@@ -9,6 +9,7 @@ import { toast } from './Toaster';
 import { fmtDate, fmtNumber, fmtUsd } from '@/lib/format';
 import { agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import type { PersonStats } from '@/lib/adminPerson';
+import { sourceLabel, type FirstTouch } from '@/lib/firstTouch';
 import type { Agent } from '@/lib/types';
 
 /**
@@ -95,6 +96,12 @@ export default function PersonDetails({ user: u, onClose, onEdit }: {
         <h4 className="acc__title">Account</h4>
         <dl className="log-dl acc__dl">
           <div><dt>Joined</dt><dd>{fmtDate(u.createdAt)}<span className="small muted">{ago(u.createdAt)}</span></dd></div>
+          <div>
+            <dt>Came from</dt>
+            <dd>{!s ? <SkInline width={160} /> : !s.private
+              ? <span className="muted">Not available yet</span>
+              : <CameFrom ft={s.private.signupSource} />}</dd>
+          </div>
           <div>
             <dt>Last sign-in</dt>
             <dd>{!s ? <SkInline width={140} /> : s.private?.lastSignInAt
@@ -203,3 +210,24 @@ const fmtHours = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min
 
 const planStatus = (s: string, manual: boolean) =>
   manual ? 'Granted' : s === 'free' ? 'Free' : s === 'trialing' ? 'Trial' : s === 'past_due' ? 'Payment due' : s[0].toUpperCase() + s.slice(1).replace(/_/g, ' ');
+
+const SOURCE_TONE = { ad: 'pill--warn', search: 'pill--info', social: 'pill--violet', campaign: 'pill--info', link: 'pill--off', direct: 'pill--off', invite: 'pill--ink' } as const;
+const VIA = { email: 'signed up with email', google: 'signed up with Google', invite: 'activated an invitation' } as Record<string, string>;
+
+/** «Came from»: джерело пілюлею, поруч — кампанія, сайт-джерело і перша сторінка */
+function CameFrom({ ft }: { ft: FirstTouch | null }) {
+  if (!ft) return <><span className="pill pill--off">Unknown</span><span className="small muted">signed up before sources were recorded</span></>;
+  const src = sourceLabel(ft);
+  const bits = [
+    ft.c && `campaign “${ft.c}”`,
+    ft.r && (ft.s ? `from ${ft.r}` : ft.r.includes('/') ? ft.r : ''),
+    ft.l && `landed on ${ft.l}`,
+    ft.via && VIA[ft.via],
+  ].filter(Boolean);
+  return (
+    <>
+      <span className={`pill ${SOURCE_TONE[src.kind]}`}>{src.label}</span>
+      {bits.length > 0 && <span className="small muted acc__src">{bits.join(' · ')}</span>}
+    </>
+  );
+}

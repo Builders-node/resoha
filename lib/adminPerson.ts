@@ -1,6 +1,7 @@
 import { supabaseServer } from './supabase/server';
 import { mapPlan, mapSubscription } from './billingShared';
 import type { AdminLogEntry } from './types';
+import type { FirstTouch } from './firstTouch';
 
 /**
  * «Account details» у People: усе про один акаунт одним запитом.
@@ -28,7 +29,9 @@ export type PersonStats = {
   plan: { name: string; status: string; until: string | null; manual: boolean; subject: 'agency' | 'agent' } | null;
   /** null — міграція 0093 ще не застосована */
   private: { lastSignInAt: string | null; emailConfirmedAt: string | null; providers: string[];
-    favorites: number; savedSearches: number } | null;
+    favorites: number; savedSearches: number;
+    /** звідки прийшов (0094); null — зареєструвався до того, як ми почали це записувати */
+    signupSource: FirstTouch | null } | null;
   history: AdminLogEntry[];
 };
 
@@ -121,6 +124,7 @@ export async function adminPersonStats(id: string): Promise<PersonStats> {
       lastSignInAt: p.last_sign_in_at ?? null, emailConfirmedAt: p.email_confirmed_at ?? null,
       providers: Array.isArray(p.providers) ? p.providers : [],
       favorites: Number(p.favorites) || 0, savedSearches: Number(p.saved_searches) || 0,
+      signupSource: p.signup_source && typeof p.signup_source === 'object' ? p.signup_source as FirstTouch : null,
     } : null,
     history: ((log.data ?? []) as Row[]).map((r) => ({
       id: r.id, actorName: r.actor_name, action: r.action, targetKind: r.target_kind,

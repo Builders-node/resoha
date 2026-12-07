@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { LANG_HEADER, isLocalizedPath, localePath, stripLang } from '@/lib/i18n/paths';
 import { supabaseAnon } from '@/lib/supabase/anon';
 import { cloneMap } from '@/lib/clones';
+import { FIRST_TOUCH_COOKIE, FIRST_TOUCH_MAX_AGE, captureFirstTouch } from '@/lib/firstTouch';
 
 // те саме імʼя, що LANG_COOKIE у lib/i18n: сам модуль не тягнемо, бо з ним їде весь словник
 const LANG_COOKIE = 'lang';
@@ -64,6 +65,8 @@ export async function proxy(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.delete(LANG_HEADER);
   if (route.lang) headers.set(LANG_HEADER, route.lang);
+  // перший візит: звідки людина прийшла (utm, referer, перша сторінка) — для «Came from» в адмінці
+  const firstTouch = captureFirstTouch(req, req.cookies.has(FIRST_TOUCH_COOKIE));
   const make = () => {
     const r = route.rewrite
       ? NextResponse.rewrite(route.rewrite, { request: { headers } })
@@ -71,6 +74,7 @@ export async function proxy(req: NextRequest) {
     if (route.lang === 'es' && req.cookies.get(LANG_COOKIE)?.value !== 'es') {
       r.cookies.set(LANG_COOKIE, 'es', { path: '/', maxAge: YEAR, sameSite: 'lax' });
     }
+    if (firstTouch) r.cookies.set(FIRST_TOUCH_COOKIE, firstTouch, { path: '/', maxAge: FIRST_TOUCH_MAX_AGE, sameSite: 'lax', httpOnly: true, secure: req.nextUrl.protocol === 'https:' });
     return r;
   };
   let res = make();
