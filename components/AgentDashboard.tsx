@@ -30,6 +30,8 @@ import { announceCabinet } from '@/lib/cabinetBus';
 import { SkDashboard } from './Skeleton';
 import { ask } from './Confirm';
 import EmptyState from './EmptyState';
+import CabinetTour from './CabinetTour';
+import GettingStarted from './GettingStarted';
 import { usePlanGuard } from './PlanLimit';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
@@ -56,6 +58,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   const [promoPick, setPromoPick] = useState<PromoPick | null>(null);
   const promote = (p: PromoPick) => { setPromoPick(p); setTab('promote'); };
   // понад ліміт тарифу: вікно з виходами замість помилки (міграція 0080)
+  // чек-лист «Get started» уже просить контакти — окрема плашка тоді не потрібна
+  const [gsShown, setGsShown] = useState(false);
   const guard = usePlanGuard(developer ? 'developer' : 'agency', true);
 
   const load = useCallback(async () => {
@@ -153,16 +157,22 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   const role = { agencyId: agent.agencyId, isOwner: agent.isOwner, agencyRole: session.agencyRole };
   const canListings = !!agency && agencyCan(role, 'listings');
 
+  async function addListing() {
+    // забудовник додає квартири ЖК — вони в ліміт оголошень не входять
+    if (!developer && !await guard.check('listings')) return;
+    setEditing(null); setPromoPick(null); setTab('new');
+  }
+  const go = (next: Tab) => { setPromoPick(null); setTab(next); window.scrollTo({ top: 0 }); };
+  // перші кроки й тур — для ріелтора й агенції; у забудовника свій кабінет зі своїми словами
+  const starter = !developer;
+
   return (
     <div className="wrap dash">
       {guard.modal}
+      {starter && <CabinetTour meId={session.id} auto={tab === 'listings'} />}
       <TabStrip>
         {/* головна дія кабінету — окрема кнопка зверху, а не пункт серед вкладок */}
-        <a className={`sidenav__add ${tab === 'new' && !editing ? 'is-active' : ''}`} title={t('Add listing')} onClick={async () => {
-          // забудовник додає квартири ЖК — вони в ліміт оголошень не входять
-          if (!developer && !await guard.check('listings')) return;
-          setEditing(null); setTab('new');
-        }}>
+        <a className={`sidenav__add ${tab === 'new' && !editing ? 'is-active' : ''}`} title={t('Add listing')} data-tour="add" onClick={addListing}>
           <Icon name="plus" size={18} />
           <span className="sidenav__add-label">{t('Add listing')}</span>
         </a>
@@ -170,7 +180,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           <div key={g.title} className="sidenav__group" role="group" aria-label={t(g.title)}>
             <span className="sidenav__title">{t(g.title)}</span>
             {g.items.map((it) => (
-              <a key={it.tab} className={tab === it.tab ? 'is-active' : ''} onClick={() => { setPromoPick(null); setTab(it.tab); }}>
+              <a key={it.tab} className={tab === it.tab ? 'is-active' : ''} data-tour={it.tab} onClick={() => { setPromoPick(null); setTab(it.tab); }}>
                 <Icon name={it.icon} size={18} /> {t(it.label)}
                 {it.count != null && <span className={`sidenav__count ${it.alert ? 'is-alert' : ''}`}>{it.count}</span>}
               </a>
@@ -201,8 +211,15 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           </div>
         </div>
 
+        {starter && tab !== 'new' && (
+          <GettingStarted meId={session.id} avatar={!!agent.avatar} contacts={!!(agent.phone || agent.whatsapp)}
+            total={stats.total} active={stats.active} verified={!!agent.verified}
+            inAgency={!!agency} isOwner={isOwner} members={members.length}
+            onAdd={addListing} go={go} onShown={setGsShown} />
+        )}
+
         {/* Телефон при реєстрації не питаємо — без нього на картці обʼєкта немає кнопки WhatsApp */}
-        {!agent.phone && !agent.whatsapp && (
+        {!agent.phone && !agent.whatsapp && !gsShown && (
           <div className="note-ok" style={{ margin: '0 0 20px', alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ flex: 1 }}>{t('Add your phone or WhatsApp so buyers can reach you straight from your listings.')}</span>
             <Link className="btn btn--ghost" href="/profile">{t('Add contacts')}</Link>
