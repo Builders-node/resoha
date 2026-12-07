@@ -39,6 +39,7 @@ export async function POST(req: Request) {
           data: {
             name: invite.name || invite.email.split('@')[0], role: 'agent', phone: '',
             signup_source: readFirstTouch(req.headers.get('cookie'), 'invite'),
+            lang: invite.lang,
           },
           emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/claim/${token}`)}`,
         },

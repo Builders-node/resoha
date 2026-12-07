@@ -16,7 +16,7 @@ export const notifySecret = () => process.env.NOTIFY_SECRET || process.env.PROMO
 
 const EMAIL_FROM = () => process.env.EMAIL_FROM || `${SITE_NAME} <onboarding@resend.dev>`;
 
-async function sendEmail(to: string, subject: string, html: string, text: string, ics?: string) {
+export async function sendEmail(to: string, subject: string, html: string, text: string, ics?: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return 'email: RESEND_API_KEY is not set';
   const post = (withIcs: boolean) => fetch('https://api.resend.com/emails', {
