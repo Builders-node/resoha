@@ -38,4 +38,52 @@ export const ES_ONBOARDING: Record<string, string> = {
   'Buyers book a visit straight from the project page.': 'Los compradores reservan la visita desde la página del proyecto.',
   'Show listings': 'Ver anuncios',
   'Could not save. Please try again.': 'No se pudo guardar. Inténtelo de nuevo.',
+
+  // Чек-лист «Get started» і тур по кабінету (GettingStarted.tsx, CabinetTour.tsx)
+  'Get started on Hogarli': 'Primeros pasos en Hogarli',
+  '{done} of {total} done': '{done} de {total} listos',
+  'Hide checklist': 'Ocultar la lista',
+  'Checklist hidden. The dashboard tour stays in your menu.': 'Lista oculta. El recorrido del panel sigue en su menú.',
+  'Add a profile photo': 'Agregue una foto de perfil',
+  'A real face next to a listing gets more replies than a logo.': 'Una cara real junto al anuncio recibe más respuestas que un logo.',
+  'Add photo': 'Agregar foto',
+  'Add your phone or WhatsApp': 'Agregue su teléfono o WhatsApp',
+  'Without it buyers can’t message you from your listings.': 'Sin él, los compradores no pueden escribirle desde sus anuncios.',
+  'Publish it': 'Publíquelo',
+  'Drafts are only visible to you. Publish to show it in search.': 'Los borradores solo los ve usted. Publique para que aparezca en la búsqueda.',
+  'Open listings': 'Abrir anuncios',
+  'Set your viewing hours': 'Defina sus horarios de visita',
+  'Buyers book a viewing straight from your listing.': 'Los compradores reservan una visita directamente desde su anuncio.',
+  'Set hours': 'Definir horarios',
+  'Get the verified badge': 'Obtenga la insignia de verificación',
+  'Send a licence or ID — buyers trust verified realtors more.': 'Envíe su licencia o identificación: los compradores confían más en agentes verificados.',
+  'Under review': 'En revisión',
+  'Invite': 'Invitar',
+  'Join or create an agency': 'Únase a una agencia o cree la suya',
+  'Have an invite code? List under their brand — or start your own team.': '¿Tiene un código de invitación? Publique con su marca, o cree su propio equipo.',
+  'Take the dashboard tour': 'Haga el recorrido por el panel',
+  'One minute: what each section of the dashboard is for.': 'Un minuto: para qué sirve cada sección del panel.',
+  'Start tour': 'Iniciar recorrido',
+  'Dashboard tour': 'Recorrido por el panel',
+  'Skip tour': 'Omitir recorrido',
+  'Add a listing': 'Agregue un anuncio',
+  'Start here. Photos, price and location — about five minutes. You can save a draft and finish later.':
+    'Empiece aquí. Fotos, precio y ubicación: unos cinco minutos. Puede guardar un borrador y terminar después.',
+  'Your listings': 'Sus anuncios',
+  'Publish, hide, edit and renew every listing from one table. Listings stay live for 90 days — renew them with one click.':
+    'Publique, oculte, edite y renueve cada anuncio desde una tabla. Los anuncios están activos 90 días: renuévelos con un clic.',
+  'Every message and viewing request from buyers lands here. The orange number means someone is waiting for your reply.':
+    'Aquí llegan todos los mensajes y solicitudes de visita. El número naranja indica que alguien espera su respuesta.',
+  'Set the hours you show homes. Buyers book a viewing straight from your listing, and it appears in this calendar.':
+    'Defina las horas en que muestra propiedades. Los compradores reservan desde su anuncio y la visita aparece en este calendario.',
+  'Views, contacts and leads for each listing, so you see what works and what needs better photos or a new price.':
+    'Vistas, contactos y clientes por anuncio: vea qué funciona y qué necesita mejores fotos o un nuevo precio.',
+  'Put a listing at the top of search and on the home page when you need more buyers to see it.':
+    'Ponga un anuncio arriba en la búsqueda y en la página de inicio cuando necesite que más compradores lo vean.',
+  'Join an agency with an invite code, or create your own and invite your realtors.':
+    'Únase a una agencia con un código de invitación, o cree la suya e invite a sus agentes.',
+  'How many listings you can publish on your plan, and your payments.': 'Cuántos anuncios puede publicar con su plan y sus pagos.',
+  'Your checklist': 'Su lista',
+  'Your first steps, ticked off as you go. The tour is always in your menu if you want to see it again.':
+    'Sus primeros pasos, marcados a medida que avanza. El recorrido siempre está en su menú si quiere verlo otra vez.',
 };

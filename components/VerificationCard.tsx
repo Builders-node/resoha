@@ -44,7 +44,9 @@ async function uploadDocs(picked: Picked[]) {
  * Заявка на значок «перевірено» за документами: ріелтор — за свій профіль, власник агенції — за агенцію,
  * забудовник — за компанію. Показує стан останньої заявки: чекає, схвалено, повернуто з поясненням.
  */
-export default function VerificationCard({ kind, subjectId, name, verified, compact = false, onChanged }: {
+export default function VerificationCard({ id, kind, subjectId, name, verified, compact = false, onChanged }: {
+  /** якорь для посилань (/profile#verify) */
+  id?: string;
   kind: VerifyKind;
   subjectId: string;
   name: string;
@@ -106,6 +108,13 @@ export default function VerificationCard({ kind, subjectId, name, verified, comp
     toast(t(res.ok ? 'Request withdrawn' : 'Not allowed'));
     load();
   }
+
+  // картка вантажиться після сторінки — сам браузер до #verify не догортає
+  useEffect(() => {
+    if (id && last !== undefined && window.location.hash === `#${id}`) {
+      document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }, [id, last]);
 
   if (last === undefined) return compact ? null : <SkPanel n={2} />;
 
@@ -187,7 +196,7 @@ export default function VerificationCard({ kind, subjectId, name, verified, comp
 
   if (compact) return <div className="verify verify--compact">{body}</div>;
   return (
-    <div className="panel verify">
+    <div className="panel verify" id={id}>
       <h3 style={{ marginBottom: 10 }}>{title}</h3>
       {body}
     </div>

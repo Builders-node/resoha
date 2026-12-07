@@ -119,6 +119,12 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name="wallet" size={19} /> {t('Plan & billing')}
               </Link>
             )}
+            {/* тур по кабінету — повернутись до нього можна будь-коли (lib/cabinetTour.ts) */}
+            {isAgent && (
+              <Link className="sheet__item" href="/agent?tour=1" onClick={() => setMenu(false)}>
+                <Icon name="compass" size={19} /> {t('Dashboard tour')}
+              </Link>
+            )}
             {session.isAdmin && (
               <Link className="sheet__item" href="/admin" onClick={() => setMenu(false)}>
                 <Icon name="deed" size={19} /> {t('Admin panel')}

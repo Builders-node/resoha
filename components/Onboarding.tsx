@@ -8,6 +8,7 @@ import { useT } from './LangProvider';
 import { toast } from './Toaster';
 import { gaEvent } from '@/lib/gtag';
 import { isWelcomeKind, markWelcomeDone, takePending, welcomeDone, WELCOME_EVENT, type WelcomeKind } from '@/lib/onboarding';
+import { WELCOME_CLOSED } from '@/lib/cabinetTour';
 import type { Session } from '@/lib/types';
 
 /**
@@ -112,6 +113,7 @@ export default function Onboarding() {
     if (me && kind) markWelcomeDone(me.id, kind);
     if (kind) gaEvent('onboarding_done', { account: kind, how });
     setKind(null);
+    window.dispatchEvent(new Event(WELCOME_CLOSED));
     // повне перезавантаження: кабінет читає ?tab= лише на старті
     if (href) window.location.assign(href);
   }, [me, kind]);
