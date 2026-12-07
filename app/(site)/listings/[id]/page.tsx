@@ -19,6 +19,7 @@ import DevelopmentDocs from '@/components/DevelopmentDocs';
 import PriceHistory from '@/components/PriceHistory';
 import PurchaseCalculator from '@/components/PurchaseCalculator';
 import RentalYieldCalculator from '@/components/RentalYieldCalculator';
+import EverySubCard from '@/components/EverySubCard';
 import DevelopmentMedia from '@/components/DevelopmentMedia';
 import { RecordView } from '@/components/RecentlyViewed';
 import { trackAfterResponse } from '@/lib/track';
@@ -523,6 +524,9 @@ export default async function PropertyPage({ params, searchParams }: {
           {listing.deal === 'sale' && listing.price > 0 && (listing.type === 'condo' || listing.type === 'house') && (
             <RentalYieldCalculator compact price={listing.price} hoa={listing.hoa} island={listing.island} house={listing.type === 'house'} />
           )}
+
+          {/* жизнь на острове помесячно — EverySub, только для объявлений на Роатане */}
+          {listing.island === 'Roatán' && <EverySubCard t={t} lang={lang} from={`listing-${listing.deal}`} />}
 
           {/* Місця поблизости — їх додає ріелтор у формі; точки з координатами є й на карті нижче */}
           {listing.nearby.length > 0 && (

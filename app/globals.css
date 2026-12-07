@@ -4727,6 +4727,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lpc__more .link-under{color:var(--ink);font-weight:600}
 .lpc__chev{flex:none;margin-top:12px;color:var(--ink-3)}
 .land__print{display:none}
+/* EverySub — месячные подписки на жизнь на Роатане (EverySubCard): серая плашка как .lpc, вся карточка — внешняя ссылка */
+.esub{display:flex;align-items:flex-start;gap:14px;margin-top:28px;padding:16px 20px;border-radius:var(--radius-lg);
+  background:var(--panel);color:var(--ink);text-decoration:none;transition:background var(--dur) var(--ease)}
+.esub:hover{background:var(--soft-hover)}
+.esub:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.esub__ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--orange)}
+.esub__main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.esub__top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.esub__title{font-size:16px;font-weight:600}
+.esub .pill--off{background:var(--bg)}
+.esub__sub{font-size:13px;color:var(--ink-2);line-height:1.45}
+.esub__cats{display:flex;flex-wrap:wrap;gap:6px}
+.esub__cat{padding:4px 10px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:500;color:var(--ink-2)}
+.esub__more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* на журнальных страницах (.lp) — белая карточка радиус 22 на кремовом фоне, без рамки и тени */
+.lp .esub{background:var(--bg);border-radius:22px;padding:20px 24px}
+.lp .esub:hover{background:var(--bg-soft)}
+.lp .esub__ico,.lp .esub__cat,.lp .esub .pill--off{background:var(--bg-soft)}
+.prose .esub{margin:32px 0}
+@media (max-width:560px){.esub{padding:16px}.lp .esub{padding:20px}.esub__ico{display:none}}
 .adm-modal .land{margin:0;border:0;padding:0;border-radius:0}
 .adm-modal .land__head{justify-content:flex-start;margin-bottom:12px}
 /* паспорт ділянки в модалці — стиль розділу 0.2: сірі плашки, всередині білі картки, статуси пастельними пілюлями */
