@@ -30,6 +30,7 @@ import RehostPhotos from './RehostPhotos';
 import BrokenPhotos from './BrokenPhotos';
 import { SkInline, SkRows } from './Skeleton';
 import EmptyState from './EmptyState';
+import PersonDetails from './PersonDetails';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
@@ -119,6 +120,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   const [editing, setEditing] = useState<Listing | null>(null);
   const [adding, setAdding] = useState(false);
   const [editingUser, setEditingUser] = useState<Agent | null>(null);
+  // «Account details» — клік по рядку в People
+  const [viewingUser, setViewingUser] = useState<Agent | null>(null);
   const [creatingAccount, setCreatingAccount] = useState(false);
 
   const load = useCallback(async (which: Tab) => {
@@ -144,7 +147,7 @@ export default function AdminPanel({ session }: { session: Session }) {
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
     setQ(''); setState(filterFromUrl);
-    setEditing(null); setAdding(false); setEditingUser(null); setCreatingAccount(false);
+    setEditing(null); setAdding(false); setEditingUser(null); setViewingUser(null); setCreatingAccount(false);
   }, [tab, filterFromUrl]);
 
   async function act(body: Record<string, unknown>, message: string) {
@@ -664,6 +667,11 @@ export default function AdminPanel({ session }: { session: Session }) {
               { v: 'suspended', label: 'Suspended', hideEmpty: true },
             ])}
 
+            {viewingUser && (
+              <PersonDetails key={viewingUser.id} user={viewingUser} onClose={() => setViewingUser(null)}
+                onEdit={() => { setEditingUser(viewingUser); setViewingUser(null); }} />
+            )}
+
             {editingUser && (
               <ProfileEditor key={editingUser.id} user={editingUser} onCancel={() => setEditingUser(null)}
                 onSave={async (edit) => {
@@ -680,14 +688,13 @@ export default function AdminPanel({ session }: { session: Session }) {
                   <thead><tr><th>Account</th><th>Role</th><th>Status</th><th /></tr></thead>
                   <tbody>
                     {pgUsers.rows.map((u) => (
-                      <tr key={u.id}>
+                      <tr key={u.id} className="is-click" tabIndex={0} title="Show account details"
+                        onClick={() => setViewingUser(u)} onKeyDown={(k) => k.key === 'Enter' && k.target === k.currentTarget && setViewingUser(u)}>
                         <td data-label="Account">
                           <div className="adm-obj">
                             <Avatar src={u.avatar} name={u.name} className="ava--44" />
                             <div>
-                              {u.role === 'agent'
-                                ? <Link href={`/agents/${u.id}`} className="adm-obj__name">{u.name}{u.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}</Link>
-                                : <span className="adm-obj__name">{u.name}</span>}
+                              <span className="adm-obj__name">{u.name}{u.verified && u.role === 'agent' && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}</span>
                               <div className="tiny muted">{u.email}{u.agencyId && u.agency ? ` · ${u.agency}` : ''}</div>
                               {u.role === 'agent' && !(u.whatsapp || u.phone) && (
                                 <div className="tiny muted">No phone or WhatsApp — buyers only get the enquiry form</div>
@@ -705,7 +712,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                             : u.role === 'agent' && !u.verified ? <span className="pill pill--warn">Unverified</span>
                               : <span className="pill pill--on">Active</span>}
                         </td>
-                        <td className="td--act">
+                        <td className="td--act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                           <RowActions actions={[
                             { label: 'Edit', icon: 'pencil', onClick: () => setEditingUser(u) },
                             ...(u.role === 'agent' ? [{
