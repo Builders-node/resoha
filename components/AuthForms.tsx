@@ -10,6 +10,7 @@ import type { AuthMode as Mode, AuthView } from '@/lib/auth-modal';
 import { useT } from './LangProvider';
 import { gaEvent } from '@/lib/gtag';
 import { queueWelcome } from '@/lib/onboarding';
+import { isInvitePath } from '@/lib/site';
 
 /** Форми входу живуть у модалці (AuthModal): перемикання між ними — без переходу на іншу сторінку. */
 type InModal = {
@@ -106,7 +107,8 @@ export function LoginForm({ next, onSwitch, onClose, notice, onDone }: InModal &
       {/* акаунти, відкладені в цьому браузері, — вхід одним дотиком */}
       <AccountSwitcher showAdd={false} onDone={onDone} />
 
-      <GoogleButton next={next} />
+      {/* зі сторінки запрошення новий Google-акаунт одразу ріелторський — інакше прийняти його не вийде */}
+      <GoogleButton next={next} as={isInvitePath(next) ? 'agent' : undefined} />
 
       <div className="field"><label htmlFor="auth-email">{t('Email')}</label>
         <input className="input" id="auth-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" /></div>
@@ -133,6 +135,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
   // приманка й час появи форми — сервер відсіює ботів (lib/guard.ts)
   const shownAt = useRef(0);
   useEffect(() => { shownAt.current = Date.now(); }, []);
+  const invite = isInvitePath(next);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -144,6 +147,8 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
         mode,
         email: fd.get('email'), password: fd.get('password'), agencyName: fd.get('agencyName'), inviteCode: fd.get('inviteCode'),
         website: fd.get('website'), ts: shownAt.current, captcha: captchaToken(fd),
+        // куди поверне лист «Confirm your email»
+        next: mode === 'buyer' || invite ? next : '/agent',
       }),
     });
     const data = await res.json();
@@ -158,7 +163,8 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
     // перші кроки — модалка онбордингу поверх сторінки, куди людина потрапить
     queueWelcome(mode);
     // покупець лишається там, де був; ріелтору одразу потрібен кабінет
-    onDone(mode === 'buyer' ? undefined : '/agent');
+    // зі сторінки запрошення — назад до неї, щоб прийняти запрошення
+    onDone(mode === 'buyer' || invite ? undefined : '/agent');
   }
 
   const active = MODES.find((m) => m.v === mode)!;
@@ -193,7 +199,7 @@ export function SignupForm({ initialMode = 'buyer', next, onSwitch, onClose, not
         <p className="auth__hint">{t(active.hint)}</p>
       </div>
 
-      <GoogleButton next={mode === 'buyer' ? next : '/agent'} as={mode} />
+      <GoogleButton next={mode === 'buyer' || invite ? next : '/agent'} as={mode} />
       {mode === 'agency' && (
         <p className="auth__hint auth__hint--up">
           {t('With Google you get a realtor account first — open the agency from the')} <b>{t('Agency')}</b> {t('tab of your dashboard.')}

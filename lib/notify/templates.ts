@@ -1,5 +1,6 @@
 import { buildIcs, seqNow, visitEvent, visitUid } from '../ics';
 import { SITE_NAME, SITE_URL } from '../site';
+import { C, P, SMALL, TABLE, button, esc, layout, panel, rows } from './emailKit';
 import { fmtVisit } from '../visits';
 import { leadCode } from '../leadFunnel';
 import { KIND_LABEL, PROMO_PRODUCTS, isPromoProduct, type PromoKind } from '../promoShared';
@@ -20,8 +21,6 @@ export type Message = { subject: string; html: string; text: string; telegram: s
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const price = (c: Card) => `${usd.format(Number(c.price) || 0)}${c.deal === 'rent' ? '/mo' : ''}`;
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (ch) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!));
 const listingUrl = (c: Card) => `${SITE_URL}/listings/${c.id}`;
 const dashboard = `${SITE_URL}/agent`;
 const when = (iso: string) => `${fmtVisit(iso)} (Roatán time)`;
@@ -34,34 +33,17 @@ const REASONS: Record<string, string> = {
   photos: 'Photos don’t match', scam: 'Looks like a scam', duplicate: 'Duplicate listing', other: 'Something else',
 };
 
-/** Картка обʼєкта в листі: фото, назва, ціна, кнопка */
+/** Картка обʼєкта в листі: фото радіус 16, назва 16/600, район сірим, ціна 20/700, біла кнопка з рамкою */
 function cardHtml(c: Card, cta = 'Open listing') {
   const photo = c.photo && /^https?:\/\//.test(c.photo)
-    ? `<img src="${esc(c.photo)}" alt="" width="520" style="display:block;width:100%;max-width:520px;height:auto;border-radius:12px;margin:0 0 12px">`
+    ? `<a href="${esc(listingUrl(c))}" style="display:block"><img src="${esc(c.photo)}" alt="" width="504" style="display:block;width:100%;max-width:504px;height:auto;border-radius:16px;margin:0 0 14px;border:0"></a>`
     : '';
   const sub = [c.development, c.neighborhood].filter(Boolean).map(esc).join(' · ');
-  return `<div style="border:1px solid #eee;border-radius:16px;padding:16px;margin:16px 0">${photo}`
-    + `<div style="font-weight:700;font-size:16px">${esc(c.title)}</div>`
-    + (sub ? `<div style="color:#777;font-size:13px;margin-top:2px">${sub}</div>` : '')
-    + `<div style="font-weight:800;font-size:18px;margin:8px 0 12px">${esc(price(c))}</div>`
-    + button(listingUrl(c), cta) + '</div>';
-}
-
-const button = (href: string, label: string) =>
-  `<a href="${esc(href)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">${esc(label)}</a>`;
-
-const rows = (pairs: [string, unknown][]) => pairs.filter(([, v]) => v !== undefined && v !== null && String(v) !== '')
-  .map(([k, v]) => `<tr><td style="color:#777;padding:4px 16px 4px 0;vertical-align:top">${esc(k)}</td><td style="padding:4px 0">${esc(v)}</td></tr>`)
-  .join('');
-
-function layout(body: string, footer: string) {
-  return `<!doctype html><html><body style="margin:0;background:#f6f6f6;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111">`
-    + `<div style="max-width:560px;margin:0 auto;padding:24px 16px">`
-    + `<div style="font-weight:800;font-size:18px;margin-bottom:16px">`
-    + `<img src="${SITE_URL}/brand/symbol-orange.png" alt="" width="21" height="24" style="display:inline-block;vertical-align:-4px;margin-right:8px;border:0">${esc(SITE_NAME)}</div>`
-    + `<div style="background:#fff;border-radius:16px;padding:24px;font-size:15px;line-height:1.5">${body}</div>`
-    + `<div style="color:#999;font-size:12px;margin-top:16px;line-height:1.5">${footer}</div>`
-    + `</div></body></html>`;
+  return `<div style="border:1px solid ${C.line};border-radius:20px;padding:12px 12px 16px;margin:20px 0">${photo}<div style="padding:0 4px">`
+    + `<div style="font-weight:600;font-size:16px;line-height:1.35;color:${C.ink}">${esc(c.title)}</div>`
+    + (sub ? `<div style="color:${C.ink2};font-size:13px;margin-top:2px">${sub}</div>` : '')
+    + `<div style="font-weight:700;font-size:20px;letter-spacing:-.01em;margin:8px 0 14px;color:${C.ink}">${esc(price(c))}</div>`
+    + button(listingUrl(c), cta, 'ghost') + '</div></div>';
 }
 
 /** Підвал: чому прийшов лист і як відписатись (для листів, на які людина підписалась) */
@@ -72,14 +54,14 @@ function footer(kind: 'agent' | 'alerts' | 'transactional', unsub?: string | nul
       ? 'You get this because you saved a search or a listing on Hogarli.'
       : 'You get this because you contacted an agent on Hogarli.';
   const link = unsub && kind !== 'transactional'
-    ? ` <a href="${esc(`${SITE_URL}/unsubscribe?t=${unsub}&what=${kind === 'agent' ? 'leads' : 'alerts'}`)}" style="color:#999">Unsubscribe</a>`
+    ? ` <a href="${esc(`${SITE_URL}/unsubscribe?t=${unsub}&what=${kind === 'agent' ? 'leads' : 'alerts'}`)}" style="color:${C.ink3}">Unsubscribe</a>`
     : '';
   return esc(base) + link;
 }
 
 /** Підвал добірки для гостя без акаунта: відписка саме від цього пошуку (0058) */
 const guestFooter = (token: string) => esc('You get this because you subscribed to this search on Hogarli.')
-  + ` <a href="${esc(`${SITE_URL}/search-alert?a=stop&t=${encodeURIComponent(token)}`)}" style="color:#999">Unsubscribe</a>`;
+  + ` <a href="${esc(`${SITE_URL}/search-alert?a=stop&t=${encodeURIComponent(token)}`)}" style="color:${C.ink3}">Unsubscribe</a>`;
 
 /**
  * Номер для wa.me: лише цифри; 8-значний гондураський без коду країни — з +504.
@@ -123,9 +105,9 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       ];
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px"><b>${viewing ? 'A buyer booked a viewing of this property. Confirm the time with them.' : visit ? 'A buyer booked a visit to your sales office.' : 'A buyer sent an enquiry.'}</b> Reply quickly: most buyers contact two or three agents.</p>`
-          + `<table style="border-collapse:collapse;font-size:14px">${rows(details)}</table>`
-          + (wa ? `<p style="margin:16px 0 0">${button(wa, 'Reply on WhatsApp')}</p>` : '')
+        html: layout(`<p style="${P}"><b>${viewing ? 'A buyer booked a viewing of this property. Confirm the time with them.' : visit ? 'A buyer booked a visit to your sales office.' : 'A buyer sent an enquiry.'}</b> Reply quickly: most buyers contact two or three agents.</p>`
+          + `<table role="presentation" style="${TABLE}">${rows(details)}</table>`
+          + (wa ? `<p style="margin:20px 0 0">${button(wa, 'Reply on WhatsApp', 'wa')}</p>` : '')
           + cardHtml(c, 'Open listing') + button(dashboard, 'Open enquiries'), footer('agent', unsub)),
         text: plain([subject, '', ...details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '', wa && `Reply on WhatsApp: ${wa}`, listingUrl(c), dashboard]),
         telegram: plain([viewing ? 'Viewing booked' : visit ? 'Visit booked' : 'New enquiry', c.title, `${p.name} · ${p.phone}`,
@@ -138,8 +120,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const details: [string, unknown][] = [['Phone', p.phone], ['Email', p.email], ['Listing', p.listingTitle]];
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px"><b>You asked to be reminded about this enquiry.</b></p>`
-          + `<table style="border-collapse:collapse;font-size:14px">${rows(details)}</table>`
+        html: layout(`<p style="${P}"><b>You asked to be reminded about this enquiry.</b></p>`
+          + `<table role="presentation" style="${TABLE}">${rows(details)}</table>`
           + button(`${SITE_URL}/agent?tab=leads`, 'Open enquiries'), footer('agent', unsub)),
         text: plain([subject, '', ...details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '', `${SITE_URL}/agent?tab=leads`]),
         telegram: plain(['Reminder: get back to', `${p.name} · ${p.phone}`, p.listingTitle, `${SITE_URL}/agent?tab=leads`]),
@@ -160,13 +142,13 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const manage = visit && p.manageToken ? manageUrl(p.manageToken) : '';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">Hi ${esc(p.name)},</p><p style="margin:0 0 12px">`
+        html: layout(`<p style="${P}">Hi ${esc(p.name)},</p><p style="${P}">`
           + (viewing ? 'Your viewing is booked. The agent will confirm it with you.'
             : visit ? 'Your visit to the sales office is booked. The sales team will confirm it with you.'
             : subscribed ? 'The sales team will write to you about price changes, offers and construction progress.'
               : 'Your enquiry went straight to the listing agent. Most agents reply the same day.')
-          + `</p><table style="border-collapse:collapse;font-size:14px">${rows(contacts)}</table>`
-          + (manage ? `<p style="margin:16px 0 0">${button(manage, viewing ? 'Change or cancel the viewing' : 'Change or cancel the visit')}</p>` : '')
+          + `</p><table role="presentation" style="${TABLE}">${rows(contacts)}</table>`
+          + (manage ? `<p style="margin:20px 0 0">${button(manage, viewing ? 'Change or cancel the viewing' : 'Change or cancel the visit')}</p>` : '')
           + cardHtml(c, 'View the property'), footer('transactional')),
         text: plain([subject, '', ...contacts.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
           manage && `Change or cancel: ${manage}`, listingUrl(c)]),
@@ -178,17 +160,24 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
     case 'visit_reminder':
       return visitMessage(kind === 'visit_reminder_agent', p, unsub);
     case 'agency_invite': {
-      const role = ROLE_NAMES[p.role] ?? 'agent';
+      const role = ROLE_NAMES[p.role] ?? 'an agent';
       const url = `${SITE_URL}/invite/${p.token}`;
-      const subject = `${p.inviter || 'A colleague'} invited you to ${p.agency} on ${SITE_NAME}`;
-      const body = `${p.inviter || 'A colleague'} invited you to join ${p.agency} as ${role}. `
-        + 'Accept the invitation with your agent account (or create one with this email) — the link works for 14 days.';
+      const who = p.inviter || 'A colleague';
+      const subject = `${who} invited you to ${p.agency} on ${SITE_NAME}`;
+      const body = `${who} invited you to join ${p.agency} on ${SITE_NAME} as ${role}. Your listings will go out under the agency’s name, and the team sees your enquiries in one place.`;
+      const how = 'Accept with your realtor account, or create one with this email address. Google works too.';
+      const expiry = `The link is personal and works for 14 days${p.expiresAt ? `, until ${dateOnly(p.expiresAt)}` : ''}.`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p><p style="margin:0 0 12px">${button(url, 'Accept the invitation')}</p>`
-          + `<p style="margin:0;color:#777;font-size:13px">If you didn’t expect this, ignore this email.</p>`,
-          esc('You get this because someone invited this email address to their agency on Hogarli.')),
-        text: plain([subject, '', body, url]),
+        html: layout(teamBadge(String(p.agency ?? ''), p.brand)
+          + `<p style="${P}">${esc(body)}</p><p style="${P}">${esc(how)}</p>`
+          + `<p style="margin:24px 0">${button(url, 'Accept the invitation', 'orange')}</p>`
+          + linkFallback(url)
+          + `<p style="${SMALL}">${esc(expiry)}</p>`
+          + `<p style="${SMALL};margin:0">If you didn’t expect this, ignore this email: nothing happens without your click.</p>`,
+          esc('You get this because someone invited this email address to their agency on Hogarli.'),
+          { title: `Join ${p.agency} on ${SITE_NAME}`, preheader: body }),
+        text: plain([subject, '', body, how, '', `Accept the invitation: ${url}`, '', expiry]),
         telegram: '',
       };
     }
@@ -198,13 +187,19 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const projects = Number(p.projects) || 0;
       const body = `${p.inviter || 'The current owner'} is handing over the company page of ${p.developer} to you. `
         + (projects ? `Its ${projects} project${projects === 1 ? '' : 's'} and their units come along. ` : '')
-        + 'Sign in or create an account and take it over — the link works for 30 days.';
+        + 'After that you edit the logo, contacts, projects and prices yourself.';
+      const how = 'Sign in or create an account with this email address, then confirm the handover.';
+      const expiry = `The link is personal and works for 30 days${p.expiresAt ? `, until ${dateOnly(p.expiresAt)}` : ''}.`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p><p style="margin:0 0 12px">${button(url, 'Take over the page')}</p>`
-          + `<p style="margin:0;color:#777;font-size:13px">If you didn’t expect this, ignore this email.</p>`,
-          esc('You get this because someone sent this email address a developer page handover on Hogarli.')),
-        text: plain([subject, '', body, url]),
+        html: layout(`<p style="${P}">${esc(body)}</p><p style="${P}">${esc(how)}</p>`
+          + `<p style="margin:24px 0">${button(url, 'Take over the page', 'orange')}</p>`
+          + linkFallback(url)
+          + `<p style="${SMALL}">${esc(expiry)}</p>`
+          + `<p style="${SMALL};margin:0">If you didn’t expect this, ignore this email: nothing happens without your click.</p>`,
+          esc('You get this because someone sent this email address a developer page handover on Hogarli.'),
+          { title: `Manage ${p.developer} on ${SITE_NAME}`, preheader: body }),
+        text: plain([subject, '', body, how, '', `Take over the page: ${url}`, '', expiry]),
         telegram: '',
       };
     }
@@ -217,7 +212,7 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const subject = `Price drop${pct > 0 ? ` −${pct}%` : ''}: ${c.title}`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">A property you saved is now cheaper: <s style="color:#999">${esc(usd.format(was))}</s> → <b>${esc(price(c))}</b>.</p>${cardHtml(c)}`,
+        html: layout(`<p style="${P}">A property you saved is now cheaper: <s style="color:${C.ink3}">${esc(usd.format(was))}</s> → <b>${esc(price(c))}</b>.</p>${cardHtml(c)}`,
           footer('alerts', unsub)),
         text: plain([subject, `${usd.format(was)} → ${price(c)}`, listingUrl(c)]),
         telegram: '',
@@ -230,9 +225,9 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const subject = `${p.count} new ${p.count === 1 ? 'property' : 'properties'} for “${p.title}”`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">New on Hogarli for your saved search <b>${esc(p.title)}</b>:</p>`
+        html: layout(`<p style="${P}">New on Hogarli for your saved search <b>${esc(p.title)}</b>:</p>`
           + items.map((c) => cardHtml(c)).join('')
-          + (more ? `<p style="margin:0 0 12px">and ${more} more.</p>` : '') + button(url, 'See all results'),
+          + (more ? `<p style="${P}">and ${more} more.</p>` : '') + button(url, 'See all results'),
           p.searchUnsub ? guestFooter(p.searchUnsub) : footer('alerts', unsub)),
         text: plain([subject, '', ...items.map((c) => `${c.title} · ${price(c)}\n${listingUrl(c)}`), '', url,
           p.searchUnsub && `Unsubscribe: ${SITE_URL}/search-alert?a=stop&t=${encodeURIComponent(p.searchUnsub)}`]),
@@ -248,8 +243,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
         + 'We send at most one email a day, and only when something new appears.';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p><p style="margin:0 0 12px">${button(confirm, 'Confirm the alert')}</p>`
-          + `<p style="margin:0;color:#777;font-size:13px">The link works for 7 days. <a href="${esc(results)}" style="color:#777">See the current results</a>.</p>`,
+        html: layout(`<p style="${P}">${esc(body)}</p><p style="${P}">${button(confirm, 'Confirm the alert')}</p>`
+          + `<p style="${SMALL};margin:0">The link works for 7 days. <a href="${esc(results)}" style="color:${C.ink2}">See the current results</a>.</p>`,
           esc('You get this because someone entered this email address to follow a search on Hogarli. If it wasn’t you, ignore this email: nothing will be sent without confirmation.')),
         text: plain([subject, '', body, `Confirm: ${confirm}`, '', `Current results: ${results}`]),
         telegram: '',
@@ -261,8 +256,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const dup = p.duplicateOf ? `Possible duplicate of ${SITE_URL}/listings/${p.duplicateOf}` : '';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">A new listing is waiting for review before it goes live.</p>`
-          + (dup ? `<p style="margin:0 0 12px;color:#b45309">${esc(dup)}</p>` : '')
+        html: layout(`<p style="${P}">A new listing is waiting for review before it goes live.</p>`
+          + (dup ? `<p style="${P};color:${C.warn};background:${C.warnBg};border-radius:12px;padding:10px 12px">${esc(dup)}</p>` : '')
           + cardHtml(c, 'Open listing') + button(`${SITE_URL}/admin`, 'Open moderation'), footer('agent', unsub)),
         text: plain([subject, dup, listingUrl(c), `${SITE_URL}/admin`]),
         telegram: plain(['Listing to review', c.title, price(c), dup, listingUrl(c)]),
@@ -276,8 +271,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
         : 'Your listing didn’t pass review and is not visible to buyers yet. Fix it and send it for review again.';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p>`
-          + (p.note ? `<p style="margin:0 0 12px"><b>Reviewer’s note:</b> ${esc(p.note)}</p>` : '')
+        html: layout(`<p style="${P}">${esc(body)}</p>`
+          + (p.note ? `<p style="${P}"><b>Reviewer’s note:</b> ${esc(p.note)}</p>` : '')
           + cardHtml(c, 'Open listing') + button(dashboard, 'Open my listings'), footer('agent', unsub)),
         text: plain([subject, body, p.note && `Note: ${p.note}`, listingUrl(c)]),
         telegram: plain([ok ? 'Listing approved' : 'Listing needs changes', c.title, p.note && `Note: ${p.note}`, listingUrl(c)]),
@@ -289,7 +284,7 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const body = `${p.subjectName} sent ${Number(p.documents) || 0} document(s) to get the verified badge on their ${what} profile.`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p>` + button(`${SITE_URL}/admin?tab=verification`, 'Open the verification queue'), footer('agent', unsub)),
+        html: layout(`<p style="${P}">${esc(body)}</p>` + button(`${SITE_URL}/admin?tab=verification`, 'Open the verification queue'), footer('agent', unsub)),
         text: plain([subject, body, `${SITE_URL}/admin?tab=verification`]),
         telegram: plain(['Verification request', `${p.subjectName} · ${what}`, `${SITE_URL}/admin?tab=verification`]),
       };
@@ -304,8 +299,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const cta = p.subjectKind === 'developer' ? `${SITE_URL}/agent?tab=developer` : p.subjectKind === 'agency' ? `${SITE_URL}/agent?tab=team` : `${SITE_URL}/profile`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p>`
-          + (p.note ? `<p style="margin:0 0 12px"><b>Reviewer’s note:</b> ${esc(p.note)}</p>` : '')
+        html: layout(`<p style="${P}">${esc(body)}</p>`
+          + (p.note ? `<p style="${P}"><b>Reviewer’s note:</b> ${esc(p.note)}</p>` : '')
           + button(cta, 'Open my dashboard'), footer('agent', unsub)),
         text: plain([subject, body, p.note && `Note: ${p.note}`, cta]),
         telegram: plain([ok ? 'Verified' : 'Verification needs more', p.subjectName, p.note && `Note: ${p.note}`]),
@@ -316,8 +311,8 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const subject = `Listing reported: ${REASONS[p.reason] ?? p.reason}`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">A visitor reported a listing: <b>${esc(REASONS[p.reason] ?? p.reason)}</b>.</p>`
-          + (p.message ? `<p style="margin:0 0 12px">“${esc(p.message)}”</p>` : '')
+        html: layout(`<p style="${P}">A visitor reported a listing: <b>${esc(REASONS[p.reason] ?? p.reason)}</b>.</p>`
+          + (p.message ? `<p style="${P}">“${esc(p.message)}”</p>` : '')
           + cardHtml(c, 'Open listing') + button(`${SITE_URL}/admin`, 'Open reports'), footer('agent', unsub)),
         text: plain([subject, p.message, listingUrl(c)]),
         telegram: plain(['Listing reported', REASONS[p.reason] ?? p.reason, p.message, listingUrl(c)]),
@@ -329,7 +324,7 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const body = `Your listing stops showing to buyers on ${dateOnly(p.expiresAt)}. If it’s still available, renew it for another 90 days in your dashboard; if it’s sold, mark it as sold.`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">${esc(body)}</p>${cardHtml(c, 'Open listing')}${button(dashboard, 'Renew in my listings')}`, footer('agent', unsub)),
+        html: layout(`<p style="${P}">${esc(body)}</p>${cardHtml(c, 'Open listing')}${button(dashboard, 'Renew in my listings')}`, footer('agent', unsub)),
         text: plain([subject, body, dashboard]),
         telegram: plain(['Listing expires soon', c.title, `Renew it: ${dashboard}`]),
       };
@@ -351,12 +346,12 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       ];
       const top = (Array.isArray(p.top) ? p.top : []) as { title: string; views: number }[];
       const topHtml = top.length
-        ? `<p style="margin:16px 0 6px"><b>Most viewed</b></p><table style="border-collapse:collapse;font-size:14px">${rows(top.map((x) => [x.title, `${x.views} views`]))}</table>`
+        ? `<p style="margin:24px 0 4px;font-size:15px"><b>Most viewed</b></p><table role="presentation" style="${TABLE}">${rows(top.map((x) => [x.title, `${x.views} views`]))}</table>`
         : '';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px"><b>${esc(p.from)} – ${esc(p.to)}</b></p>`
-          + `<table style="border-collapse:collapse;font-size:14px">${rows(details)}</table>${topHtml}`
+        html: layout(`<p style="${P}"><b>${esc(p.from)} – ${esc(p.to)}</b></p>`
+          + `<table role="presentation" style="${TABLE}">${rows(details)}</table>${topHtml}`
           + button(`${SITE_URL}/agent?tab=analytics`, 'Open analytics'), footer('agent', unsub)),
         text: plain([subject, `${p.from} – ${p.to}`, '', ...details.filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${v}`),
           ...top.map((x) => `${x.title}: ${x.views} views`), '', `${SITE_URL}/agent?tab=analytics`]),
@@ -372,7 +367,7 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const body = `A week ago you contacted ${agent}${about} on Hogarli. Did they answer, show the property, tell the truth about it? Two lines from you help the next buyer pick the right agent.`;
       return {
         subject,
-        html: layout(`<p style="margin:0 0 16px">${esc(body)}</p>${button(url, 'Leave a review')}`, footer('alerts', unsub)),
+        html: layout(`<p style="${P};margin:0 0 20px">${esc(body)}</p>${button(url, 'Leave a review')}`, footer('alerts', unsub)),
         text: plain([subject, '', body, '', url]),
         telegram: '',
       };
@@ -382,12 +377,12 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const url = `${SITE_URL}/developments/${encodeURIComponent(String(p.slug ?? ''))}/news`;
       const subject = `${p.development}: ${p.title}`;
       const photo = typeof p.photo === 'string' && /^https?:\/\//.test(p.photo)
-        ? `<img src="${esc(p.photo)}" alt="" width="520" style="display:block;width:100%;max-width:520px;height:auto;border-radius:12px;margin:0 0 12px">`
+        ? `<img src="${esc(p.photo)}" alt="" width="504" style="display:block;width:100%;max-width:504px;height:auto;border-radius:16px;margin:0 0 16px;border:0">`
         : '';
       return {
         subject,
-        html: layout(`${photo}<div style="font-weight:700;font-size:17px;margin:0 0 8px">${esc(p.title)}</div>`
-          + (p.body ? `<p style="margin:0 0 16px;white-space:pre-line">${esc(p.body)}</p>` : '')
+        html: layout(`${photo}<div style="font-weight:600;font-size:20px;line-height:1.3;margin:0 0 8px">${esc(p.title)}</div>`
+          + (p.body ? `<p style="${P};margin:0 0 20px;white-space:pre-line">${esc(p.body)}</p>` : '')
           + button(url, `Open ${p.development} news`), footer('alerts', unsub)),
         text: plain([subject, '', p.body, '', url]),
         telegram: '',
@@ -422,11 +417,10 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
         : 'Reply to new enquiries within an hour: buyers usually contact two or three projects.';
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px"><b>${esc(p.from)} – ${esc(p.to)}</b></p>`
-          + blocks.map((b) => `<div style="border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0">`
-            + `<div style="font-weight:700;font-size:16px;margin-bottom:8px"><a href="${esc(b.url)}" style="color:#111">${esc(b.title)}</a></div>`
-            + `<table style="border-collapse:collapse;font-size:14px">${rows(b.details)}</table></div>`).join('')
-          + `<p style="margin:12px 0 16px">${esc(tip)}</p>`
+        html: layout(`<p style="${P}"><b>${esc(p.from)} – ${esc(p.to)}</b></p>`
+          + blocks.map((b) => panel(`<div style="font-weight:600;font-size:16px;margin-bottom:4px"><a href="${esc(b.url)}" style="color:${C.ink};text-decoration:none">${esc(b.title)}</a></div>`
+            + `<table role="presentation" style="${TABLE};margin:0">${rows(b.details)}</table>`, '12px 0')).join('')
+          + `<p style="${P};margin:16px 0 20px">${esc(tip)}</p>`
           + button(`${SITE_URL}/agent?tab=analytics`, 'Open analytics'), footer('agent', unsub)),
         text: plain([subject, `${p.from} – ${p.to}`, '', ...blocks.flatMap((b) => [b.title,
           ...b.details.filter(([, v]) => v !== '').map(([k, v]) => `  ${k}: ${v}`), b.url, '']), tip, `${SITE_URL}/agent?tab=analytics`]),
@@ -444,10 +438,10 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
       const lines: [string, unknown][] = drops.map((d) => [String(d.title), `${usd.format(Number(d.oldPrice) || 0)} → ${usd.format(Number(d.price) || 0)}`]);
       return {
         subject,
-        html: layout(`<p style="margin:0 0 12px">News from <b>${esc(p.development)}</b>, a project you follow.</p>`
-          + (lines.length ? `<table style="border-collapse:collapse;font-size:14px">${rows(lines)}</table>` : '')
-          + (fresh ? `<p style="margin:12px 0">${fresh} new ${fresh === 1 ? 'unit is' : 'units are'} now for sale.</p>` : '')
-          + `<p style="margin:16px 0 0">${button(url, `Open ${p.development}`)}</p>`, footer('alerts', unsub)),
+        html: layout(`<p style="${P}">News from <b>${esc(p.development)}</b>, a project you follow.</p>`
+          + (lines.length ? `<table role="presentation" style="${TABLE}">${rows(lines)}</table>` : '')
+          + (fresh ? `<p style="${P};margin:12px 0">${fresh} new ${fresh === 1 ? 'unit is' : 'units are'} now for sale.</p>` : '')
+          + `<p style="margin:20px 0 0">${button(url, `Open ${p.development}`)}</p>`, footer('alerts', unsub)),
         text: plain([subject, '', ...lines.map(([k, v]) => `${k}: ${v}`), fresh ? `${fresh} new units for sale` : '', '', url]),
         telegram: '',
       };
@@ -477,8 +471,8 @@ function promoMessage(ended: boolean, p: Payload, unsub?: string | null): Messag
   const cta = ended ? 'Promote again' : 'Extend promotion';
   return {
     subject,
-    html: layout(`<p style="margin:0 0 12px">${esc(lead)}</p>`
-      + `<table style="border-collapse:collapse;font-size:14px;margin:0 0 16px">${rows(results)}</table>`
+    html: layout(`<p style="${P}">${esc(lead)}</p>`
+      + `<table role="presentation" style="${TABLE};margin:0 0 20px">${rows(results)}</table>`
       + button(renewUrl, cta), footer('agent', unsub)),
     text: plain([subject, '', lead, ...results.map(([k, v]) => `${k}: ${v}`), '', `${cta}: ${renewUrl}`]),
     telegram: plain([ended ? 'Promotion ended' : 'Promotion ends soon', name, `${cta}: ${renewUrl}`]),
@@ -536,8 +530,8 @@ function visitMessage(agent: boolean, p: Payload, unsub?: string | null): Messag
   const subject = head[event] ?? head['24h'];
   return {
     subject,
-    html: layout(`<p style="margin:0 0 12px">${esc(what)}</p>`
-      + (manage ? `<p style="margin:0 0 12px">${button(manage, viewing ? 'Change or cancel the viewing' : 'Change or cancel the visit')}</p>` : '')
+    html: layout(`<p style="${P}">${esc(what)}</p>`
+      + (manage ? `<p style="${P}">${button(manage, viewing ? 'Change or cancel the viewing' : 'Change or cancel the visit')}</p>` : '')
       + cardHtml(c, agent ? 'Open listing' : 'View the property'), footer(agent ? 'agent' : 'transactional', unsub)),
     text: plain([subject, '', what, manage && `Change or cancel: ${manage}`, listingUrl(c)]),
     telegram: agent ? plain([subject, what, listingUrl(c)]) : '',
@@ -593,13 +587,37 @@ function accountInvite(p: Payload): Message {
     : 'If you didn’t expect this email, ignore it: nothing happens without your click.';
   const foot = es ? `Recibe este correo porque el equipo de ${SITE_NAME} creó una cuenta para esta dirección.`
     : `You get this because the ${SITE_NAME} team set up an account for this address.`;
+  const how = es ? 'Lo que le espera en su cuenta:' : 'What’s waiting in your account:';
+  const items = es
+    ? ['Su perfil y sus datos de contacto, ya completados', p.kind === 'agent' ? 'Sus anuncios, listos para publicar' : 'Sus proyectos y unidades', 'Consultas de compradores en un solo lugar']
+    : ['Your profile and contact details, already filled in', p.kind === 'agent' ? 'Your listings, ready to publish' : 'Your projects and units', 'Buyer enquiries in one place'];
+  const list = items.map((x) => `<tr><td style="width:24px;vertical-align:top;color:${C.orange};font-weight:700;padding:4px 0">✓</td>`
+    + `<td style="padding:4px 0;color:${C.ink}">${esc(x)}</td></tr>`).join('');
   return {
     subject,
-    html: layout(`<p style="margin:0 0 12px">${esc(hello)}</p><p style="margin:0 0 12px">${esc(body)}</p>`
-      + `<p style="margin:0 0 16px">${button(url, cta)}</p>`
-      + `<p style="margin:0 0 8px;color:#777;font-size:13px">${esc(expiry)}</p>`
-      + `<p style="margin:0;color:#777;font-size:13px">${esc(ignore)}</p>`, esc(foot)),
+    html: layout(`<p style="${P}">${esc(hello)}</p><p style="${P}">${esc(body)}</p>`
+      + panel(`<div style="font-size:13px;color:${C.ink2};margin:0 0 4px">${esc(how)}</div><table role="presentation" style="${TABLE};margin:0">${list}</table>`)
+      + `<p style="margin:24px 0">${button(url, cta, 'orange')}</p>`
+      + linkFallback(url, es)
+      + `<p style="${SMALL}">${esc(expiry)}</p>`
+      + `<p style="${SMALL};margin:0">${esc(ignore)}</p>`, esc(foot),
+      { title: es ? `Bienvenido a ${SITE_NAME}` : `Welcome to ${SITE_NAME}`, preheader: body, lang: es ? 'es' : 'en' }),
     text: plain([subject, '', hello, body, '', `${cta}: ${url}`, '', expiry, ignore]),
     telegram: '',
   };
+}
+
+/** «Кнопка не працює? Скопіюйте посилання» — для поштовиків, що ріжуть кнопки */
+function linkFallback(url: string, es = false) {
+  return `<p style="${SMALL}">${es ? 'Si el botón no funciona, copie este enlace:' : 'If the button doesn’t work, copy this link:'}<br>`
+    + `<a href="${esc(url)}" style="color:${C.ink2};word-break:break-all">${esc(url)}</a></p>`;
+}
+
+/** Квадрат агенції її кольором з ініціалами, як .adm-logo */
+function teamBadge(name: string, brand: unknown) {
+  const color = typeof brand === 'string' && /^#[0-9a-f]{6}$/i.test(brand) ? brand : C.ink;
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || 'H';
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr>`
+    + `<td style="width:44px;height:44px;border-radius:12px;background:${color};color:#ffffff;font-weight:700;font-size:15px;text-align:center;vertical-align:middle">${esc(initials)}</td>`
+    + `<td style="padding-left:12px;font-weight:600;font-size:16px;color:${C.ink}">${esc(name)}</td></tr></table>`;
 }
