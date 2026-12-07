@@ -53,7 +53,8 @@ export default function ProfilePage({ user }: { user: Profile }) {
         }}
         onAvatar={(avatar) => { setMe((m) => ({ ...m, avatar })); router.refresh(); }}
         fields={fields}>
-        {agent && <VerificationCard kind="agent" subjectId={me.id} name={me.name} verified={user.verified} onChanged={() => router.refresh()} />}
+        {/* #verify — сюди веде крок «Get the verified badge» з чек-листа кабінету */}
+        {agent && <VerificationCard id="verify" kind="agent" subjectId={me.id} name={me.name} verified={user.verified} onChanged={() => router.refresh()} />}
         {agent && <AgentBadgePanel agentId={me.id} />}
         <NotifySettings agent={agent} />
       </ProfileSettings>
