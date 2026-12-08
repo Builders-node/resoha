@@ -356,4 +356,14 @@ export const SOURCES = {
     title: 'Instituto de la Propiedad agiliza la publicación de imágenes registrales (2026)',
     url: 'https://www.elheraldo.hn/honduras/instituto-propiedad-agiliza-publicacion-imagenes-registrales-herramienta-digital-EO31956453',
   },
+  freddieMacCondo: {
+    name: 'Freddie Mac',
+    title: 'What you should know about buying a condo (U.S. resource), checked December 2, 2026',
+    url: 'https://myhome.freddiemac.com/blog/homebuying/what-you-should-know-about-buying-a-condo',
+  },
+  cfpbInsurance: {
+    name: 'Consumer Financial Protection Bureau',
+    title: 'Shop for homeowner’s insurance (U.S. resource), checked December 2, 2026',
+    url: 'https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/',
+  },
 } satisfies Record<string, Source>;
