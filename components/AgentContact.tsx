@@ -38,7 +38,7 @@ export const TelegramMark = () => (
   </svg>
 );
 
-export default function AgentContact({ agent, agency, listing, listingUrl, isFav = false, me, topic, fromPrice, extra, visitHref, sticky = false }: {
+export default function AgentContact({ agent, agency, listing, listingUrl, isFav = false, me, topic, fromPrice, extra, visitHref, website, sticky = false }: {
   agent: Agent; listing: Listing;
   /** Про що питають у месенджері, якщо не про сам обʼєкт — напр. про весь ЖК */
   topic?: string;
@@ -54,6 +54,8 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
   extra?: React.ReactNode;
   /** ЖК з графіком відділу продажів: запис на візит на вільний час */
   visitHref?: string;
+  /** ЖК: сайт проєкту — кнопкою поруч із месенджерами, над формою (як у LUN) */
+  website?: string;
   /** Панель WhatsApp / дзвінок / перегляд унизу екрана на телефоні — лише одна на сторінку */
   sticky?: boolean;
 }) {
@@ -197,6 +199,10 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
     else toast(t((await res.json().catch(() => ({}))).error ?? 'Something went wrong'));
   }
 
+  // сайт ЖК без «https://www.» і кінцевого «/» — як підпис кнопки
+  const site = website ? website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+  const btnCount = messengers.length + (site ? 1 : 0);
+
   return (
     <aside className="cc-wrap" id="contact">
       <div className="cc">
@@ -263,8 +269,8 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
             </button>
           ))}
 
-          {messengers.length > 0 && (
-            <div className={`cc__msgs ${messengers.length % 2 ? 'cc__msgs--odd' : ''}`}>
+          {(messengers.length > 0 || site) && (
+            <div className={`cc__msgs ${btnCount % 2 ? 'cc__msgs--odd' : ''}`}>
               {messengers.map((m, i) => (
                 <a key={m.key} className={`cc__btn cc__btn--${m.key}`} href={m.href} target="_blank" rel="noreferrer"
                   onClick={() => {
@@ -272,9 +278,15 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                     if (m.key === 'wa') noteWhatsApp();
                   }}>
                   {/* на пів ширини картки влазить лише назва месенджера */}
-                  {m.mark} <span className="cc__lbl">{messengers.length % 2 && i === 0 ? t('Message on {app}', { app: m.label }) : m.label}</span>
+                  {m.mark} <span className="cc__lbl">{btnCount % 2 && i === 0 ? t('Message on {app}', { app: m.label }) : m.label}</span>
                 </a>
               ))}
+              {site && (
+                <a className="cc__btn cc__btn--site" href={website} target="_blank" rel="noopener noreferrer nofollow"
+                  title={t('Project website')}>
+                  <Icon name="globe" size={22} /> <span className="cc__lbl">{site}</span>
+                </a>
+              )}
             </div>
           )}
 

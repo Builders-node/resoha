@@ -92,7 +92,7 @@ export default async function DevelopmentShell({ ctx, active, title, top, wide, 
         <div>{children}</div>
         {leadUnit && (
           <AgentContact agent={agent} listing={leadUnit} listingUrl={`${SITE_URL}${tab.href}`} topic={dev.name} fromPrice={from}
-            extra={statusBox} sticky visitHref={dev.schedule.length ? `/developments/${dev.slug}/visit` : undefined} me={me && me.role === 'user' ? { name: me.name, phone: me.phone, email: me.email } : null} />
+            extra={statusBox} sticky website={dev.website || undefined} visitHref={dev.schedule.length ? `/developments/${dev.slug}/visit` : undefined} me={me && me.role === 'user' ? { name: me.name, phone: me.phone, email: me.email } : null} />
         )}
       </div>
       )}
