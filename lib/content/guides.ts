@@ -143,6 +143,7 @@ const ROATAN_GUIDES: Guide[] = [
         body: [
           'Start from what the market actually charges. The median asking price for a home on Roatán was about $475,000 in mid-2026, while the median sold price was about $354,000, according to [Buying Roatan](https://buyingroatan.com/blog/buying-a-home-in-roatan-june-2026-market-summary/). Buyers typically negotiate 5–9% off the asking price.',
           'Add closing costs of 3–7% (see [Roatán closing costs](/guides/roatan-closing-costs)) and, for a condo, the monthly HOA fee.',
+          'Still deciding between a condo and a house? Our [condo vs. house checklist](/guides/condo-vs-house-in-roatan) compares fees, maintenance, insurance and documents property by property.',
         ],
       },
       {
@@ -951,6 +952,122 @@ const ROATAN_GUIDES: Guide[] = [
     faq: [],
     sources: [SOURCES.hogarliSandyBay, SOURCES.hogarliFrenchHarbour, SOURCES.anthonysKeyRims, SOURCES.roatanYachtClub],
     related: ['best-areas-to-live-in-roatan', 'west-end-vs-west-bay', 'cost-of-living-in-roatan', 'how-to-buy-property-in-roatan'],
+  },
+  {
+    slug: 'condo-vs-house-in-roatan',
+    title: "Condo vs. House in Roatán: How to Compare Before You Buy",
+    seoTitle: "Condo vs. House in Roatán: Buyer Checklist",
+    short: "Condo vs house in Roatán",
+    description: "Compare condo and house ownership in Roatán with a practical checklist for fees, maintenance, insurance and property documents.",
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    // у пакеті: джерела перевірено 2 грудня 2026
+    checked: '2026-12-02',
+    author: {
+      name: "Taras Chaus",
+      role: "CBDO at Hogarli",
+      bio: "**About the author:** Taras Chaus is CBDO at Hogarli.",
+    },
+    hero: {
+      src: "/photos/guides/roatan-house-mana5280-unsplash.webp",
+      alt: "White house with a red roof surrounded by tropical greenery.",
+      width: 1600,
+      height: 987,
+      caption: "Illustrative photo, not a property for sale on Hogarli. The photographer labels the location as Roatán. Photo: [mana5280 / Unsplash](https://unsplash.com/photos/wooden-house-with-red-metal-roof-6QCLFJr0DSM), [Unsplash License](https://unsplash.com/license). Resized and converted to WebP.",
+    },
+    answer: "A condo may offer shared services and less direct upkeep, while a house may offer more control over the property. Neither is automatically cheaper or easier to maintain. Compare the actual fees, responsibilities and documents for each property before deciding.",
+    sections: [
+      {
+        h: "What is the practical difference between a condo and a house?",
+        body: [
+          "If you are buying in Roatán, a sea view or an attractive listing price is only part of the decision. The better question is: what will owning this particular property involve after you receive the keys?",
+          "**Short answer:** The key distinction for a buyer is which spaces and responsibilities are private and which are shared. The details depend on the property and its governing documents.",
+          "With a condo, ask what belongs to the unit and what is managed or shared with other owners. Common spaces and services can vary substantially between buildings. With a house, ask about the land, structures, access and any shared facilities or services. A house can also be part of a development with shared charges or rules: do not assume that a freestanding home has none.",
+          "Ask for a written description of the property and its boundaries, and have the relevant documents reviewed as part of your purchase process. For the broader process, start with Hogarli’s [guide to buying property in Roatán](/guides/how-to-buy-property-in-roatan).",
+        ],
+      },
+      {
+        h: "What should you compare beyond the purchase price?",
+        body: [
+          "**Short answer:** Put both properties on the same budget: recurring charges, utilities, insurance and maintenance, plus any known upcoming work. Leave unknown amounts blank until you have evidence.",
+          "Request the current fee schedule for each property, including the amount, payment interval, effective date and what it covers. Ask whether water, electricity, internet, security, pool care or landscaping are included or billed separately. Do not assume that any service is included simply because it is visible during a viewing.",
+          "For each property, compare:",
+          { list: [
+            "Regular shared or development charges, if any, and the services they cover.",
+            "Separately billed utilities and other recurring services.",
+            "Insurance estimates and the coverage actually offered for that property.",
+            "Routine upkeep and the condition of equipment you may need to repair or replace.",
+            "Any disclosed upcoming work or additional charges, including their timing and amount where known.",
+          ] },
+          "Ask for current documents and quotes rather than relying on a seller’s verbal estimate. Hogarli’s [cost-of-living guide](/guides/cost-of-living-in-roatan) can help you think through the wider household budget, but it is not a quote for either property.",
+        ],
+      },
+      {
+        h: "Who maintains what?",
+        body: [
+          "**Short answer:** List the specific components of each property and identify the party responsible for each one. Do not infer coverage from the property type alone.",
+          "Ask about the roof, exterior walls, windows, plumbing, air-conditioning, drainage, outdoor areas and any pool or shared facilities. For each item, find out who arranges routine maintenance, who pays for repairs and whether there are limits or exclusions. If a building or development manages an item, ask to see the relevant written information.",
+          "Where available, request the maintenance plan, recent repair history and records of major work. An independent professional can help you understand the visible condition of the property and identify questions to investigate further. A clean viewing is not a substitute for checking maintenance records or obtaining an appropriate inspection.",
+        ],
+      },
+      {
+        h: "Which documents and questions should you bring to a viewing?",
+        body: [
+          "**Short answer:** Ask for the documents that show what you would pay, what you may use and who makes decisions. Review them for each property, even if the listing looks similar to another one.",
+          "Use this checklist:",
+          { ordered: true, list: [
+            "**Fees:** What is the current schedule, what does it include and are there known additional charges?",
+            "**Maintenance:** Who is responsible for each major component? What work has recently been completed or is planned?",
+            "**Shared finances:** If applicable, can you review the available budget, reserve information and records of major repairs?",
+            "**Use:** Are there written rules affecting pets, renovations, parking, guests or rentals that matter to you?",
+            "**Utilities:** Which services are connected, how are they billed, and what information can the provider or seller document?",
+            "**Insurance:** What does any shared policy cover, and what separate coverage might you want to discuss with an insurer?",
+            "**Records:** Which documents can your adviser review before you commit, and which answers remain outstanding?",
+          ] },
+          "[Freddie Mac’s condo-buying guide](https://myhome.freddiemac.com/blog/homebuying/what-you-should-know-about-buying-a-condo) offers useful general questions about association documents and finances. It is a U.S. resource, not a statement of Honduran legal requirements.",
+        ],
+      },
+      {
+        h: "How should you compare insurance?",
+        body: [
+          "**Short answer:** Compare actual policy terms and quotes for each property, not just the premium. Check what is covered, excluded and subject to a deductible.",
+          "Ask the insurer to explain the coverage, exclusions, deductibles and any requirements for the home you are considering. If there is a shared policy, request its details and ask how it relates to coverage for the unit and your belongings. The [U.S. Consumer Financial Protection Bureau’s insurance shopping guide](https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/) provides general questions to ask; it does not describe a specific Roatán policy.",
+        ],
+      },
+      {
+        h: "Which option fits your life in Roatán?",
+        body: [
+          "**Short answer:** Choose based on how you intend to use the property, how much maintenance you want to coordinate and what the actual documents allow.",
+          "If you expect to spend time away, ask who can check the property, respond to an issue and arrange repairs in your absence. If you want to renovate, keep pets or rent the property, verify the applicable written terms before counting on those options. For either a condo or a house, consider the actual route to the places you use and whether the property meets your day-to-day needs.",
+        ],
+      },
+      {
+        h: "A simple side-by-side worksheet",
+        body: [
+          {
+            table: {
+              head: ["Question", "Condo", "House"],
+              rows: [
+                ["Asking price and date", "", ""],
+                ["Regular charges and what they cover", "", ""],
+                ["Separately billed utilities and services", "", ""],
+                ["Who handles roof, exterior and equipment?", "", ""],
+                ["Insurance quote, coverage and deductible", "", ""],
+                ["Known work or additional charges", "", ""],
+                ["Rules that matter to you", "", ""],
+                ["Documents or answers still needed", "", ""],
+              ],
+            },
+          },
+          "Compare the same period and currency for both columns. Mark an item **unknown** when it has not been confirmed; an empty answer is not a zero cost.",
+          "**Next step:** Review the [Roatán buying guide](/guides/how-to-buy-property-in-roatan), then use this checklist to compare the actual properties on your shortlist.",
+        ],
+      },
+    ],
+    // у тексті немає розділу питань: без порожнього FAQ і без розмітки FAQPage
+    faq: [],
+    sources: [SOURCES.freddieMacCondo, SOURCES.cfpbInsurance],
+    related: ['how-to-buy-property-in-roatan', 'cost-of-living-in-roatan', 'can-foreigners-buy-property-in-roatan', 'roatan-closing-costs'],
   },
   {
     slug: 'buying-property-in-honduras-from-the-us',

@@ -1482,4 +1482,119 @@ export const ES_CONTENT: Record<string, string> = {
     "¿Los hondureños en EE. UU. pueden obtener un crédito de vivienda en Honduras?",
   "Some can. BANHPROVI has offered social-housing credit to Hondurans living in the US, and some developers work with local banks for the balance at handover. Requirements usually include proof of income and an appraisal; confirm the current terms with the lender.":
     "Algunos sí. BANHPROVI ha ofrecido crédito de vivienda social a hondureños en EE. UU., y algunos desarrolladores trabajan con bancos locales para el saldo a la entrega. Los requisitos suelen incluir comprobantes de ingresos y un avalúo; confirme las condiciones vigentes con quien presta.",
+  /* ---------- Гайд: condo-vs-house-in-roatan ---------- */
+  "Condo vs. House in Roatán: How to Compare Before You Buy":
+    "Condominio o casa en Roatán: cómo comparar antes de comprar",
+  "Condo vs. House in Roatán: Buyer Checklist":
+    "Condominio o casa en Roatán: guía de compra",
+  "Condo vs house in Roatán":
+    "Condominio o casa en Roatán",
+  "Compare condo and house ownership in Roatán with a practical checklist for fees, maintenance, insurance and property documents.":
+    "Compare condominio y casa en Roatán con una lista práctica de cuotas, mantenimiento, seguros y documentos del inmueble.",
+  "White house with a red roof surrounded by tropical greenery.":
+    "Casa blanca con techo rojo rodeada de vegetación tropical.",
+  "Illustrative photo, not a property for sale on Hogarli. The photographer labels the location as Roatán. Photo: [mana5280 / Unsplash](https://unsplash.com/photos/wooden-house-with-red-metal-roof-6QCLFJr0DSM), [Unsplash License](https://unsplash.com/license). Resized and converted to WebP.":
+    "Foto ilustrativa, no es una propiedad en venta en Hogarli. El fotógrafo indica que fue tomada en Roatán. Foto: [mana5280 / Unsplash](https://unsplash.com/photos/wooden-house-with-red-metal-roof-6QCLFJr0DSM), [Licencia de Unsplash](https://unsplash.com/license). Redimensionada y convertida a WebP.",
+  "A condo may offer shared services and less direct upkeep, while a house may offer more control over the property. Neither is automatically cheaper or easier to maintain. Compare the actual fees, responsibilities and documents for each property before deciding.":
+    "Un condominio puede ofrecer servicios compartidos y menos mantenimiento directo, mientras que una casa puede dar más control sobre la propiedad. Ninguno es automáticamente más barato o más fácil de mantener. Compare las cuotas, responsabilidades y documentos de cada inmueble antes de decidir.",
+  "What is the practical difference between a condo and a house?":
+    "¿Cuál es la diferencia práctica entre un condominio y una casa?",
+  "If you are buying in Roatán, a sea view or an attractive listing price is only part of the decision. The better question is: what will owning this particular property involve after you receive the keys?":
+    "Si busca comprar en Roatán, la vista al mar o un precio atractivo son solo una parte de la decisión. La pregunta útil es: ¿qué implicará ser dueño de esta propiedad después de recibir las llaves?",
+  "**Short answer:** The key distinction for a buyer is which spaces and responsibilities are private and which are shared. The details depend on the property and its governing documents.":
+    "**Respuesta breve:** Para el comprador, la diferencia principal es qué espacios y responsabilidades son privados y cuáles se comparten. Los detalles dependen del inmueble y de sus documentos.",
+  "With a condo, ask what belongs to the unit and what is managed or shared with other owners. Common spaces and services can vary substantially between buildings. With a house, ask about the land, structures, access and any shared facilities or services. A house can also be part of a development with shared charges or rules: do not assume that a freestanding home has none.":
+    "En un condominio, pregunte qué pertenece a la unidad y qué se administra o comparte con otros propietarios. Las áreas y servicios comunes pueden variar mucho entre edificios. En una casa, pregunte por el terreno, las construcciones, el acceso y cualquier servicio o instalación compartida. Una casa también puede formar parte de un proyecto con cuotas o reglas: no dé por hecho que no existen.",
+  "Ask for a written description of the property and its boundaries, and have the relevant documents reviewed as part of your purchase process. For the broader process, start with Hogarli’s [guide to buying property in Roatán](/guides/how-to-buy-property-in-roatan).":
+    "Solicite una descripción escrita de la propiedad y sus límites, y pida que revisen los documentos pertinentes durante el proceso de compra. Para conocer el proceso general, consulte la [guía para comprar propiedad en Roatán](/guides/how-to-buy-property-in-roatan) de Hogarli.",
+  "What should you compare beyond the purchase price?":
+    "¿Qué conviene comparar además del precio de compra?",
+  "**Short answer:** Put both properties on the same budget: recurring charges, utilities, insurance and maintenance, plus any known upcoming work. Leave unknown amounts blank until you have evidence.":
+    "**Respuesta breve:** Prepare un presupuesto comparable para ambas propiedades: cuotas, servicios, seguros y mantenimiento, además de cualquier trabajo próximo conocido. Deje en blanco los importes sin confirmar hasta tener pruebas.",
+  "Request the current fee schedule for each property, including the amount, payment interval, effective date and what it covers. Ask whether water, electricity, internet, security, pool care or landscaping are included or billed separately. Do not assume that any service is included simply because it is visible during a viewing.":
+    "Solicite el detalle vigente de cuotas de cada inmueble: monto, frecuencia, fecha de vigencia y servicios incluidos. Pregunte si el agua, la electricidad, internet, la seguridad, la piscina o la jardinería están incluidos o se pagan por separado. No suponga que un servicio está incluido solo porque lo vio durante la visita.",
+  "For each property, compare:":
+    "Compare en cada propiedad:",
+  "Regular shared or development charges, if any, and the services they cover.":
+    "Cuotas de áreas comunes o del proyecto, si las hay, y qué cubren.",
+  "Separately billed utilities and other recurring services.":
+    "Servicios públicos y otros servicios que se facturan por separado.",
+  "Insurance estimates and the coverage actually offered for that property.":
+    "Cotizaciones de seguro y la cobertura realmente ofrecida para ese inmueble.",
+  "Routine upkeep and the condition of equipment you may need to repair or replace.":
+    "Mantenimiento habitual y estado de los equipos que podría tener que reparar o reemplazar.",
+  "Any disclosed upcoming work or additional charges, including their timing and amount where known.":
+    "Trabajos o cobros adicionales informados, con fechas y montos cuando se conozcan.",
+  "Ask for current documents and quotes rather than relying on a seller’s verbal estimate. Hogarli’s [cost-of-living guide](/guides/cost-of-living-in-roatan) can help you think through the wider household budget, but it is not a quote for either property.":
+    "Pida documentos y cotizaciones vigentes en lugar de depender de una estimación verbal del vendedor. La [guía del costo de vida](/guides/cost-of-living-in-roatan) de Hogarli ayuda a pensar en el presupuesto general del hogar, pero no es una cotización para ninguna de las dos propiedades.",
+  "Who maintains what?":
+    "¿Quién se encarga de cada mantenimiento?",
+  "**Short answer:** List the specific components of each property and identify the party responsible for each one. Do not infer coverage from the property type alone.":
+    "**Respuesta breve:** Haga una lista de los componentes de cada inmueble e identifique quién responde por cada uno. No deduzca la cobertura solo por el tipo de propiedad.",
+  "Ask about the roof, exterior walls, windows, plumbing, air-conditioning, drainage, outdoor areas and any pool or shared facilities. For each item, find out who arranges routine maintenance, who pays for repairs and whether there are limits or exclusions. If a building or development manages an item, ask to see the relevant written information.":
+    "Pregunte por el techo, las paredes exteriores, las ventanas, la plomería, el aire acondicionado, el drenaje, las áreas exteriores y cualquier piscina o instalación común. En cada caso, averigüe quién organiza el mantenimiento, quién paga las reparaciones y si existen límites o exclusiones. Si una administración se encarga de algo, solicite la información escrita correspondiente.",
+  "Where available, request the maintenance plan, recent repair history and records of major work. An independent professional can help you understand the visible condition of the property and identify questions to investigate further. A clean viewing is not a substitute for checking maintenance records or obtaining an appropriate inspection.":
+    "Cuando estén disponibles, pida el plan de mantenimiento, el historial de reparaciones y los registros de trabajos importantes. Un profesional independiente puede ayudarle a entender el estado visible del inmueble y detectar qué investigar. Una visita sin problemas visibles no sustituye la revisión de registros ni una inspección apropiada.",
+  "Which documents and questions should you bring to a viewing?":
+    "¿Qué documentos y preguntas llevar a una visita?",
+  "**Short answer:** Ask for the documents that show what you would pay, what you may use and who makes decisions. Review them for each property, even if the listing looks similar to another one.":
+    "**Respuesta breve:** Pida los documentos que muestran qué pagaría, qué podría usar y quién toma las decisiones. Revíselos para cada inmueble, aunque dos anuncios parezcan similares.",
+  "Use this checklist:":
+    "Utilice esta lista:",
+  "**Fees:** What is the current schedule, what does it include and are there known additional charges?":
+    "**Cuotas:** ¿Cuál es el detalle vigente, qué incluye y hay cargos adicionales conocidos?",
+  "**Maintenance:** Who is responsible for each major component? What work has recently been completed or is planned?":
+    "**Mantenimiento:** ¿Quién responde por cada componente importante? ¿Qué trabajos se han hecho o están previstos?",
+  "**Shared finances:** If applicable, can you review the available budget, reserve information and records of major repairs?":
+    "**Finanzas compartidas:** Cuando corresponda, ¿puede revisar el presupuesto disponible, la información sobre reservas y los registros de reparaciones importantes?",
+  "**Use:** Are there written rules affecting pets, renovations, parking, guests or rentals that matter to you?":
+    "**Uso:** ¿Existen reglas escritas sobre mascotas, remodelaciones, estacionamiento, visitas o alquileres que le afecten?",
+  "**Utilities:** Which services are connected, how are they billed, and what information can the provider or seller document?":
+    "**Servicios:** ¿Qué servicios están conectados, cómo se facturan y qué puede documentar el proveedor o el vendedor?",
+  "**Insurance:** What does any shared policy cover, and what separate coverage might you want to discuss with an insurer?":
+    "**Seguro:** ¿Qué cubre una póliza compartida, si existe, y qué cobertura separada podría consultar con una aseguradora?",
+  "**Records:** Which documents can your adviser review before you commit, and which answers remain outstanding?":
+    "**Documentos:** ¿Qué puede revisar su asesor antes de comprometerse y qué respuestas siguen pendientes?",
+  "[Freddie Mac’s condo-buying guide](https://myhome.freddiemac.com/blog/homebuying/what-you-should-know-about-buying-a-condo) offers useful general questions about association documents and finances. It is a U.S. resource, not a statement of Honduran legal requirements.":
+    "La [guía de Freddie Mac para comprar un condominio](https://myhome.freddiemac.com/blog/homebuying/what-you-should-know-about-buying-a-condo) ofrece preguntas generales sobre documentos y finanzas de asociaciones. Es una fuente de Estados Unidos, no una descripción de los requisitos legales hondureños.",
+  "How should you compare insurance?":
+    "¿Cómo comparar los seguros?",
+  "**Short answer:** Compare actual policy terms and quotes for each property, not just the premium. Check what is covered, excluded and subject to a deductible.":
+    "**Respuesta breve:** Compare las condiciones y cotizaciones reales para cada inmueble, no solo el precio de la prima. Revise coberturas, exclusiones y deducibles.",
+  "Ask the insurer to explain the coverage, exclusions, deductibles and any requirements for the home you are considering. If there is a shared policy, request its details and ask how it relates to coverage for the unit and your belongings. The [U.S. Consumer Financial Protection Bureau’s insurance shopping guide](https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/) provides general questions to ask; it does not describe a specific Roatán policy.":
+    "Pida a la aseguradora que explique las coberturas, exclusiones, deducibles y requisitos para la propiedad que evalúa. Si existe una póliza compartida, solicite los detalles y pregunte cómo se relaciona con la cobertura de la unidad y de sus pertenencias. La [guía de seguros de la Oficina para la Protección Financiera del Consumidor de Estados Unidos](https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/) ofrece preguntas generales; no describe una póliza específica de Roatán.",
+  "Which option fits your life in Roatán?":
+    "¿Qué opción se adapta a su vida en Roatán?",
+  "**Short answer:** Choose based on how you intend to use the property, how much maintenance you want to coordinate and what the actual documents allow.":
+    "**Respuesta breve:** Decida según cómo usará la propiedad, cuánto mantenimiento quiere coordinar y lo que permitan los documentos correspondientes.",
+  "If you expect to spend time away, ask who can check the property, respond to an issue and arrange repairs in your absence. If you want to renovate, keep pets or rent the property, verify the applicable written terms before counting on those options. For either a condo or a house, consider the actual route to the places you use and whether the property meets your day-to-day needs.":
+    "Si piensa pasar tiempo fuera, pregunte quién puede revisar la propiedad, responder ante un problema y coordinar reparaciones en su ausencia. Si quiere remodelar, tener mascotas o alquilar, verifique las condiciones escritas antes de contar con esas opciones. Tanto para una casa como para un condominio, considere el acceso real a los lugares que frecuenta y si el inmueble responde a sus necesidades diarias.",
+  "A simple side-by-side worksheet":
+    "Tabla para comparar dos propiedades",
+  "Question":
+    "Pregunta",
+  "House":
+    "Casa",
+  "Asking price and date":
+    "Precio anunciado y fecha",
+  "Regular charges and what they cover":
+    "Cuotas periódicas y qué cubren",
+  "Separately billed utilities and services":
+    "Servicios y gastos facturados por separado",
+  "Who handles roof, exterior and equipment?":
+    "¿Quién atiende techo, exterior y equipos?",
+  "Insurance quote, coverage and deductible":
+    "Cotización, cobertura y deducible del seguro",
+  "Known work or additional charges":
+    "Trabajos o cargos adicionales conocidos",
+  "Rules that matter to you":
+    "Reglas importantes para usted",
+  "Documents or answers still needed":
+    "Documentos o respuestas pendientes",
+  "Compare the same period and currency for both columns. Mark an item **unknown** when it has not been confirmed; an empty answer is not a zero cost.":
+    "Compare el mismo período y la misma moneda en ambas columnas. Anote **desconocido** cuando algo no esté confirmado: una respuesta vacía no significa costo cero.",
+  "**Next step:** Review the [Roatán buying guide](/guides/how-to-buy-property-in-roatan), then use this checklist to compare the actual properties on your shortlist.":
+    "**Siguiente paso:** Consulte la [guía para comprar en Roatán](/guides/how-to-buy-property-in-roatan) y utilice esta lista para comparar las propiedades concretas que tenga en mente.",
+  "Still deciding between a condo and a house? Our [condo vs. house checklist](/guides/condo-vs-house-in-roatan) compares fees, maintenance, insurance and documents property by property.":
+    "¿Aún no decide entre un condominio y una casa? Nuestra [guía para comparar condominio o casa](/guides/condo-vs-house-in-roatan) compara cuotas, mantenimiento, seguros y documentos inmueble por inmueble.",
 };
