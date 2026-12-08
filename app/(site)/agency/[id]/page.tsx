@@ -6,6 +6,10 @@ import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import ListingCard from '@/components/ListingCard';
+import EmptyState from '@/components/EmptyState';
+import { ScopedFilterChips, ScopedFiltersButton, ScopedFiltersClear } from '@/components/ScopedFilters';
+import type { SortKey } from '@/lib/types';
+import { EMPTY_FILTERS, countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
 import { agencyMembers, getAgency, getFavorites, queryListings } from '@/lib/db';
 import { trackPromo } from '@/lib/promo';
 import { fmtNumber, nListings } from '@/lib/format';
@@ -33,7 +37,7 @@ const PER_PAGE = 24;
 
 export default async function AgencyPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ deal?: string; page?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const lp = await getLp();
   const { id } = await params;
@@ -52,16 +56,25 @@ export default async function AgencyPage({ params, searchParams }: {
   // перехід на сторінку просунутої агенції; getAgency позначку не читає, тож фільтрує сама база
   await trackPromo('agency', [{ id: agency.id, featured: true }], 'click');
   const favIds = session ? await getFavorites(session.id) : [];
-  // усі об'єкти агенції — тут же, на її сторінці: вкладки «Усі / Продаж / Оренда» і сторінки по 24
+  // усі об'єкти агенції — тут же, на її сторінці: вкладки «Усі / Продаж / Оренда», фільтри каталогу і сторінки по 24
   const deal = sp.deal === 'sale' || sp.deal === 'rent' ? sp.deal : '';
-  const shown = deal ? listings.filter((l) => l.deal === deal) : listings;
+  // фільтри з адреси (ті самі, що в каталозі); угода — окремо вкладками, тож лічильники вкладок рахуються з фільтрами
+  const filters = { ...fromParams(sp), deal: '', agencyId: '', agentId: '', bbox: '' };
+  const filtered = countActive(filters) > 0;
+  // лише сортування з модалки — теж окремий запит, але «нічого не знайдено» тоді не буває
+  const matched = filtered || filters.sort
+    ? await queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agencyId: agency.id, sort: (filters.sort || 'new') as SortKey })
+    : listings;
+  const filterQs = toQuery({ ...EMPTY_FILTERS, ...filters });
+  const shown = deal ? matched.filter((l) => l.deal === deal) : matched;
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
   const pageRows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const nSale = listings.filter((l) => l.deal === 'sale').length;
-  const nRent = listings.length - nSale;
+  const nSale = matched.filter((l) => l.deal === 'sale').length;
+  const nRent = matched.length - nSale;
+  const bothDeals = listings.some((l) => l.deal === 'sale') && listings.some((l) => l.deal === 'rent');
   const href = (d: string, p = 1) => {
-    const q = new URLSearchParams();
+    const q = new URLSearchParams(filterQs);
     if (d) q.set('deal', d);
     if (p > 1) q.set('page', String(p));
     const qs = q.toString();
@@ -136,20 +149,33 @@ export default async function AgencyPage({ params, searchParams }: {
 
       <section className="section" id="listings" style={{ paddingTop: 0 }}>
         <div className="section__head">
-          <h2>{nListings(listings.length, lang)}</h2>
+          <h2>{nListings(filtered ? matched.length : listings.length, lang)}</h2>
         </div>
-        {nSale > 0 && nRent > 0 && (
-          <div className="crm-tabs agency-tabs" role="tablist">
-            {([['', t('All'), listings.length], ['sale', t('For sale'), nSale], ['rent', t('For rent'), nRent]] as const).map(([k, label, n]) => (
-              <Link key={k || 'all'} href={href(k)} role="tab" aria-selected={deal === k} scroll={false}
-                className={`crm-tab ${deal === k ? 'is-on' : ''}`}>
-                {label} <span className="crm-tab__n">{n}</span>
-              </Link>
-            ))}
+        {listings.length > 0 && (
+          <div className="agency-bar">
+            {bothDeals && (
+              <div className="crm-tabs" role="tablist">
+                {([['', t('All'), matched.length], ['sale', t('For sale'), nSale], ['rent', t('For rent'), nRent]] as const).map(([k, label, n]) => (
+                  <Link key={k || 'all'} href={href(k)} role="tab" aria-selected={deal === k} scroll={false}
+                    className={`crm-tab ${deal === k ? 'is-on' : ''}`}>
+                    {label} <span className="crm-tab__n">{n}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+            <ScopedFiltersButton agencyId={agency.id} />
           </div>
         )}
+        <ScopedFilterChips agencyId={agency.id} />
         {shown.length === 0 ? (
-          <div className="empty"><div className="empty__ico"><Icon name="home" size={40} /></div>{t('Nothing listed right now')}</div>
+          filtered ? (
+            <EmptyState icon={<Icon name="sliders" size={28} />} title={t('No listings match these filters')}
+              text={t('Drop a filter or clear them all.')}>
+              <ScopedFiltersClear agencyId={agency.id} />
+            </EmptyState>
+          ) : (
+            <div className="empty"><div className="empty__ico"><Icon name="home" size={40} /></div>{t('Nothing listed right now')}</div>
+          )
         ) : (
           <div className="grid grid--4">
             {pageRows.map((l) => (

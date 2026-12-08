@@ -17,6 +17,8 @@ import Avatar from '@/components/Avatar';
 import JsonLd from '@/components/JsonLd';
 import { agentLd, graph } from '@/lib/seo';
 import { loadRanking, periodLabel } from '@/lib/agentRanking';
+import { countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
+import type { SortKey } from '@/lib/types';
 
 const loadAgent = cache(getAgent);
 
@@ -33,7 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
 }
 
-export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AgentPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const lp = await getLp();
   const { id } = await params;
   const agent = await loadAgent(id);
@@ -51,9 +56,15 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   const t = makeT(lang);
   const reply = replies.get(agent.id);
   const replyText = reply !== undefined ? (() => { const r = replyLabel(reply); return t(r.en, { n: r.n ?? 0 }); })() : '';
-  const [favIds, canReview] = await Promise.all([
+  // фільтри каталогу з адреси — лише по об'єктах цього ріелтора; угоду й тип перемикає сам список
+  const filters = { ...fromParams(await searchParams), deal: '', agencyId: '', agentId: '', bbox: '' };
+  const filtered = countActive(filters) > 0;
+  const [favIds, canReview, matched] = await Promise.all([
     session ? getFavorites(session.id) : Promise.resolve([]),
     canReviewAgent(agent.id, session?.id ?? null),
+    filtered || filters.sort
+      ? queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agentId: agent.id, sort: (filters.sort || 'new') as SortKey })
+      : Promise.resolve(listings),
   ]);
 
   const areas = [...new Set(listings.map((l) => l.neighborhood).filter(Boolean))];
@@ -143,7 +154,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
 
       </header>
 
-      <AgentListings listings={listings} favIds={favIds} />
+      <AgentListings listings={matched} favIds={favIds} agentId={agent.id} total={listings.length} filtered={filtered} />
 
       <AgentReviews agentId={agent.id} canReview={canReview} signedIn={!!session}
         isSelf={session?.id === agent.id} />
