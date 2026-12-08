@@ -645,4 +645,7 @@ export const ES_CATALOG: Record<string, string> = {
   '{n} follower': '{n} seguidor',
   '{n} followers': '{n} seguidores',
   'Get an email when the developer posts construction news': 'Reciba un correo cuando el desarrollador publique noticias de la obra',
+  // фільтр на сторінці агенції та ріелтора
+  'No listings match these filters': 'Ninguna propiedad coincide con estos filtros',
+  'Drop a filter or clear them all.': 'Quite un filtro o bórrelos todos.',
 };

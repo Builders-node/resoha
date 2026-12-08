@@ -7,5 +7,7 @@ export async function GET(req: Request) {
   return NextResponse.json(await facets({
     deal: (sp.get('deal') as Deal) || undefined,
     type: (sp.get('type') as PropertyType) || undefined,
+    agentId: sp.get('agentId') || undefined,
+    agencyId: sp.get('agencyId') || undefined,
   }));
 }

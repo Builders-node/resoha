@@ -1745,12 +1745,15 @@ export async function agentStats(agentId: string, agencyId: string | null, scope
 }
 
 /* ---------- facets ---------- */
-export async function facets(q: { deal?: Deal; type?: string } = {}) {
+export async function facets(q: { deal?: Deal; type?: string; agentId?: string; agencyId?: string } = {}) {
   let sel = (await db()).from('listings')
     .select('price, sqft, lot_acres, tags, neighborhood, island, oceanfront, titled, owner_financing, hoa')
     .eq('active', true);
   if (q.deal) sel = sel.eq('deal', q.deal);
   if (q.type) sel = sel.eq('type', q.type);
+  // фільтр на сторінці агенції чи ріелтора: межі цін, райони й лічильники — лише з їхніх об'єктів
+  if (q.agentId) sel = sel.eq('agent_id', q.agentId);
+  if (q.agencyId) sel = sel.eq('agency_id', q.agencyId);
   const { data } = await sel.limit(1000);
   const rows = (data ?? []) as Row[];
 

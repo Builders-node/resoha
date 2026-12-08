@@ -70,8 +70,10 @@ export default function FiltersModal({
     const p = new URLSearchParams();
     if (draft.deal) p.set('deal', draft.deal);
     if (draft.type) p.set('type', draft.type);
+    if (draft.agentId) p.set('agentId', draft.agentId);
+    if (draft.agencyId) p.set('agencyId', draft.agencyId);
     fetch(`/api/facets?${p}`).then((r) => r.json()).then(setFacets);
-  }, [open, draft.deal, draft.type]);
+  }, [open, draft.deal, draft.type, draft.agentId, draft.agencyId]);
 
   /* живий лічильник «Show N listings» */
   const qs = useMemo(() => toQuery(draft), [draft]);
@@ -85,6 +87,10 @@ export default function FiltersModal({
     }, 180);
     return () => { dead = true; clearTimeout(timer); };
   }, [qs, open]);
+
+  const scoped = Boolean(draft.agentId || draft.agencyId);
+  const islandCount = (name: string) => facets?.islands?.find((i) => i.name === name)?.count ?? 0;
+  const regions = scoped ? REGIONS.filter((r) => islandCount(r.name) > 0) : REGIONS;
 
   const set = (patch: Partial<Filters>) => setDraft((d) => ({ ...d, ...patch }));
   const toggleIn = (list: string[], v: string) =>
@@ -367,19 +373,22 @@ export default function FiltersModal({
           {/* ——— City and areas ——— */}
           <section className="fsec">
             <div className="fsec__head"><span className="fsec__ico"><Icon name="pin" size={19} /></span><h4>{t('City and area')}</h4></div>
+            {/* на сторінці агенції чи ріелтора — лише міста, де в них щось є; одне місто — вибирати нічого */}
+            {(!scoped || regions.length > 1) && (
             <div className="chip-row" style={{ marginBottom: 12 }}>
               <button className={`chip-btn ${!draft.island ? 'is-on' : ''}`} onClick={() => set({ island: '' })}>{t('All of Honduras')}</button>
-              {REGIONS.map((r) => (
+              {regions.map((r) => (
                 <button key={r.slug} className={`chip-btn ${draft.island === r.name ? 'is-on' : ''}`}
                   onClick={() => set({
                     island: r.name,
                     // районів іншого міста в новому місті не буває — прибираємо, щоб не отримати нуль результатів
                     neighborhoods: draft.neighborhoods.filter((n) => islandFor(n) === r.name),
                   })}>
-                  {r.name} <span className="muted" style={{ marginLeft: 4 }}>{facets?.islands?.find((i) => i.name === r.name)?.count ?? 0}</span>
+                  {r.name} <span className="muted" style={{ marginLeft: 4 }}>{islandCount(r.name)}</span>
                 </button>
               ))}
             </div>
+            )}
             <div className="chip-row">
               {(facets?.areas ?? []).filter((a) => !draft.island || (a.island ?? islandFor(a.name)) === draft.island).map((a) => (
                 <button key={a.name} className={`chip-btn ${draft.neighborhoods.includes(a.name) ? 'is-on' : ''}`}
@@ -392,7 +401,7 @@ export default function FiltersModal({
         </div>
 
         <div className="modal__foot">
-          <button className="btn btn--ghost btn--lg" onClick={() => setDraft({ ...EMPTY_FILTERS, deal: draft.deal })}>
+          <button className="btn btn--ghost btn--lg" onClick={() => setDraft({ ...EMPTY_FILTERS, deal: draft.deal, agentId: draft.agentId, agencyId: draft.agencyId })}>
             {t('Reset')}
           </button>
           <button className="btn btn--primary btn--lg" onClick={() => { onApply(draft); onClose(); }}>
