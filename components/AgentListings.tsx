@@ -6,6 +6,8 @@ import { pageList } from './CatalogPager';
 import ListingCard from './ListingCard';
 import Icon from './Icon';
 import { useT } from './LangProvider';
+import EmptyState from './EmptyState';
+import { ScopedFilterChips, ScopedFiltersButton, ScopedFiltersClear } from './ScopedFilters';
 
 /** 24 ділиться на 2, 3 і 4 колонки — остання лінійка сторінки без дірок */
 const PAGE = 24;
@@ -17,8 +19,16 @@ const TYPES: { id: PropertyType; label: string }[] = [
 
 type Sort = 'new' | 'price_asc' | 'price_desc';
 
-/** Усі обʼєкти ріелтора на його сторінці: угода, тип, сортування і сторінки — без переходу в пошук. */
-export default function AgentListings({ listings, favIds }: { listings: Listing[]; favIds: string[] }) {
+/**
+ * Усі обʼєкти ріелтора на його сторінці: угода, тип, сортування і сторінки — без переходу в пошук.
+ * Решту фільтрів каталогу (ціна, спальні, район…) дає «Filters»: вони в адресі, `listings` уже відфільтровані сервером.
+ */
+export default function AgentListings({ listings, favIds, agentId, total, filtered }: {
+  listings: Listing[]; favIds: string[]; agentId: string;
+  /** скільки в ріелтора всього, без фільтрів */
+  total: number;
+  filtered: boolean;
+}) {
   const t = useT();
   const [deal, setDealRaw] = useState<Deal | ''>('');
   const [type, setTypeRaw] = useState<PropertyType | ''>('');
@@ -47,7 +57,21 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (!listings.length) {
+  if (!listings.length && filtered && total > 0) {
+    return (
+      <section ref={top} className="section agent-list" id="listings">
+        <div className="section__head"><h2>{t('Listings')}</h2></div>
+        <div className="agent-list__bar"><ScopedFiltersButton agentId={agentId} /></div>
+        <ScopedFilterChips agentId={agentId} />
+        <EmptyState icon={<Icon name="sliders" size={28} />} title={t('No listings match these filters')}
+          text={t('Drop a filter or clear them all.')}>
+          <ScopedFiltersClear agentId={agentId} />
+        </EmptyState>
+      </section>
+    );
+  }
+
+  if (!total) {
     return (
       <section className="section agent-list">
         <div className="section__head"><h2>{t('Listings')}</h2></div>
@@ -57,7 +81,7 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
   }
 
   return (
-    <section ref={top} className="section agent-list">
+    <section ref={top} className="section agent-list" id="listings">
       <div className="section__head">
         <h2>{t('Listings')}</h2>
       </div>
@@ -83,7 +107,9 @@ export default function AgentListings({ listings, favIds }: { listings: Listing[
             <option value="price_desc">{t('Most expensive')}</option>
           </select>
         </label>
+        <ScopedFiltersButton agentId={agentId} />
       </div>
+      <ScopedFilterChips agentId={agentId} />
       <div className="agent-list__types-row">
         {types.length > 1 && (
           <div className="chip-row agent-list__types">
