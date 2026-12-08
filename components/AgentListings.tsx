@@ -57,7 +57,7 @@ export default function AgentListings({ listings, favIds, agentId, total, filter
     top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (!listings.length && filtered) {
+  if (!listings.length && filtered && total > 0) {
     return (
       <section ref={top} className="section agent-list" id="listings">
         <div className="section__head"><h2>{t('Listings')}</h2></div>

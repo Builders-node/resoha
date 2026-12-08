@@ -166,9 +166,9 @@ export default async function AgencyPage({ params, searchParams }: {
             <ScopedFiltersButton agencyId={agency.id} />
           </div>
         )}
-        <ScopedFilterChips agencyId={agency.id} />
+        {listings.length > 0 && <ScopedFilterChips agencyId={agency.id} />}
         {shown.length === 0 ? (
-          filtered ? (
+          filtered && listings.length > 0 ? (
             <EmptyState icon={<Icon name="sliders" size={28} />} title={t('No listings match these filters')}
               text={t('Drop a filter or clear them all.')}>
               <ScopedFiltersClear agencyId={agency.id} />
