@@ -134,12 +134,6 @@ export default async function DevelopmentPage({ params, searchParams }: {
           buildings={buildings.length > 1 ? Object.fromEntries(buildings.map((b) => [b.id, b.name])) : undefined} developer={dev.developer} developerHref={dev.developerId ? `/developers/${company?.slug ?? dev.developerId}` : undefined} developerVerified={!!company?.verified} developerLogo={company?.logo || undefined} brandColor={brandColor} completion={dev.completion} sales={dev.sales}
           contactHref="#contact" />
         {units.length > 0 && <DevInfoVote developmentId={dev.id} />}
-        <ul className="dev__facts">
-          {dev.website && (
-            <li><a href={dev.website} target="_blank" rel="noopener noreferrer nofollow">
-              {dev.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>
-          )}
-        </ul>
         <p className="tiny muted" style={{ marginTop: 8 }}>
           {t('Prices from the developer’s price list — ask the agent which units are still open.')}
         </p>

@@ -496,6 +496,9 @@ textarea.input{resize:vertical;min-height:96px}
 .cc__btn--wa{background:#25d366}
 .cc__btn--viber{background:#7360f2}
 .cc__btn--tg{background:#54a9eb}
+/* сайт ЖК — чорна кнопка поруч із месенджерами, як телефон (як у LUN); довгий домен обрізається «…» */
+.cc__btn--site{background:#000}
+.cc__btn--site .cc__lbl{display:block;white-space:nowrap;text-overflow:ellipsis}
 .cc__links{display:grid;justify-items:center;gap:12px;margin-top:20px}
 .cc__link{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:13px;
   color:var(--ink-3);cursor:pointer}
@@ -2281,8 +2284,9 @@ a.lm__urow:hover{background:var(--bg-soft)}
 .sales__person{display:flex;align-items:center;gap:12px;margin-top:16px}
 .sales__person b{display:block;font-size:15px;font-weight:600}
 /* дві кнопки в ряд, лише якщо кожній є 220px; інакше — одна під одною */
-.sales__acts{flex:1 1 360px;min-width:0;max-width:480px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
-.sales__acts .cc__btn{min-width:0;height:52px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.sales__acts{flex:1 1 360px;min-width:0;max-width:480px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+/* те саме, що й у картці контакту справа (.cc__btn--phone / .cc__msgs): 48px, 15/500, проміжок 8 */
+.sales__acts .cc__btn{min-width:0;height:48px;padding:0 16px;font-size:15px;font-weight:500;white-space:nowrap}
 .sales__visit{grid-column:1/-1;background:#000}
 .sales__btn{background:#000}
 .sales__btn.cc__btn--wa{background:#25d366}
@@ -2353,7 +2357,7 @@ a.lm__urow:hover{background:var(--bg-soft)}
   box-shadow:none}
 .sales--card .sales__logo{border-radius:0;background:#fff;padding:14px 20px}
 .sales--card .sales__logo img{max-height:64px}
-.sales--card .sales__body{display:grid;gap:20px;border-radius:0;padding:22px 24px 24px}
+.sales--card .sales__body{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:20px;border-radius:0;padding:24px}
 .sales--card .sales__info{flex:none}
 .sales--card .sales__hours{margin-top:16px}
 .sales--card .sales__acts{max-width:none}
