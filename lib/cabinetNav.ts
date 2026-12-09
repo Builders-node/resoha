@@ -21,7 +21,7 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
       ] },
       { title: 'Growth', items: [
         { tab: 'analytics', icon: 'chart', label: 'Analytics' },
-        { tab: 'import', icon: 'download', label: 'Import' },
+        { tab: 'import', icon: 'download', label: 'Import & export' },
         { tab: 'promote', icon: 'sparkle', label: 'Promote' },
       ] },
       { title: 'Account', items: [
@@ -35,7 +35,7 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
       { tab: 'listings', icon: 'home', label: 'Listings', count: total },
       { tab: 'developments', icon: 'building', label: 'Projects' },
       { tab: 'developer', icon: 'briefcase', label: 'Developers' },
-      { tab: 'import', icon: 'download', label: 'Import' },
+      { tab: 'import', icon: 'download', label: 'Import & export' },
       { tab: 'leads', icon: 'inbox', label: 'Leads', count: newLeads || undefined, alert: true },
       { tab: 'visits', icon: 'calendar', label: 'Visits' },
     ] },

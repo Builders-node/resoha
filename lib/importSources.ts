@@ -1,0 +1,108 @@
+/**
+ * Підключені фіди (міграція 0096) від імені користувача: RLS пускає ріелтора до своїх, адміна — до всіх.
+ */
+import { supabaseServer } from './supabase/server';
+
+export interface ImportSource {
+  id: string;
+  agentId: string;
+  agentName: string;
+  name: string;
+  url: string;
+  format: 'kyero';
+  schedule: 'daily' | 'manual';
+  unpublishMissing: boolean;
+  active: boolean;
+  lastRunAt: string | null;
+  lastStatus: '' | 'ok' | 'partial' | 'failed' | 'guarded';
+  lastCounts: Record<string, number>;
+  lastError: string;
+  listings: number;
+  createdAt: string;
+}
+
+export interface ImportRun {
+  id: string;
+  startedAt: string;
+  finishedAt: string;
+  trigger: 'cron' | 'manual' | 'admin';
+  status: 'ok' | 'partial' | 'failed' | 'guarded';
+  counts: Record<string, number>;
+  errors: { ref: string; error: string }[];
+  message: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+/** null — міграції 0096 ще немає */
+export async function listImportSources(all: boolean): Promise<ImportSource[] | null> {
+  const db = await supabaseServer();
+  const { data: auth } = await db.auth.getUser();
+  let sel = db.from('import_sources').select('*').order('created_at', { ascending: false }).limit(500);
+  if (!all && auth.user) sel = sel.eq('agent_id', auth.user.id);
+  const { data, error } = await sel;
+  if (error) {
+    if (error.code === '42P01' || error.code === 'PGRST205') return null;
+    throw error;
+  }
+  const rows = data ?? [];
+  const ids = rows.map((r: Row) => r.id);
+  const agents = [...new Set(rows.map((r: Row) => r.agent_id))];
+  const [{ data: people }, { data: linked }] = await Promise.all([
+    agents.length ? db.from('profiles').select('id, name').in('id', agents) : Promise.resolve({ data: [] as Row[] }),
+    ids.length ? db.from('listings').select('import_source_id').in('import_source_id', ids).eq('active', true).limit(20000)
+      : Promise.resolve({ data: [] as Row[] }),
+  ]);
+  const names = new Map((people ?? []).map((p: Row) => [p.id, p.name]));
+  const counts = new Map<string, number>();
+  for (const l of linked ?? []) counts.set(l.import_source_id, (counts.get(l.import_source_id) ?? 0) + 1);
+  return rows.map((r: Row): ImportSource => ({
+    id: r.id, agentId: r.agent_id, agentName: names.get(r.agent_id) ?? '', name: r.name, url: r.url, format: r.format,
+    schedule: r.schedule, unpublishMissing: r.unpublish_missing, active: r.active, lastRunAt: r.last_run_at,
+    lastStatus: r.last_status, lastCounts: r.last_counts ?? {}, lastError: r.last_error ?? '',
+    listings: counts.get(r.id) ?? 0, createdAt: r.created_at,
+  }));
+}
+
+/** Фід видно поточному користувачу (свій або він адмін) */
+export async function canSeeSource(id: string) {
+  const { data } = await (await supabaseServer()).from('import_sources').select('id, agent_id').eq('id', id).maybeSingle();
+  return data as { id: string; agent_id: string } | null;
+}
+
+export async function createImportSource(input: { agentId: string; name: string; url: string; schedule: string; unpublishMissing: boolean }) {
+  const { data, error } = await (await supabaseServer()).from('import_sources').insert({
+    agent_id: input.agentId, name: input.name, url: input.url, schedule: input.schedule, unpublish_missing: input.unpublishMissing,
+  }).select('id').single();
+  if (error) throw error;
+  return data.id as string;
+}
+
+export async function updateImportSource(id: string, patch: Partial<{ name: string; url: string; schedule: string; unpublishMissing: boolean; active: boolean }>) {
+  const row: Row = {};
+  if (patch.name !== undefined) row.name = patch.name;
+  if (patch.url !== undefined) row.url = patch.url;
+  if (patch.schedule !== undefined) row.schedule = patch.schedule;
+  if (patch.unpublishMissing !== undefined) row.unpublish_missing = patch.unpublishMissing;
+  if (patch.active !== undefined) row.active = patch.active;
+  const { data, error } = await (await supabaseServer()).from('import_sources').update(row).eq('id', id).select('id').maybeSingle();
+  if (error) throw error;
+  return Boolean(data);
+}
+
+export async function deleteImportSource(id: string) {
+  const { error, count } = await (await supabaseServer()).from('import_sources').delete({ count: 'exact' }).eq('id', id);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+export async function listImportRuns(sourceId: string): Promise<ImportRun[]> {
+  const { data, error } = await (await supabaseServer()).from('import_runs').select('*')
+    .eq('source_id', sourceId).order('started_at', { ascending: false }).limit(30);
+  if (error) throw error;
+  return (data ?? []).map((r: Row): ImportRun => ({
+    id: r.id, startedAt: r.started_at, finishedAt: r.finished_at, trigger: r.trigger, status: r.status,
+    counts: r.counts ?? {}, errors: r.errors ?? [], message: r.message ?? '',
+  }));
+}

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
-import { LEAD_STAGES, LOST_REASONS, leadCode, leadStageLabel, leadsCsv, stageTone } from '@/lib/leadFunnel';
+import { LEAD_STAGES, LOST_REASONS, leadCode, leadStageLabel, leadsCsv, leadsTable, stageTone } from '@/lib/leadFunnel';
+import { downloadBlob, writeXlsx } from '@/lib/xlsxWrite';
 import { contactPrefShort, fmtVisit } from '@/lib/visits';
 import type { Agent, Lead, LeadEvent, LeadStatus } from '@/lib/types';
 import { useT } from './LangProvider';
@@ -96,12 +97,10 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
   }
 
   function exportCsv() {
-    const blob = new Blob([leadsCsv(shown, agentName)], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadBlob(new Blob([leadsCsv(shown, agentName)], { type: 'text/csv;charset=utf-8' }), `enquiries-${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+  function exportXlsx() {
+    downloadBlob(writeXlsx(leadsTable(shown, agentName), 'Enquiries'), `enquiries-${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
   const open = leads.length - counts.deal - counts.lost;
@@ -116,9 +115,14 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
           </p>
         </div>
         {leads.length > 0 && (
-          <button type="button" className="btn btn--sm btn--ghost" onClick={exportCsv}>
-            <Icon name="download" size={16} /> {t('Export CSV')}
-          </button>
+          <div className="chip-row">
+            <button type="button" className="btn btn--sm btn--ghost" onClick={exportXlsx} title={t('Download the enquiries shown below as an Excel file')}>
+              <Icon name="download" size={16} /> {t('Excel')}
+            </button>
+            <button type="button" className="btn btn--sm btn--ghost" onClick={exportCsv}>
+              <Icon name="download" size={16} /> {t('CSV')}
+            </button>
+          </div>
         )}
       </div>
 
