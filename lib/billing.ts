@@ -4,6 +4,7 @@ import {
   NO_OVERRIDE, mapPlan, mapSubscription, type BillingOverride, type BillingInterval, type BillingOverview, type Plan, type PromoCode, type SubjectKind, type Subscription,
 } from './billingShared';
 import { createProduct, type StripeSubscription } from './stripe';
+import { cancelSubscription, createBillingPlan, getSubscription as getPayPalSubscription, paypalConfig, type PayPalSubscription } from './paypal';
 
 /**
  * Тарифи й підписки (міграція 0072). Писати в таблиці можна лише через RPC:
@@ -98,6 +99,88 @@ export async function syncSubscription(sub: StripeSubscription): Promise<Subscri
   });
   if (error) fail(error);
   return mapSubscription(data as Row);
+}
+
+/* ---------- PayPal (міграція 0096) ---------- */
+
+const secret = () => process.env.PROMO_SECRET ?? null;
+
+/** План PayPal для тарифу з цією ціною й періодом: є — беремо, немає — створюємо й запамʼятовуємо. */
+export async function ensurePayPalPlan(plan: Plan, interval: BillingInterval, priceCents: number): Promise<string> {
+  const { env } = paypalConfig();
+  const client = await supabaseServer();
+  const key = { p_secret: secret(), p_env: env, p_plan: plan.id, p_interval: interval, p_price: priceCents, p_currency: plan.currency };
+  const { data: found, error } = await client.rpc('billing_paypal_plan', key);
+  if (error) {
+    if (missing(error)) throw new BillingUnavailable('Run migration 0096 to turn on PayPal');
+    throw new Error(error.message);
+  }
+  if (found) return found as string;
+  const made = await createBillingPlan({ planId: plan.id, name: plan.name, priceCents, currency: plan.currency, interval });
+  const { data: saved, error: e2 } = await client.rpc('billing_paypal_plan_save', { ...key, p_product: made.product, p_paypal_plan: made.plan });
+  if (e2) throw new Error(e2.message);
+  return (saved as string) || made.plan;
+}
+
+/** Кому підписка, який тариф, період і ціна — у custom_id, який ми ставимо при оформленні. */
+export const paypalCustomId = (kind: SubjectKind, id: string, planId: string, interval: BillingInterval, priceCents: number) =>
+  `hg:${kind}:${id}:${planId}:${interval}:${priceCents}`;
+
+function parseCustomId(v?: string) {
+  const m = /^hg:(agency|agent):([0-9a-f-]{36}):([a-z0-9_]{2,40}):(month|year):(\d+)$/.exec(v ?? '');
+  return m ? { kind: m[1] as SubjectKind, id: m[2], planId: m[3], interval: m[4] as BillingInterval, priceCents: Number(m[5]) } : null;
+}
+
+/**
+ * Стан підписки PayPal → наші статуси (як у Stripe):
+ *  ACTIVE без оплати й зі стартом у майбутньому — trialing до start_time;
+ *  ACTIVE — active (past_due, якщо остання оплата не пройшла), період — від останньої оплати до наступної;
+ *  SUSPENDED — past_due (діє ще grace_days);
+ *  CANCELLED — оплачений період дочитується до кінця, як cancel_at_period_end у Stripe;
+ *  EXPIRED — canceled. Неоплачені (APPROVAL_PENDING, APPROVED) не записуємо.
+ */
+export async function syncPayPal(sub: PayPalSubscription): Promise<Subscription | null> {
+  const meta = parseCustomId(sub.custom_id);
+  if (!meta || sub.status === 'APPROVAL_PENDING' || sub.status === 'APPROVED') return null;
+  const bi = sub.billing_info ?? {};
+  const paid = !!bi.last_payment?.time;
+  const futureStart = !!sub.start_time && Date.parse(sub.start_time) > Date.now();
+  let status: string;
+  let start: string | null = bi.last_payment?.time ?? null;
+  let end: string | null = bi.next_billing_time ?? null;
+  let trialEnd: string | null = null;
+  let cancelAtEnd = false;
+  let canceledAt: string | null = null;
+  if (sub.status === 'ACTIVE') {
+    if (!paid && futureStart) { status = 'trialing'; trialEnd = sub.start_time!; end = end ?? sub.start_time!; }
+    else status = (bi.failed_payments_count ?? 0) > 0 ? 'past_due' : 'active';
+  } else if (sub.status === 'SUSPENDED') {
+    status = 'past_due'; end = null;
+  } else if (sub.status === 'CANCELLED') {
+    status = paid ? 'active' : futureStart ? 'trialing' : 'canceled';
+    if (status === 'trialing') { trialEnd = sub.start_time!; end = sub.start_time!; } else end = null;
+    start = null; cancelAtEnd = true; canceledAt = sub.status_update_time ?? new Date().toISOString();
+  } else {
+    status = 'canceled'; end = null; canceledAt = sub.status_update_time ?? new Date().toISOString();
+  }
+  const { data, error } = await (await supabaseServer()).rpc('billing_sync_paypal', {
+    p_secret: secret(), p_kind: meta.kind, p_id: meta.id, p_plan: meta.planId, p_interval: meta.interval,
+    p_status: status, p_subscription: sub.id, p_price: meta.priceCents,
+    p_currency: (bi.last_payment?.amount?.currency_code ?? 'usd').toLowerCase(),
+    p_start: start, p_end: end, p_trial_end: trialEnd, p_cancel_at_end: cancelAtEnd, p_canceled_at: canceledAt,
+  });
+  if (error) fail(error);
+  const d = data as Row;
+  // новий тариф оплачено — старі підписки PayPal цього акаунта зупиняємо, щоб не платити двічі
+  for (const old of (d.others ?? []) as string[]) {
+    try {
+      await cancelSubscription(old, 'Switched to another Hogarli plan');
+      await syncPayPal(await getPayPalSubscription(old));
+    } catch (e) {
+      console.error('paypal: could not cancel the old subscription', old, (e as Error).message);
+    }
+  }
+  return mapSubscription(d.row as Row);
 }
 
 /** Бонусне просування з тарифу. */

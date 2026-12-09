@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { headers } from 'next/headers';
 import { supabaseServer } from './supabase/server';
 import { serverRpc } from './serverRpc';
+import { isAnalyticsHost } from './analyticsHost';
 
 /**
  * Події для аналітики кабінету (міграція 0043). Пише функція track_event у базі:
@@ -17,6 +18,9 @@ export const CLIENT_KINDS: EventKind[] = ['phone', 'whatsapp', 'viber', 'telegra
 
 // прев'ю посилань у месенджерах і пошукові боти — не люди
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|viber|skype|lighthouse|headless|curl|wget|python|axios|node-fetch|vercel/i;
+
+/** Прев'ю-деплої й localhost пишуть у ту саму базу — їхні перегляди й пошуки статистику кабінету не засмічують. */
+const fromProdHost = (h: Headers) => isAnalyticsHost(h.get('x-forwarded-host') ?? h.get('host'));
 
 const SEARCH = /google|bing|yahoo|duckduckgo|yandex|ecosia|baidu|brave/i;
 const SOCIAL = /facebook|fb\.|instagram|t\.co$|twitter|x\.com|linkedin|tiktok|youtube|pinterest|reddit|threads/i;
@@ -58,7 +62,7 @@ type Target = { listingId?: string | null; developmentId?: string | null };
 export async function trackAfterResponse(target: Target, kind: EventKind, opts: { utm?: string | null; h?: Headers } = {}) {
   const h = opts.h ?? await headers();
   const ua = h.get('user-agent') ?? '';
-  if (!ua || BOT.test(ua)) return;
+  if (!ua || BOT.test(ua) || !fromProdHost(h)) return;
   // префетч Next.js — не перегляд
   if (h.get('next-router-prefetch') || h.get('purpose') === 'prefetch') return;
 
@@ -88,7 +92,7 @@ type SearchFacts = {
 /** Пошук покупця (перша сторінка видачі) — для адмінської аналітики попиту (міграція 0045). */
 export async function trackSearchAfterResponse(f: SearchFacts, results: number, h: Headers) {
   const ua = h.get('user-agent') ?? '';
-  if (!ua || BOT.test(ua)) return;
+  if (!ua || BOT.test(ua) || !fromProdHost(h)) return;
   if (h.get('next-router-prefetch') || h.get('purpose') === 'prefetch') return;
   const areas = (f.neighborhoods ?? []).slice(0, 10).sort();
   const beds = (f.beds ?? []).slice(0, 10).sort();

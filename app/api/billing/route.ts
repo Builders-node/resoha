@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import {
-  BillingUnavailable, ensureProduct, getPlanRow, intervalOf, listPlans, overview, planTotalCents, redeemPromo, spendCredit, syncSubscription, type Invoice,
+  BillingUnavailable, ensurePayPalPlan, ensureProduct, getPlanRow, intervalOf, listPlans, overview, paypalCustomId, planTotalCents,
+  redeemPromo, spendCredit, syncPayPal, syncSubscription, type Invoice,
 } from '@/lib/billing';
+import { cancelSubscription, createSubscription, getSubscription as getPayPalSubscription, paypalConfig, paypalEnabled } from '@/lib/paypal';
 import { isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
 import { normalizePromo } from '@/lib/billingShared';
 import {
@@ -34,7 +36,9 @@ export async function GET() {
     delete rest.customer;
     return NextResponse.json({
       ...rest, plans, invoices,
-      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
+      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : paypalEnabled() ? 'paypal' : 'manual',
+      // PayPal — другий спосіб оплати (міграція 0096): той самий акаунт, що в EverySub
+      paypal: paypalEnabled() ? paypalConfig().env : null,
     });
   } catch (e) {
     const unavailable = e instanceof BillingUnavailable;
@@ -43,13 +47,13 @@ export async function GET() {
 }
 
 type Body =
-  | { action: 'checkout' | 'switch'; planId: string; interval: 'month' | 'year' }
+  | { action: 'checkout' | 'switch'; planId: string; interval: 'month' | 'year'; method?: 'stripe' | 'paypal' }
   | { action: 'cancel' | 'resume' | 'portal' }
   | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number }
   | { action: 'redeem'; code: string };
 
 /**
- * Оформити тариф (Stripe Checkout), змінити його, скасувати наприкінці періоду,
+ * Оформити тариф (Stripe Checkout або PayPal), змінити його, скасувати наприкінці періоду,
  * відкрити портал Stripe або взяти бонусне просування.
  */
 export async function POST(req: Request) {
@@ -77,10 +81,24 @@ export async function POST(req: Request) {
       const s = await redeemPromo(o.subject.kind, o.subject.id, normalizePromo(body.code));
       return NextResponse.json({ ok: true, planId: s.planId, until: s.periodEnd });
     }
-    if (!stripeEnabled()) {
-      return NextResponse.json({ error: 'Card payments are not set up yet. Write to us and we will switch your plan by hand.' }, { status: 503 });
-    }
     const sub = o.subscription && !o.subscription.manual ? o.subscription : null;
+    const viaPayPal = sub ? sub.provider === 'paypal' : 'method' in body && body.method === 'paypal';
+    if (viaPayPal ? !paypalEnabled() : !stripeEnabled()) {
+      return NextResponse.json({ error: 'Online payments are not set up yet. Write to us and we will switch your plan by hand.' }, { status: 503 });
+    }
+
+    if (sub?.provider === 'paypal' && (body.action === 'cancel' || body.action === 'resume')) {
+      // PayPal не вміє «передумати»: скасовану підписку відновлюють новою оплатою
+      if (body.action === 'resume') {
+        return NextResponse.json({ error: 'A cancelled PayPal plan cannot be resumed. Choose the plan again after it ends.' }, { status: 400 });
+      }
+      await cancelSubscription(sub.stripeSubscription, 'Cancelled on Hogarli');
+      await syncPayPal(await getPayPalSubscription(sub.stripeSubscription));
+      return NextResponse.json({ ok: true });
+    }
+    if (sub?.provider === 'paypal' && body.action === 'portal') {
+      return NextResponse.json({ url: 'https://www.paypal.com/myaccount/autopay/' });
+    }
 
     if (body.action === 'portal') {
       if (!o.customer) return NextResponse.json({ error: 'No billing account yet' }, { status: 400 });
@@ -104,6 +122,26 @@ export async function POST(req: Request) {
       const projects = Math.max(1, o.usage.developments);
       const priceCents = planTotalCents(plan, interval, projects);
       if (!priceCents) return NextResponse.json({ error: 'This plan has no price for that period' }, { status: 400 });
+      if (viaPayPal) {
+        // уже діє пробний чи виданий Hogarli тариф — перше списання наприкінці нього;
+        // перший платний тариф із пробним періодом — через trialDays, як у Stripe
+        const live = o.subscription;
+        const liveEnd = live && (live.manual || live.status === 'trialing') ? (live.trialEnd ?? live.periodEnd) : null;
+        const trialDays = o.hadTrial ? 0 : plan.trialDays;
+        const startMs = liveEnd && Date.parse(liveEnd) > Date.now() + 60_000 ? Date.parse(liveEnd)
+          : trialDays > 0 ? Date.now() + trialDays * 86_400_000 : 0;
+        const paypalPlan = await ensurePayPalPlan(plan, interval, priceCents);
+        const created = await createSubscription({
+          plan: paypalPlan,
+          customId: paypalCustomId(o.subject.kind, o.subject.id, plan.id, interval, priceCents),
+          startTime: startMs ? new Date(startMs).toISOString().replace(/\.\d{3}Z$/, 'Z') : undefined,
+          email: user.email || undefined,
+          returnUrl: `${origin}/api/billing/paypal/confirm`,
+          cancelUrl: `${back}&canceled=1`,
+        });
+        return NextResponse.json({ checkoutUrl: created.approveUrl });
+      }
+
       const product = await ensureProduct(plan);
       const metadata: Record<string, string> = { subject_kind: o.subject.kind, subject_id: o.subject.id, plan_id: plan.id };
       if (plan.perDevelopment) metadata.projects = String(projects);

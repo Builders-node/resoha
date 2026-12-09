@@ -295,7 +295,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
           />
         )}
 
-        {tab === 'import' && <ImportPanel onDone={load} />}
+        {tab === 'import' && <ImportPanel onDone={load} canAgency={canListings} isAdmin={!!session.isAdmin} />}
 
         {tab === 'developer' && <DeveloperPanel />}
 

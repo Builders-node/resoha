@@ -483,6 +483,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   понад лимит не краснеет (`.plan-meter__over` — только число). Перед «Добавить» понад лимит и после сохранения,
   ушедшего в ожидание, — модалка `usePlanGuard` с тремя строками `.onb__row` (тариф, снять с публикации, «+1» за $19),
   внизу «Cancel» ссылкой и «Save as a draft anyway». Аккаунт «без лимитов» — `.pill--ink` «No limits» вместо баннера.
+- **Способ оплаты тарифа** (`BillingPanel`): если включены и карта (Stripe), и PayPal (миграция 0096), «Choose …» открывает
+  `AdminModal` «How would you like to pay?» с двумя строками `.onb__row` — «Card» (иконка `card`) и «PayPal» (иконка `paypal`, `fill`),
+  в подзаголовке тариф и сумма за период. Включён один способ — окна нет, сразу оплата. Тариф, оплаченный через PayPal, —
+  кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»; «Keep my plan» после отмены нет (PayPal не умеет возобновлять).
 
 - **Промокоды** (миграция 0095, Admin → Billing → «Promo codes»): таблица кодов (Code + заметка, Plan + кому, Free for, Used «N / max»,
   Valid until, статус-пилюля: Active `--on`, Paused / Expired `--off`, Used up `--warn`); в строке — «Copy invite link» и карандаш,
@@ -1069,7 +1073,24 @@ UPPERCASE не используем, кроме подписей рейки `.si
 Тридцать четвёртый проход 07.12.2026 — письма в стиле сайта (раздел 10): общий каркас `emailKit`, оранжевая главная кнопка,
 строки через линию вместо серых `#777`/`#eee`, приглашения с заголовком и запасной ссылкой; письма Supabase Auth (EN/ES) рендерит и шлёт сайт через хук `/api/auth/email-hook`.
 
-Тридцать пятый проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
+Тридцать пятый проход 09.12.2026 — импорт и экспорт (`ImportPanel`, `ExportPanel`, спецификация — `import-export/spec.md` в файлах проекта):
+пункт меню «Import & export», вкладки-сегмент Upload file · Feed link · | · Export. Файл Excel/CSV сначала идёт в модалку «Match columns»
+(`AdminModal wide`: таблица «колонка файла · примеры · поле Hogarli» с `select.input--sm`, `usePaged`, на телефоне — карточки; ручная привязка
+запоминается по набору заголовков, «Change columns» — ссылкой `.link-under` у превью). Export — белые карточки `.exp-card` с `--shadow-soft`
+на серой плашке: иконка в квадрате `--orange-soft`, заголовок 16/600, строка 13 `--ink-2`, «Mine / Whole agency / Everything» вкладками,
+одна `--primary` «Download Excel» и `--ghost` CSV. Заявки — «Excel» и «CSV» `btn--sm btn--ghost` в шапке Leads. XLSX пишет `lib/xlsxWrite.ts`
+(жирная закреплённая шапка, числа — числами); колонки экспорта совпадают с импортом.
+
+Тридцать шестой проход 09.12.2026 — автосинхронизация фидов (`FeedSync`, миграция 0097): вкладка «Feeds» в Import & export —
+«Connected feeds» 16/600 с пояснением и `--primary` «Connect a feed» справа, у админа вкладки Mine / Everyone; таблица — белая карточка
+`.feeds__card` с `--shadow-soft` на серой плашке (на телефоне — карточки строк): Feed (название 15/600 кнопкой, ссылка 12 `--ink-2` с «…»),
+Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
+Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · N unpublished»), Listings; в строке «Sync now» (`refresh`) и карандаш,
+в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
+`.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
+показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
+
+Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

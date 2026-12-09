@@ -128,4 +128,24 @@ export const ES_BILLING: Record<string, string> = {
   'Over the plan limit — see plans': 'Por encima del límite: ver planes',
   'Development saved as a draft — waiting for a plan': 'Proyecto guardado como borrador: a la espera de un plan',
   'Your promo code {code} is saved. Create an agency account and it is applied on the Plan tab — no card needed.': 'Su código promocional {code} está guardado. Cree una cuenta de agencia y se aplicará en la pestaña Plan: sin tarjeta.',
+  // PayPal (migración 0096)
+  'The last payment did not go through. Check the payment method in PayPal to keep the plan.':
+    'El último pago no se completó. Revise su método de pago en PayPal para mantener el plan.',
+  'Manage in PayPal': 'Gestionar en PayPal',
+  'Switch to {name}? The new plan is paid in PayPal now, and PayPal stops charging for the old one.':
+    '¿Cambiar a {name}? El nuevo plan se paga ahora en PayPal y PayPal deja de cobrar el anterior.',
+  'PayPal test mode: pay with a sandbox buyer account.': 'Modo de prueba de PayPal: pague con una cuenta de comprador sandbox.',
+  'Pay by card (Stripe) or PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.':
+    'Pague con tarjeta (Stripe) o PayPal. Cancele cuando quiera; el plan funciona hasta el final del periodo pagado. Precios en dólares estadounidenses.',
+  'Secure payment by PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.':
+    'Pago seguro con PayPal. Cancele cuando quiera; el plan funciona hasta el final del periodo pagado. Precios en dólares estadounidenses.',
+  'How would you like to pay?': '¿Cómo desea pagar?',
+  Card: 'Tarjeta',
+  'Visa, Mastercard or Amex. Secure payment by Stripe.': 'Visa, Mastercard o Amex. Pago seguro con Stripe.',
+  'Your PayPal balance or a card saved in PayPal. You confirm on the PayPal site and come back here.':
+    'Su saldo de PayPal o una tarjeta guardada en PayPal. Confirma en el sitio de PayPal y vuelve aquí.',
+  'A cancelled PayPal plan cannot be resumed. Choose the plan again after it ends.':
+    'Un plan de PayPal cancelado no se puede reanudar. Elija el plan de nuevo cuando termine.',
+  'Online payments are not set up yet. Write to us and we will switch your plan by hand.':
+    'Los pagos en línea aún no están activos. Escríbanos y cambiaremos su plan a mano.',
 };

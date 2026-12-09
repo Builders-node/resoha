@@ -100,6 +100,8 @@ import {
   VaultIcon as Vault,
   WallIcon as Wall,
   WalletIcon as Wallet,
+  CreditCardIcon as CreditCard,
+  PaypalLogoIcon as PaypalLogo,
   WashingMachineIcon as WashingMachine,
   WavesIcon as Waves,
   WifiHighIcon as WifiHigh,
@@ -183,6 +185,8 @@ const ICONS: Record<string, PhIcon> = {
   bolt: Lightning,
   drop: Drop,
   wallet: Wallet,
+  card: CreditCard,
+  paypal: PaypalLogo,
   sparkle: Sparkle,
   play: Play,
   orbit: CubeFocus,
@@ -238,7 +242,7 @@ const ICONS: Record<string, PhIcon> = {
   currency: CurrencyCircleDollar,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
-const FILLED = new Set(['star', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
+const FILLED = new Set(['star', 'paypal', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
 
 export type IconName = keyof typeof ICONS;
 type Props = Omit<SVGProps<SVGSVGElement>, 'ref'> & { name: string; size?: number; weight?: IconWeight };
