@@ -2027,6 +2027,28 @@ export async function getImportedListings(agentId: string, externalIds?: string[
   }));
 }
 
+/**
+ * Оголошення для експорту (CSV / XLSX): свої, усієї агенції або (адмін) усі.
+ * Читаємо сторінками по 1000 — PostgREST більше за раз не віддає. RLS вирішує, що видно.
+ */
+export async function exportListingRows(filter: { agentId?: string; agencyId?: string }, max = 10000): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let from = 0; from < max; from += 1000) {
+    let sel = (await db()).from('listings').select('*, development:developments(name)');
+    if (filter.agentId) sel = sel.eq('agent_id', filter.agentId);
+    if (filter.agencyId) sel = sel.eq('agency_id', filter.agencyId);
+    const { data, error } = await sel.order('created_at', { ascending: false }).order('id').range(from, from + 999);
+    if (error) throw error;
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  if (!out.length) return out;
+  const ids = [...new Set(out.map((r) => r.agent_id).filter(Boolean))];
+  const { data: people } = await (await db()).from('profiles').select('id, name').in('id', ids.slice(0, 1000));
+  const names = new Map((people ?? []).map((p: Row) => [p.id, p.name]));
+  return out.map((r) => ({ ...r, agent_name: names.get(r.agent_id) ?? '' }));
+}
+
 /** Квартири ЖК для порівняння з прайсом */
 export async function getDevelopmentUnits(developmentId: string): Promise<ExistingUnit[]> {
   const { data, error } = await (await db()).from('listings')
