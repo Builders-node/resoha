@@ -5,6 +5,7 @@ import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
+import PromoCapture from '@/components/PromoCapture';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
@@ -50,6 +51,8 @@ export default async function ForAgentsPage() {
           {CONTACT_EMAIL && <a className="btn btn--lg hero__ghost" href={`mailto:${CONTACT_EMAIL}?subject=Founding%20partner`}>{t('Talk to us')}</a>}
         </div>
       </section>
+
+      <PromoCapture />
 
       <section className="section">
         <div className="section__head"><h2>{t('What you get')}</h2></div>

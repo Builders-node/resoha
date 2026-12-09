@@ -1,7 +1,7 @@
 import { supabaseServer } from './supabase/server';
 import type { Agent } from './types';
 import {
-  NO_OVERRIDE, mapPlan, mapSubscription, type BillingOverride, type BillingInterval, type BillingOverview, type Plan, type SubjectKind, type Subscription,
+  NO_OVERRIDE, mapPlan, mapSubscription, type BillingOverride, type BillingInterval, type BillingOverview, type Plan, type PromoCode, type SubjectKind, type Subscription,
 } from './billingShared';
 import { createProduct, type StripeSubscription } from './stripe';
 
@@ -210,3 +210,53 @@ export async function clearOverride(kind: SubjectKind, id: string) {
 }
 
 export const intervalOf = (v: unknown): BillingInterval => (v === 'year' ? 'year' : 'month');
+
+/* ---------- промокоди (міграція 0095) ---------- */
+
+/** Усі коди з кількістю використань — для адмінки. Без міграції — порожній список. */
+export async function adminPromoCodes(): Promise<PromoCode[] | null> {
+  const client = await supabaseServer();
+  const { data, error } = await client.from('billing_promo_codes').select('*').order('created_at', { ascending: false });
+  if (error) {
+    if (missing(error)) return null;
+    fail(error);
+  }
+  const { data: used } = await client.from('billing_promo_redemptions').select('code');
+  const uses = new Map<string, number>();
+  for (const r of (used ?? []) as Row[]) uses.set(r.code, (uses.get(r.code) ?? 0) + 1);
+  return ((data ?? []) as Row[]).map((r) => ({
+    code: r.code, planId: r.plan_id, days: r.days, audience: r.audience, maxUses: r.max_uses ?? null,
+    expiresAt: r.expires_at ?? null, active: r.active !== false, note: r.note ?? '', uses: uses.get(r.code) ?? 0, createdAt: r.created_at,
+  }));
+}
+
+export async function savePromoCode(p: Omit<PromoCode, 'uses' | 'createdAt'>, isNew: boolean, by: string) {
+  const row = {
+    code: p.code, plan_id: p.planId, days: p.days, audience: p.audience, max_uses: p.maxUses,
+    expires_at: p.expiresAt, active: p.active, note: p.note, updated_at: new Date().toISOString(),
+  };
+  const client = await supabaseServer();
+  const { error } = isNew
+    ? await client.from('billing_promo_codes').insert({ ...row, created_by: by })
+    : await client.from('billing_promo_codes').update(row).eq('code', p.code);
+  if (error) {
+    if (error.code === '23505') throw new Error('This code already exists');
+    if (missing(error)) throw new BillingUnavailable('Run migration 0095 to turn on promo codes');
+    fail(error);
+  }
+}
+
+export async function deletePromoCode(code: string) {
+  const { error } = await (await supabaseServer()).from('billing_promo_codes').delete().eq('code', code);
+  if (error) fail(error);
+}
+
+/** Ввести промокод від імені акаунта, яким людина керує. */
+export async function redeemPromo(kind: SubjectKind, id: string, code: string) {
+  const { data, error } = await (await supabaseServer()).rpc('billing_redeem_promo', { p_kind: kind, p_id: id, p_code: code });
+  if (error) {
+    if (missing(error)) throw new BillingUnavailable('Promo codes are not turned on yet');
+    throw new Error(error.message);
+  }
+  return mapSubscription(data as Row);
+}

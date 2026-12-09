@@ -55,6 +55,32 @@ function PlanFeatures({ p }: { p: Plan }) {
   );
 }
 
+/** Промокод від Hogarli: ручний тариф на N днів без картки (міграція 0095). Код приходить і в посиланні ?promo=. */
+function PromoRedeem({ onRedeem, busy }: { onRedeem: (code: string) => Promise<boolean>; busy: boolean }) {
+  const t = useT();
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('promo');
+    let saved = '';
+    try { saved = localStorage.getItem('hg_promo') ?? ''; } catch { /* приватний режим */ }
+    const c = (fromUrl || saved).trim().toUpperCase();
+    if (c) setCode(c);
+  }, []);
+  return (
+    <form className="plan-promo" onSubmit={async (e) => {
+      e.preventDefault();
+      if (await onRedeem(code)) { setCode(''); try { localStorage.removeItem('hg_promo'); } catch { /* */ } }
+    }}>
+      <label className="small" htmlFor="plan-promo">{t('Have a promo code?')}</label>
+      <div className="plan-promo__row">
+        <input id="plan-promo" className="input input--sm" value={code} maxLength={32} autoCapitalize="characters"
+          placeholder={t('Promo code')} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <button className="btn btn--sm btn--primary" disabled={busy || code.trim().length < 3}>{t('Apply')}</button>
+      </div>
+    </form>
+  );
+}
+
 /**
  * Вкладка Plan у кабінеті: тариф акаунта (агенції чи незалежного ріелтора), що з нього
  * зайнято, бонусні просування, вибір тарифу через Stripe і рахунки (міграція 0072).
@@ -98,7 +124,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
     try {
       const res = await fetch('/api/billing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) { toast(d.error ?? t('Something went wrong')); return null; }
+      if (!res.ok) { toast(d.error ? t(d.error) : t('Something went wrong')); return null; }
       const url = d.checkoutUrl ?? d.url;
       if (url) { window.location.href = url; return d; }
       await load();
@@ -182,6 +208,14 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             </div>
           )}
         </div>
+
+        {canManage && !sub && !unlimited && (
+          <PromoRedeem busy={!!busy} onRedeem={async (code) => {
+            const d = await post('redeem', { action: 'redeem', code });
+            if (d) toast(t('Promo code applied: {plan} until {date}', { plan: data.plans.find((p) => p.id === d.planId)?.name ?? '', date: d.until ? fmtDate(d.until) : '' }));
+            return !!d;
+          }} />
+        )}
 
         {unlimited ? (
           <p className="small plan-nolimit"><span className="pill pill--ink">{t('No limits')}</span> {t('Set by Hogarli for this account: add projects, listings and people without a plan limit.')}</p>
@@ -305,6 +339,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                       : trial ? t('Start {n}-day free trial', { n: p.trialDays }) : t('Choose {name}', { name: p.name })}
                   </button>
                 )}
+                {trial && data.payments !== 'manual' && !paidSub && <span className="tiny muted">{t('No card needed for the trial.')}</span>}
               </div>
             );
           })}

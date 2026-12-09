@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import {
-  BillingUnavailable, ensureProduct, getPlanRow, intervalOf, listPlans, overview, planTotalCents, spendCredit, syncSubscription, type Invoice,
+  BillingUnavailable, ensureProduct, getPlanRow, intervalOf, listPlans, overview, planTotalCents, redeemPromo, spendCredit, syncSubscription, type Invoice,
 } from '@/lib/billing';
 import { isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
+import { normalizePromo } from '@/lib/billingShared';
 import {
   changeSubscriptionPrice, createPortalSession, createSubscriptionCheckout, getSubscription, listInvoices, setCancelAtPeriodEnd, stripeEnabled, stripeTestMode,
 } from '@/lib/stripe';
@@ -44,7 +45,8 @@ export async function GET() {
 type Body =
   | { action: 'checkout' | 'switch'; planId: string; interval: 'month' | 'year' }
   | { action: 'cancel' | 'resume' | 'portal' }
-  | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number };
+  | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number }
+  | { action: 'redeem'; code: string };
 
 /**
  * Оформити тариф (Stripe Checkout), змінити його, скасувати наприкінці періоду,
@@ -69,6 +71,11 @@ export async function POST(req: Request) {
     const o = await overview(user);
     if (!o.canManage) {
       return NextResponse.json({ error: o.subject.kind === 'agency' ? 'Only the agency owner can change the plan' : 'Not allowed' }, { status: 403 });
+    }
+    // промокод не потребує Stripe: це ручний тариф на N днів
+    if (body.action === 'redeem') {
+      const s = await redeemPromo(o.subject.kind, o.subject.id, normalizePromo(body.code));
+      return NextResponse.json({ ok: true, planId: s.planId, until: s.periodEnd });
     }
     if (!stripeEnabled()) {
       return NextResponse.json({ error: 'Card payments are not set up yet. Write to us and we will switch your plan by hand.' }, { status: 503 });

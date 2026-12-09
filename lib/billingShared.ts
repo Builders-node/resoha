@@ -29,6 +29,15 @@ export type Subscription = {
   manual: boolean; note: string; stripeSubscription: string; createdAt: string;
 };
 
+/** Промокод на тариф (міграція 0095): ручний тариф на `days` днів без картки. */
+export type PromoCode = {
+  code: string; planId: string; days: number; audience: 'any' | SubjectKind; maxUses: number | null;
+  expiresAt: string | null; active: boolean; note: string; uses: number; createdAt: string;
+};
+/** Код: латиниця, цифри, дефіс, 3–32 символи, великими. */
+export const normalizePromo = (v: unknown) => String(v ?? '').trim().toUpperCase().replace(/\s+/g, '');
+export const PROMO_CODE_RE = /^[A-Z0-9-]{3,32}$/;
+
 export type Usage = { listings: number; developments: number; seats: number };
 export type LimitKey = keyof Usage;
 
