@@ -138,16 +138,56 @@ const CSV_COLUMNS: [keyof ImportRow | 'm2' | 'plotM2', RegExp][] = [
 
 const headKey = (h: string) => h.toLowerCase().replace(/²/g, '2').replace(/[\s_\-.()#]/g, '');
 
-/** Таблиця CSV → рядки імпорту. Порожня колонка = поле не чіпаємо. */
-export function rowsFromTable(table: string[][]): { rows: ImportRow[]; columns: string[] } {
-  const [head, ...body] = table;
-  if (!head) return { rows: [], columns: [] };
+/** Поле Hogarli, у яке можна покласти колонку файлу */
+export type MapField = (typeof CSV_COLUMNS)[number][0];
+/** Колонка файлу → поле: індекс колонки за полем. Немає поля — колонку пропускаємо. */
+export type ColumnMap = Partial<Record<MapField, number>>;
+
+/** Поля для кроку «Match columns»: порядок і підписи */
+export const MAP_FIELDS: { field: MapField; label: string; required?: boolean }[] = [
+  { field: 'externalId', label: 'Reference (external ID)', required: true },
+  { field: 'title', label: 'Title' },
+  { field: 'deal', label: 'Deal (sale / rent)' },
+  { field: 'type', label: 'Property type' },
+  { field: 'price', label: 'Price, USD' },
+  { field: 'beds', label: 'Bedrooms' },
+  { field: 'baths', label: 'Bathrooms' },
+  { field: 'm2', label: 'Area, m²' },
+  { field: 'sqft', label: 'Area, sq ft' },
+  { field: 'lotAcres', label: 'Lot, acres' },
+  { field: 'plotM2', label: 'Lot, m²' },
+  { field: 'year', label: 'Year built' },
+  { field: 'hoa', label: 'HOA, monthly' },
+  { field: 'neighborhood', label: 'Area / neighbourhood' },
+  { field: 'address', label: 'Address' },
+  { field: 'lat', label: 'Latitude' },
+  { field: 'lng', label: 'Longitude' },
+  { field: 'text', label: 'Description' },
+  { field: 'photos', label: 'Photo links' },
+  { field: 'oceanfront', label: 'Oceanfront (yes / no)' },
+  { field: 'tags', label: 'Features' },
+  { field: 'sourceUrl', label: 'Link to the original' },
+];
+
+/** Привязка за назвами колонок: перше, що збіглося, виграє */
+export function guessColumns(head: string[]): ColumnMap {
   const keys = head.map(headKey);
-  const col: Partial<Record<string, number>> = {};
+  const col: ColumnMap = {};
   for (const [field, re] of CSV_COLUMNS) {
     const i = keys.findIndex((k, idx) => re.test(k) && !Object.values(col).includes(idx));
     if (i >= 0 && col[field] === undefined) col[field] = i;
   }
+  return col;
+}
+
+/** Ключ набору заголовків — щоб запамʼятати ручну привязку для того самого експорту CRM */
+export const headSignature = (head: string[]) => head.map(headKey).join('|');
+
+/** Таблиця CSV / XLSX → рядки імпорту. Порожня колонка = поле не чіпаємо. mapping — ручна привязка. */
+export function rowsFromTable(table: string[][], mapping?: ColumnMap): { rows: ImportRow[]; columns: string[] } {
+  const [head, ...body] = table;
+  if (!head) return { rows: [], columns: [] };
+  const col: Partial<Record<string, number>> = mapping ?? guessColumns(head);
   const rows = body.slice(0, IMPORT_MAX_ROWS).map((cells, n): ImportRow => {
     const at = (f: string) => (col[f] !== undefined ? (cells[col[f]!] ?? '').trim() : undefined);
     const has = (f: string) => col[f] !== undefined && (cells[col[f]!] ?? '').trim() !== '';

@@ -46,11 +46,16 @@ function cell(v: unknown) {
 
 /** CSV заявок для Excel / Google Sheets. BOM — щоб Excel не ламав кирилицю й іспанські літери. */
 export function leadsCsv(leads: Lead[], agentName: (id: string) => string) {
+  return '﻿' + leadsTable(leads, agentName).map((r) => r.map(cell).join(',')).join('\r\n');
+}
+
+/** Заявки таблицею (перший рядок — заголовки) — для CSV і XLSX */
+export function leadsTable(leads: Lead[], agentName: (id: string) => string): string[][] {
   const head = ['Date', 'Code', 'Name', 'Phone', 'Email', 'Stage', 'Lost reason', 'Channel', 'Listing', 'Development',
     'Agent', 'Visit', 'Message'];
   const rows = leads.map((l) => [
     l.createdAt, leadCode(l.id), l.name, l.phone, l.email, leadStageLabel(l.status), l.lostReason, l.channel,
     l.listingTitle, l.developmentName, agentName(l.agentId), l.visitAt ?? '', l.message,
-  ]);
-  return '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+  ].map((v) => String(v ?? '')));
+  return [head, ...rows];
 }

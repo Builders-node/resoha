@@ -2932,11 +2932,24 @@ html{scroll-behavior:smooth}
 .imp-bar{height:6px;border-radius:3px;background:var(--bg-soft);overflow:hidden}
 .imp-bar span{display:block;height:100%;background:var(--orange);transition:width .2s}
 .imp-result{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+/* Імпорт: крок «Match columns» і вкладка Export (белые карточки на серой плашке, DESIGN.md §0.2) */
+.imp-map td{vertical-align:middle}
+.imp-map__ex{display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-map select{width:100%;min-width:180px}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.exp-card{display:flex;flex-direction:column;gap:16px;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px}
+.exp-card__head{display:flex;gap:12px;align-items:flex-start}
+.exp-card__head h4{font-size:16px;font-weight:600;margin:0 0 4px}
+.exp-card__head p{margin:0}
+.exp-card__ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--orange-soft);color:var(--orange)}
+.exp-card .crm-tabs{background:var(--bg-soft);margin:0}
 .shot[draggable=true]{cursor:grab}
 .shot.is-dragged{opacity:.4}
 .shot.is-target{outline:2px solid var(--orange);outline-offset:2px}
 @media (max-width:640px){
   .imp-table td,.imp-table th{padding:8px}
+  .exp{grid-template-columns:minmax(0,1fr)}
+  .imp-map__ex{max-width:none;white-space:normal}
   .imp-change{white-space:normal}
 }
 
