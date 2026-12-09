@@ -197,15 +197,33 @@ function SourceModal({ source, onClose, onSaved }: {
   const [name, setName] = useState(source?.name ?? '');
   const [schedule, setSchedule] = useState<'daily' | 'manual'>(source?.schedule ?? 'daily');
   const [unpublish, setUnpublish] = useState(source?.unpublishMissing ?? true);
+  const [hook, setHook] = useState(source?.leadWebhookUrl ?? '');
+  const [hookSecret, setHookSecret] = useState(source?.leadWebhookSecret ?? '');
   const [saving, setSaving] = useState(false);
+
+  async function copySecret() {
+    try { await navigator.clipboard.writeText(hookSecret); toast(t('Secret copied')); }
+    catch { toast(t('Could not copy — select the text and copy it by hand')); }
+  }
+
+  async function newSecret() {
+    if (!source) return;
+    if (!await ask(t('Make a new secret? The old one stops working right away.'), { ok: t('Make a new secret') })) return;
+    const res = await fetch(`/api/import/sources/${source.id}/webhook-secret`, { method: 'POST' }).catch(() => null);
+    const d = await res?.json().catch(() => ({}));
+    if (!res?.ok) return toast(d?.error ?? t('Could not save'));
+    setHookSecret(d.secret);
+    toast(t('New secret made — paste it into your system'));
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!/^https?:\/\//i.test(url.trim())) return toast(t('Paste the full link to the feed, starting with https://'));
+    if (hook.trim() && !/^https:\/\//i.test(hook.trim())) return toast(t('The enquiries link must start with https://'));
     setSaving(true);
     const res = await fetch(source ? `/api/import/sources/${source.id}` : '/api/import/sources', {
       method: source ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: url.trim(), name: name.trim(), schedule, unpublishMissing: unpublish }),
+      body: JSON.stringify({ url: url.trim(), name: name.trim(), schedule, unpublishMissing: unpublish, leadWebhookUrl: hook.trim() }),
     }).catch(() => null);
     const d = await res?.json().catch(() => ({}));
     setSaving(false);
@@ -245,6 +263,30 @@ function SourceModal({ source, onClose, onSaved }: {
           <button type="button" role="switch" aria-checked={unpublish} aria-label={t('Unpublish listings that leave the feed')}
             className={`switch ${unpublish ? 'is-on' : ''}`} onClick={() => setUnpublish(!unpublish)} />
         </div>
+        <div className="field full">
+          <label htmlFor="feed-hook">{t('Send enquiries to (optional)')}</label>
+          <input id="feed-hook" className="input" type="url" value={hook} onChange={(e) => setHook(e.target.value)}
+            placeholder="https://your-system.com/api/hogarli/leads" />
+          <span className="tiny muted">{t('Every enquiry, WhatsApp tap and viewing on these listings is also sent to your CRM or booking system. It still arrives in Hogarli as usual.')}</span>
+          {source?.leadWebhookLastError && hook === source.leadWebhookUrl && (
+            <span className="tiny err-text">{t('Last delivery failed: {e}', { e: source.leadWebhookLastError })}</span>
+          )}
+        </div>
+        {source && hook.trim() !== '' && hookSecret && (
+          <div className="field full">
+            <label htmlFor="feed-hook-secret">{t('Signing secret')}</label>
+            <div className="feeds__secret">
+              <input id="feed-hook-secret" className="input input--sm" readOnly value={hookSecret} onFocus={(e) => e.target.select()} />
+              <button type="button" className="btn btn--sm btn--ghost btn--icon" onClick={copySecret} title={t('Copy')} aria-label={t('Copy')}>
+                <Icon name="copy" size={16} />
+              </button>
+            </div>
+            <span className="tiny muted">
+              {t('Your system checks the X-Hogarli-Signature header with this secret.')}{' '}
+              <button type="button" className="link-under" onClick={newSecret}>{t('Make a new secret')}</button>
+            </span>
+          </div>
+        )}
         <div className="full adm-modal__foot">
           <button type="button" className="link-under" onClick={onClose}>{t('Cancel')}</button>
           <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : source ? 'Save' : 'Connect and sync')}</button>

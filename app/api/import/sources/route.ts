@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { createImportSource, listImportSources } from '@/lib/importSources';
+import { cleanWebhookUrl, createImportSource, listImportSources } from '@/lib/importSources';
 import { safeTarget } from '@/lib/safeFetch';
 import { currentUser } from '@/lib/session';
 
+const WEBHOOK_BAD = 'Enter a public https link for enquiries, or leave it empty';
 const NO_MIGRATION = 'Feed sync is not set up yet: run database migration 0097 first.';
 
 /** Мої підключені фіди; адмін з ?all=1 — усі */
@@ -22,8 +23,11 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const url = String(body.url ?? '').trim().slice(0, 1000);
   if (!await safeTarget(url)) return NextResponse.json({ error: 'Enter a public http(s) link to the feed' }, { status: 400 });
+  const leadWebhookUrl = await cleanWebhookUrl(body.leadWebhookUrl, safeTarget);
+  if (leadWebhookUrl === undefined) return NextResponse.json({ error: WEBHOOK_BAD }, { status: 400 });
   try {
     const id = await createImportSource({
+      leadWebhookUrl,
       agentId: user.id,
       name: String(body.name ?? '').trim().slice(0, 80),
       url,
