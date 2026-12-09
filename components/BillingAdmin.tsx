@@ -6,7 +6,7 @@ import RowActions from './RowActions';
 import { toast } from './Toaster';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
-import { ADDON_SLOT_CENTS, STATUS_LABEL, type BillingOverride, type Plan, type PlanCredit, type SubjectKind, type Subscription } from '@/lib/billingShared';
+import { ADDON_SLOT_CENTS, STATUS_LABEL, type BillingOverride, type Plan, type PlanCredit, type PromoCode, type SubjectKind, type Subscription } from '@/lib/billingShared';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
@@ -17,7 +17,23 @@ type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
   targets: { kind: SubjectKind; id: string; name: string }[]; payments: string;
   overrides?: OverrideRow[];
+  /** null — міграція 0095 ще не застосована */
+  promoCodes?: PromoCode[] | null;
 };
+
+type PromoForm = { isNew: boolean; code: string; planId: string; days: string; audience: PromoCode['audience']; maxUses: string; expires: string; active: boolean; note: string };
+const NEW_PROMO: PromoForm = { isNew: true, code: '', planId: 'agency_pro', days: '90', audience: 'agency', maxUses: '', expires: '', active: true, note: '' };
+
+/** Стан коду для пілюлі. */
+function promoState(p: PromoCode): { label: string; cls: string } {
+  if (!p.active) return { label: 'Paused', cls: 'pill--off' };
+  if (p.expiresAt && Date.parse(p.expiresAt) <= Date.now()) return { label: 'Expired', cls: 'pill--off' };
+  if (p.maxUses != null && p.uses >= p.maxUses) return { label: 'Used up', cls: 'pill--warn' };
+  return { label: 'Active', cls: 'pill--on' };
+}
+
+/** Посилання-запрошення: сторінка «для агентів» запамʼятовує код, вкладка Plan підставляє його сама. */
+const promoLink = (code: string) => `${window.location.origin}/for-agents?promo=${encodeURIComponent(code)}`;
 
 const EMPTY_OVERRIDE = { target: '', unlimited: true, listings: '0', developments: '0', seats: '0', note: '' };
 
@@ -137,6 +153,7 @@ export default function BillingAdmin() {
   const [rev, setRev] = useState(0);
   // виняток з лімітів: null — закрито, інакше форма (target порожній — новий)
   const [ovr, setOvr] = useState<typeof EMPTY_OVERRIDE | null>(null);
+  const [promo, setPromo] = useState<PromoForm | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/admin/billing');
@@ -155,6 +172,7 @@ export default function BillingAdmin() {
 
   const pgSubs = usePaged(data?.subscriptions ?? []);
   const pgOvr = usePaged(data?.overrides ?? []);
+  const pgPromo = usePaged(data?.promoCodes ?? []);
 
   if (error) return <div className="panel"><p className="muted">{error}</p></div>;
   if (!data) return <SkPanel />;
@@ -259,6 +277,102 @@ export default function BillingAdmin() {
               </tbody>
             </table>
             {pgOvr.pager}
+          </div>
+        )}
+      </div>
+
+      <div className="panel">
+        <div className="fgroup__head" style={{ marginBottom: 6 }}>
+          <h3>Promo codes</h3>
+          {data.promoCodes != null && (
+            <button type="button" className="btn btn--sm btn--primary" onClick={() => setPromo({ ...NEW_PROMO })}>
+              <Icon name="plus" size={16} /> New code
+            </button>
+          )}
+        </div>
+        <p className="tiny muted" style={{ marginBottom: 12 }}>
+          A code gives the plan for a number of days, with no card. The agency owner enters it on the Plan tab,
+          or opens the invite link and the code is filled in. One code per account.
+        </p>
+        {promo && (
+          <AdminModal title={promo.isNew ? 'New promo code' : `Edit ${promo.code}`} sub="Changes apply to new redemptions; plans already given keep their dates." onClose={() => setPromo(null)}>
+            <form className="form-grid" onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await post({ action: 'promo', isNew: promo.isNew, promo: {
+                code: promo.code, planId: promo.planId, days: Number(promo.days), audience: promo.audience,
+                maxUses: promo.maxUses === '' ? null : Number(promo.maxUses),
+                expiresAt: promo.expires ? `${promo.expires}T23:59:59Z` : null, active: promo.active, note: promo.note,
+              } }, promo.isNew ? 'Code created' : 'Code saved');
+              if (ok) setPromo(null);
+            }}>
+              <div className="field"><label>Code</label>
+                <input className="input" required pattern="[A-Za-z0-9-]{3,32}" maxLength={32} disabled={!promo.isNew} value={promo.code}
+                  onChange={(e) => setPromo({ ...promo, code: e.target.value.toUpperCase().replace(/\s+/g, '') })} placeholder="FOUNDING90" /></div>
+              <div className="field"><label>Plan</label>
+                <select className="input" required value={promo.planId} onChange={(e) => setPromo({ ...promo, planId: e.target.value })}>
+                  {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.audience})</option>)}
+                </select></div>
+              <div className="field"><label>Free for, days</label>
+                <input className="input" type="number" inputMode="numeric" min={1} max={365} required value={promo.days} onChange={(e) => setPromo({ ...promo, days: e.target.value })} /></div>
+              <div className="field"><label>Who can use it</label>
+                <select className="input" value={promo.audience} onChange={(e) => setPromo({ ...promo, audience: e.target.value as PromoForm['audience'] })}>
+                  <option value="agency">Agencies</option>
+                  <option value="agent">Independent agents</option>
+                  <option value="any">Anyone</option>
+                </select></div>
+              <div className="field"><label>Max uses (empty — no limit)</label>
+                <input className="input" type="number" inputMode="numeric" min={1} value={promo.maxUses} onChange={(e) => setPromo({ ...promo, maxUses: e.target.value })} /></div>
+              <div className="field"><label>Valid until (empty — no end)</label>
+                <input className="input" type="date" value={promo.expires} onChange={(e) => setPromo({ ...promo, expires: e.target.value })} /></div>
+              <div className="switch-row full">
+                <span className="switch-row__label">Active<span className="small muted"> — paused codes can’t be used</span></span>
+                <button type="button" role="switch" aria-checked={promo.active} aria-label="Active"
+                  className={`switch${promo.active ? ' is-on' : ''}`} onClick={() => setPromo({ ...promo, active: !promo.active })} />
+              </div>
+              <div className="field full"><label>Note (for the team)</label>
+                <input className="input" maxLength={300} value={promo.note} onChange={(e) => setPromo({ ...promo, note: e.target.value })} placeholder="Founding partners, LinkedIn post 9 Dec…" /></div>
+              <div className="full adm-modal__foot">
+                <button type="button" className="btn btn--ghost" onClick={() => setPromo(null)}>Cancel</button>
+                <button className="btn btn--primary" disabled={promo.code.length < 3 || !promo.planId}>{promo.isNew ? 'Create' : 'Save'}</button>
+              </div>
+            </form>
+          </AdminModal>
+        )}
+        {data.promoCodes == null ? <p className="muted small">Run migration 0095 to turn on promo codes.</p>
+          : !data.promoCodes.length ? <p className="muted small">No promo codes yet.</p> : (
+          <div className="promo__table">
+            <table className="table">
+              <thead><tr><th>Code</th><th>Plan</th><th>Free for</th><th>Used</th><th>Valid until</th><th>Status</th><th /></tr></thead>
+              <tbody>
+                {pgPromo.rows.map((p) => {
+                  const st = promoState(p);
+                  return (
+                    <tr key={p.code}>
+                      <td data-label="Code"><b>{p.code}</b>{p.note && <div className="tiny muted">{p.note}</div>}</td>
+                      <td data-label="Plan">{planName.get(p.planId) ?? p.planId}<div className="tiny muted">{p.audience === 'any' ? 'anyone' : p.audience === 'agency' ? 'agencies' : 'independent agents'}</div></td>
+                      <td className="small" data-label="Free for">{p.days} days</td>
+                      <td className="small" data-label="Used">{p.uses}{p.maxUses != null && ` / ${p.maxUses}`}</td>
+                      <td className="small" data-label="Valid until">{p.expiresAt ? fmtDate(p.expiresAt) : '—'}</td>
+                      <td data-label="Status"><span className={`pill ${st.cls}`}>{st.label}</span></td>
+                      <td className="td--act">
+                        <RowActions actions={[
+                          { label: 'Copy invite link', icon: 'link', onClick: async () => {
+                            try { await navigator.clipboard.writeText(promoLink(p.code)); toast('Link copied'); } catch { toast(promoLink(p.code)); }
+                          } },
+                          { label: 'Edit', icon: 'pencil', onClick: () => setPromo({ isNew: false, code: p.code, planId: p.planId, days: String(p.days),
+                            audience: p.audience, maxUses: p.maxUses == null ? '' : String(p.maxUses), expires: p.expiresAt ? p.expiresAt.slice(0, 10) : '', active: p.active, note: p.note }) },
+                          { label: p.active ? 'Pause code' : 'Turn code on', icon: p.active ? 'eye' : 'play', menu: true,
+                            onClick: () => post({ action: 'promo', isNew: false, promo: { ...p, active: !p.active } }, p.active ? 'Code paused' : 'Code is on') },
+                          { label: 'Delete code', icon: 'trash', danger: true,
+                            onClick: async () => { if (await ask(`Delete ${p.code}? Plans already given by it stay until their dates.`, { ok: 'Delete', danger: true })) post({ action: 'promoDelete', code: p.code }, 'Code deleted'); } },
+                        ]} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {pgPromo.pager}
           </div>
         )}
       </div>

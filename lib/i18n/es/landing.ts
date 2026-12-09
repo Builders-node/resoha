@@ -84,7 +84,7 @@ export const ES_LANDING: Record<string, string> = {
   'Create a free agent account': 'Crear una cuenta de agente gratis',
   'What you get': 'Lo que obtiene',
   'Free for founding partners': 'Gratis para socios fundadores',
-  'No listing fees and no commission for the first 12 months for agencies that join early.': 'Sin tarifas de publicación ni comisión durante los primeros 12 meses para las agencias que se unan pronto.',
+  'No listing fees and no commission for the first 3 months for agencies that join early.': 'Sin tarifas de publicación ni comisión durante los primeros 3 meses para las agencias que se unan pronto.',
   'Leads straight to you': 'Contactos directos para usted',
   'Buyers contact the listing agent by WhatsApp, phone or the enquiry form. We never sit between you and your client.': 'Los compradores contactan al agente del anuncio por WhatsApp, teléfono o el formulario de consulta. Nunca nos interponemos entre usted y su cliente.',
   'We load your listings': 'Cargamos sus anuncios',
@@ -101,8 +101,8 @@ export const ES_LANDING: Record<string, string> = {
   'Answer enquiries on WhatsApp and track views and leads in one place.': 'Responda consultas por WhatsApp y siga visitas y contactos en un solo lugar.',
   'Questions from agents': 'Preguntas de agentes',
   'What does it cost to list on Hogarli?': '¿Cuánto cuesta publicar en Hogarli?',
-  'Nothing for founding partners: no listing fees and no commission for the first 12 months. Hogarli does not take a share of your sales commission.':
-    'Nada para los socios fundadores: sin tarifas de publicación ni comisión durante los primeros 12 meses. Hogarli no se queda con parte de su comisión de venta.',
+  'Nothing for founding partners: no listing fees and no commission for the first 3 months. Hogarli does not take a share of your sales commission.':
+    'Nada para los socios fundadores: sin tarifas de publicación ni comisión durante los primeros 3 meses. Hogarli no se queda con parte de su comisión de venta.',
   'Do buyers contact me or Hogarli?': '¿Los compradores me contactan a mí o a Hogarli?',
   'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.':
     'A usted. Los mensajes de WhatsApp y las llamadas llegan directo a su teléfono. Los formularios de consulta y las reservas de visita llegan por correo y, si lo conecta, por Telegram en el momento en que se envían, y aparecen en su panel de agente.',

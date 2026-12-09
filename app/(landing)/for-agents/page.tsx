@@ -5,6 +5,7 @@ import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
+import PromoCapture from '@/components/PromoCapture';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
@@ -18,14 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const OFFER = [
-  { icon: 'plus', title: 'Free for founding partners', text: 'No listing fees and no commission for the first 12 months for agencies that join early.' },
+  { icon: 'plus', title: 'Free for founding partners', text: 'No listing fees and no commission for the first 3 months for agencies that join early.' },
   { icon: 'inbox', title: 'Leads straight to you', text: 'Buyers contact the listing agent by WhatsApp, phone or the enquiry form. We never sit between you and your client.' },
   { icon: 'list', title: 'We load your listings', text: 'Send us your current stock and we publish it for you, linked back to your own site.' },
   { icon: 'building', title: 'Your agency page', text: 'A public profile with your team, every listing you hold and buyer reviews.' },
 ];
 
 const FAQ = [
-  { q: 'What does it cost to list on Hogarli?', a: 'Nothing for founding partners: no listing fees and no commission for the first 12 months. Hogarli does not take a share of your sales commission.' },
+  { q: 'What does it cost to list on Hogarli?', a: 'Nothing for founding partners: no listing fees and no commission for the first 3 months. Hogarli does not take a share of your sales commission.' },
   { q: 'Do buyers contact me or Hogarli?', a: 'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.' },
   { q: 'Can my whole team join?', a: 'Yes. The agency owner creates the agency and shares an invite code; each agent then publishes and manages their own listings, and the owner sees the whole agency’s enquiries.' },
   { q: 'Will my listings be duplicated or out of date?', a: 'Each listing keeps a link to its source and the agent who holds it. You can edit, pause or remove listings at any time from your dashboard.' },
@@ -50,6 +51,8 @@ export default async function ForAgentsPage() {
           {CONTACT_EMAIL && <a className="btn btn--lg hero__ghost" href={`mailto:${CONTACT_EMAIL}?subject=Founding%20partner`}>{t('Talk to us')}</a>}
         </div>
       </section>
+
+      <PromoCapture />
 
       <section className="section">
         <div className="section__head"><h2>{t('What you get')}</h2></div>

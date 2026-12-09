@@ -162,7 +162,13 @@ export async function createSubscriptionCheckout(opts: {
     form.set(`metadata[${k}]`, v);
     form.set(`subscription_data[metadata][${k}]`, v);
   }
-  if (opts.trialDays > 0) form.set('subscription_data[trial_period_days]', String(opts.trialDays));
+  if (opts.trialDays > 0) {
+    form.set('subscription_data[trial_period_days]', String(opts.trialDays));
+    // триал без картки: Stripe не просить її на старті; не додав картку до кінця триалу — підписка
+    // скасовується, і акаунт тихо повертається на Free (нічого не списуємо без згоди)
+    form.set('payment_method_collection', 'if_required');
+    form.set('subscription_data[trial_settings][end_behavior][missing_payment_method]', 'cancel');
+  }
   if (opts.customer) form.set('customer', opts.customer);
   else if (opts.email) form.set('customer_email', opts.email);
   return call<CheckoutSession>('/checkout/sessions', { method: 'POST', body: form });

@@ -483,6 +483,18 @@ UPPERCASE не используем, кроме подписей рейки `.si
   понад лимит не краснеет (`.plan-meter__over` — только число). Перед «Добавить» понад лимит и после сохранения,
   ушедшего в ожидание, — модалка `usePlanGuard` с тремя строками `.onb__row` (тариф, снять с публикации, «+1» за $19),
   внизу «Cancel» ссылкой и «Save as a draft anyway». Аккаунт «без лимитов» — `.pill--ink` «No limits» вместо баннера.
+- **Способ оплаты тарифа** (`BillingPanel`): если включены и карта (Stripe), и PayPal (миграция 0096), «Choose …» открывает
+  `AdminModal` «How would you like to pay?» с двумя строками `.onb__row` — «Card» (иконка `card`) и «PayPal» (иконка `paypal`, `fill`),
+  в подзаголовке тариф и сумма за период. Включён один способ — окна нет, сразу оплата. Тариф, оплаченный через PayPal, —
+  кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»; «Keep my plan» после отмены нет (PayPal не умеет возобновлять).
+
+- **Промокоды** (миграция 0095, Admin → Billing → «Promo codes»): таблица кодов (Code + заметка, Plan + кому, Free for, Used «N / max»,
+  Valid until, статус-пилюля: Active `--on`, Paused / Expired `--off`, Used up `--warn`); в строке — «Copy invite link» и карандаш,
+  в «⋯» — Pause / Turn on и красное Delete через `ask()`; создание и правка — `AdminModal`. Код даёт тариф на N дней без карты
+  (ручная подписка), один код на аккаунт. В кабинете на вкладке Plan, пока нет подписки, — строка `.plan-promo`: подпись 13/500
+  «Have a promo code?», поле `.input--sm` капсом и `btn--sm --primary` «Apply». Ссылка-приглашение `/for-agents?promo=CODE`
+  запоминает код (`PromoCapture`, зелёная плашка `.promo-note` `--ok-bg`), и Plan подставляет его сам. Под кнопкой пробного
+  периода — «No card needed for the trial.» 13 `--ink-2`.
 
 - **Письма** (`lib/notify/emailKit.ts`, шаблоны — `lib/notify/templates.ts`; письма входа и подтверждения — `lib/notify/authEmails.ts`:
   Supabase их не шлёт, а через хук «Send Email» зовёт `/api/auth/email-hook`, и всё уходит через Resend из кода). Почта не знает CSS-переменных — токены переписаны в `C`.
@@ -1077,6 +1089,8 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
 `.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
 показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
+
+Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

@@ -13,8 +13,15 @@ import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { PlanOverBanner } from './PlanLimit';
+import AdminModal from './AdminModal';
 
-type Data = BillingOverview & { plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'manual' };
+type Data = BillingOverview & {
+  plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'paypal' | 'manual';
+  /** PayPal — другий спосіб оплати (міграція 0096) */
+  paypal: 'live' | 'sandbox' | null;
+};
+
+const PAYPAL_AUTOPAY = 'https://www.paypal.com/myaccount/autopay/';
 
 /** Шкала «зайнято з ліміту». Понад ліміт червоне лише число — смуга лишається спокійною. */
 function Meter({ label, used, max }: { label: string; used: number; max: number | null }) {
@@ -55,6 +62,32 @@ function PlanFeatures({ p }: { p: Plan }) {
   );
 }
 
+/** Промокод від Hogarli: ручний тариф на N днів без картки (міграція 0095). Код приходить і в посиланні ?promo=. */
+function PromoRedeem({ onRedeem, busy }: { onRedeem: (code: string) => Promise<boolean>; busy: boolean }) {
+  const t = useT();
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('promo');
+    let saved = '';
+    try { saved = localStorage.getItem('hg_promo') ?? ''; } catch { /* приватний режим */ }
+    const c = (fromUrl || saved).trim().toUpperCase();
+    if (c) setCode(c);
+  }, []);
+  return (
+    <form className="plan-promo" onSubmit={async (e) => {
+      e.preventDefault();
+      if (await onRedeem(code)) { setCode(''); try { localStorage.removeItem('hg_promo'); } catch { /* */ } }
+    }}>
+      <label className="small" htmlFor="plan-promo">{t('Have a promo code?')}</label>
+      <div className="plan-promo__row">
+        <input id="plan-promo" className="input input--sm" value={code} maxLength={32} autoCapitalize="characters"
+          placeholder={t('Promo code')} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <button className="btn btn--sm btn--primary" disabled={busy || code.trim().length < 3}>{t('Apply')}</button>
+      </div>
+    </form>
+  );
+}
+
 /**
  * Вкладка Plan у кабінеті: тариф акаунта (агенції чи незалежного ріелтора), що з нього
  * зайнято, бонусні просування, вибір тарифу через Stripe і рахунки (міграція 0072).
@@ -69,20 +102,22 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const [targets, setTargets] = useState<PromoTarget[] | null>(null);
   const [creditOpen, setCreditOpen] = useState<number | null>(null);
   const [creditTarget, setCreditTarget] = useState('');
+  /** вибір способу оплати, коли є і картка, і PayPal */
+  const [payFor, setPayFor] = useState<Plan | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/billing');
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { setError(d.unavailable ? t('Plans are being set up — check back soon.') : d.error ?? t('Could not load')); return; }
     // до міграції 0080 винятків і лічильника «чекає» немає
-    setData({ ...d, override: d.override ?? NO_OVERRIDE, waiting: d.waiting ?? { listings: 0, developments: 0 } });
+    setData({ ...d, paypal: d.paypal ?? null, override: d.override ?? NO_OVERRIDE, waiting: d.waiting ?? { listings: 0, developments: 0 } });
     if (d.subscription?.interval === 'year') setPeriod('year');
     const cur = (d.plans as Plan[]).find((p) => p.id === d.plan?.id);
     if (cur && cur.audience !== 'free') setAudience(cur.audience);
   }, [t]);
   useEffect(() => { load(); }, [load]);
 
-  // повернення зі Stripe
+  // повернення зі Stripe чи PayPal
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const s = sp.get('subscribed');
@@ -98,7 +133,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
     try {
       const res = await fetch('/api/billing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) { toast(d.error ?? t('Something went wrong')); return null; }
+      if (!res.ok) { toast(d.error ? t(d.error) : t('Something went wrong')); return null; }
       const url = d.checkoutUrl ?? d.url;
       if (url) { window.location.href = url; return d; }
       await load();
@@ -132,6 +167,19 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const unlimited = data.override.unlimited;
   const extra = !unlimited && (data.override.listings + data.override.developments + data.override.seats) > 0;
   const waiting = data.waiting.listings + data.waiting.developments;
+  const card = data.payments === 'stripe' || data.payments === 'stripe-test';
+  const paypalSub = paidSub?.provider === 'paypal';
+
+  /** Новий тариф: картка чи PayPal. Є обидва — спершу вибір у вікні. */
+  const choose = (p: Plan) => {
+    if (card && data.paypal) { setPayFor(p); return; }
+    post(`plan:${p.id}`, { action: 'checkout', planId: p.id, interval, method: card ? 'stripe' : 'paypal' });
+  };
+  const pay = (method: 'stripe' | 'paypal') => {
+    const p = payFor;
+    setPayFor(null);
+    if (p) post(`plan:${p.id}`, { action: 'checkout', planId: p.id, interval, method });
+  };
 
   /** Кнопка банера: показати тариф, де все вміститься. */
   const upgradeTo = (p: Plan) => {
@@ -158,18 +206,23 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             </p>
             {paidSub?.status === 'past_due' && (
               <p className="small plan-warn" style={{ marginTop: 8 }}>
-                {t('The last payment did not go through. Update your card to keep the plan.')}
+                {t(paypalSub ? 'The last payment did not go through. Check the payment method in PayPal to keep the plan.' : 'The last payment did not go through. Update your card to keep the plan.')}
               </p>
             )}
           </div>
           {canManage && paidSub && (
             <div className="plan-now__btns">
-              {data.hasCustomer && (
+              {paypalSub && (
+                <a className="btn btn--ghost" href={PAYPAL_AUTOPAY} target="_blank" rel="noopener">
+                  <Icon name="paypal" size={16} /> {t('Manage in PayPal')}
+                </a>
+              )}
+              {!paypalSub && data.hasCustomer && (
                 <button type="button" className="btn btn--ghost" disabled={!!busy} onClick={() => post('portal', { action: 'portal' })}>
                   <Icon name="wallet" size={16} /> {t('Card and invoices')}
                 </button>
               )}
-              {paidSub.cancelAtPeriodEnd ? (
+              {paidSub.cancelAtPeriodEnd && paypalSub ? null : paidSub.cancelAtPeriodEnd ? (
                 <button type="button" className="btn btn--ghost" disabled={!!busy} onClick={() => post('resume', { action: 'resume' })}>
                   {t('Keep my plan')}
                 </button>
@@ -182,6 +235,14 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             </div>
           )}
         </div>
+
+        {canManage && !sub && !unlimited && (
+          <PromoRedeem busy={!!busy} onRedeem={async (code) => {
+            const d = await post('redeem', { action: 'redeem', code });
+            if (d) toast(t('Promo code applied: {plan} until {date}', { plan: data.plans.find((p) => p.id === d.planId)?.name ?? '', date: d.until ? fmtDate(d.until) : '' }));
+            return !!d;
+          }} />
+        )}
 
         {unlimited ? (
           <p className="small plan-nolimit"><span className="pill pill--ink">{t('No limits')}</span> {t('Set by Hogarli for this account: add projects, listings and people without a plan limit.')}</p>
@@ -283,7 +344,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                 </span>
                 {p.blurb && <p className="small muted">{t(p.blurb)}</p>}
                 <PlanFeatures p={p} />
-                {current && paidSub && canManage && p.perDevelopment && data.payments !== 'manual'
+                {current && paidSub && canManage && p.perDevelopment && data.payments !== 'manual' && !paypalSub
                   && paidSub.priceCents !== planTotalCents(p, paidSub.interval === 'year' ? 'year' : 'month', projects) ? (
                   <button type="button" className="btn btn--ghost" disabled={!!busy}
                     onClick={() => post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval: paidSub.interval === 'year' ? 'year' : 'month' })}>
@@ -298,13 +359,17 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                 ) : (
                   <button type="button" className="btn btn--primary" disabled={!!busy}
                     onClick={async () => {
-                      if (paidSub && !await ask(t('Switch to {name}? The difference is charged or credited pro rata.', { name: p.name }))) return;
-                      post(`plan:${p.id}`, { action: paidSub ? 'switch' : 'checkout', planId: p.id, interval });
+                      if (!paidSub) { choose(p); return; }
+                      if (!await ask(paypalSub
+                        ? t('Switch to {name}? The new plan is paid in PayPal now, and PayPal stops charging for the old one.', { name: p.name })
+                        : t('Switch to {name}? The difference is charged or credited pro rata.', { name: p.name }))) return;
+                      post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval });
                     }}>
                     {busy === `plan:${p.id}` ? t('One moment…') : paidSub ? t('Switch to {name}', { name: p.name })
                       : trial ? t('Start {n}-day free trial', { n: p.trialDays }) : t('Choose {name}', { name: p.name })}
                   </button>
                 )}
+                {trial && data.payments !== 'manual' && !paidSub && <span className="tiny muted">{t('No card needed for the trial.')}</span>}
               </div>
             );
           })}
@@ -312,10 +377,39 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
         {data.payments === 'stripe-test' && (
           <p className="tiny muted" style={{ marginTop: 12 }}>{t('Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC.')}</p>
         )}
+        {data.paypal === 'sandbox' && (
+          <p className="tiny muted" style={{ marginTop: 12 }}>{t('PayPal test mode: pay with a sandbox buyer account.')}</p>
+        )}
         <p className="tiny muted" style={{ marginTop: 12 }}>
-          {t('Secure card payment by Stripe. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.')}
+          {t(card && data.paypal ? 'Pay by card (Stripe) or PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.'
+            : data.paypal ? 'Secure payment by PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.'
+              : 'Secure card payment by Stripe. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.')}
         </p>
       </div>
+
+      {payFor && (
+        <AdminModal title={t('How would you like to pay?')} sub={`${payFor.name} · ${fmtMoney(planTotalCents(payFor, interval, projects), payFor.currency)} / ${t(interval === 'year' ? 'year' : 'month')}`}
+          onClose={() => setPayFor(null)}>
+          <div className="onb__rows">
+            <button type="button" className="onb__row" onClick={() => pay('stripe')}>
+              <span className="onb__ico"><Icon name="card" size={20} /></span>
+              <span className="onb__txt">
+                <b>{t('Card')}</b>
+                <span>{t('Visa, Mastercard or Amex. Secure payment by Stripe.')}</span>
+              </span>
+              <Icon name="chevron" size={16} />
+            </button>
+            <button type="button" className="onb__row" onClick={() => pay('paypal')}>
+              <span className="onb__ico"><Icon name="paypal" size={20} /></span>
+              <span className="onb__txt">
+                <b>PayPal</b>
+                <span>{t('Your PayPal balance or a card saved in PayPal. You confirm on the PayPal site and come back here.')}</span>
+              </span>
+              <Icon name="chevron" size={16} />
+            </button>
+          </div>
+        </AdminModal>
+      )}
 
       {data.invoices.length > 0 && (
         <div className="panel" style={{ marginTop: 20 }}>
