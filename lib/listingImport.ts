@@ -5,6 +5,7 @@
  * Ключ — external_id (код обʼєкта в системі агенції), унікальний у межах ріелтора.
  */
 import { AREA_CENTRES, NEIGHBORHOODS, SQFT_PER_M2 } from './format';
+import { decodeEntities } from './miniXml';
 import type { Deal, PropertyType } from './types';
 
 export const IMPORT_MAX_ROWS = 2000;
@@ -217,30 +218,40 @@ export function rowsFromTable(table: string[][], mapping?: ColumnMap): { rows: I
 
 /* ---------- Kyero v3 ---------- */
 
-/** Текст опису з HTML фіда: абзаци лишаємо, теги прибираємо */
+/** Текст опису з HTML фіда: абзаци лишаємо, теги прибираємо (у браузері — DOMParser, на сервері — регулярки) */
 function plainText(html: string) {
   const withBreaks = html.replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/\s*p\s*>/gi, '\n\n');
-  const doc = new DOMParser().parseFromString(withBreaks, 'text/html');
-  return (doc.body.textContent ?? '').replace(/\n{3,}/g, '\n\n').trim();
+  const text = typeof DOMParser !== 'undefined'
+    ? new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? ''
+    : decodeEntities(withBreaks.replace(/<[^>]*>/g, ''));
+  return text.replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Документ Kyero v3 (<root><property>…) → рядки імпорту. Лише для браузера (DOMParser). */
-export function rowsFromKyero(doc: Document): { rows: ImportRow[]; currencyErrors: number } {
-  const kids = (el: Element | null | undefined, tag: string) =>
+/** Вузол XML: і DOM Element у браузері, і XNode з lib/miniXml.ts на сервері */
+export interface KyeroNode {
+  localName: string;
+  children: ArrayLike<KyeroNode>;
+  textContent: string | null;
+  getAttribute(name: string): string | null;
+}
+
+/** Обʼєкти Kyero v3 (<property>…) → рядки імпорту. props — getElementsByTagName('property') або findAll(). */
+export function rowsFromKyero(propList: ArrayLike<KyeroNode>): { rows: ImportRow[]; currencyErrors: number } {
+  const kids = (el: KyeroNode | null | undefined, tag: string) =>
     el ? Array.from(el.children).filter((c) => c.localName === tag) : [];
-  const one = (el: Element | null | undefined, path: string) => {
-    let cur: Element | undefined = el ?? undefined;
+  const one = (el: KyeroNode | null | undefined, path: string) => {
+    let cur: KyeroNode | undefined = el ?? undefined;
     for (const tag of path.split('/')) cur = kids(cur, tag)[0];
     return cur?.textContent?.trim() ?? '';
   };
-  const lang = (el: Element | undefined) => {
+  const lang = (el: KyeroNode | undefined) => {
     if (!el) return '';
     const by = (l: string) => kids(el, l)[0]?.textContent?.trim() ?? '';
     return by('en') || by('es') || (el.children[0]?.textContent?.trim() ?? el.textContent?.trim() ?? '');
   };
 
   let currencyErrors = 0;
-  const props = Array.from(doc.getElementsByTagName('property')).slice(0, IMPORT_MAX_ROWS);
+  const props = Array.from(propList).slice(0, IMPORT_MAX_ROWS);
   const rows = props.map((p, n): ImportRow => {
     const freq = fold(one(p, 'price_freq'));
     const deal: Deal = freq === 'month' || freq === 'week' ? 'rent' : 'sale';

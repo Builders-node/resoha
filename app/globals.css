@@ -2943,12 +2943,28 @@ html{scroll-behavior:smooth}
 .exp-card__head p{margin:0}
 .exp-card__ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--orange-soft);color:var(--orange)}
 .exp-card .crm-tabs{background:var(--bg-soft);margin:0}
+/* Підключені фіди (0096): белая карточка-таблица на серой плашке */
+.feeds{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.feeds .fgroup__head{align-items:flex-start;gap:16px}
+.feeds .crm-tabs{margin:0}
+.feeds__title{font-size:16px;font-weight:600;margin:0 0 4px}
+.feeds__once{margin:28px 0 8px}
+.feeds__card{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:4px 16px}
+.feeds__name{all:unset;cursor:pointer;font-weight:600;font-size:15px;transition:color var(--dur) var(--ease)}
+.feeds__name:hover{color:var(--orange)}
+.feeds__name:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.feeds__sched{white-space:nowrap}
+.feeds__url{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feeds__runs tr.is-picked td{background:var(--bg-soft)}
+.feeds__detail{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px 16px;background:var(--bg-soft);border-radius:var(--radius)}
 .shot[draggable=true]{cursor:grab}
 .shot.is-dragged{opacity:.4}
 .shot.is-target{outline:2px solid var(--orange);outline-offset:2px}
 @media (max-width:640px){
   .imp-table td,.imp-table th{padding:8px}
   .exp{grid-template-columns:minmax(0,1fr)}
+  .feeds__url{max-width:none;white-space:normal;overflow-wrap:anywhere}
+  .feeds__card{padding:0;background:none;box-shadow:none}
   .imp-map__ex{max-width:none;white-space:normal}
   .imp-change{white-space:normal}
 }

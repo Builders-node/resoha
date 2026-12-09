@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import AdminModal from './AdminModal';
 import ExportPanel from './ExportPanel';
+import FeedSync from './FeedSync';
 import { usePaged } from './usePaged';
 import { toast } from './Toaster';
 import { parseCsv } from '@/lib/csv';
@@ -106,7 +107,7 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
   function readXml(text: string, name: string) {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
     if (doc.getElementsByTagName('parsererror').length) return toast(t('This is not a valid XML file'));
-    const { rows, currencyErrors } = rowsFromKyero(doc);
+    const { rows, currencyErrors } = rowsFromKyero(doc.getElementsByTagName('property'));
     showRows(name, rows, true, currencyErrors ? t('{n} listings are priced in another currency — only USD prices are imported.', { n: currencyErrors }) : undefined);
   }
 
@@ -211,7 +212,7 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
 
       <div className="crm-tabs dash-scope" role="tablist">
         <button type="button" role="tab" aria-selected={source === 'csv'} className={`crm-tab ${source === 'csv' ? 'is-on' : ''}`} onClick={() => setSource('csv')}>{t('Upload file')}</button>
-        <button type="button" role="tab" aria-selected={source === 'feed'} className={`crm-tab ${source === 'feed' ? 'is-on' : ''}`} onClick={() => setSource('feed')}>{t('Feed link (Kyero XML)')}</button>
+        <button type="button" role="tab" aria-selected={source === 'feed'} className={`crm-tab ${source === 'feed' ? 'is-on' : ''}`} onClick={() => setSource('feed')}>{t('Feeds')}</button>
         <span className="crm-tabs__sep" aria-hidden />
         <button type="button" role="tab" aria-selected={source === 'export'} className={`crm-tab ${source === 'export' ? 'is-on' : ''}`} onClick={() => setSource('export')}>{t('Export')}</button>
       </div>
@@ -234,6 +235,9 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
           </span>
         </div>
       ) : (
+        <>
+        <FeedSync isAdmin={isAdmin} />
+        <h4 className="feeds__title feeds__once">{t('Check a feed once')}</h4>
         <div className="imp-source">
           <input className="input" type="url" value={feedUrl} onChange={(e) => setFeedUrl(e.target.value)}
             placeholder="https://your-crm.com/feeds/kyero.xml" style={{ flex: 1, minWidth: 220 }} />
@@ -241,9 +245,10 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
             {t(busy && !progress ? 'Loading…' : 'Load feed')}
           </button>
           <span className="tiny muted" style={{ flexBasis: '100%' }}>
-            {t('Kyero v3 format (most CRMs export it). Prices must be in USD. Photos stay on your server and are shown from the feed links.')}
+            {t('Load a feed to preview what would change and import it by hand, without connecting it.')}
           </span>
         </div>
+        </>
       )}
 
       {source !== 'export' && loaded && existing && (

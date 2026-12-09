@@ -1069,6 +1069,15 @@ UPPERCASE не используем, кроме подписей рейки `.si
 одна `--primary` «Download Excel» и `--ghost` CSV. Заявки — «Excel» и «CSV» `btn--sm btn--ghost` в шапке Leads. XLSX пишет `lib/xlsxWrite.ts`
 (жирная закреплённая шапка, числа — числами); колонки экспорта совпадают с импортом.
 
+Тридцать шестой проход 09.12.2026 — автосинхронизация фидов (`FeedSync`, миграция 0096): вкладка «Feeds» в Import & export —
+«Connected feeds» 16/600 с пояснением и `--primary` «Connect a feed» справа, у админа вкладки Mine / Everyone; таблица — белая карточка
+`.feeds__card` с `--shadow-soft` на серой плашке (на телефоне — карточки строк): Feed (название 15/600 кнопкой, ссылка 12 `--ink-2` с «…»),
+Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
+Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · N unpublished»), Listings; в строке «Sync now» (`refresh`) и карандаш,
+в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
+`.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
+показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
+
 Осталось (переводим при следующей правке этих мест):
 
 - Токены `--shadow*` (= `none`) ещё упоминаются в старых правилах.
