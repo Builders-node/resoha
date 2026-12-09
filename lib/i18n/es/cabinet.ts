@@ -1097,7 +1097,7 @@ export const ES_CABINET: Record<string, string> = {
   'Download your buyer enquiries to Excel or CSV from the Leads tab. Filters there decide what goes into the file.': 'Descargue las consultas de compradores en Excel o CSV desde la pestaña «Leads». Los filtros de esa pestaña deciden qué entra en el archivo.',
   'Open leads': 'Abrir leads',
   'Download the enquiries shown below as an Excel file': 'Descargar en Excel las consultas que se muestran abajo',
-  // автосинхронізація фідів (0096)
+  // автосинхронізація фідів (0097)
   'Actions': 'Acciones',
   'By Hogarli': 'Por Hogarli',
   'Check a feed once': 'Revisar un feed una vez',

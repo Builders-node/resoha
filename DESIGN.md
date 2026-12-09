@@ -1069,7 +1069,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
 одна `--primary` «Download Excel» и `--ghost` CSV. Заявки — «Excel» и «CSV» `btn--sm btn--ghost` в шапке Leads. XLSX пишет `lib/xlsxWrite.ts`
 (жирная закреплённая шапка, числа — числами); колонки экспорта совпадают с импортом.
 
-Тридцать шестой проход 09.12.2026 — автосинхронизация фидов (`FeedSync`, миграция 0096): вкладка «Feeds» в Import & export —
+Тридцать шестой проход 09.12.2026 — автосинхронизация фидов (`FeedSync`, миграция 0097): вкладка «Feeds» в Import & export —
 «Connected feeds» 16/600 с пояснением и `--primary` «Connect a feed» справа, у админа вкладки Mine / Everyone; таблица — белая карточка
 `.feeds__card` с `--shadow-soft` на серой плашке (на телефоне — карточки строк): Feed (название 15/600 кнопкой, ссылка 12 `--ink-2` с «…»),
 Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
