@@ -4790,15 +4790,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     radial-gradient(ellipse 55% 90% at 88% 14%,color-mix(in srgb,var(--orange) 70%,transparent) 0,color-mix(in srgb,var(--orange) 22%,transparent) 45%,transparent 75%),
     radial-gradient(ellipse 70% 120% at 100% 100%,color-mix(in srgb,var(--orange) 30%,transparent) 0,transparent 60%)}
 .esub:hover .esub__glow{opacity:1}
-.esub__body{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:620px}
+.esub__body{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:560px}
 .esub__kicker{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--esub-w)}
 .esub__kicker svg{color:var(--orange)}
 .esub__title{font-size:30px;font-weight:600;letter-spacing:-.035em;line-height:1.1;max-width:520px}
 .esub__sub{font-size:15px;line-height:1.5;color:var(--esub-w)}
-.esub__cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.esub__cat{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500;
-  background:color-mix(in srgb,var(--bg) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 16%,transparent)}
-.esub__more{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:12px 20px;border-radius:999px;background:var(--bg);color:var(--ink);
+.esub__more{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:12px 20px;border-radius:999px;background:var(--bg);color:var(--ink);
   font-size:15px;font-weight:600;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
 .esub:hover .esub__more{background:var(--orange);color:var(--bg)}
 .prose .esub{margin:32px 0}
