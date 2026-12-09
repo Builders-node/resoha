@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import { adminLog } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import {
-  BillingUnavailable, adminOverrides, adminSubscriptions, clearOverride, grant, grantTargets, listPlans, revoke, savePlan, setEnforce, setOverride, settings,
+  BillingUnavailable, adminOverrides, adminPromoCodes, adminSubscriptions, clearOverride, deletePromoCode, grant, grantTargets, listPlans, revoke, savePlan, savePromoCode, setEnforce, setOverride, settings,
   type Plan, type SubjectKind,
 } from '@/lib/billing';
 import { isPromoProduct, PROMO_KINDS, PROMO_PRODUCTS } from '@/lib/promoShared';
+import { normalizePromo, PROMO_CODE_RE, type PromoCode } from '@/lib/billingShared';
 import { stripeEnabled, stripeTestMode } from '@/lib/stripe';
 
 /** Вкладка Billing в адмінці: тарифи, підписки, ручні тарифи, перемикач лімітів. */
@@ -13,11 +14,11 @@ export async function GET() {
   const user = await currentUser();
   if (!user?.isAdmin) return NextResponse.json({ error: 'Admins only' }, { status: 403 });
   try {
-    const [plans, subscriptions, config, targets, overrides] = await Promise.all([
-      listPlans(true), adminSubscriptions(), settings(), grantTargets(), adminOverrides(),
+    const [plans, subscriptions, config, targets, overrides, promoCodes] = await Promise.all([
+      listPlans(true), adminSubscriptions(), settings(), grantTargets(), adminOverrides(), adminPromoCodes(),
     ]);
     return NextResponse.json({
-      plans, subscriptions, ...config, targets, overrides,
+      plans, subscriptions, ...config, targets, overrides, promoCodes,
       payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
     });
   } catch (e) {
@@ -32,7 +33,9 @@ type Body =
   | { action: 'revoke'; id: string }
   | { action: 'enforce'; on: boolean }
   | { action: 'override'; kind: SubjectKind; id: string; unlimited: boolean; listings: number; developments: number; seats: number; note?: string }
-  | { action: 'clearOverride'; kind: SubjectKind; id: string };
+  | { action: 'clearOverride'; kind: SubjectKind; id: string }
+  | { action: 'promo'; isNew: boolean; promo: PromoCode }
+  | { action: 'promoDelete'; code: string };
 
 const lim = (v: unknown) => (v === null || v === '' || v === undefined ? null : Math.max(0, Math.round(Number(v))));
 
@@ -100,6 +103,30 @@ export async function POST(req: Request) {
         action: 'plan.override', targetKind, targetId: body.id, reason: note,
         targetName: o.unlimited ? 'no limits' : `+${o.listings} listings, +${o.developments} projects, +${o.seats} seats`,
       });
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === 'promo') {
+      const p = body.promo ?? ({} as PromoCode);
+      const code = normalizePromo(p.code);
+      if (!PROMO_CODE_RE.test(code)) return NextResponse.json({ error: 'Code: 3–32 letters, digits or dashes' }, { status: 400 });
+      const plan = (await listPlans(true)).find((x) => x.id === p.planId && x.audience !== 'free');
+      if (!plan) return NextResponse.json({ error: 'Pick a plan' }, { status: 400 });
+      const expires = p.expiresAt && !Number.isNaN(Date.parse(p.expiresAt)) ? new Date(p.expiresAt).toISOString() : null;
+      const promo = {
+        code, planId: plan.id, days: Math.min(365, Math.max(1, Math.round(Number(p.days)) || 90)),
+        audience: (['agency', 'agent'].includes(p.audience) ? p.audience : 'any') as PromoCode['audience'],
+        maxUses: p.maxUses == null || String(p.maxUses) === '' ? null : Math.max(1, Math.round(Number(p.maxUses)) || 1),
+        expiresAt: expires, active: p.active !== false, note: String(p.note ?? '').slice(0, 300),
+      };
+      await savePromoCode(promo, !!body.isNew, user.id);
+      await adminLog(actor, { action: body.isNew ? 'promo.create' : 'promo.update', targetKind: 'site', targetId: null,
+        targetName: `${code}: ${plan.name}, ${promo.days} days` });
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === 'promoDelete') {
+      const code = normalizePromo(body.code);
+      await deletePromoCode(code);
+      await adminLog(actor, { action: 'promo.delete', targetKind: 'site', targetId: null, targetName: code });
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

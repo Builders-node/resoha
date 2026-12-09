@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import {
   BillingUnavailable, ensurePayPalPlan, ensureProduct, getPlanRow, intervalOf, listPlans, overview, paypalCustomId, planTotalCents,
-  spendCredit, syncPayPal, syncSubscription, type Invoice,
+  redeemPromo, spendCredit, syncPayPal, syncSubscription, type Invoice,
 } from '@/lib/billing';
 import { cancelSubscription, createSubscription, getSubscription as getPayPalSubscription, paypalConfig, paypalEnabled } from '@/lib/paypal';
 import { isPromoProduct, PROMO_KINDS, type PromoKind } from '@/lib/promoShared';
+import { normalizePromo } from '@/lib/billingShared';
 import {
   changeSubscriptionPrice, createPortalSession, createSubscriptionCheckout, getSubscription, listInvoices, setCancelAtPeriodEnd, stripeEnabled, stripeTestMode,
 } from '@/lib/stripe';
@@ -48,7 +49,8 @@ export async function GET() {
 type Body =
   | { action: 'checkout' | 'switch'; planId: string; interval: 'month' | 'year'; method?: 'stripe' | 'paypal' }
   | { action: 'cancel' | 'resume' | 'portal' }
-  | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number };
+  | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number }
+  | { action: 'redeem'; code: string };
 
 /**
  * Оформити тариф (Stripe Checkout або PayPal), змінити його, скасувати наприкінці періоду,
@@ -73,6 +75,11 @@ export async function POST(req: Request) {
     const o = await overview(user);
     if (!o.canManage) {
       return NextResponse.json({ error: o.subject.kind === 'agency' ? 'Only the agency owner can change the plan' : 'Not allowed' }, { status: 403 });
+    }
+    // промокод не потребує Stripe: це ручний тариф на N днів
+    if (body.action === 'redeem') {
+      const s = await redeemPromo(o.subject.kind, o.subject.id, normalizePromo(body.code));
+      return NextResponse.json({ ok: true, planId: s.planId, until: s.periodEnd });
     }
     const sub = o.subscription && !o.subscription.manual ? o.subscription : null;
     const viaPayPal = sub ? sub.provider === 'paypal' : 'method' in body && body.method === 'paypal';

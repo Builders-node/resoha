@@ -53,6 +53,18 @@ export const ES_BILLING: Record<string, string> = {
   'Switch to {name}? The difference is charged or credited pro rata.': '¿Cambiar a {name}? La diferencia se cobra o se abona de forma proporcional.',
   'Switch to {name}': 'Cambiar a {name}',
   'Start {n}-day free trial': 'Prueba gratis de {n} días',
+  'No card needed for the trial.': 'La prueba no requiere tarjeta.',
+  'Have a promo code?': '¿Tiene un código promocional?',
+  'Promo code': 'Código promocional',
+  Apply: 'Aplicar',
+  'Promo code applied: {plan} until {date}': 'Código aplicado: {plan} hasta el {date}',
+  'This promo code is not valid': 'Este código promocional no es válido',
+  'This promo code is for agencies': 'Este código es para agencias',
+  'This promo code is for independent agents': 'Este código es para agentes independientes',
+  'This promo code has been used up': 'Este código ya se agotó',
+  'This account has already used a promo code': 'Esta cuenta ya usó un código promocional',
+  'This account already has a paid plan': 'Esta cuenta ya tiene un plan de pago',
+  'Only the account owner can use a promo code': 'Solo el titular de la cuenta puede usar un código',
   'Choose {name}': 'Elegir {name}',
   'Secure card payment by Stripe. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.':
     'Pago seguro con tarjeta por Stripe. Cancela cuando quieras; el plan funciona hasta el final del periodo pagado. Precios en dólares.',
@@ -115,6 +127,7 @@ export const ES_BILLING: Record<string, string> = {
   'Waiting for plan': 'Espera un plan',
   'Over the plan limit — see plans': 'Por encima del límite: ver planes',
   'Development saved as a draft — waiting for a plan': 'Proyecto guardado como borrador: a la espera de un plan',
+  'Your promo code {code} is saved. Create an agency account and it is applied on the Plan tab — no card needed.': 'Su código promocional {code} está guardado. Cree una cuenta de agencia y se aplicará en la pestaña Plan: sin tarjeta.',
   // PayPal (migración 0096)
   'The last payment did not go through. Check the payment method in PayPal to keep the plan.':
     'El último pago no se completó. Revise su método de pago en PayPal para mantener el plan.',
