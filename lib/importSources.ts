@@ -1,5 +1,5 @@
 /**
- * Підключені фіди (міграція 0096) від імені користувача: RLS пускає ріелтора до своїх, адміна — до всіх.
+ * Підключені фіди (міграція 0097) від імені користувача: RLS пускає ріелтора до своїх, адміна — до всіх.
  */
 import { supabaseServer } from './supabase/server';
 
@@ -35,7 +35,7 @@ export interface ImportRun {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
-/** null — міграції 0096 ще немає */
+/** null — міграції 0097 ще немає */
 export async function listImportSources(all: boolean): Promise<ImportSource[] | null> {
   const db = await supabaseServer();
   const { data: auth } = await db.auth.getUser();

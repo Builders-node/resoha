@@ -42,7 +42,7 @@ function useCountsLine() {
 }
 
 /**
- * Підключені фіди (міграція 0096): Hogarli щодня сам забирає фід Kyero з CRM агенції,
+ * Підключені фіди (міграція 0097): Hogarli щодня сам забирає фід Kyero з CRM агенції,
  * оновлює оголошення й знімає зниклі. Таблиця з «Sync now», правка в модалці, журнал запусків.
  */
 export default function FeedSync({ isAdmin }: { isAdmin: boolean }) {

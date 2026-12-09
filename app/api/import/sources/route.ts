@@ -3,7 +3,7 @@ import { createImportSource, listImportSources } from '@/lib/importSources';
 import { safeTarget } from '@/lib/safeFetch';
 import { currentUser } from '@/lib/session';
 
-const NO_MIGRATION = 'Feed sync is not set up yet: run database migration 0096 first.';
+const NO_MIGRATION = 'Feed sync is not set up yet: run database migration 0097 first.';
 
 /** Мої підключені фіди; адмін з ?all=1 — усі */
 export async function GET(req: Request) {
