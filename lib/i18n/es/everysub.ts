@@ -10,4 +10,6 @@ export const ES_EVERYSUB: Record<string, string> = {
   'Car rental': 'Alquiler de autos',
   'Health & spa': 'Salud y spa',
   'See plans on everysub.net': 'Ver planes en everysub.net',
+  'Meals, cleaning, diving, car rental — monthly plans from local businesses.':
+    'Comidas, limpieza, buceo, alquiler de autos: planes mensuales de negocios locales.',
 };
