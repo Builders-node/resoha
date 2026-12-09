@@ -4777,33 +4777,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lpc__more .link-under{color:var(--ink);font-weight:600}
 .lpc__chev{flex:none;margin-top:12px;color:var(--ink-3)}
 .land__print{display:none}
-/* EverySub — месячные подписки на жизнь на Роатане (EverySubCard): яркая плашка «закат → море», вся карточка — внешняя ссылка.
-   Без тени; hover — кольцо --ink. Категории — пастельные пилюли своего тона с иконкой (раздел 8 DESIGN.md). */
-.esub{display:flex;align-items:flex-start;gap:14px;margin-top:28px;padding:20px 24px;border-radius:var(--radius-lg);
-  background:linear-gradient(115deg,var(--orange-soft) 0%,var(--warn-bg) 35%,var(--info-bg) 100%);
-  box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-decoration:none;transition:box-shadow var(--dur) var(--ease)}
+/* EverySub — месячные подписки на жизнь на Роатане (EverySubCard), в стиле админки (DESIGN.md §0.2):
+   серая плашка --panel радиус 24, внутри белые карточки категорий с --shadow-soft; вся карточка — внешняя ссылка. */
+.esub{display:flex;flex-direction:column;gap:16px;margin-top:28px;padding:24px;border-radius:var(--radius-xl);
+  background:var(--panel);color:var(--ink);text-decoration:none;transition:box-shadow var(--dur) var(--ease)}
 .esub:hover{box-shadow:inset 0 0 0 1px var(--ink)}
 .esub:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.esub__head{display:flex;align-items:flex-start;gap:14px}
 .esub__ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--orange);color:var(--bg)}
-.esub__main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-.esub__top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
-.esub__title{font-size:16px;font-weight:600}
-.esub__brand{background:var(--orange);color:var(--bg)}
+.esub__main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.esub__top{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.esub__title{font-size:18px;font-weight:600;letter-spacing:-.01em}
 .esub__sub{font-size:13px;color:var(--ink-2);line-height:1.45}
-.esub__cats{display:flex;flex-wrap:wrap;gap:6px}
-.esub__cat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:500;color:var(--ink)}
-.esub__cat svg{box-sizing:content-box;padding:3px;border-radius:50%}
-.esub__cat--warn svg{background:var(--warn-bg);color:var(--warn)}
-.esub__cat--violet svg{background:var(--violet-bg);color:var(--violet)}
-.esub__cat--info svg{background:var(--info-bg);color:var(--info)}
-.esub__cat--orange svg{background:var(--orange-soft);color:var(--orange-ink)}
-.esub__cat--ok svg{background:var(--ok-bg);color:var(--ok)}
-.esub__more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--orange-ink);text-decoration:underline;text-underline-offset:3px}
-.esub:hover .esub__more{color:var(--orange)}
-.lp .esub{border-radius:22px;padding:24px 28px;box-shadow:none}
-.lp .esub:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.esub__more{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--bg);
+  font-size:13px;font-weight:600;white-space:nowrap;transition:background var(--dur) var(--ease)}
+.esub:hover .esub__more{background:var(--ink);color:var(--bg)}
+.esub__cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.esub__cat{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--radius-lg);background:var(--bg);box-shadow:var(--shadow-soft)}
+.esub__cat-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.esub__cat-l{font-size:15px;font-weight:500}
+.esub__cat--warn .esub__cat-ico{background:var(--warn-bg);color:var(--warn)}
+.esub__cat--violet .esub__cat-ico{background:var(--violet-bg);color:var(--violet)}
+.esub__cat--info .esub__cat-ico{background:var(--info-bg);color:var(--info)}
+.esub__cat--orange .esub__cat-ico{background:var(--orange-soft);color:var(--orange-ink)}
+.esub__cat--ok .esub__cat-ico{background:var(--ok-bg);color:var(--ok)}
+.lp .esub{background:var(--bg)}
+.lp .esub__more,.lp .esub__cat{background:var(--bg-soft);box-shadow:none}
 .prose .esub{margin:32px 0}
-@media (max-width:560px){.esub{padding:16px;gap:12px}.lp .esub{padding:20px}.esub__ico{width:36px;height:36px;border-radius:10px}}
+@media (max-width:860px){.esub__cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.esub{padding:16px}.esub__head{flex-wrap:wrap}.esub__ico{width:36px;height:36px;border-radius:10px}
+  .esub__main{flex-basis:calc(100% - 50px)}.esub__more{order:3;margin-left:50px}
+  .esub__cats{display:flex;overflow-x:auto;contain:inline-size;scrollbar-width:none;margin:0 -16px;padding:4px 16px 8px;scroll-snap-type:x mandatory}
+  .esub__cats::-webkit-scrollbar{display:none}
+  .esub__cat{flex:none;flex-direction:row;align-items:center;gap:10px;padding:10px 16px 10px 10px;scroll-snap-align:start}
+  .esub__cat-ico{width:36px;height:36px}.esub__cat-l{white-space:nowrap}}
 .adm-modal .land{margin:0;border:0;padding:0;border-radius:0}
 .adm-modal .land__head{justify-content:flex-start;margin-bottom:12px}
 /* паспорт ділянки в модалці — стиль розділу 0.2: сірі плашки, всередині білі картки, статуси пастельними пілюлями */
