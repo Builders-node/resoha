@@ -27,7 +27,11 @@ export type Subscription = {
   periodStart: string | null; periodEnd: string | null; trialEnd: string | null;
   cancelAtPeriodEnd: boolean; canceledAt: string | null;
   manual: boolean; note: string; stripeSubscription: string; createdAt: string;
+  /** хто списує гроші (міграція 0095); stripeSubscription — id підписки в нього */
+  provider: PaymentProvider;
 };
+
+export type PaymentProvider = 'stripe' | 'paypal';
 
 export type Usage = { listings: number; developments: number; seats: number };
 export type LimitKey = keyof Usage;
@@ -121,6 +125,7 @@ export const mapSubscription = (r: Row): Subscription => ({
   periodStart: r.current_period_start, periodEnd: r.current_period_end, trialEnd: r.trial_end,
   cancelAtPeriodEnd: !!r.cancel_at_period_end, canceledAt: r.canceled_at,
   manual: !!r.manual, note: r.note ?? '', stripeSubscription: r.stripe_subscription ?? '', createdAt: r.created_at,
+  provider: r.provider === 'paypal' ? 'paypal' : 'stripe',
 });
 
 /** Ціна за місяць при оплаті за рік — щоб порівнювати з помісячною. */
