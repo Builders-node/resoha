@@ -1,5 +1,5 @@
 /*
- * 0095 — оплата тарифу через PayPal (той самий акаунт PayPal, що в EverySub).
+ * 0096 — оплата тарифу через PayPal (той самий акаунт PayPal, що в EverySub).
  *
  * 1. billing_subscriptions.provider — stripe чи paypal. Колонка stripe_subscription
  *    тримає id підписки провайдера (I-… у PayPal), тож унікальність і billing_live_sub не міняються.

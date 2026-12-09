@@ -27,7 +27,7 @@ export type Subscription = {
   periodStart: string | null; periodEnd: string | null; trialEnd: string | null;
   cancelAtPeriodEnd: boolean; canceledAt: string | null;
   manual: boolean; note: string; stripeSubscription: string; createdAt: string;
-  /** хто списує гроші (міграція 0095); stripeSubscription — id підписки в нього */
+  /** хто списує гроші (міграція 0096); stripeSubscription — id підписки в нього */
   provider: PaymentProvider;
 };
 

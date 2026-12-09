@@ -36,7 +36,7 @@ export async function GET() {
     return NextResponse.json({
       ...rest, plans, invoices,
       payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : paypalEnabled() ? 'paypal' : 'manual',
-      // PayPal — другий спосіб оплати (міграція 0095): той самий акаунт, що в EverySub
+      // PayPal — другий спосіб оплати (міграція 0096): той самий акаунт, що в EverySub
       paypal: paypalEnabled() ? paypalConfig().env : null,
     });
   } catch (e) {

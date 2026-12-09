@@ -101,7 +101,7 @@ export async function syncSubscription(sub: StripeSubscription): Promise<Subscri
   return mapSubscription(data as Row);
 }
 
-/* ---------- PayPal (міграція 0095) ---------- */
+/* ---------- PayPal (міграція 0096) ---------- */
 
 const secret = () => process.env.PROMO_SECRET ?? null;
 
@@ -112,7 +112,7 @@ export async function ensurePayPalPlan(plan: Plan, interval: BillingInterval, pr
   const key = { p_secret: secret(), p_env: env, p_plan: plan.id, p_interval: interval, p_price: priceCents, p_currency: plan.currency };
   const { data: found, error } = await client.rpc('billing_paypal_plan', key);
   if (error) {
-    if (missing(error)) throw new BillingUnavailable('Run migration 0095 to turn on PayPal');
+    if (missing(error)) throw new BillingUnavailable('Run migration 0096 to turn on PayPal');
     throw new Error(error.message);
   }
   if (found) return found as string;

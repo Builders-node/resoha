@@ -17,7 +17,7 @@ import AdminModal from './AdminModal';
 
 type Data = BillingOverview & {
   plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'paypal' | 'manual';
-  /** PayPal — другий спосіб оплати (міграція 0095) */
+  /** PayPal — другий спосіб оплати (міграція 0096) */
   paypal: 'live' | 'sandbox' | null;
 };
 

@@ -115,7 +115,7 @@ export const ES_BILLING: Record<string, string> = {
   'Waiting for plan': 'Espera un plan',
   'Over the plan limit — see plans': 'Por encima del límite: ver planes',
   'Development saved as a draft — waiting for a plan': 'Proyecto guardado como borrador: a la espera de un plan',
-  // PayPal (migración 0095)
+  // PayPal (migración 0096)
   'The last payment did not go through. Check the payment method in PayPal to keep the plan.':
     'El último pago no se completó. Revise su método de pago en PayPal para mantener el plan.',
   'Manage in PayPal': 'Gestionar en PayPal',
