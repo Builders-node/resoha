@@ -2,6 +2,7 @@ import { ES_SHELL } from './es/shell';
 import { ES_CATALOG } from './es/catalog';
 import { ES_ACCOUNTS } from './es/accounts';
 import { ES_LANDING } from './es/landing';
+import { ES_ABOUT } from './es/about';
 import { ES_LIFECYCLE } from './es/lifecycle';
 import { ES_BUYER } from './es/buyer';
 import { ES_SEARCH } from './es/search';
@@ -35,6 +36,7 @@ export const ES: Record<string, string> = {
   ...ES_CATALOG,
   ...ES_ACCOUNTS,
   ...ES_LANDING,
+  ...ES_ABOUT,
   ...ES_B2B,
   ...ES_LIFECYCLE,
   ...ES_BUYER,

@@ -1,6 +1,10 @@
 import { listDevelopers, listDevelopments, queryListings } from './db';
 
-export type PlatformStats = { listings: number; developments: number; developers: number; cities: number };
+export type PlatformStats = {
+  listings: number; developments: number; developers: number; cities: number;
+  /** Агенції та ріелтори, у яких зараз є хоч одне опубліковане оголошення */
+  agencies: number; agents: number;
+};
 
 /**
  * Живі цифри Hogarli для сторінок «For developers» і «For press»: скільки зараз опубліковано.
@@ -15,6 +19,8 @@ export async function platformStats(): Promise<PlatformStats | null> {
       developments: developments.length,
       developers: developers.length,
       cities: new Set(listings.map((l) => l.island).filter(Boolean)).size,
+      agencies: new Set(listings.map((l) => l.agencyId).filter(Boolean)).size,
+      agents: new Set(listings.map((l) => l.agentId).filter(Boolean)).size,
     };
   } catch {
     return null;
