@@ -25,6 +25,14 @@ export const paypalEnabled = () => {
   return Boolean(c.clientId && c.secret);
 };
 
+/** Перевірка налаштувань без секретів: чи задані ключі, яке середовище, чи PayPal пускає з ними. */
+export async function paypalHealth() {
+  const c = paypalConfig();
+  const out = { enabled: paypalEnabled(), env: c.env, webhook: Boolean(c.webhookId), auth: false };
+  if (out.enabled) out.auth = await token().then(() => true, () => false);
+  return out;
+}
+
 let cached: { token: string; until: number; key: string } | null = null;
 
 async function token(): Promise<string> {
