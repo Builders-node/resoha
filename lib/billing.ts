@@ -89,7 +89,8 @@ export async function syncSubscription(sub: StripeSubscription): Promise<Subscri
   const { data, error } = await (await supabaseServer()).rpc('billing_sync', {
     p_secret: process.env.PROMO_SECRET ?? null,
     p_kind: m.subject_kind, p_id: m.subject_id, p_plan: m.plan_id,
-    p_interval: item?.price?.recurring?.interval === 'year' ? 'year' : 'month',
+    p_interval: item?.price?.recurring?.interval === 'year' ? 'year'
+      : item?.price?.recurring?.interval_count === 3 ? 'quarter' : 'month',
     p_status: sub.status, p_customer: typeof sub.customer === 'string' ? sub.customer : '',
     p_subscription: sub.id, p_item: item?.id ?? '',
     p_price: item?.price?.unit_amount ?? 0, p_currency: item?.price?.currency ?? 'usd',
@@ -127,7 +128,7 @@ export const paypalCustomId = (kind: SubjectKind, id: string, planId: string, in
   `hg:${kind}:${id}:${planId}:${interval}:${priceCents}`;
 
 function parseCustomId(v?: string) {
-  const m = /^hg:(agency|agent):([0-9a-f-]{36}):([a-z0-9_]{2,40}):(month|year):(\d+)$/.exec(v ?? '');
+  const m = /^hg:(agency|agent):([0-9a-f-]{36}):([a-z0-9_]{2,40}):(month|quarter|year):(\d+)$/.exec(v ?? '');
   return m ? { kind: m[1] as SubjectKind, id: m[2], planId: m[3], interval: m[4] as BillingInterval, priceCents: Number(m[5]) } : null;
 }
 
@@ -292,7 +293,8 @@ export async function clearOverride(kind: SubjectKind, id: string) {
   if (error) fail(error);
 }
 
-export const intervalOf = (v: unknown): BillingInterval => (v === 'year' ? 'year' : 'month');
+/** Новые оплаты — только за 3 месяца или за год (SALE_INTERVALS); помесячно больше не продаём. */
+export const intervalOf = (v: unknown): BillingInterval => (v === 'year' ? 'year' : 'quarter');
 
 /* ---------- промокоди (міграція 0095) ---------- */
 

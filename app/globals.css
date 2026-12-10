@@ -3684,10 +3684,10 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .seo-text summary{list-style:none;cursor:pointer;width:max-content}
 .seo-text summary::-webkit-details-marker{display:none}
 .seo-text summary svg{transform:rotate(90deg);transition:transform .2s}
-.seo-text details[open] summary svg{transform:rotate(-90deg)}
-.seo-text__less,.seo-text details[open] .seo-text__more{display:none}
-.seo-text details[open] .seo-text__less{display:inline}
-.seo-text__body{padding-top:20px}
+.seo-text details[open] > summary{display:none}
+.seo-text__body{padding-top:4px}
+.seo-text__lessbtn{margin-top:12px}
+.seo-text__lessbtn svg{transform:rotate(-90deg)}
 .seo-text__body h3{color:var(--ink);font-size:20px;letter-spacing:-.01em;margin:28px 0 10px}
 .seo-text__body p{margin:0 0 12px}
 .seo-text__body ul{margin:0 0 12px;padding-left:20px;display:grid;gap:8px}
@@ -5543,3 +5543,8 @@ li.gs__row{cursor:default;padding:10px 16px}
 .lp .lp-dd:hover .lp-dd__pop,.lp .lp-dd:focus-within .lp-dd__pop{opacity:1;visibility:visible;transform:none}
 .lp .lp-dd__pop a{padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
 .lp .lp-dd__pop a:hover{background:var(--bg-soft);color:var(--ink)}
+
+/* тарифы на лендинге: переключатель «3 months / 1 year»; цены обоих периодов в разметке, видна выбранная */
+.b2b-period[data-period="quarter"] [data-show="year"],.b2b-period[data-period="year"] [data-show="quarter"]{display:none}
+.lp .b2b-toggle{margin-top:8px;width:max-content;max-width:100%}
+.lp .b2b-plan--best .b2b-plan__year{color:rgba(255,255,255,.7)}

@@ -7,7 +7,8 @@ import Icon from '@/components/Icon';
 import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
-import { listPlans, PROJECT_DISCOUNT_PCT, yearSavingPct, type Plan } from '@/lib/billing';
+import { listPlans, perMonth, periodCents, PROJECT_DISCOUNT_PCT, yearSavingPct, type Plan } from '@/lib/billing';
+import PeriodToggle from '@/components/PeriodToggle';
 import { listPackages, PROMO_PRODUCTS, fmtMoney, type PromoProduct } from '@/lib/promo';
 import { platformStats } from '@/lib/platformStats';
 import { fmtNumber } from '@/lib/format';
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return localized(PATH, {
     title: `${t('Sell your project on Hogarli: plans and promotion for developers')} | ${SITE_NAME}`,
-    description: t('A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $149 a month per project, with a 14-day free trial.'),
+    description: t('A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $447 for 3 months per project, with a 14-day free trial.'),
   });
 }
 
@@ -50,7 +51,7 @@ const FALLBACK: Plan[] = [
 const PROMOS: PromoProduct[] = ['featured', 'offer', 'recommend', 'map_logo', 'top', 'homepage'];
 
 const FAQ = [
-  { q: 'How is the price counted?', a: 'Per project, per month. Two projects on Proyecto cost $298 a month; from the third project on, each one is 20% off. Paying for a year costs the same as ten months.' },
+  { q: 'How is the price counted?', a: 'Per project, paid for 3 months or for a year. Two projects on Proyecto cost $894 for 3 months; from the third project on, each one is 20% off. Paying for a year costs the same as ten months.' },
   { q: 'Is there a free trial?', a: 'Yes. Proyecto and Proyecto Pro start with 14 days free, and you can cancel from your dashboard before the trial ends.' },
   { q: 'Do you take a commission on sales?', a: 'No. On Proyecto and Proyecto Pro you pay the plan and any promotion you choose, nothing on the units you sell. Buyers contact your sales team directly.' },
   { q: 'Can my whole sales team work in one account?', a: 'Yes. Proyecto includes five team members and Proyecto Pro has no limit. Each person signs in with their own account.' },
@@ -94,7 +95,7 @@ export default async function ForDevelopersPage() {
         provider: { '@id': `${SITE_URL}/#organization` },
         areaServed: { '@type': 'Country', name: 'Honduras' },
         offers: shown.filter((p) => p.active).map((p) => ({
-          '@type': 'Offer', name: p.name, price: (p.priceMonthCents / 100).toFixed(0), priceCurrency: p.currency.toUpperCase(),
+          '@type': 'Offer', name: p.name, price: (periodCents(p, 'quarter') / 100).toFixed(0), priceCurrency: p.currency.toUpperCase(),
         })),
       })} />
 
@@ -137,12 +138,13 @@ export default async function ForDevelopersPage() {
         </div>
       </section>
 
-      <section className="section" id="plans">
+      <section className="section b2b-period" id="plans" data-period="quarter">
         <div className="section__head b2b-head">
           <h2>{t('Plans per project')}</h2>
           <p className="b2b-head__sub">
-            {t('Each project is billed on its own. From the third project, {pct}% off each one. Pay for a year and get two months free.', { pct: PROJECT_DISCOUNT_PCT })}
+            {t('Pay for 3 months or for a year. Each project is billed on its own; from the third project, {pct}% off each one.', { pct: PROJECT_DISCOUNT_PCT })}
           </p>
+          <PeriodToggle saving={Math.max(0, ...shown.filter((p) => p.active).map(yearSavingPct))} />
         </div>
         <div className="b2b-plans">
           {shown.map((p) => {
@@ -154,16 +156,31 @@ export default async function ForDevelopersPage() {
                   <h3>{p.name}</h3>
                   {p.id === best && <span className="b2b-plan__tag">{t('Most reach')}</span>}
                 </div>
-                <div className="b2b-plan__price">
-                  {!p.active && <span className="b2b-plan__from">{t('from')}</span>}
-                  <b>{fmtMoney(p.priceMonthCents, p.currency)}</b>
-                  <span>{t('a month per project')}</span>
-                </div>
-                <p className="b2b-plan__year small">
-                  {p.priceYearCents
-                    ? `${t('or {price} a year', { price: fmtMoney(p.priceYearCents, p.currency) })}${saving ? ` · ${t('save {n}%', { n: saving })}` : ''}`
-                    : t('Billed monthly, by agreement')}
-                </p>
+                {p.active && p.priceYearCents ? (
+                  <>
+                    {(['quarter', 'year'] as const).map((iv) => (
+                      <div key={iv} data-show={iv}>
+                        <div className="b2b-plan__price">
+                          <b>{fmtMoney(periodCents(p, iv), p.currency)}</b>
+                          <span>{t(iv === 'year' ? 'a year per project' : 'for 3 months per project')}</span>
+                        </div>
+                        <p className="b2b-plan__year small">
+                          {t('{sum} a month', { sum: fmtMoney(perMonth(p, iv), p.currency) })}
+                          {iv === 'year' && saving ? ` · ${t('save {n}%', { n: saving })}` : ''}
+                        </p>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <div className="b2b-plan__price">
+                      {!p.active && <span className="b2b-plan__from">{t('from')}</span>}
+                      <b>{fmtMoney(p.priceMonthCents, p.currency)}</b>
+                      <span>{t('a month per project')}</span>
+                    </div>
+                    <p className="b2b-plan__year small">{t('Billed monthly, by agreement')}</p>
+                  </>
+                )}
                 <p className="b2b-plan__blurb">{t(p.blurb)}</p>
                 <ul className="b2b-plan__list">
                   <li><Icon name="check" size={16} />{seats}</li>

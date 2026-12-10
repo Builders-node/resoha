@@ -87,4 +87,13 @@ export const ES_ABOUT: Record<string, string> = {
   'Monthly, by city': 'Cada mes, por ciudad',
   'Free to cite': 'Libre para citar',
   'Name the source and link back': 'Mencione la fuente y enlace',
+  // оплата за 3 месяца или за год (10.12.2026)
+  '3 months': '3 meses',
+  '1 year': '1 año',
+  'per project': 'por proyecto',
+  '{sum} a month': '{sum} al mes',
+  'a year per project': 'al año por proyecto',
+  'for 3 months per project': 'por 3 meses por proyecto',
+  'Pay for 3 months or for a year. Each project is billed on its own; from the third project, {pct}% off each one.':
+    'Pague por 3 meses o por un año. Cada proyecto se factura por separado; desde el tercero, {pct}% de descuento en cada uno.',
 };

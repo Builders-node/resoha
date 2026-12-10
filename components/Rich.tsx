@@ -9,25 +9,31 @@ import { getLp } from '@/lib/i18n/server';
  */
 const TOKEN = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
 
-export default async function Rich({ text }: { text: string }) {
-  const lp = await getLp();
+/** Разбор с вложенностью: `**[ссылка](/путь)**` — жирная ссылка, а не сырой текст в жирном. */
+function parse(text: string, lp: (href: string) => string, key = ''): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(TOKEN)) {
     if (m.index > last) out.push(text.slice(last, m.index));
+    const k = `${key}${m.index}`;
     if (m[1]) {
       const href = m[2];
       out.push(href.startsWith('/')
-        ? <Link key={m.index} className="link-accent" href={lp(href)}>{m[1]}</Link>
-        : <a key={m.index} className="link-accent" href={href} target="_blank" rel="noopener">{m[1]}</a>);
+        ? <Link key={k} className="link-accent" href={lp(href)}>{m[1]}</Link>
+        : <a key={k} className="link-accent" href={href} target="_blank" rel="noopener">{m[1]}</a>);
     } else {
-      out.push(<b key={m.index}>{m[3]}</b>);
+      out.push(<b key={k}>{parse(m[3], lp, `${k}-`)}</b>);
     }
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
-  return <>{out.map((n, i) => <Fragment key={i}>{n}</Fragment>)}</>;
+  return out;
+}
+
+export default async function Rich({ text }: { text: string }) {
+  const lp = await getLp();
+  return <>{parse(text, lp).map((n, i) => <Fragment key={i}>{n}</Fragment>)}</>;
 }
 
 /** Той самий текст без розмітки — для meta description і JSON-LD. */
-export const plain = (text: string) => text.replace(TOKEN, (_, t, _h, b) => t ?? b);
+export const plain = (text: string): string => text.replace(TOKEN, (_, t, _h, b) => t ?? plain(b));
