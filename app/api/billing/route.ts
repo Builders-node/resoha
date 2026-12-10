@@ -36,7 +36,8 @@ export async function GET() {
     delete rest.customer;
     return NextResponse.json({
       ...rest, plans, invoices,
-      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : paypalEnabled() ? 'paypal' : 'manual',
+      // увімкнений PayPal — усі нові оплати йдуть через нього; Stripe лишається для вже оформлених підписок
+      payments: paypalEnabled() ? 'paypal' : stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
       // PayPal — другий спосіб оплати (міграція 0096): той самий акаунт, що в EverySub
       paypal: paypalEnabled() ? paypalConfig().env : null,
     });
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, planId: s.planId, until: s.periodEnd });
     }
     const sub = o.subscription && !o.subscription.manual ? o.subscription : null;
-    const viaPayPal = sub ? sub.provider === 'paypal' : 'method' in body && body.method === 'paypal';
+    const viaPayPal = sub ? sub.provider === 'paypal' : paypalEnabled();
     if (viaPayPal ? !paypalEnabled() : !stripeEnabled()) {
       return NextResponse.json({ error: 'Online payments are not set up yet. Write to us and we will switch your plan by hand.' }, { status: 503 });
     }

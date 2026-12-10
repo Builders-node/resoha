@@ -18,7 +18,7 @@ import { ask } from './Confirm';
 import EmptyState from './EmptyState';
 import AdminModal from './AdminModal';
 
-type Payments = 'stripe' | 'stripe-test' | 'manual';
+type Payments = 'paypal' | 'paypal-test' | 'stripe' | 'stripe-test' | 'manual';
 type Data = {
   packages: PromoPackage[]; campaigns: PromoCampaign[]; targets: PromoTarget[]; payments: Payments;
   effects?: Record<string, PromoEffect>;
@@ -278,9 +278,16 @@ export default function PromotePanel({ pick }: { pick?: PromoPick | null }) {
                   <span className="tiny muted">
                     {t(payments === 'manual'
                       ? 'We will contact you with payment details; the promotion starts once payment arrives.'
-                      : 'Secure card payment by Stripe. The promotion starts right after payment.')}
+                      : payments.startsWith('paypal')
+                        ? 'Secure payment by PayPal — with your PayPal account or a card. The promotion starts right after payment.'
+                        : 'Secure card payment by Stripe. The promotion starts right after payment.')}
                   </span>
                 </div>
+                {payments === 'paypal-test' && (
+                  <p className="tiny muted" style={{ marginTop: 8 }}>
+                    {t('Test mode: pay with a PayPal sandbox account — no real money is charged.')}
+                  </p>
+                )}
                 {payments === 'stripe-test' && (
                   <p className="tiny muted" style={{ marginTop: 8 }}>
                     {t('Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC.')}
