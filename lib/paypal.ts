@@ -169,3 +169,70 @@ export async function verifyWebhook(headers: Headers, event: unknown): Promise<b
   }).catch(() => ({ verification_status: 'FAILURE' }));
   return res.verification_status === 'SUCCESS';
 }
+
+/* ---------- разові оплати: просування (Orders v2) ---------- */
+
+export type PayPalCapture = { id: string; status: string; custom_id?: string; amount?: { value: string; currency_code: string } };
+export type PayPalOrder = {
+  id: string;
+  status: 'CREATED' | 'SAVED' | 'APPROVED' | 'VOIDED' | 'COMPLETED' | 'PAYER_ACTION_REQUIRED';
+  purchase_units?: { custom_id?: string; payments?: { captures?: PayPalCapture[] } }[];
+  links?: { href: string; rel: string }[];
+};
+
+/** id кампанії з custom_id замовлення («hgpromo:<uuid>»); чужі замовлення (EverySub) — null. */
+export const promoIdFromCustom = (custom?: string | null) => /^hgpromo:([0-9a-f-]{36})$/i.exec(custom ?? '')?.[1] ?? null;
+
+/** Замовлення на одну оплату. Покупець платить на сайті PayPal і повертається на returnUrl (?token=<id замовлення>). */
+export async function createOrder(opts: {
+  customId: string; name: string; description: string; amountCents: number; currency: string; returnUrl: string; cancelUrl: string;
+}): Promise<{ id: string; approveUrl: string }> {
+  const currency = opts.currency.toUpperCase();
+  const value = money(opts.amountCents);
+  const order = await call<PayPalOrder>('/v2/checkout/orders', {
+    method: 'POST',
+    requestId: `hogarli-order-${opts.customId}`,
+    body: {
+      intent: 'CAPTURE',
+      purchase_units: [{
+        custom_id: opts.customId.slice(0, 127),
+        description: opts.description.slice(0, 127),
+        amount: { currency_code: currency, value, breakdown: { item_total: { currency_code: currency, value } } },
+        items: [{ name: opts.name.slice(0, 127), quantity: '1', category: 'DIGITAL_GOODS', unit_amount: { currency_code: currency, value } }],
+      }],
+      payment_source: {
+        paypal: {
+          experience_context: {
+            brand_name: 'Hogarli', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW',
+            return_url: opts.returnUrl, cancel_url: opts.cancelUrl,
+          },
+        },
+      },
+    },
+  });
+  const approveUrl = order.links?.find((l) => l.rel === 'payer-action' || l.rel === 'approve')?.href;
+  if (!approveUrl) throw new Error('PayPal did not return a payment link');
+  return { id: order.id, approveUrl };
+}
+
+export const getOrder = (id: string) => call<PayPalOrder>(`/v2/checkout/orders/${encodeURIComponent(id)}`);
+
+/** Списати погоджене замовлення. Повторний виклик для вже списаного — просто перечитуємо його. */
+export async function captureOrder(id: string): Promise<PayPalOrder> {
+  try {
+    return await call<PayPalOrder>(`/v2/checkout/orders/${encodeURIComponent(id)}/capture`, { method: 'POST', body: {}, requestId: `hogarli-capture-${id}` });
+  } catch (e) {
+    const order = await getOrder(id);
+    if (order.status === 'COMPLETED') return order;
+    throw e;
+  }
+}
+
+/** Оплачене списання замовлення (є лише після capture). */
+export const completedCapture = (o: PayPalOrder) =>
+  o.purchase_units?.[0]?.payments?.captures?.find((c) => c.status === 'COMPLETED') ?? null;
+
+export const refundCapture = (captureId: string, requestId: string) =>
+  call<{ id: string; status: string }>(`/v2/payments/captures/${encodeURIComponent(captureId)}/refund`, {
+    method: 'POST', body: {}, requestId,
+  });
