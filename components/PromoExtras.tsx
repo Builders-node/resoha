@@ -53,7 +53,7 @@ export function PaymentHistory({ campaigns }: { campaigns: PromoCampaign[] }) {
                     </div>
                   )}
                 </td>
-                <td className="small" data-label="Method">{c.payMethod === 'stripe' ? 'Card (Stripe)' : c.payMethod === 'plan' ? 'Included in plan' : 'Manual'}</td>
+                <td className="small" data-label="Method">{c.payMethod === 'stripe' ? 'Card (Stripe)' : c.payMethod === 'paypal' ? 'PayPal' : c.payMethod === 'plan' ? 'Included in plan' : 'Manual'}</td>
                 <td className="td--act" data-label="Receipt">
                   <div className="row-acts">
                     <a className="btn btn--sm btn--ghost btn--icon" href={`/api/promo/${c.id}/receipt`} target="_blank" rel="noopener"

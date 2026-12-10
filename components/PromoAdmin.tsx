@@ -21,6 +21,8 @@ const FILTERS: { v: Filter; label: string }[] = [
   { v: 'ended', label: 'Ended' }, { v: 'cancelled', label: 'Cancelled' },
 ];
 const PAYMENTS: Record<string, string> = {
+  paypal: 'Payments by PayPal (live).',
+  'paypal-test': 'Payments by PayPal sandbox — no real money is charged.',
   stripe: 'Card payments by Stripe (live).',
   'stripe-test': 'Card payments by Stripe in test mode — no real money is charged.',
   manual: 'Stripe is not connected: requests wait here until you mark them paid.',
@@ -137,7 +139,7 @@ export default function PromoAdmin() {
                       <td className="small" data-label="Period">
                         {c.startsAt && c.endsAt ? `${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}` : `requested ${fmtDate(c.createdAt)}`}
                       </td>
-                      <td data-label="Status"><StatusPill c={c} />{c.payMethod && <div className="tiny muted">{c.payMethod === 'stripe' ? 'Stripe' : c.payMethod === 'plan' ? 'Plan' : 'Manual'}</div>}</td>
+                      <td data-label="Status"><StatusPill c={c} />{c.payMethod && <div className="tiny muted">{c.payMethod === 'stripe' ? 'Stripe' : c.payMethod === 'paypal' ? 'PayPal' : c.payMethod === 'plan' ? 'Plan' : 'Manual'}</div>}</td>
                       <td data-label="Impressions">{fmtNumber(c.impressions)}</td>
                       <td data-label="Visits">{fmtNumber(c.clicks)}</td>
                       <td data-label="CTR">{ctr(c)}</td>
@@ -160,6 +162,8 @@ export default function PromoAdmin() {
                             aria-label={`Refund: ${c.targetName}`}
                             onClick={async () => await ask(c.payMethod === 'stripe'
                               ? `Refund ${fmtMoney(c.priceCents, c.currency)} to the card through Stripe and stop “${c.targetName}”?`
+                              : c.payMethod === 'paypal'
+                              ? `Refund ${fmtMoney(c.priceCents, c.currency)} through PayPal and stop “${c.targetName}”?`
                               : `Mark ${fmtMoney(c.priceCents, c.currency)} as refunded and stop “${c.targetName}”? Return the money the way it was paid.`)
                               && post({ action: 'refund', id: c.id }, 'Refunded — the campaign is stopped')}>
                             <Icon name="wallet" size={16} />

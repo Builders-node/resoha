@@ -493,10 +493,11 @@ UPPERCASE не используем, кроме подписей рейки `.si
   Крупная цифра — цена за весь период («$447 / 3 months · per project»), под ней 13 `--ink-2` «$149 a month». Цена за 3 месяца =
   3 × месячная (`periodCents`, `QUARTER_OFF_PCT = 0`), год — `price_year_cents`. Stripe — month × 3, PayPal — MONTH × 3.
   Старые помесячные подписки продолжают работать и показываются «/ month».
-- **Способ оплаты тарифа** (`BillingPanel`): если включены и карта (Stripe), и PayPal (миграция 0096), «Choose …» открывает
-  `AdminModal` «How would you like to pay?» с двумя строками `.onb__row` — «Card» (иконка `card`) и «PayPal» (иконка `paypal`, `fill`),
-  в подзаголовке тариф и сумма за период. Включён один способ — окна нет, сразу оплата. Тариф, оплаченный через PayPal, —
-  кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»; «Keep my plan» после отмены нет (PayPal не умеет возобновлять).
+- **Оплата — только PayPal** (решение Edward 10.12.2026; тарифы — миграция 0096, просування — 0099): если ключи PayPal заданы,
+  все новые оплаты идут через него — «Choose …» на вкладке Plan и «Pay» в Promote сразу ведут на PayPal, окна выбора способа нет;
+  Stripe остаётся только для уже оформленных подписок. Подпись под кнопкой — «Secure payment by PayPal…», в песочнице — строка
+  «test mode» 13 `--ink-2`. Тариф, оплаченный через PayPal, — кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»;
+  «Keep my plan» после отмены нет (PayPal не умеет возобновлять). Возврат за просування в админке — через PayPal API.
 
 - **Промокоды** (миграция 0095, Admin → Billing → «Promo codes»): таблица кодов (Code + заметка, Plan + кому, Free for, Used «N / max»,
   Valid until, статус-пилюля: Active `--on`, Paused / Expired `--off`, Used up `--warn`); в строке — «Copy invite link» и карандаш,

@@ -639,6 +639,8 @@ export const ES_CABINET: Record<string, string> = {
   'Request': 'Solicitud',
   'We will contact you with payment details; the promotion starts once payment arrives.': 'Le contactaremos con los datos de pago; la promoción empieza cuando llegue el pago.',
   'Secure card payment by Stripe. The promotion starts right after payment.': 'Pago seguro con tarjeta vía Stripe. La promoción empieza justo después del pago.',
+  'Secure payment by PayPal — with your PayPal account or a card. The promotion starts right after payment.': 'Pago seguro vía PayPal: con su cuenta de PayPal o con tarjeta. La promoción empieza justo después del pago.',
+  'Test mode: pay with a PayPal sandbox account — no real money is charged.': 'Modo de prueba: pague con una cuenta sandbox de PayPal; no se cobra dinero real.',
   'Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC.': 'Modo de prueba: pague con la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC.',
   'My campaigns': 'Mis campañas',
   'No campaigns yet. Your promotions and their results will show up here.': 'Aún no hay campañas. Sus promociones y sus resultados aparecerán aquí.',
