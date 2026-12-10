@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
+import { LpMosaic } from '@/components/LpPhotos';
+import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import PromoCapture from '@/components/PromoCapture';
 import { getT, getLp } from '@/lib/i18n/server';
@@ -35,6 +37,7 @@ const FAQ = [
 export default async function ForAgentsPage() {
   const lp = await getLp();
   const t = await getT();
+  const photos = await landingPhotos();
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }];
   return (
     <div className="wrap page">
@@ -51,6 +54,11 @@ export default async function ForAgentsPage() {
           {CONTACT_EMAIL && <a className="btn btn--lg hero__ghost" href={`mailto:${CONTACT_EMAIL}?subject=Founding%20partner`}>{t('Talk to us')}</a>}
         </div>
       </section>
+
+      <LpMosaic photos={photos.listings} lp={lp} notes={[
+          { icon: 'inbox', title: t('Leads straight to you'), text: t('WhatsApp, calls and forms') },
+          { icon: 'chart', title: t('Analytics every month'), text: t('Views, contacts and leads') },
+        ]} />
 
       <PromoCapture />
 

@@ -12,8 +12,8 @@ export const ES_B2B: Record<string, string> = {
 
   // for-developers
   'Sell your project on Hogarli: plans and promotion for developers': 'Venda su proyecto en Hogarli: planes y promoción para desarrolladores',
-  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $149 a month per project, with a 14-day free trial.':
-    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $149 al mes por proyecto, con 14 días de prueba gratis.',
+  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $447 for 3 months per project, with a 14-day free trial.':
+    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $447 por 3 meses por proyecto, con 14 días de prueba gratis.',
   'Sell your project to buyers already looking at Honduras': 'Venda su proyecto a compradores que ya buscan en Honduras',
   'Buyers from the US, Canada and Honduras compare Roatán, San Pedro Sula and Tegucigalpa on Hogarli. Give your project a page with live prices and units, and get every enquiry the moment it is sent.':
     'Compradores de EE. UU., Canadá y Honduras comparan Roatán, San Pedro Sula y Tegucigalpa en Hogarli. Dé a su proyecto una página con precios y unidades al día y reciba cada consulta en el momento en que se envía.',
@@ -62,8 +62,8 @@ export const ES_B2B: Record<string, string> = {
   'Find your company': 'Busque su empresa',
   'Questions from developers': 'Preguntas de desarrolladores',
   'How is the price counted?': '¿Cómo se calcula el precio?',
-  'Per project, per month. Two projects on Proyecto cost $298 a month; from the third project on, each one is 20% off. Paying for a year costs the same as ten months.':
-    'Por proyecto y por mes. Dos proyectos en Proyecto cuestan $298 al mes; desde el tercer proyecto, cada uno tiene un 20% de descuento. Pagar un año cuesta lo mismo que diez meses.',
+  'Per project, paid for 3 months or for a year. Two projects on Proyecto cost $894 for 3 months; from the third project on, each one is 20% off. Paying for a year costs the same as ten months.':
+    'Por proyecto, con pago por 3 meses o por un año. Dos proyectos en Proyecto cuestan $894 por 3 meses; desde el tercer proyecto, cada uno tiene un 20% de descuento. Pagar un año cuesta lo mismo que diez meses.',
   'Is there a free trial?': '¿Hay prueba gratis?',
   'Yes. Proyecto and Proyecto Pro start with 14 days free, and you can cancel from your dashboard before the trial ends.':
     'Sí. Proyecto y Proyecto Pro empiezan con 14 días gratis, y puede cancelar desde su panel antes de que termine la prueba.',

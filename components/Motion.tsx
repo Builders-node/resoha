@@ -15,6 +15,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const REVEAL = [
   '.section__head', '.grid > *', '.tiles > *', '.specs > *', '.stats > *', '.land', '.promo',
   '.area-card', '.guide-card', '.lp-topic', '.lp-sec__head', '.lp-qa', '.lp-cta__in',
+  '.lp-card', '.ab-steps > li',
 ].join(',');
 
 /** Прокрутка списку поруч із картою живе у власному контейнері, а не у вікні. */

@@ -116,7 +116,9 @@ export async function paymentIntentOf(ref: string): Promise<string | null> {
 
 /* ---------- підписки, Stripe Billing (міграція 0072) ---------- */
 
-export type BillingInterval = 'month' | 'year';
+export type BillingInterval = 'month' | 'quarter' | 'year';
+/** В Stripe «3 месяца» — это month × 3. */
+const stripeRecurring = (i: BillingInterval) => (i === 'quarter' ? { interval: 'month', count: '3' } : { interval: i, count: '1' });
 
 /** Те з підписки Stripe, що ми зберігаємо. Новіші версії API тримають період у позиції, старіші — у самій підписці. */
 export type StripeSubscription = {
@@ -125,7 +127,7 @@ export type StripeSubscription = {
   current_period_start?: number; current_period_end?: number;
   items: { data: {
     id: string; current_period_start?: number; current_period_end?: number;
-    price: { unit_amount: number | null; currency: string; recurring: { interval: string } | null };
+    price: { unit_amount: number | null; currency: string; recurring: { interval: string; interval_count?: number } | null };
   }[] };
 };
 
@@ -156,7 +158,8 @@ export async function createSubscriptionCheckout(opts: {
     'line_items[0][price_data][currency]': opts.currency,
     'line_items[0][price_data][unit_amount]': String(opts.priceCents),
     'line_items[0][price_data][product]': opts.product,
-    'line_items[0][price_data][recurring][interval]': opts.interval,
+    'line_items[0][price_data][recurring][interval]': stripeRecurring(opts.interval).interval,
+    'line_items[0][price_data][recurring][interval_count]': stripeRecurring(opts.interval).count,
   });
   for (const [k, v] of Object.entries(opts.metadata)) {
     form.set(`metadata[${k}]`, v);
@@ -192,7 +195,8 @@ export function changeSubscriptionPrice(sub: { id: string; item: string }, opts:
     'items[0][price_data][currency]': opts.currency,
     'items[0][price_data][unit_amount]': String(opts.priceCents),
     'items[0][price_data][product]': opts.product,
-    'items[0][price_data][recurring][interval]': opts.interval,
+    'items[0][price_data][recurring][interval]': stripeRecurring(opts.interval).interval,
+    'items[0][price_data][recurring][interval_count]': stripeRecurring(opts.interval).count,
     proration_behavior: 'create_prorations',
     cancel_at_period_end: 'false',
   });

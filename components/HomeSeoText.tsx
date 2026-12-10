@@ -1,10 +1,12 @@
 import Icon from './Icon';
 import Rich from './Rich';
+import SeoLess from './SeoLess';
 import type { Lang } from '@/lib/i18n';
 import { homeSeo, type SeoBlock } from '@/lib/content/homeSeo';
 
 /**
- * Великий SEO-текст унизу головної. Видно заголовок і перший абзац, решта — під «Read more».
+ * Великий SEO-текст унизу головної. Видно заголовок і перший абзац, решта — під «Read more»;
+ * «Show less» стоит в конце раскрытого текста.
  * <details> працює без JS, і весь текст лишається в HTML для пошуковиків.
  */
 export default function HomeSeoText({ lang, lp }: { lang: Lang; lp: (href: string) => string }) {
@@ -33,10 +35,11 @@ export default function HomeSeoText({ lang, lp }: { lang: Lang; lp: (href: strin
         <details>
           <summary className="btn btn--ghost">
             <span className="seo-text__more">{c.more}</span>
-            <span className="seo-text__less">{c.less}</span>
             <Icon name="chevron" size={18} />
           </summary>
           <div className="seo-text__body">{c.body.map(block)}</div>
+          {/* «Show less» — в конце текста, а не под первым абзацем */}
+          <SeoLess label={c.less} />
         </details>
       </div>
     </section>
