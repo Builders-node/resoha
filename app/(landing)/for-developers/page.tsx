@@ -161,11 +161,11 @@ export default async function ForDevelopersPage() {
                     {(['quarter', 'year'] as const).map((iv) => (
                       <div key={iv} data-show={iv}>
                         <div className="b2b-plan__price">
-                          <b>{fmtMoney(periodCents(p, iv), p.currency)}</b>
-                          <span>{t(iv === 'year' ? 'a year per project' : 'for 3 months per project')}</span>
+                          <b>{fmtMoney(perMonth(p, iv), p.currency)}</b>
+                          <span>{t('a month per project')}</span>
                         </div>
                         <p className="b2b-plan__year small">
-                          {t('{sum} a month', { sum: fmtMoney(perMonth(p, iv), p.currency) })}
+                          {t(iv === 'year' ? '{sum} billed once a year' : '{sum} billed every 3 months', { sum: fmtMoney(periodCents(p, iv), p.currency) })}
                           {iv === 'year' && saving ? ` · ${t('save {n}%', { n: saving })}` : ''}
                         </p>
                       </div>
