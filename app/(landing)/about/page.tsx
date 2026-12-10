@@ -6,6 +6,9 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import SocialLinks from '@/components/SocialLinks';
 import { platformStats } from '@/lib/platformStats';
+import { landingPhotos, type LpPhoto as Photo } from '@/lib/landingPhotos';
+import { LpMosaic, LpPhoto, LpRail } from '@/components/LpPhotos';
+import OptImg from '@/components/OptImg';
 import { fmtNumber } from '@/lib/format';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, graph, ORG_DESCRIPTION } from '@/lib/seo';
@@ -26,22 +29,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const AUDIENCES = [
   {
-    icon: 'search', title: 'Buyers and renters', href: '/listings?deal=sale', link: 'Browse listings',
+    icon: 'search', photo: 'listing', title: 'Buyers and renters', href: '/listings?deal=sale', link: 'Browse listings',
     text: 'Homes, condos, rentals and land across Honduras on one map, with the facts to check before you pay a deposit.',
     points: ['Free, no sign-up needed to search', 'Contact the agent directly', 'Saved searches and price alerts'],
   },
   {
-    icon: 'briefcase', title: 'Realtors and agencies', href: '/for-agents', link: 'Hogarli for agents',
+    icon: 'briefcase', photo: 'listing', title: 'Realtors and agencies', href: '/for-agents', link: 'Hogarli for agents',
     text: 'A dashboard for listings, leads, viewings and the team, and a public page that brings serious buyers.',
     points: ['Listings, CRM and calendar in one place', 'Import from Excel or a feed', 'Monthly analytics per agent'],
   },
   {
-    icon: 'crane', title: 'Developers', href: '/for-developers', link: 'Hogarli for developers',
+    icon: 'crane', photo: 'development', title: 'Developers', href: '/for-developers', link: 'Hogarli for developers',
     text: 'A full project page with live prices and units, construction progress and enquiries straight to sales.',
     points: ['Unit grid with what is still available', 'Construction updates for followers', 'A report every month'],
   },
   {
-    icon: 'home', title: 'Owners', href: '/for-owners', link: 'Hogarli for owners',
+    icon: 'home', photo: 'listing', title: 'Owners', href: '/for-owners', link: 'Hogarli for owners',
     text: 'Sell or rent out your own home, condo or lot for free, or let us connect you with a local agency.',
     points: ['Free listing, no commission', 'Buyers write to your WhatsApp', 'Land passport for lots'],
   },
@@ -63,7 +66,17 @@ const STEPS = [
 export default async function AboutPage() {
   const lp = await getLp();
   const t = await getT();
-  const stats = await platformStats();
+  const [stats, photos] = await Promise.all([platformStats(), landingPhotos()]);
+  // раскладываем фото по блокам без повторов: мозаика, «кто мы», аудитории, лента, «как это работает», призыв
+  const L = photos.listings;
+  const D = photos.developments;
+  const mosaic = [L[0], D[0], L[1], L[2], D[1]].filter(Boolean) as Photo[];
+  const audPhoto = { listing: [L[3], L[4], L[5]], development: [D[2]] };
+  const who = [D[3] ?? L[6], L[6] ?? D[4]].filter(Boolean) as Photo[];
+  const rail = [...L.slice(7, 15), ...D.slice(5, 9)].sort((a, b) => a.src.localeCompare(b.src));
+  const howPhoto = D[4] ?? L[15];
+  const ctaPhoto = L[16] ?? L[0];
+  let li = 0;
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }];
   const wa = CONTACT_WHATSAPP ? `https://wa.me/${CONTACT_WHATSAPP}` : '';
 
@@ -94,6 +107,11 @@ export default async function AboutPage() {
           </div>
         </section>
 
+        <LpMosaic photos={mosaic} lp={lp} notes={[
+          { icon: 'link', title: t('Every listing links to its agency'), text: t('No scraped duplicates, no stock photos') },
+          { icon: 'chat', title: t('Free for buyers'), text: t('Write to the agent directly') },
+        ]} />
+
         <section className="ab-board" aria-label={t('Hogarli today')}>
           <div className="ab-board__glow" aria-hidden="true" />
           <div className="ab-board__head">
@@ -121,6 +139,11 @@ export default async function AboutPage() {
           <div className="ab-split__text">
             <p>{t('Roatán has no MLS. Listings are scattered across dozens of agency sites and Facebook groups, prices disagree, sold homes stay online and agents need no licence. Buyers who live thousands of miles away are left to piece it together. Hogarli brings the island’s listings into one place and makes the facts that protect your money visible.')}</p>
             <p>{t('We started on Roatán and now cover the mainland too. We build the tools agencies and developers use every day, so the listings buyers see stay current and honest.')}</p>
+            {who.length > 0 && (
+              <div className="ab-split__photos">
+                {who.map((p) => <LpPhoto key={p.src} photo={p} lp={lp} />)}
+              </div>
+            )}
           </div>
         </section>
 
@@ -129,8 +152,11 @@ export default async function AboutPage() {
             <h2><span className="lp-hl">{t('One platform,')}</span> {t('four sides of the market')}</h2>
           </div>
           <div className="ab-aud">
-            {AUDIENCES.map((a) => (
+            {AUDIENCES.map((a) => {
+              const ph = a.photo === 'development' ? audPhoto.development[0] : audPhoto.listing[li++];
+              return (
               <article key={a.title} className="ab-aud__card lp-card">
+                {ph && <span className="ab-aud__img"><OptImg src={ph.src} alt={ph.title} sizes="(max-width:560px) 100vw, (max-width:1080px) 50vw, 300px" /></span>}
                 <span className="lp-ico"><Icon name={a.icon} size={20} /></span>
                 <h3>{t(a.title)}</h3>
                 <p className="ab-aud__text">{t(a.text)}</p>
@@ -139,9 +165,20 @@ export default async function AboutPage() {
                 </ul>
                 <Link className="link-accent" href={lp(a.href)}>{t(a.link)} <Icon name="arrowRight" size={16} /></Link>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
+
+        {rail.length > 0 && (
+          <section className="section">
+            <div className="section__head lp-head2 lp-head2--row">
+              <h2><span className="lp-hl">{t('Live on Hogarli')}</span> {t('right now')}</h2>
+              <Link className="btn btn--ghost" href={lp('/listings?deal=sale')}>{t('See all listings')}</Link>
+            </div>
+            <LpRail photos={rail} lp={lp} />
+          </section>
+        )}
 
         <section className="section">
           <div className="section__head lp-head2 lp-head2--center">
@@ -162,6 +199,7 @@ export default async function AboutPage() {
           <div className="ab-how__head">
             <h2>{t('How Hogarli works,')} <span className="lp-hl">{t('step by step')}</span></h2>
             <p className="muted">{t('{site} is a listing platform, not a real-estate broker. We never handle deposits or purchase funds.', { site: SITE_NAME })}</p>
+            <LpPhoto photo={howPhoto} lp={lp} className="ab-how__photo" />
           </div>
           <ol className="ab-steps">
             {STEPS.map((s, i) => (
@@ -199,7 +237,8 @@ export default async function AboutPage() {
         <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
       </div>
 
-      <section className="lp-cta">
+      <section className={`lp-cta${ctaPhoto ? ' lp-cta--photo' : ''}`}>
+        {ctaPhoto && <span className="lp-cta__bg" aria-hidden="true"><OptImg src={ctaPhoto.src} alt="" sizes="100vw" /></span>}
         <div className="lp-wrap lp-cta__in">
           <div>
             <h2>{t('Ready to find your place in Honduras?')}</h2>

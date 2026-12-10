@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
+import { LpMosaic } from '@/components/LpPhotos';
+import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import { listPlans, PROJECT_DISCOUNT_PCT, yearSavingPct, type Plan } from '@/lib/billing';
 import { listPackages, PROMO_PRODUCTS, fmtMoney, type PromoProduct } from '@/lib/promo';
@@ -64,6 +66,7 @@ function contactHref(subject: string) {
 export default async function ForDevelopersPage() {
   const lp = await getLp();
   const t = await getT();
+  const photos = await landingPhotos();
   const [stats, plans, packages] = await Promise.all([
     platformStats(),
     listPlans(true).then((ps) => ps.filter((p) => p.audience === 'developer')).catch(() => [] as Plan[]),
@@ -106,6 +109,11 @@ export default async function ForDevelopersPage() {
           {talk && <a className="btn btn--lg hero__ghost" href={talk} target="_blank" rel="noopener">{t('Talk to our team')}</a>}
         </div>
       </section>
+
+      <LpMosaic photos={photos.developments} lp={lp} notes={[
+          { icon: 'building', title: t('A full project page'), text: t('Prices and units, always current') },
+          { icon: 'bell', title: t('Buyers who follow you'), text: t('News and construction updates') },
+        ]} />
 
       {stats && (
         <section className="b2b-stats" aria-label={t('Hogarli today')}>
