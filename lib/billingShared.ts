@@ -3,7 +3,23 @@ import type { PromoKind, PromoProduct } from './promoShared';
 
 export type PlanAudience = 'free' | 'agency' | 'developer';
 export type SubjectKind = 'agency' | 'agent';
-export type BillingInterval = 'month' | 'year';
+/**
+ * Период оплаты. Помесячной оплаты в продаже нет (решение Edward 10.12.2026): платят за 3 месяца или за год.
+ * 'month' остаётся для подписок, оформленных раньше.
+ */
+export type BillingInterval = 'month' | 'quarter' | 'year';
+/** Что показываем в переключателе периода — по порядку. */
+export const SALE_INTERVALS: BillingInterval[] = ['quarter', 'year'];
+/** Скидка за оплату 3 месяцев сразу, % от трёх помесячных цен. */
+export const QUARTER_OFF_PCT = 0;
+/** Цена тарифа за период (без учёта числа проектов). */
+export function periodCents(p: Pick<Plan, 'priceMonthCents' | 'priceYearCents'>, interval: BillingInterval): number {
+  if (interval === 'year') return p.priceYearCents;
+  if (interval === 'quarter') return Math.round(p.priceMonthCents * 3 * (1 - QUARTER_OFF_PCT / 100));
+  return p.priceMonthCents;
+}
+/** Сколько месяцев в периоде — для «в месяц выходит …». */
+export const PERIOD_MONTHS: Record<BillingInterval, number> = { month: 1, quarter: 3, year: 12 };
 
 /** Бонусне просування на кожен місяць підписки. */
 export type PlanCredit = { product: PromoProduct; kind: PromoKind; days: number; count: number };
@@ -137,8 +153,12 @@ export const mapSubscription = (r: Row): Subscription => ({
 });
 
 /** Ціна за місяць при оплаті за рік — щоб порівнювати з помісячною. */
-export const perMonth = (p: Plan, interval: BillingInterval) =>
-  interval === 'year' ? Math.round(p.priceYearCents / 12) : p.priceMonthCents;
+/** «В месяц выходит …» — целыми долларами. */
+export const perMonth = (p: Pick<Plan, 'priceMonthCents' | 'priceYearCents'>, interval: BillingInterval) =>
+  Math.round(periodCents(p, interval) / PERIOD_MONTHS[interval] / 100) * 100;
+
+/** Подпись периода для «$447 / 3 months» (ключ перевода). */
+export const PERIOD_LABEL: Record<BillingInterval, string> = { month: 'month', quarter: '3 months', year: 'year' };
 
 /** З якого ЖК діє знижка і яка вона — для тарифів «за проєкт». */
 export const PROJECT_DISCOUNT_FROM = 3;
@@ -149,7 +169,7 @@ export const PROJECT_DISCOUNT_PCT = 20;
  * а кожен ЖК, починаючи з третього, дешевший на 20%.
  */
 export function planTotalCents(p: Plan, interval: BillingInterval, projects: number): number {
-  const unit = interval === 'year' ? p.priceYearCents : p.priceMonthCents;
+  const unit = periodCents(p, interval);
   if (!p.perDevelopment) return unit;
   const n = Math.max(1, Math.floor(projects) || 0);
   const full = Math.min(n, PROJECT_DISCOUNT_FROM - 1);
@@ -157,8 +177,11 @@ export function planTotalCents(p: Plan, interval: BillingInterval, projects: num
   return Math.round(unit * full + unit * (1 - PROJECT_DISCOUNT_PCT / 100) * discounted);
 }
 
-export const yearSavingPct = (p: Plan) =>
-  p.priceMonthCents && p.priceYearCents ? Math.max(0, Math.round((1 - p.priceYearCents / (p.priceMonthCents * 12)) * 100)) : 0;
+/** Насколько год дешевле четырёх оплат по 3 месяца, %. */
+export const yearSavingPct = (p: Plan) => {
+  const q = periodCents(p, 'quarter') * 4;
+  return q && p.priceYearCents ? Math.max(0, Math.round((1 - p.priceYearCents / q) * 100)) : 0;
+};
 
 export const limitLabel = (n: number | null) => (n == null ? 'Unlimited' : String(n));
 

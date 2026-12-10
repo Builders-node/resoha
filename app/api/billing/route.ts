@@ -47,7 +47,7 @@ export async function GET() {
 }
 
 type Body =
-  | { action: 'checkout' | 'switch'; planId: string; interval: 'month' | 'year'; method?: 'stripe' | 'paypal' }
+  | { action: 'checkout' | 'switch'; planId: string; interval: 'quarter' | 'year'; method?: 'stripe' | 'paypal' }
   | { action: 'cancel' | 'resume' | 'portal' }
   | { action: 'credit'; kind: PromoKind; targetId: string; product: string; days: number }
   | { action: 'redeem'; code: string };

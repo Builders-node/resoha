@@ -16,10 +16,16 @@ import { CONTACT_EMAIL, CONTACT_WHATSAPP, OPERATOR } from '@/lib/site';
 export default async function LandingLayout({ children }: { children: React.ReactNode }) {
   const lp = await getLp();
   const t = await getT();
-  const nav: [string, string][] = [
+  // шапка компактная, как у референса: два выпадающих меню и «About»; в бургере — все ссылки списком
+  const explore: [string, string][] = [
     ['/guides', 'Guides'], ['/blog', 'Blog'], ['/areas', 'Areas'], ['/market', 'Market'],
-    ['/land-passport', 'Land passport'], ['/faq', 'FAQ'], ['/for-agents', 'For agents'], ['/for-developers', 'For developers'],
+    ['/land-passport', 'Land passport'], ['/faq', 'FAQ'],
   ];
+  const business: [string, string][] = [
+    ['/for-agents', 'For agents'], ['/for-developers', 'For developers'], ['/for-owners', 'For owners'], ['/press', 'For press'],
+  ];
+  const groups: [string, [string, string][]][] = [['Explore', explore], ['For business', business]];
+  const nav: [string, string][] = [...explore, ...business, ['/about', 'About']];
   return (
     <div className="lp">
       <header className="lp-head">
@@ -29,7 +35,15 @@ export default async function LandingLayout({ children }: { children: React.Reac
             <span>Hogarli</span>
           </Link>
           <nav className="lp-head__nav">
-            {nav.map(([href, name]) => <Link key={href} href={lp(href)}>{t(name)}</Link>)}
+            {groups.map(([name, links]) => (
+              <div key={name} className="lp-dd">
+                <button type="button" className="lp-dd__btn" aria-haspopup="true">{t(name)} <Icon name="caretDown" size={16} /></button>
+                <div className="lp-dd__pop">
+                  {links.map(([href, n]) => <Link key={href} href={lp(href)}>{t(n)}</Link>)}
+                </div>
+              </div>
+            ))}
+            <Link href={lp('/about')}>{t('About')}</Link>
           </nav>
           <Link className="btn btn--primary lp-head__btn" href={lp('/listings?deal=sale')} aria-label={t('Browse listings')}>
             <span className="lp-head__cta">{t('Browse listings')}</span> <Icon name="arrowRight" size={16} />

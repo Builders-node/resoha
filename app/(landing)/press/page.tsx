@@ -3,6 +3,8 @@ import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Icon from '@/components/Icon';
+import { LpMosaic } from '@/components/LpPhotos';
+import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import { platformStats } from '@/lib/platformStats';
 import { fmtNumber } from '@/lib/format';
@@ -77,6 +79,7 @@ const DONTS = [
 export default async function PressPage() {
   const lp = await getLp();
   const t = await getT();
+  const photos = await landingPhotos();
   const lang = await getLang();
   const stats = await platformStats();
   const month = new Date().toLocaleDateString(intlLocale(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -107,6 +110,11 @@ export default async function PressPage() {
         </div>
         {CONTACT_EMAIL && <p className="hero__note small">{CONTACT_EMAIL} · {t('English and Spanish. Tell us your deadline.')}</p>}
       </section>
+
+      <LpMosaic photos={[photos.listings[0], photos.developments[0], photos.listings[1], photos.developments[1], photos.listings[2]].filter(Boolean)} lp={lp} notes={[
+          { icon: 'chart', title: t('Hogarli Price Index'), text: t('Monthly, by city') },
+          { icon: 'newspaper', title: t('Free to cite'), text: t('Name the source and link back') },
+        ]} />
 
       {stats && (
         <section className="b2b-stats" aria-label={t('Hogarli in numbers')}>

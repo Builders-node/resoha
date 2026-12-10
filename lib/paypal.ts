@@ -72,7 +72,7 @@ const money = (cents: number) => (cents / 100).toFixed(2);
 
 /** Продукт і план PayPal для тарифу з цією ціною. Ціна інша — план інший (PayPal не бере ціну в самій оплаті). */
 export async function createBillingPlan(opts: {
-  planId: string; name: string; priceCents: number; currency: string; interval: 'month' | 'year';
+  planId: string; name: string; priceCents: number; currency: string; interval: 'month' | 'quarter' | 'year';
 }): Promise<{ product: string; plan: string }> {
   const { env } = paypalConfig();
   const currency = opts.currency.toUpperCase();
@@ -86,10 +86,10 @@ export async function createBillingPlan(opts: {
     requestId: `hogarli-plan-${opts.planId}-${env}-${opts.priceCents}-${currency}-${opts.interval}`,
     body: {
       product_id: product.id,
-      name: `Hogarli ${opts.name} · ${opts.interval === 'year' ? 'yearly' : 'monthly'}`.slice(0, 127),
+      name: `Hogarli ${opts.name} · ${opts.interval === 'year' ? 'yearly' : opts.interval === 'quarter' ? 'every 3 months' : 'monthly'}`.slice(0, 127),
       status: 'ACTIVE',
       billing_cycles: [{
-        frequency: { interval_unit: opts.interval === 'year' ? 'YEAR' : 'MONTH', interval_count: 1 },
+        frequency: { interval_unit: opts.interval === 'year' ? 'YEAR' : 'MONTH', interval_count: opts.interval === 'quarter' ? 3 : 1 },
         tenure_type: 'REGULAR',
         sequence: 1,
         total_cycles: 0, // до скасування

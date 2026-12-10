@@ -4,6 +4,8 @@ import { localized } from '@/lib/seoMeta';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
+import { LpMosaic } from '@/components/LpPhotos';
+import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
@@ -45,6 +47,7 @@ const FAQ = [
 export default async function ForOwnersPage() {
   const lp = await getLp();
   const t = await getT();
+  const photos = await landingPhotos();
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'For owners', path: '/for-owners' }];
   const agency = CONTACT_WHATSAPP
     ? `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent('Hi Hogarli, I would like to sell my property with an agency.')}`
@@ -65,6 +68,11 @@ export default async function ForOwnersPage() {
           {agency && <a className="btn btn--lg hero__ghost" href={agency} target="_blank" rel="noreferrer">{t('Find me an agency')}</a>}
         </div>
       </section>
+
+      <LpMosaic photos={photos.listings.slice(5)} lp={lp} notes={[
+          { icon: 'plus', title: t('List it for free'), text: t('No fees, no commission') },
+          { icon: 'chat', title: t('Buyers write to you'), text: t('On your own WhatsApp') },
+        ]} />
 
       <section className="section">
         <div className="section__head"><h2>{t('Two ways to sell')}</h2></div>

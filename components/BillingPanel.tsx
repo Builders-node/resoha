@@ -6,7 +6,7 @@ import { useT } from './LangProvider';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
-  NO_OVERRIDE, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, planTotalCents, yearSavingPct,
+  NO_OVERRIDE, PERIOD_LABEL, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, periodCents, planTotalCents, yearSavingPct,
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
@@ -96,7 +96,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const t = useT();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState('');
-  const [interval, setPeriod] = useState<BillingInterval>('month');
+  const [interval, setPeriod] = useState<BillingInterval>('quarter');
   const [audience, setAudience] = useState<Exclude<PlanAudience, 'free'>>(developer ? 'developer' : 'agency');
   const [busy, setBusy] = useState('');
   const [targets, setTargets] = useState<PromoTarget[] | null>(null);
@@ -199,7 +199,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             </h3>
             <p className="small muted" style={{ marginTop: 4 }}>
               {sub?.manual && sub.periodEnd && t('Granted by Hogarli until {date}', { date: fmtDate(sub.periodEnd) })}
-              {paidSub && `${fmtMoney(paidSub.priceCents, paidSub.currency)} / ${t(paidSub.interval === 'year' ? 'year' : 'month')}`}
+              {paidSub && `${fmtMoney(paidSub.priceCents, paidSub.currency)} / ${t(PERIOD_LABEL[paidSub.interval === 'manual' ? 'month' : paidSub.interval])}`}
               {paidSub?.status === 'trialing' && paidSub.trialEnd && ` · ${t('free until {date}', { date: fmtDate(paidSub.trialEnd) })}`}
               {paidSub && paidSub.periodEnd && paidSub.status !== 'trialing' && ` · ${t(paidSub.cancelAtPeriodEnd ? 'ends {date}' : 'renews {date}', { date: fmtDate(paidSub.periodEnd) })}`}
               {isFree && t('Free forever. Upgrade for more listings, a bigger team and promotion every month.')}
@@ -314,7 +314,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
             <button type="button" role="tab" aria-selected={audience === 'developer'} className={`crm-tab ${audience === 'developer' ? 'is-on' : ''}`} onClick={() => setAudience('developer')}>{t('Developers')}</button>
           </div>
           <div className="crm-tabs" role="tablist" aria-label={t('Billing period')}>
-            <button type="button" role="tab" aria-selected={interval === 'month'} className={`crm-tab ${interval === 'month' ? 'is-on' : ''}`} onClick={() => setPeriod('month')}>{t('Monthly')}</button>
+            <button type="button" role="tab" aria-selected={interval === 'quarter'} className={`crm-tab ${interval === 'quarter' ? 'is-on' : ''}`} onClick={() => setPeriod('quarter')}>{t('3 months')}</button>
             <button type="button" role="tab" aria-selected={interval === 'year'} className={`crm-tab ${interval === 'year' ? 'is-on' : ''}`} onClick={() => setPeriod('year')}>
               {t('Yearly')}{saving > 0 && <span className="crm-tab__n">−{saving}%</span>}
             </button>
@@ -334,20 +334,21 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                   {current && <span className="pill pill--on">{t('Current plan')}</span>}
                 </div>
                 <div className="plan-card__price">
-                  {free ? '$0' : fmtMoney(price, p.currency)}
-                  <span className="small muted"> / {p.perDevelopment ? t('project per month') : t('month')}</span>
+                  {free ? '$0' : fmtMoney(periodCents(p, interval), p.currency)}
+                  <span className="small muted"> / {free ? t('month') : `${t(PERIOD_LABEL[interval])}${p.perDevelopment ? ` · ${t('per project')}` : ''}`}</span>
                 </div>
                 <span className="tiny muted">
-                  {!free && p.perDevelopment && projects > 1
-                    ? t('{sum} for your {n} projects', { sum: fmtMoney(planTotalCents(p, interval, projects), p.currency), n: projects })
-                    : !free && interval === 'year' ? t('{sum} billed yearly', { sum: fmtMoney(p.priceYearCents, p.currency) }) : ' '}
+                  {free ? ' '
+                    : p.perDevelopment && projects > 1
+                      ? t('{sum} for your {n} projects', { sum: fmtMoney(planTotalCents(p, interval, projects), p.currency), n: projects })
+                      : t('{sum} a month', { sum: fmtMoney(price, p.currency) })}
                 </span>
                 {p.blurb && <p className="small muted">{t(p.blurb)}</p>}
                 <PlanFeatures p={p} />
                 {current && paidSub && canManage && p.perDevelopment && data.payments !== 'manual' && !paypalSub
-                  && paidSub.priceCents !== planTotalCents(p, paidSub.interval === 'year' ? 'year' : 'month', projects) ? (
+                  && paidSub.priceCents !== planTotalCents(p, paidSub.interval === 'year' ? 'year' : 'quarter', projects) ? (
                   <button type="button" className="btn btn--ghost" disabled={!!busy}
-                    onClick={() => post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval: paidSub.interval === 'year' ? 'year' : 'month' })}>
+                    onClick={() => post(`plan:${p.id}`, { action: 'switch', planId: p.id, interval: paidSub.interval === 'year' ? 'year' : 'quarter' })}>
                     {busy === `plan:${p.id}` ? t('One moment…') : t('Update for {n} projects', { n: projects })}
                   </button>
                 ) : current ? null : free ? (
@@ -388,7 +389,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
       </div>
 
       {payFor && (
-        <AdminModal title={t('How would you like to pay?')} sub={`${payFor.name} · ${fmtMoney(planTotalCents(payFor, interval, projects), payFor.currency)} / ${t(interval === 'year' ? 'year' : 'month')}`}
+        <AdminModal title={t('How would you like to pay?')} sub={`${payFor.name} · ${fmtMoney(planTotalCents(payFor, interval, projects), payFor.currency)} / ${t(PERIOD_LABEL[interval])}`}
           onClose={() => setPayFor(null)}>
           <div className="onb__rows">
             <button type="button" className="onb__row" onClick={() => pay('stripe')}>
