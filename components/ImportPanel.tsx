@@ -3,6 +3,7 @@ import { useT } from './LangProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import AdminModal from './AdminModal';
+import ApiKeys from './ApiKeys';
 import ExportPanel from './ExportPanel';
 import FeedSync from './FeedSync';
 import { usePaged } from './usePaged';
@@ -16,7 +17,7 @@ import {
 import { readXlsx } from '@/lib/xlsx';
 import { downloadBlob, writeXlsx } from '@/lib/xlsxWrite';
 
-type Source = 'csv' | 'feed' | 'export';
+type Source = 'csv' | 'feed' | 'api' | 'export';
 type Kind = ImportPlan['kind'];
 type Result = { line: number; externalId: string; ok: boolean; action: Kind; review?: string; error?: string };
 
@@ -213,11 +214,12 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
       <div className="crm-tabs dash-scope" role="tablist">
         <button type="button" role="tab" aria-selected={source === 'csv'} className={`crm-tab ${source === 'csv' ? 'is-on' : ''}`} onClick={() => setSource('csv')}>{t('Upload file')}</button>
         <button type="button" role="tab" aria-selected={source === 'feed'} className={`crm-tab ${source === 'feed' ? 'is-on' : ''}`} onClick={() => setSource('feed')}>{t('Feeds')}</button>
+        <button type="button" role="tab" aria-selected={source === 'api'} className={`crm-tab ${source === 'api' ? 'is-on' : ''}`} onClick={() => setSource('api')}>{t('API')}</button>
         <span className="crm-tabs__sep" aria-hidden />
         <button type="button" role="tab" aria-selected={source === 'export'} className={`crm-tab ${source === 'export' ? 'is-on' : ''}`} onClick={() => setSource('export')}>{t('Export')}</button>
       </div>
 
-      {source === 'export' ? <ExportPanel canAgency={canAgency} isAdmin={isAdmin} /> : source === 'csv' ? (
+      {source === 'export' ? <ExportPanel canAgency={canAgency} isAdmin={isAdmin} /> : source === 'api' ? <ApiKeys isAdmin={isAdmin} /> : source === 'csv' ? (
         <div className="imp-source">
           <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => fileInput.current?.click()}>
             <Icon name="plus" size={16} /> {t('Choose file')}
@@ -251,7 +253,7 @@ export default function ImportPanel({ onDone, canAgency = false, isAdmin = false
         </>
       )}
 
-      {source !== 'export' && loaded && existing && (
+      {source !== 'export' && source !== 'api' && loaded && existing && (
         <div className="imp-preview">
           <div className="imp-sum">
             <b className="small">{loaded.name}</b>
