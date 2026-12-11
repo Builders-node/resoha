@@ -8,9 +8,12 @@ import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import PromoCapture from '@/components/PromoCapture';
+import PeriodToggle from '@/components/PeriodToggle';
+import { ADDON_SLOT_CENTS, listPlans, perMonth, periodCents, yearSavingPct, type Plan, type PlanCredit } from '@/lib/billing';
+import { listPackages, PROMO_PRODUCTS, fmtMoney, type PromoProduct } from '@/lib/promo';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
-import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site';
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -27,8 +30,25 @@ const OFFER = [
   { icon: 'building', title: 'Your agency page', text: 'A public profile with your team, every listing you hold and buyer reviews.' },
 ];
 
+/** Без бази тарифи все одно показуємо: ті самі ціни й ліміти, що в billing_plans на проді (11.12.2026). */
+const FALLBACK: Plan[] = [
+  { id: 'free', audience: 'free', name: 'Free', blurb: 'Get started: a few listings and one project.', priceMonthCents: 0, priceYearCents: 0, currency: 'usd', maxListings: 10, maxDevelopments: 1, maxSeats: 2, credits: [], trialDays: 0, sort: 0, active: true, perDevelopment: false },
+  { id: 'agency_pro', audience: 'agency', name: 'Pro', blurb: 'For a growing agency.', priceMonthCents: 4900, priceYearCents: 49000, currency: 'usd', maxListings: 60, maxDevelopments: 2, maxSeats: 6, credits: [{ product: 'featured', kind: 'listing', days: 7, count: 1 }, { product: 'bump', kind: 'listing', days: 1, count: 4 }], trialDays: 90, sort: 10, active: true, perDevelopment: false },
+  { id: 'agency_business', audience: 'agency', name: 'Business', blurb: 'No limits, more promotion every month.', priceMonthCents: 12900, priceYearCents: 129000, currency: 'usd', maxListings: null, maxDevelopments: null, maxSeats: null, credits: [{ product: 'featured', kind: 'listing', days: 7, count: 3 }, { product: 'bump', kind: 'listing', days: 1, count: 15 }], trialDays: 90, sort: 20, active: true, perDevelopment: false },
+];
+
+/** Просування, яке має сенс для агента: окремі оголошення. */
+const PROMOS: PromoProduct[] = ['featured', 'top', 'homepage', 'highlight', 'premium_agent', 'bump'];
+/** Найдешевший пакет кожного формату на проді (promo_packages, 11.12.2026) — якщо база недоступна. */
+const PROMO_FALLBACK: Partial<Record<PromoProduct, { cents: number; days: number }>> = {
+  featured: { cents: 1500, days: 7 }, top: { cents: 2000, days: 7 }, homepage: { cents: 2500, days: 7 },
+  highlight: { cents: 800, days: 7 }, premium_agent: { cents: 1500, days: 7 }, bump: { cents: 500, days: 1 },
+};
+
 const FAQ = [
-  { q: 'What does it cost to list on Hogarli?', a: 'Nothing for founding partners: no listing fees and no commission for the first 3 months. Hogarli does not take a share of your sales commission.' },
+  { q: 'What does it cost to list on Hogarli?', a: 'The Free plan costs nothing and keeps up to 10 listings published. Pro and Business start with 90 days free; after that you pay for 3 months or for a year. Hogarli does not take a share of your sales commission.' },
+  { q: 'What happens if I go over my plan’s limit?', a: 'Nothing you have published is taken down. New listings are saved and wait until you switch to a bigger plan or add a single extra listing.' },
+  { q: 'I have a promo code. Where do I enter it?', a: 'On the Plan tab of your agent dashboard. If you came from an invite link, the code is already filled in for you.' },
   { q: 'Do buyers contact me or Hogarli?', a: 'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.' },
   { q: 'Can my whole team join?', a: 'Yes. The agency owner creates the agency and shares an invite code; each agent then publishes and manages their own listings, and the owner sees the whole agency’s enquiries.' },
   { q: 'Will my listings be duplicated or out of date?', a: 'Each listing keeps a link to its source and the agent who holds it. You can edit, pause or remove listings at any time from your dashboard.' },
@@ -38,10 +58,45 @@ export default async function ForAgentsPage() {
   const lp = await getLp();
   const t = await getT();
   const photos = await landingPhotos();
+  const [plans, packages] = await Promise.all([
+    listPlans().then((ps) => ps.filter((p) => p.audience === 'free' || p.audience === 'agency')).catch(() => [] as Plan[]),
+    listPackages().catch(() => []),
+  ]);
+  const shown = (plans.length ? plans : FALLBACK).sort((a, b) => a.sort - b.sort);
+  const paid = shown.filter((p) => p.priceMonthCents > 0);
+  const best = paid.at(-1)?.id;
+  const trial = Math.max(0, ...paid.map((p) => p.trialDays));
+  const fromPrice = (product: PromoProduct) => {
+    const ps = packages.filter((p) => p.product === product && p.kind === 'listing');
+    if (!ps.length) {
+      const f = packages.length ? null : PROMO_FALLBACK[product];
+      return f ? { price: fmtMoney(f.cents, 'usd'), days: f.days } : null;
+    }
+    const min = ps.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
+    return { price: fmtMoney(min.priceCents, min.currency), days: min.days };
+  };
+  const limit = (n: number | null, one: string, many: string, none: string) =>
+    n == null ? t(none) : t(n === 1 ? one : many, { n });
+  const credit = (c: PlanCredit) => {
+    const what = t(PROMO_PRODUCTS[c.product]?.label ?? c.product);
+    if (PROMO_PRODUCTS[c.product]?.once) return t('{n} × {what} every month', { n: c.count, what });
+    return c.count > 1
+      ? t('{n} × {what} for {days} days every month', { n: c.count, what, days: c.days })
+      : t('{what} for {days} days every month', { what, days: c.days });
+  };
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }];
   return (
     <div className="wrap page">
-      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQ))} />
+      <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQ), {
+        '@type': 'Service',
+        name: `${SITE_NAME} for agents`,
+        url: `${SITE_URL}/for-agents`,
+        provider: { '@id': `${SITE_URL}/#organization` },
+        areaServed: { '@type': 'Country', name: 'Honduras' },
+        offers: shown.map((p) => ({
+          '@type': 'Offer', name: p.name, price: (periodCents(p, 'quarter') / 100).toFixed(0), priceCurrency: p.currency.toUpperCase(),
+        })),
+      })} />
 
       <section className="hero hero--dark">
         <span className="hero__eyebrow">{t('For agencies and agents on Roatán')}</span>
@@ -92,6 +147,86 @@ export default async function ForAgentsPage() {
               <li>{t('Answer enquiries on WhatsApp and track views and leads in one place.')}</li>
             </ol>
           </div>
+        </div>
+      </section>
+
+      <section className="section b2b-period" id="plans" data-period="quarter">
+        <div className="section__head b2b-head">
+          <h2>{t('Plans for agents and agencies')}</h2>
+          <p className="b2b-head__sub">
+            {trial > 0
+              ? t('Start free and stay free for up to {n} listings. Paid plans begin with {days} days free, then you pay for 3 months or for a year.', { n: shown.find((p) => p.priceMonthCents === 0)?.maxListings ?? 10, days: trial })
+              : t('Pay for 3 months or for a year.')}
+          </p>
+          <PeriodToggle saving={Math.max(0, ...paid.map(yearSavingPct))} />
+        </div>
+        <div className="b2b-plans">
+          {shown.map((p) => {
+            const saving = yearSavingPct(p);
+            const free = p.priceMonthCents === 0;
+            return (
+              <article key={p.id} className={`b2b-plan${p.id === best ? ' b2b-plan--best' : ''}`}>
+                <div className="b2b-plan__top">
+                  <h3>{t(p.name)}</h3>
+                  {p.id === best && <span className="b2b-plan__tag">{t('Most reach')}</span>}
+                </div>
+                {free ? (
+                  <div>
+                    <div className="b2b-plan__price"><b>{fmtMoney(0, p.currency)}</b><span>{t('forever')}</span></div>
+                    <p className="b2b-plan__year small">{t('No card needed')}</p>
+                  </div>
+                ) : (['quarter', 'year'] as const).map((iv) => (
+                  <div key={iv} data-show={iv}>
+                    <div className="b2b-plan__price">
+                      <b>{fmtMoney(periodCents(p, iv), p.currency)}</b>
+                      <span>{t(iv === 'year' ? 'a year' : 'for 3 months')}</span>
+                    </div>
+                    <p className="b2b-plan__year small">
+                      {t('{sum} a month', { sum: fmtMoney(perMonth(p, iv), p.currency) })}
+                      {iv === 'year' && saving ? ` · ${t('save {n}%', { n: saving })}` : ''}
+                    </p>
+                  </div>
+                ))}
+                <p className="b2b-plan__blurb">{t(p.blurb)}</p>
+                <ul className="b2b-plan__list">
+                  <li><Icon name="check" size={16} />{limit(p.maxListings, 'Up to {n} published listing', 'Up to {n} published listings', 'Unlimited listings')}</li>
+                  <li><Icon name="check" size={16} />{limit(p.maxDevelopments, '{n} new development', '{n} new developments', 'Unlimited new developments')}</li>
+                  <li><Icon name="check" size={16} />{limit(p.maxSeats, 'Up to {n} team member', 'Up to {n} team members', 'Unlimited team members')}</li>
+                  {p.credits.map((c) => <li key={`${c.product}-${c.kind}`}><Icon name="check" size={16} />{credit(c)}</li>)}
+                  {p.trialDays > 0 && <li><Icon name="check" size={16} />{t('{n} days free to start', { n: p.trialDays })}</li>}
+                </ul>
+                <Link className={`btn btn--block ${p.id === best ? 'btn--primary' : 'btn--ghost'}`} href="/signup?as=agent">
+                  {t(free ? 'Create a free account' : 'Start free trial')}
+                </Link>
+              </article>
+            );
+          })}
+        </div>
+        <p className="small muted b2b-note">
+          {t('Over the limit? Nothing gets taken down: switch plans or add one more listing for {price}. No commission on your sales, and promo codes go in on the Plan tab of your dashboard.', { price: fmtMoney(ADDON_SLOT_CENTS, 'usd') })}
+        </p>
+      </section>
+
+      <section className="section section--soft rounded">
+        <div className="section__head b2b-head">
+          <h2>{t('Extra reach when you need it')}</h2>
+          <p className="b2b-head__sub">{t('Promote a single listing for a day, a week or a month, on any plan. Paid with PayPal in your dashboard.')}</p>
+        </div>
+        <div className="b2b-promos">
+          {PROMOS.map((key) => {
+            const p = PROMO_PRODUCTS[key];
+            const from = fromPrice(key);
+            return (
+              <div key={key} className="b2b-promo">
+                <span className="fact__ico"><Icon name={p.icon} size={20} /></span>
+                <div>
+                  <h3>{t(p.label)}</h3>
+                  <p className="small muted">{t(p.blurb)}</p>
+                  {from && <p className="b2b-promo__price">{p.once ? t('{price} each time', { price: from.price }) : t('from {price} for {days} days', { price: from.price, days: from.days })}</p>}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

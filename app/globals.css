@@ -3345,6 +3345,7 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .lp .b2b-promo .fact__ico{flex:none;background:#fff}
 .lp .b2b-promo h3{font-size:19px;font-weight:500;letter-spacing:-.025em;margin:0 0 6px}
 .lp .b2b-promo p{margin:0}
+.lp .b2b-note{margin:16px 0 0;max-width:760px}
 .lp .b2b-promo__price{margin-top:10px!important;font-weight:600;font-size:15px}
 .lp .b2b-data .guide-card{min-height:240px}
 .lp .b2b-data .guide-card:hover{transform:none}
