@@ -35,6 +35,7 @@ const result = {
     action: { type: 'string', enum: ['created', 'updated', 'unchanged', 'error'] },
     id: { type: 'string' }, url: { type: 'string' },
     status: { type: 'string' }, published: { type: 'boolean' }, review: { type: 'string', enum: ['approved', 'pending', 'rejected'] },
+    waitingForPlan: { type: 'boolean', description: 'Over the plan limit: saved but hidden until the plan allows it.' },
     changed: { type: 'array', items: { type: 'string' } },
     error: { type: 'string' },
   },

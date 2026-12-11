@@ -207,6 +207,8 @@ export type ItemResult = {
   status?: ListingStatus;
   published?: boolean;
   review?: string;
+  /** понад ліміт тарифу: збережено, але приховано до оплати */
+  waitingForPlan?: boolean;
   changed?: string[];
   error?: string;
 };
@@ -293,6 +295,7 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
       const e = r.action !== 'error' ? fresh.get(r.externalId) : undefined;
       if (!e) continue;
       Object.assign(r, { id: e.id, url: `${SITE_URL}/listings/${e.id}`, status: e.status, published: e.active, review: e.review });
+      if (e.planWait) r.waitingForPlan = true;
       if (r.changed && !r.changed.length) delete r.changed;
     }
   }
