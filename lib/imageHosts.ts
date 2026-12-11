@@ -10,6 +10,7 @@ export const IMAGE_HOSTS = [
   'www.roatanpropertymanagement.com',
   'roatanexecutiverealty.com',
   'darienvillage.com',
+  'images.remax-ccamls.com', // RE/MAX Honduras (імпорт з remax-honduras.com)
   // фото ЖК з офіційних сайтів забудовників
   'grupoinno.hn',
   'casasroble.com',
