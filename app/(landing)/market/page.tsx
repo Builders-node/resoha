@@ -55,7 +55,9 @@ export default async function MarketPage() {
     const groups = new Map<string, typeof all>();
     rows.forEach((l) => {
       if (!l.photos?.[0]) return;
-      if (l.developmentId) { if (seenDev.has(l.developmentId)) return; seenDev.add(l.developmentId); }
+      // ключ проекта: ЖК, а у квартир без привязки — название до « · » («Duna Tower · Unit 603»)
+      const key = l.developmentId ?? (l.title.includes(' · ') ? l.title.split(' · ')[0].trim().toLowerCase() : null);
+      if (key) { if (seenDev.has(key)) return; seenDev.add(key); }
       groups.set(l.neighborhood, [...(groups.get(l.neighborhood) ?? []), l]);
     });
     const out: typeof all = [];
