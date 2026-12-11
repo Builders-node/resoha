@@ -69,7 +69,7 @@ export default async function MarketPage() {
   const roatanSale = diverse(sale.filter((l) => l.island === 'Roatán' && l.type !== 'land'), devs.slice(0, 3).map((d) => d.title)).map(toPhoto).filter((p): p is Photo => !!p);
   const mosaic = [devs[0] ?? roatanSale[3], roatanSale[0], devs[1] ?? roatanSale[4], roatanSale[1], devs[2] ?? roatanSale[2]].filter(Boolean) as Photo[];
   const used = new Set(mosaic.map((p) => p.src));
-  const forSale = roatanSale.filter((p) => !used.has(p.src)).slice(0, 12);
+  const forSale = roatanSale.filter((p) => !used.has(p.src)).slice(0, 10);
   forSale.forEach((p) => used.add(p.src));
   // Районы: одно фото на район (первое объявление с фото), подпись — число объявлений.
   const areaCover = new Map<string, string>();
@@ -87,8 +87,11 @@ export default async function MarketPage() {
     src: areaCover.get(name)!, title: name, place: t('{n} listings', { n: fmtNumber(n) }), href: areaHref(name),
   }));
   const areaRest = areasSorted.filter(([name]) => !areaCover.has(name));
-  const buyersPhoto = devs.find((p) => !used.has(p.src));
-  const ctaPhoto = devs.find((p) => !used.has(p.src) && p !== buyersPhoto) ?? photos.listings.find((p) => !used.has(p.src));
+  // Фото к «What this means for buyers» и к призыву — сначала Роатан (страница про него), потом остальное.
+  const spare = [...devs.filter((p) => isRoatan(p.place)), ...roatanSale, ...devs, ...photos.listings]
+    .filter((p, i, xs) => !used.has(p.src) && xs.findIndex((x) => x.src === p.src) === i);
+  const buyersPhoto = spare[0];
+  const ctaPhoto = spare[1];
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Market report', path: '/market' }];
 
   return (
