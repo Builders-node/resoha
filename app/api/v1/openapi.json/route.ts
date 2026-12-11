@@ -1,0 +1,95 @@
+import { NextResponse } from 'next/server';
+import { API_BATCH_MAX, API_RATE_PER_MIN } from '@/lib/publicApi';
+import { SITE_URL } from '@/lib/site';
+
+export const dynamic = 'force-static';
+
+const listing = {
+  type: 'object',
+  properties: {
+    externalId: { type: 'string', maxLength: 120, description: 'Your code for the property. Hogarli matches on it, so sending the same listing twice never makes a duplicate.' },
+    title: { type: 'string', maxLength: 140 },
+    deal: { type: 'string', enum: ['sale', 'rent'], description: 'rent is priced per month' },
+    type: { type: 'string', enum: ['condo', 'house', 'land', 'commercial'], description: 'Common words like apartment, villa or lot are understood too.' },
+    price: { type: 'number', description: 'USD. Sale price, or rent per month.' },
+    status: { type: 'string', enum: ['available', 'reserved', 'sold', 'rented'], description: 'sold and rented leave the catalogue; available brings the listing back.' },
+    published: { type: 'boolean', description: 'false hides the listing; true shows again a listing hidden by the API or a feed.' },
+    beds: { type: 'integer' }, baths: { type: 'number' }, sqft: { type: 'integer' },
+    areaM2: { type: 'number', description: 'Alternative to sqft.' },
+    lotAcres: { type: 'number' }, year: { type: 'integer' }, hoa: { type: 'number', description: 'Monthly fees, USD' },
+    neighborhood: { type: 'string', description: 'e.g. West Bay, French Harbour. city is used when this is missing.' },
+    city: { type: 'string' }, address: { type: 'string', maxLength: 120 },
+    lat: { type: 'number' }, lng: { type: 'number' },
+    description: { type: 'string', maxLength: 10000 },
+    photos: { type: 'array', items: { type: 'string', format: 'uri' }, maxItems: 50, description: 'Public https links, first one is the cover.' },
+    oceanfront: { type: 'boolean' },
+    tags: { type: 'array', items: { type: 'string' }, maxItems: 30 },
+    sourceUrl: { type: 'string', format: 'uri' },
+  },
+};
+
+const result = {
+  type: 'object',
+  properties: {
+    externalId: { type: 'string' },
+    action: { type: 'string', enum: ['created', 'updated', 'unchanged', 'error'] },
+    id: { type: 'string' }, url: { type: 'string' },
+    status: { type: 'string' }, published: { type: 'boolean' }, review: { type: 'string', enum: ['approved', 'pending', 'rejected'] },
+    waitingForPlan: { type: 'boolean', description: 'Over the plan limit: saved but hidden until the plan allows it.' },
+    changed: { type: 'array', items: { type: 'string' } },
+    error: { type: 'string' },
+  },
+};
+
+/** Опис API для інтеграторів (Postman, Zapier, генератори клієнтів) */
+export function GET() {
+  return NextResponse.json({
+    openapi: '3.1.0',
+    info: {
+      title: 'Hogarli API',
+      version: '1.0.0',
+      description: `Push listings, prices and availability from your PMS or CRM to Hogarli. Create a key in your dashboard: Import & export → API. Up to ${API_BATCH_MAX} listings per request and ${API_RATE_PER_MIN} requests a minute per key. Fields you leave out are not changed. New listings from unverified accounts wait for moderation (review: pending).`,
+    },
+    servers: [{ url: `${SITE_URL}/api/v1` }],
+    security: [{ bearer: [] }],
+    components: {
+      securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: 'hog_live_… key' } },
+      schemas: { Listing: listing, Result: result },
+    },
+    paths: {
+      '/': { get: { summary: 'Check the key', responses: { 200: { description: 'Account the key belongs to' } } } },
+      '/listings': {
+        get: {
+          summary: 'List your listings that have an externalId',
+          parameters: [
+            { name: 'page', in: 'query', schema: { type: 'integer' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 200 } },
+            { name: 'status', in: 'query', schema: { type: 'string' } },
+            { name: 'published', in: 'query', schema: { type: 'boolean' } },
+          ],
+          responses: { 200: { description: '{ items, page, limit, total }' } },
+        },
+        post: {
+          summary: `Create or update up to ${API_BATCH_MAX} listings`,
+          requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { listings: { type: 'array', items: { $ref: '#/components/schemas/Listing' } } } } } } },
+          responses: { 200: { description: '{ results: Result[], created, updated, unchanged, errors }' } },
+        },
+      },
+      '/listings/{externalId}': {
+        parameters: [{ name: 'externalId', in: 'path', required: true, schema: { type: 'string' } }],
+        get: { summary: 'One listing', responses: { 200: { description: 'Listing' }, 404: { description: 'Not found' } } },
+        put: {
+          summary: 'Create or update one listing',
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Listing' } } } },
+          responses: { 200: { description: 'Updated' }, 201: { description: 'Created' }, 422: { description: 'Invalid' } },
+        },
+        patch: {
+          summary: 'Change some fields, e.g. { "status": "rented" } or { "price": 1800 }',
+          requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Listing' } } } },
+          responses: { 200: { description: 'Updated' }, 422: { description: 'Invalid' } },
+        },
+        delete: { summary: 'Unpublish (the listing is kept, stats and enquiries stay)', responses: { 200: { description: 'Unpublished' } } },
+      },
+    },
+  });
+}
