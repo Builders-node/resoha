@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { createLead, getListing } from '@/lib/db';
+import { forwardLead } from '@/lib/leadForward';
 import { clip, looksAutomated, withinLimit } from '@/lib/guard';
 import { kickNotifications } from '@/lib/notify';
 import { currentUser } from '@/lib/session';
@@ -66,5 +67,9 @@ export async function POST(req: Request, { params }: Ctx) {
     return NextResponse.json({ error: 'Could not book the viewing' }, { status: 400 });
   }
   kickNotifications();
+  after(() => forwardLead({
+    listingId: listing.id, channel: 'visit', name, phone, email,
+    message: [visitSummary, message].filter(Boolean).join('\n\n'), visitAt: at.toISOString(),
+  }));
   return NextResponse.json({ ok: true }, { status: 201 });
 }

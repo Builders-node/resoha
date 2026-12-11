@@ -19,6 +19,11 @@ export interface ImportSource {
   lastError: string;
   listings: number;
   createdAt: string;
+  /** Міграція 0098: копія заявок у систему партнера */
+  leadWebhookUrl: string;
+  leadWebhookSecret: string;
+  leadWebhookLastAt: string | null;
+  leadWebhookLastError: string;
 }
 
 export interface ImportRun {
@@ -62,6 +67,8 @@ export async function listImportSources(all: boolean): Promise<ImportSource[] | 
     schedule: r.schedule, unpublishMissing: r.unpublish_missing, active: r.active, lastRunAt: r.last_run_at,
     lastStatus: r.last_status, lastCounts: r.last_counts ?? {}, lastError: r.last_error ?? '',
     listings: counts.get(r.id) ?? 0, createdAt: r.created_at,
+    leadWebhookUrl: r.lead_webhook_url ?? '', leadWebhookSecret: r.lead_webhook_secret ?? '',
+    leadWebhookLastAt: r.lead_webhook_last_at ?? null, leadWebhookLastError: r.lead_webhook_last_error ?? '',
   }));
 }
 
@@ -71,21 +78,23 @@ export async function canSeeSource(id: string) {
   return data as { id: string; agent_id: string } | null;
 }
 
-export async function createImportSource(input: { agentId: string; name: string; url: string; schedule: string; unpublishMissing: boolean }) {
+export async function createImportSource(input: { agentId: string; name: string; url: string; schedule: string; unpublishMissing: boolean; leadWebhookUrl?: string }) {
   const { data, error } = await (await supabaseServer()).from('import_sources').insert({
     agent_id: input.agentId, name: input.name, url: input.url, schedule: input.schedule, unpublish_missing: input.unpublishMissing,
+    ...(input.leadWebhookUrl ? { lead_webhook_url: input.leadWebhookUrl } : {}),
   }).select('id').single();
   if (error) throw error;
   return data.id as string;
 }
 
-export async function updateImportSource(id: string, patch: Partial<{ name: string; url: string; schedule: string; unpublishMissing: boolean; active: boolean }>) {
+export async function updateImportSource(id: string, patch: Partial<{ name: string; url: string; schedule: string; unpublishMissing: boolean; active: boolean; leadWebhookUrl: string }>) {
   const row: Row = {};
   if (patch.name !== undefined) row.name = patch.name;
   if (patch.url !== undefined) row.url = patch.url;
   if (patch.schedule !== undefined) row.schedule = patch.schedule;
   if (patch.unpublishMissing !== undefined) row.unpublish_missing = patch.unpublishMissing;
   if (patch.active !== undefined) row.active = patch.active;
+  if (patch.leadWebhookUrl !== undefined) row.lead_webhook_url = patch.leadWebhookUrl;
   const { data, error } = await (await supabaseServer()).from('import_sources').update(row).eq('id', id).select('id').maybeSingle();
   if (error) throw error;
   return Boolean(data);
@@ -105,4 +114,19 @@ export async function listImportRuns(sourceId: string): Promise<ImportRun[]> {
     id: r.id, startedAt: r.started_at, finishedAt: r.finished_at, trigger: r.trigger, status: r.status,
     counts: r.counts ?? {}, errors: r.errors ?? [], message: r.message ?? '',
   }));
+}
+
+/** Новий секрет вебхука заявок (старий одразу перестає діяти) */
+export async function rotateLeadWebhookSecret(id: string) {
+  const { data, error } = await (await supabaseServer()).rpc('lead_webhook_rotate', { p_source: id });
+  if (error) throw error;
+  return data as string;
+}
+
+/** Адреса вебхука: порожньо — вимкнено; інакше лише публічний https. undefined — адреса не годиться. */
+export async function cleanWebhookUrl(raw: unknown, safe: (u: string) => Promise<URL | null>): Promise<string | undefined> {
+  const url = String(raw ?? '').trim().slice(0, 1000);
+  if (!url) return '';
+  if (!/^https:\/\//i.test(url) || !await safe(url)) return undefined;
+  return url;
 }

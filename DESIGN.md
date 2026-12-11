@@ -1125,6 +1125,10 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 `.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
 показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
 
+Тридцать восьмой проход 09.12.2026 — копия заявок в систему партнёра (миграция 0098): в окне фида поле «Send enquiries to (optional)»
+(https-вебхук, подсказка 12 `--ink-2`, ошибка последней доставки `.err-text`), под ним «Signing secret» — `input--sm` моноширинным
+и `btn--sm --ghost --icon` «Copy» в строке `.feeds__secret`, «Make a new secret» подчёркнутой ссылкой через `ask()`.
+
 Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
 
 Тридцать восьмой проход 10.12.2026 — лендинги по референсу emerald24.co.uk (раздел 17): кремовый фон, пастель и коралл

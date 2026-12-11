@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { createLead, listLeads } from '@/lib/db';
+import { forwardLead } from '@/lib/leadForward';
 import { captchaOk, clip, looksAutomated, withinLimit } from '@/lib/guard';
 import { kickNotifications } from '@/lib/notify';
 import { currentUser } from '@/lib/session';
@@ -61,6 +62,11 @@ export async function POST(req: Request) {
       source: widget ? 'widget' : undefined,
     });
     if (!ok) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
+    // оголошення з фіда партнера — копія заявки в його систему (міграція 0098), після відповіді людині
+    after(() => forwardLead({
+      listingId: String(body.listingId), channel, name, phone: clip(phone, 40),
+      email: clip(body.email, 200) || user?.email || '', message: clip(body.message, 1900),
+    }));
     // ріелтор дізнається про заявку одразу, а не з наступним проходом черги
     if (channel === 'form') kickNotifications();
   } catch (e) {

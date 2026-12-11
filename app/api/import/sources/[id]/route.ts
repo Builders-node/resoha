@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { deleteImportSource, updateImportSource } from '@/lib/importSources';
+import { cleanWebhookUrl, deleteImportSource, updateImportSource } from '@/lib/importSources';
 import { safeTarget } from '@/lib/safeFetch';
 import { currentUser } from '@/lib/session';
 
@@ -21,6 +21,11 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (body.schedule === 'daily' || body.schedule === 'manual') patch.schedule = body.schedule;
   if (typeof body.unpublishMissing === 'boolean') patch.unpublishMissing = body.unpublishMissing;
   if (typeof body.active === 'boolean') patch.active = body.active;
+  if (typeof body.leadWebhookUrl === 'string') {
+    const hook = await cleanWebhookUrl(body.leadWebhookUrl, safeTarget);
+    if (hook === undefined) return NextResponse.json({ error: 'Enter a public https link for enquiries, or leave it empty' }, { status: 400 });
+    patch.leadWebhookUrl = hook;
+  }
   try {
     if (!await updateImportSource(id, patch)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ ok: true });

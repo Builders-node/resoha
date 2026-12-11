@@ -2956,6 +2956,8 @@ html{scroll-behavior:smooth}
 .feeds__sched{white-space:nowrap}
 .feeds__url{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .feeds__runs tr.is-picked td{background:var(--bg-soft)}
+.feeds__secret{display:flex;gap:8px;align-items:center}
+.feeds__secret .input{flex:1;min-width:0;font-family:ui-monospace,monospace}
 .feeds__detail{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px 16px;background:var(--bg-soft);border-radius:var(--radius)}
 .shot[draggable=true]{cursor:grab}
 .shot.is-dragged{opacity:.4}
