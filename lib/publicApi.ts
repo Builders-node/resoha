@@ -50,6 +50,9 @@ export interface ApiCtx {
   keyId: string;
   agentId: string;
   agentName: string;
+  /** ключ команди: усі оголошення команди; null — особистий ключ ріелтора */
+  agencyId: string | null;
+  agencyName: string;
   method: string;
   path: string;
 }
@@ -98,11 +101,16 @@ export async function authenticate(req: Request): Promise<ApiCtx | NextResponse>
   const url = new URL(req.url);
   const ctx: ApiCtx = {
     keyId: data.keyId, agentId: data.agentId, agentName: data.agentName ?? '',
+    agencyId: data.agencyId ?? null, agencyName: data.agencyName ?? '',
     method: req.method.toUpperCase(), path: (url.pathname + url.search).slice(0, 300),
   };
   if (!data.agentOk) {
     await logRequest(ctx, 403);
     return apiError(403, 'forbidden', 'The account that owns this key is no longer an active realtor account.');
+  }
+  if (data.scopeOk === false) {
+    await logRequest(ctx, 403);
+    return apiError(403, 'forbidden', 'The person who created this team key no longer manages the team’s listings. Ask a team owner or manager to create a new key.');
   }
   if (Number(data.recent) >= API_RATE_PER_MIN) {
     return NextResponse.json({ error: { code: 'rate_limited', message: `Up to ${API_RATE_PER_MIN} requests a minute per key. Send listings in batches of up to ${API_BATCH_MAX}.` } },
@@ -115,6 +123,7 @@ export async function authenticate(req: Request): Promise<ApiCtx | NextResponse>
 
 type Existing = ImportedListing & {
   status: ListingStatus; importOff: boolean; planWait: boolean; developmentId: string | null; createdAt: string;
+  agentId?: string; agentName?: string;
 };
 
 /** Оголошення так, як його бачить API */
@@ -131,16 +140,33 @@ export function publicListing(e: Existing) {
     beds: e.beds, baths: Number(e.baths), sqft: e.sqft, lotAcres: Number(e.lotAcres), year: e.year, hoa: Number(e.hoa),
     neighborhood: e.neighborhood, address: e.address, lat: e.lat, lng: e.lng,
     description: e.text, photos: e.photos ?? [], oceanfront: e.oceanfront, tags: e.tags ?? [], sourceUrl: e.sourceUrl,
+    agent: e.agentId ? { id: e.agentId, name: e.agentName ?? '' } : undefined,
     createdAt: e.createdAt,
   };
 }
 
-export async function existingListings(agentId: string, refs?: string[]): Promise<Existing[]> {
-  const { data, error } = await supabaseAnon().rpc('api_existing', {
-    p_secret: notifySecret(), p_agent: agentId, p_refs: refs ?? null,
-  });
-  if (error) throw error;
-  return (data ?? []) as Existing[];
+/** Оголошення, які бачить ключ: особистий — свої, ключ команди — усієї команди (0101) */
+export async function existingListings(ctx: Pick<ApiCtx, 'keyId' | 'agentId'>, refs?: string[]): Promise<Existing[]> {
+  const db = supabaseAnon();
+  const { data, error } = await db.rpc('api_existing_k', { p_secret: notifySecret(), p_key: ctx.keyId, p_refs: refs ?? null });
+  if (!error) return (data ?? []) as Existing[];
+  if (error.code !== 'PGRST202' && error.code !== '42883') throw error;
+  // до міграції 0101 — лише особисті ключі
+  const old = await db.rpc('api_existing', { p_secret: notifySecret(), p_agent: ctx.agentId, p_refs: refs ?? null });
+  if (old.error) throw old.error;
+  return (old.data ?? []) as Existing[];
+}
+
+export interface ApiMember { id: string; name: string; email: string; role: string; listings: number }
+
+/** Кому ключ може записати оголошення: команда ключа або сам ріелтор */
+export async function apiMembers(ctx: Pick<ApiCtx, 'keyId' | 'agentId' | 'agentName'>): Promise<ApiMember[]> {
+  const { data, error } = await supabaseAnon().rpc('api_members', { p_secret: notifySecret(), p_key: ctx.keyId });
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') return [{ id: ctx.agentId, name: ctx.agentName, email: '', role: 'owner', listings: 0 }];
+    throw error;
+  }
+  return (data ?? []) as ApiMember[];
 }
 
 /** Поле рядка імпорту → колонка таблиці listings (як у lib/importSync.ts) */
@@ -196,7 +222,8 @@ export function rowFromBody(raw: unknown, line: number, refFromPath?: string) {
   copy('tags', 'tags', 'features', 'amenities');
   copy('sourceUrl', 'sourceUrl', 'source_url', 'url');
   const status = pick('status');
-  return { raw: row, status, published: pick('published') };
+  const agent = pick('agent', 'agentId', 'agent_id', 'agentEmail', 'agent_email');
+  return { raw: row, status, published: pick('published'), agent };
 }
 
 export type ItemResult = {
@@ -210,6 +237,7 @@ export type ItemResult = {
   /** понад ліміт тарифу: збережено, але приховано до оплати */
   waitingForPlan?: boolean;
   changed?: string[];
+  agent?: { id: string; name: string };
   error?: string;
 };
 
@@ -221,7 +249,17 @@ export type ItemResult = {
 export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?: string): Promise<ItemResult[]> {
   const parsed = items.map((it, i) => rowFromBody(it, i + 1, refFromPath));
   const refs = parsed.map((p) => String(p.raw.externalId ?? '').trim()).filter(Boolean);
-  const existing = await existingListings(ctx.agentId, refs.length ? [...new Set(refs)] : ['']);
+  const existing = await existingListings(ctx, refs.length ? [...new Set(refs)] : ['']);
+
+  // ріелтор оголошення: id або email людини з команди ключа (GET /api/v1/agents)
+  const wantsAgent = parsed.some((p) => p.agent !== undefined && p.agent !== '');
+  const members = wantsAgent ? await apiMembers(ctx) : [];
+  const memberOf = (v: unknown): string | null => {
+    const s = String(v ?? '').trim().toLowerCase();
+    if (!s) return null;
+    const m = members.find((x) => x.id.toLowerCase() === s || (x.email && x.email.toLowerCase() === s));
+    return m ? m.id : null;
+  };
   const byId = new Map(existing.map((e) => [e.id, e]));
   const plans = planImport(parsed.map((p) => p.raw), existing);
 
@@ -246,9 +284,21 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
       results.push({ externalId: ref, action: 'error', error: p.message });
       return;
     }
+    const wanted = parsed[i].agent;
+    let agentId: string | null = null;
+    if (wanted !== undefined && wanted !== '') {
+      agentId = memberOf(wanted);
+      if (!agentId) {
+        results.push({ externalId: ref, action: 'error', error: ctx.agencyId
+          ? 'agent is not in this team — GET /api/v1/agents lists the people you can use'
+          : 'agent works only with a team key; a personal key always publishes as its owner' });
+        return;
+      }
+    }
     if (p.kind === 'new') {
       const input = newListingInput(p.row);
-      newRows.push({ external_id: ref, ...columnsOf(input as Partial<ImportRow>, NEW_FIELDS), ...(status ? { status } : {}) });
+      newRows.push({ external_id: ref, ...columnsOf(input as Partial<ImportRow>, NEW_FIELDS), ...(status ? { status } : {}),
+        ...(agentId ? { agent_id: agentId } : {}) });
       results.push({ externalId: ref, action: 'created' });
       if (published === false) results[results.length - 1].published = false; // знімемо після створення
       return;
@@ -257,6 +307,7 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     const set = p.kind === 'update' ? columnsOf(p.row, p.fields) : {};
     const changed = p.kind === 'update' ? [...p.fields] as string[] : [];
     if (status && status !== cur.status) { set.status = status; changed.push('status'); }
+    if (agentId && cur.agentId && agentId !== cur.agentId) { set.agent_id = agentId; changed.push('agent'); }
     if (Object.keys(set).length) updates.push({ id: p.id, ref, set });
     if (published === false && cur.active) { off.push(p.id); changed.push('published'); }
     if (published === true && !cur.active && cur.importOff) { on.push(p.id); changed.push('published'); }
@@ -290,11 +341,12 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
   // актуальний стан тих, що вдалися
   const okIds = results.filter((r) => r.id && r.action !== 'error').map((r) => r.externalId);
   if (okIds.length) {
-    const fresh = new Map((await existingListings(ctx.agentId, [...new Set(okIds)])).map((e) => [e.externalId, e]));
+    const fresh = new Map((await existingListings(ctx, [...new Set(okIds)])).map((e) => [e.externalId, e]));
     for (const r of results) {
       const e = r.action !== 'error' ? fresh.get(r.externalId) : undefined;
       if (!e) continue;
       Object.assign(r, { id: e.id, url: `${SITE_URL}/listings/${e.id}`, status: e.status, published: e.active, review: e.review });
+      if (e.agentId) r.agent = { id: e.agentId, name: e.agentName ?? '' };
       if (e.planWait) r.waitingForPlan = true;
       if (r.changed && !r.changed.length) delete r.changed;
     }
@@ -305,6 +357,9 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
 /** Текст помилки бази → зрозумілий інтегратору */
 function cleanDbError(msg: string) {
   if (/listings_agent_external_idx|duplicate key/i.test(msg)) return 'A listing with this externalId already exists';
+  if (/agent is not in this team|agent works only/i.test(msg)) return msg;
+  if (/no longer manages/i.test(msg)) return 'The person who created this team key no longer manages the team’s listings';
+  if (/plan allows/i.test(msg)) return msg.slice(0, 200);
   if (/check constraint/i.test(msg)) return 'A value is out of range — check deal, type, status, price and coordinates';
   return msg.slice(0, 200);
 }

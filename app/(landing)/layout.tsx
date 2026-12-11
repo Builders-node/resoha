@@ -23,6 +23,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
   ];
   const business: [string, string][] = [
     ['/for-agents', 'For agents'], ['/for-developers', 'For developers'], ['/for-owners', 'For owners'], ['/press', 'For press'],
+    ['/docs/api', 'API & integrations'],
   ];
   const groups: [string, [string, string][]][] = [['Explore', explore], ['For business', business]];
   const nav: [string, string][] = [...explore, ...business, ['/about', 'About']];
@@ -83,6 +84,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/for-developers')}>{t('For developers')}</Link>
               <Link href={lp('/for-owners')}>{t('For owners')}</Link>
               <Link href={lp('/press')}>{t('For press')}</Link>
+              <Link href={lp('/docs/api')}>{t('API & integrations')}</Link>
               {CONTACT_WHATSAPP && <a href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">{t('Support on WhatsApp')}</a>}
             </nav>
             <nav className="lp-foot__col small" aria-label={t('Property')}>

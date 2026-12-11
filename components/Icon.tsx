@@ -114,6 +114,9 @@ import {
   TelegramLogoIcon as TelegramLogo,
   ThumbsUpIcon as ThumbsUp,
   ThumbsDownIcon as ThumbsDown,
+  CodeIcon as Code,
+  PlugsConnectedIcon as PlugsConnected,
+  WebhooksLogoIcon as WebhooksLogo,
 } from '@phosphor-icons/react/ssr';
 import type { Icon as PhIcon, IconWeight } from '@phosphor-icons/react';
 
@@ -240,6 +243,9 @@ const ICONS: Record<string, PhIcon> = {
   external: ArrowUpRight,
   globe: Globe,
   currency: CurrencyCircleDollar,
+  code: Code,
+  plug: PlugsConnected,
+  webhook: WebhooksLogo,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'paypal', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
