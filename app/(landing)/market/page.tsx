@@ -72,7 +72,7 @@ export default async function MarketPage() {
   forSale.forEach((p) => used.add(p.src));
   // Районы: одно фото на район (первое объявление с фото), подпись — число объявлений.
   const areaCover = new Map<string, string>();
-  all.forEach((l) => { if (l.photos?.[0] && !areaCover.has(l.neighborhood) && !used.has(l.photos[0])) areaCover.set(l.neighborhood, l.photos[0]); });
+  diverse(all).forEach((l) => { if (!areaCover.has(l.neighborhood) && !used.has(l.photos[0])) areaCover.set(l.neighborhood, l.photos[0]); });
   const areaHref = (name: string) => {
     const area = areaForNeighborhood(name);
     return area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(name)}`;
