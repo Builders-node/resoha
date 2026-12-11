@@ -30,7 +30,32 @@ function useCountsLine() {
   ].filter(Boolean).join(' · ');
 }
 
-const origin = () => (typeof window === 'undefined' ? 'https://hogarli.com' : window.location.origin);
+const origin = () => (typeof window === 'undefined' ? 'https://www.hogarli.com' : window.location.origin);
+const hostOf = (url: string) => { try { return new URL(url).host; } catch { return url; } };
+
+/** «Куди слати заявки» + секрет підпису — однаково при створенні й правці ключа */
+function WebhookFields({ url, setUrl, secret, setSecret, secretSaved }: {
+  url: string; setUrl: (v: string) => void; secret: string; setSecret: (v: string) => void; secretSaved?: boolean;
+}) {
+  const t = useT();
+  return (
+    <>
+      <div className="field full">
+        <label htmlFor="api-key-hook">{t('Send enquiries to (optional)')}</label>
+        <input id="api-key-hook" className="input" type="url" inputMode="url" maxLength={1000} value={url}
+          onChange={(e) => setUrl(e.target.value)} placeholder="https://your-system.com/hogarli/leads" />
+        <span className="tiny muted">{t('Every enquiry, WhatsApp tap and viewing request on listings sent with this key is POSTed here, signed with the secret below.')}</span>
+      </div>
+      {url.trim() && (
+        <div className="field full">
+          <label htmlFor="api-key-secret">{t('Signing secret')}</label>
+          <input id="api-key-secret" className="input" type="password" autoComplete="new-password" maxLength={200} value={secret}
+            onChange={(e) => setSecret(e.target.value)} placeholder={secretSaved ? t('Saved — leave empty to keep it') : t('Any long random text, the same as in your system')} />
+        </div>
+      )}
+    </>
+  );
+}
 
 /**
  * Ключі відкритого API (міграція 0100): PMS чи CRM шле оголошення й статуси на /api/v1,
@@ -41,6 +66,8 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
   const when = useWhen();
   const [all, setAll] = useState(false);
   const [items, setItems] = useState<ApiKey[] | null>(null);
+  // активна команда, якщо людина веде її оголошення: можна створити ключ команди
+  const [team, setTeam] = useState<{ id: string; name: string } | null>(null);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ApiKey | null>(null);
@@ -50,7 +77,7 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
     .then(async (res) => {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) setError(d.error ?? t('The API is not available'));
-      else { setError(''); setItems(d.items); }
+      else { setError(''); setItems(d.items); setTeam(d.team ?? null); }
     })
     .catch(() => setError(t('The API is not available'))), [all, t]);
   useEffect(() => { load(); }, [load]);
@@ -98,14 +125,20 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
         <div className="feeds__card">
           <table className="table feeds__table">
             <thead><tr>
-              <th>{t('Key')}</th><th>{t('Last used')}</th><th>{t('Listings')}</th><th>{t('Status')}</th><th className="td--act" aria-label={t('Actions')} />
+              <th>{t('Key')}</th><th>{t('Access')}</th><th>{t('Last used')}</th><th>{t('Listings')}</th><th>{t('Status')}</th><th className="td--act" aria-label={t('Actions')} />
             </tr></thead>
             <tbody>
               {pg.rows.map((k) => (
                 <tr key={k.id}>
                   <td>
                     <button type="button" className="feeds__name" onClick={() => setHistory(k)}>{k.name || t('Unnamed key')}</button>
-                    <div className="tiny muted api-key__prefix">{all && k.agentName ? `${k.agentName} · ` : ''}{k.prefix}…</div>
+                    <div className="tiny muted api-key__prefix">{(all || k.agencyId) && k.agentName ? `${k.agentName} · ` : ''}{k.prefix}…</div>
+                    {k.webhookUrl && <div className="tiny muted api-key__hook">{t('Enquiries to {host}', { host: hostOf(k.webhookUrl) })}</div>}
+                  </td>
+                  <td data-label={t('Access')}>
+                    {k.agencyId
+                      ? <span className="pill pill--info" title={t('Every listing of the team')}>{t('Team')}{k.agencyName ? ` · ${k.agencyName}` : ''}</span>
+                      : <span className="pill pill--off" title={t('Listings of the person who created the key')}>{t('Personal')}</span>}
                   </td>
                   <td data-label={t('Last used')} className="small">{k.lastUsedAt ? when(k.lastUsedAt) : <span className="muted">{t('Never')}</span>}</td>
                   <td data-label={t('Listings')} className="small">{k.listings}</td>
@@ -116,7 +149,7 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
                     <RowActions actions={[
                       { label: t('Requests'), icon: 'clock', onClick: () => setHistory(k) },
                       ...(!k.revokedAt ? [
-                        { label: t('Rename'), icon: 'pencil', onClick: () => setRenaming(k) },
+                        { label: t('Edit'), icon: 'pencil', onClick: () => setRenaming(k) },
                         { label: t('Revoke'), icon: 'trash', danger: true, onClick: () => revoke(k) },
                       ] : []),
                     ]} />
@@ -131,8 +164,8 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
 
       <HowTo />
 
-      {creating && <CreateModal onClose={() => { setCreating(false); load(); }} />}
-      {renaming && <RenameModal apiKey={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />}
+      {creating && <CreateModal team={team} onClose={() => { setCreating(false); load(); }} />}
+      {renaming && <EditModal apiKey={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />}
       {history && <RequestsModal apiKey={history} onClose={() => setHistory(null)} />}
     </div>
   );
@@ -156,14 +189,20 @@ function HowTo() {
         <li>{t('status: available, reserved, sold or rented. Sold and rented leave the catalogue; available brings the listing back.')}</li>
       </ul>
       <pre className="api-howto__code">{example}</pre>
-      <a className="link-under small" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">{t('Full API description (OpenAPI)')}</a>
+      <span className="api-howto__links small">
+        <a className="link-under" href="/docs/api" target="_blank" rel="noreferrer">{t('API documentation')}</a>
+        <a className="link-under" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">{t('OpenAPI file')}</a>
+      </span>
     </div>
   );
 }
 
-function CreateModal({ onClose }: { onClose: () => void }) {
+function CreateModal({ team, onClose }: { team: { id: string; name: string } | null; onClose: () => void }) {
   const t = useT();
   const [name, setName] = useState('');
+  const [forTeam, setForTeam] = useState(false);
+  const [hook, setHook] = useState('');
+  const [secret, setSecret] = useState('');
   const [saving, setSaving] = useState(false);
   const [key, setKey] = useState('');
 
@@ -171,7 +210,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     setSaving(true);
     const res = await fetch('/api/api-keys', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), team: forTeam, webhookUrl: hook.trim(), webhookSecret: secret.trim() }),
     }).catch(() => null);
     const d = await res?.json().catch(() => ({}));
     setSaving(false);
@@ -205,39 +244,59 @@ function CreateModal({ onClose }: { onClose: () => void }) {
             placeholder={t('e.g. Stayboard')} autoFocus />
           <span className="tiny muted">{t('Where the key is used, so you can tell keys apart later.')}</span>
         </div>
+        {team && (
+          <div className="field full">
+            <label>{t('Whose listings')}</label>
+            <div className="crm-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={!forTeam} className={`crm-tab ${!forTeam ? 'is-on' : ''}`} onClick={() => setForTeam(false)}>{t('Only mine')}</button>
+              <button type="button" role="tab" aria-selected={forTeam} className={`crm-tab ${forTeam ? 'is-on' : ''}`} onClick={() => setForTeam(true)}>{t('Whole team')}</button>
+            </div>
+            <span className="tiny muted">{forTeam
+              ? t('The key sees and updates every listing of {team} and can publish for any realtor in it (the agent field). Owners, managers and listing editors see this key too.', { team: team.name || t('the team') })
+              : t('The key works only with listings you publish yourself.')}</span>
+          </div>
+        )}
+        <WebhookFields url={hook} setUrl={setHook} secret={secret} setSecret={setSecret} />
         <div className="full adm-modal__foot">
           <button type="button" className="link-under" onClick={onClose}>{t('Cancel')}</button>
-          <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Create key')}</button>
+          <button className="btn btn--primary" disabled={saving || (!!hook.trim() && !secret.trim())}>{t(saving ? 'Saving…' : 'Create key')}</button>
         </div>
       </form>
     </AdminModal>
   );
 }
 
-function RenameModal({ apiKey, onClose, onSaved }: { apiKey: ApiKey; onClose: () => void; onSaved: () => void }) {
+function EditModal({ apiKey, onClose, onSaved }: { apiKey: ApiKey; onClose: () => void; onSaved: () => void }) {
   const t = useT();
   const [name, setName] = useState(apiKey.name);
+  const [hook, setHook] = useState(apiKey.webhookUrl);
+  const [secret, setSecret] = useState('');
   const [saving, setSaving] = useState(false);
+  const needSecret = !!hook.trim() && !secret.trim() && !(apiKey.webhookSecretSet && hook.trim() === apiKey.webhookUrl);
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     const res = await fetch(`/api/api-keys/${apiKey.id}`, {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }),
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name.trim(), webhookUrl: hook.trim(), webhookSecret: secret.trim() }),
     }).catch(() => null);
+    const d = await res?.json().catch(() => ({}));
     setSaving(false);
-    toast(t(res?.ok ? 'Key saved' : 'Could not save'));
-    if (res?.ok) onSaved();
+    if (!res?.ok) return toast(d?.error ?? t('Could not save'));
+    toast(t('Key saved'));
+    onSaved();
   }
   return (
-    <AdminModal title={t('Rename key')} sub={`${apiKey.prefix}…`} onClose={onClose}>
+    <AdminModal title={t('Edit key')} sub={`${apiKey.prefix}…${apiKey.agencyId ? ` · ${t('Team')}${apiKey.agencyName ? ` · ${apiKey.agencyName}` : ''}` : ''}`} onClose={onClose}>
       <form className="form-grid" onSubmit={save}>
         <div className="field full">
           <label htmlFor="api-key-rename">{t('Name')}</label>
           <input id="api-key-rename" className="input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </div>
+        <WebhookFields url={hook} setUrl={setHook} secret={secret} setSecret={setSecret} secretSaved={apiKey.webhookSecretSet && hook.trim() === apiKey.webhookUrl} />
         <div className="full adm-modal__foot">
           <button type="button" className="link-under" onClick={onClose}>{t('Cancel')}</button>
-          <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Save')}</button>
+          <button className="btn btn--primary" disabled={saving || needSecret}>{t(saving ? 'Saving…' : 'Save')}</button>
         </div>
       </form>
     </AdminModal>

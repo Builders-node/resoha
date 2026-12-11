@@ -9,7 +9,10 @@ export async function GET(req: Request) {
   return reply(ctx, 200, {
     ok: true,
     account: { id: ctx.agentId, name: ctx.agentName },
+    scope: ctx.agencyId ? 'team' : 'personal',
+    team: ctx.agencyId ? { id: ctx.agencyId, name: ctx.agencyName } : null,
     endpoints: [
+      'GET /api/v1/agents',
       'GET /api/v1/listings',
       'POST /api/v1/listings',
       'GET /api/v1/listings/{externalId}',
@@ -17,6 +20,7 @@ export async function GET(req: Request) {
       'PATCH /api/v1/listings/{externalId}',
       'DELETE /api/v1/listings/{externalId}',
     ],
-    docs: '/api/v1/openapi.json',
+    docs: '/docs/api',
+    openapi: '/api/v1/openapi.json',
   });
 }

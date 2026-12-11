@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 /**
- * Оголошення ключа (лише ті, що мають externalId). ?page=1&limit=50, ?status=sold, ?published=true
+ * Оголошення ключа (лише ті, що мають externalId). ?page=1&limit=50, ?status=sold, ?published=true, ?agent=<id> (ключ команди)
  */
 export async function GET(req: Request) {
   const ctx = await authenticate(req);
@@ -15,11 +15,13 @@ export async function GET(req: Request) {
   const limit = Math.min(200, Math.max(1, Number(q.get('limit')) || 50));
   const page = Math.max(1, Number(q.get('page')) || 1);
   try {
-    let all = await existingListings(ctx.agentId);
+    let all = await existingListings(ctx);
     const status = q.get('status');
     if (status) all = all.filter((e) => e.status === status);
     const pub = q.get('published');
     if (pub === 'true' || pub === 'false') all = all.filter((e) => e.active === (pub === 'true'));
+    const agent = q.get('agent');
+    if (agent) all = all.filter((e) => e.agentId === agent);
     const items = all.slice((page - 1) * limit, page * limit).map(publicListing);
     return reply(ctx, 200, { items, page, limit, total: all.length });
   } catch {

@@ -25,8 +25,11 @@ const listing = {
     oceanfront: { type: 'boolean' },
     tags: { type: 'array', items: { type: 'string' }, maxItems: 30 },
     sourceUrl: { type: 'string', format: 'uri' },
+    agent: { type: 'string', description: 'Team keys only: id or email of the realtor the listing belongs to (see GET /agents). Changing it hands the listing to that realtor. Also accepted: agentId, agentEmail.' },
   },
 };
+
+const agentRef = { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' } } };
 
 const result = {
   type: 'object',
@@ -37,6 +40,7 @@ const result = {
     status: { type: 'string' }, published: { type: 'boolean' }, review: { type: 'string', enum: ['approved', 'pending', 'rejected'] },
     waitingForPlan: { type: 'boolean', description: 'Over the plan limit: saved but hidden until the plan allows it.' },
     changed: { type: 'array', items: { type: 'string' } },
+    agent: agentRef,
     error: { type: 'string' },
   },
 };
@@ -48,16 +52,18 @@ export function GET() {
     info: {
       title: 'Hogarli API',
       version: '1.0.0',
-      description: `Push listings, prices and availability from your PMS or CRM to Hogarli. Create a key in your dashboard: Import & export → API. Up to ${API_BATCH_MAX} listings per request and ${API_RATE_PER_MIN} requests a minute per key. Fields you leave out are not changed. New listings from unverified accounts wait for moderation (review: pending).`,
+      description: `Push listings, prices and availability from your PMS or CRM to Hogarli. Create a key in your dashboard: Import & export → API. Up to ${API_BATCH_MAX} listings per request and ${API_RATE_PER_MIN} requests a minute per key. Fields you leave out are not changed. A personal key works with its owner’s listings; a team key works with every listing of the agency and can publish for any realtor in it. Docs: https://www.hogarli.com/docs/api New listings from unverified accounts wait for moderation (review: pending).`,
     },
-    servers: [{ url: `${SITE_URL}/api/v1` }],
+    // голий домен віддає 308 на www, а більшість клієнтів губить Authorization на редиректі
+    servers: [{ url: `${SITE_URL.replace('://hogarli.com', '://www.hogarli.com')}/api/v1` }],
     security: [{ bearer: [] }],
     components: {
       securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: 'hog_live_… key' } },
       schemas: { Listing: listing, Result: result },
     },
     paths: {
-      '/': { get: { summary: 'Check the key', responses: { 200: { description: 'Account the key belongs to' } } } },
+      '/': { get: { summary: 'Check the key', responses: { 200: { description: '{ account, scope: personal | team, team }' } } } },
+      '/agents': { get: { summary: 'People you can publish for (team keys: the whole team)', responses: { 200: { description: '{ scope, team, items: { id, name, email, role, listings }[] }' } } } },
       '/listings': {
         get: {
           summary: 'List your listings that have an externalId',
@@ -66,6 +72,7 @@ export function GET() {
             { name: 'limit', in: 'query', schema: { type: 'integer', maximum: 200 } },
             { name: 'status', in: 'query', schema: { type: 'string' } },
             { name: 'published', in: 'query', schema: { type: 'boolean' } },
+            { name: 'agent', in: 'query', schema: { type: 'string' }, description: 'Team keys: only this realtor’s listings (id)' },
           ],
           responses: { 200: { description: '{ items, page, limit, total }' } },
         },
