@@ -50,14 +50,15 @@ export default async function MarketPage() {
     ? { src: l.photos[0], title: l.title, place: [l.neighborhood, l.island].filter(Boolean).join(', '), href: `/listings/${l.id}` }
     : null);
   // Разнообразие: по одному объявлению на ЖК (квартиры одного проекта — почти одинаковые фото), районы по кругу.
-  const diverse = (rows: typeof all) => {
-    const seenDev = new Set<string>();
+  const diverse = (rows: typeof all, skip: string[] = []) => {
+    const seen = new Set<string>(skip.map((x) => x.toLowerCase()));
     const groups = new Map<string, typeof all>();
     rows.forEach((l) => {
       if (!l.photos?.[0]) return;
-      // ключ проекта: ЖК, а у квартир без привязки — название до « · » («Duna Tower · Unit 603»)
-      const key = l.developmentId ?? (l.title.includes(' · ') ? l.title.split(' · ')[0].trim().toLowerCase() : null);
-      if (key) { if (seenDev.has(key)) return; seenDev.add(key); }
+      // ключи проекта: ЖК и название до « · » («Duna Tower · Unit 603»); у квартир одного проекта почти одинаковые фото
+      const keys = [l.developmentId, l.title.includes(' · ') ? l.title.split(' · ')[0].trim().toLowerCase() : null].filter(Boolean) as string[];
+      if (keys.some((k) => seen.has(k))) return;
+      keys.forEach((k) => seen.add(k));
       groups.set(l.neighborhood, [...(groups.get(l.neighborhood) ?? []), l]);
     });
     const out: typeof all = [];
@@ -65,7 +66,7 @@ export default async function MarketPage() {
     for (let i = 0; lists.some((g) => g.length > i); i++) lists.forEach((g) => { if (g[i]) out.push(g[i]); });
     return out;
   };
-  const roatanSale = diverse(sale.filter((l) => l.island === 'Roatán' && l.type !== 'land')).map(toPhoto).filter((p): p is Photo => !!p);
+  const roatanSale = diverse(sale.filter((l) => l.island === 'Roatán' && l.type !== 'land'), devs.slice(0, 3).map((d) => d.title)).map(toPhoto).filter((p): p is Photo => !!p);
   const mosaic = [devs[0] ?? roatanSale[3], roatanSale[0], devs[1] ?? roatanSale[4], roatanSale[1], devs[2] ?? roatanSale[2]].filter(Boolean) as Photo[];
   const used = new Set(mosaic.map((p) => p.src));
   const forSale = roatanSale.filter((p) => !used.has(p.src)).slice(0, 12);
