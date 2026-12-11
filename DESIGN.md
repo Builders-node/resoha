@@ -855,6 +855,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
   файлы — `public/brand/kit/`, архив `public/brand/hogarli-press-kit.zip` (меняя логотип, пересобираем оба). Цены тарифов и пакетов берутся
   из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. На `/for-agents` — Free, Pro и Business
   (переключатель «3 months / 1 year», Free — «$0 forever»), под ними строка `.b2b-note` про лимит и промокод и продвижение объявления `.b2b-promos`. Ссылки — группой «Hogarli for business» (раздел 14).
+- **Документация API** `/docs/api` — тот же каркас `.lp`, оглавление и секции `.apid-*` (раздел 22, сороковой проход).
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1140,6 +1141,19 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 Создание — `AdminModal`: поле Name, затем ключ один раз в `CopyBox` с «Copy key». Журнал — `AdminModal wide`: таблица запросов
 (время, метод и путь, код ответа пилюлей `--on` / `--warn` / `--bad`, изменения) с `usePaged`, клик показывает `.feeds__detail` с ошибками.
 Ниже — белая карточка `.api-howto` с `--shadow-soft`: адрес, заголовок, правила и пример `curl` на `--bg-soft` радиус 12, ссылка OpenAPI `.link-under`.
+
+Сороковой проход 11.12.2026 — документация API и командные ключи (миграция 0101):
+
+- Страница `/docs/api` (и `/es/docs/api`) в стиле `.lp`: герой с `.lp-ar` «Create an API key», три карточки `.lp-card.apid-card`
+  (личные ключи, ключи команды, заявки обратно), ниже `.apid-layout` — липкое оглавление `.apid-nav` слева (на ≤1080px — дорожка-сегмент
+  над текстом) и секции `.apid-sec`, разделённые линией `--line`. Шаги — серые плашки `.apid-steps` с белым кружком-номером; код —
+  тёмные блоки `.apid-code` (`--dark`, моноширинный 13, радиус 16); предупреждение — `.apid-note` на `--warn-bg`; таблицы полей,
+  ошибок и сравнения ключей — `.apid-table` (рамка `--line`, радиус 16; на телефоне — карточки с `data-label`, как все `.table`);
+  метод запроса — пастельная пилюля `.apid-method--get/post/put/patch/delete` (GET `--info`, POST `--ok`, PUT и PATCH `--warn`, DELETE `--bad`).
+  Ссылка «API & integrations» — в группе «Hogarli for business» (шапка `.lp`, оба футера, хаб `/menu`).
+- Вкладка «API» в Import & export: колонка «Access» — `pill--info` «Team · {агентство}» или `pill--off` «Personal», под ключом
+  строка 12 `--ink-2` «Enquiries to {host}»; «Rename» → карандаш «Edit» (`AdminModal`: имя + «Send enquiries to» и «Signing secret»).
+  В «Create a key» — вкладки-сегмент «Only mine / Whole team» (видны владельцу, менеджеру и редактору объявлений агентства) с пояснением.
 
 Осталось (переводим при следующей правке этих мест):
 

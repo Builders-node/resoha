@@ -51,6 +51,7 @@ export default async function Footer() {
               <li><Link href={lp('/for-developers')}>{t('For developers')}</Link></li>
               <li><Link href={lp('/for-owners')}>{t('For owners')}</Link></li>
               <li><Link href={lp('/press')}>{t('For press')}</Link></li>
+              <li><Link href={lp('/docs/api')}>{t('API & integrations')}</Link></li>
               <li><Link href="/agent">{t('Agent dashboard')}</Link></li>
             </ul>
           </div>

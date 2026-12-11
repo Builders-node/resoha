@@ -13,6 +13,7 @@ const PUBLIC: RegExp[] = [
   /^\/(listings|developments|developers|areas|guides|blog|agents|agency)(\/|$)/,
   /^\/(market|faq|land-passport|about|for-agents|for-developers|for-owners|press)$/,
   /^\/market\/price-index$/,
+  /^\/docs\/api$/,
 ];
 
 /** Чи має сторінка іспанську адресу (лише шлях, без ?query). */
