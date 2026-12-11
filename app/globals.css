@@ -2967,6 +2967,9 @@ html{scroll-behavior:smooth}
 .api-howto .link-under{align-self:flex-start}
 .api-howto__links{display:flex;flex-wrap:wrap;gap:16px}
 .api-key__hook{margin-top:2px;overflow-wrap:anywhere}
+/* 0102: тариф без API — банер замість «Create a key» */
+.api-plan{margin:16px 0 0}
+@media (max-width:560px){ .api-plan{flex-wrap:wrap} .api-plan .plan-over__cta{flex:1 0 100%;justify-content:center} }
 .shot[draggable=true]{cursor:grab}
 .shot.is-dragged{opacity:.4}
 .shot.is-target{outline:2px solid var(--orange);outline-offset:2px}

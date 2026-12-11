@@ -41,6 +41,7 @@ export const ES_B2B: Record<string, string> = {
   'save {n}%': 'ahorre {n}%',
   'Billed monthly, by agreement': 'Facturación mensual, según acuerdo',
   'Unlimited team members': 'Miembros del equipo ilimitados',
+  'API for your PMS or CRM': 'API para su PMS o CRM',
   'Up to {n} team members': 'Hasta {n} miembros del equipo',
   '{what} all month': '{what} todo el mes',
   '{what} for {days} days every month': '{what} durante {days} días cada mes',

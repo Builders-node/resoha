@@ -9,7 +9,7 @@ import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
 import PromoCapture from '@/components/PromoCapture';
 import PeriodToggle from '@/components/PeriodToggle';
-import { ADDON_SLOT_CENTS, listPlans, perMonth, periodCents, yearSavingPct, type Plan, type PlanCredit } from '@/lib/billing';
+import { ADDON_SLOT_CENTS, listPlans, perMonth, periodCents, planHasApi, yearSavingPct, type Plan, type PlanCredit } from '@/lib/billing';
 import { listPackages, PROMO_PRODUCTS, fmtMoney, type PromoProduct } from '@/lib/promo';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
@@ -193,6 +193,7 @@ export default async function ForAgentsPage() {
                   <li><Icon name="check" size={16} />{limit(p.maxDevelopments, '{n} new development', '{n} new developments', 'Unlimited new developments')}</li>
                   <li><Icon name="check" size={16} />{limit(p.maxSeats, 'Up to {n} team member', 'Up to {n} team members', 'Unlimited team members')}</li>
                   {p.credits.map((c) => <li key={`${c.product}-${c.kind}`}><Icon name="check" size={16} />{credit(c)}</li>)}
+                  {planHasApi(p) && <li><Icon name="check" size={16} />{t('API for your PMS or CRM')}</li>}
                   {p.trialDays > 0 && <li><Icon name="check" size={16} />{t('{n} days free to start', { n: p.trialDays })}</li>}
                 </ul>
                 <Link className={`btn btn--block ${p.id === best ? 'btn--primary' : 'btn--ghost'}`} href="/signup?as=agent">

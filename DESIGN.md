@@ -1155,6 +1155,11 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
   строка 12 `--ink-2` «Enquiries to {host}»; «Rename» → карандаш «Edit» (`AdminModal`: имя + «Send enquiries to» и «Signing secret»).
   В «Create a key» — вкладки-сегмент «Only mine / Whole team» (видны владельцу, менеджеру и редактору объявлений агентства) с пояснением.
 
+Сорок первый проход 11.12.2026 — API только на тарифах с API (миграция 0102, `billing_plans.api`: Business и тарифы застройщика;
+«No limits» и админы — всегда): во вкладке «API» без такого тарифа вместо «Create a key» — баннер `.plan-over.api-plan` (иконка `code`
+в мягком квадрате, «The API comes with the Business plan» 15/600, строка 13 `--ink-2`, одна `--primary` «See plans»; на ≤560px кнопка
+под текстом на всю ширину). В карточках тарифов (`/for-agents`, `/for-developers`, вкладка Plan) — строка «API for your PMS or CRM».
+
 Осталось (переводим при следующей правке этих мест):
 
 - Токены `--shadow*` (= `none`) ещё упоминаются в старых правилах.

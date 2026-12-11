@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { KeyLimitError, badWebhookUrl, createApiKey, listApiKeys } from '@/lib/apiKeys';
+import { KeyLimitError, apiAccess, badWebhookUrl, createApiKey, listApiKeys } from '@/lib/apiKeys';
 import { currentUser, currentUserWithAgency } from '@/lib/session';
 import { agencyCan } from '@/lib/teamRoles';
 
@@ -11,15 +11,19 @@ export async function GET(req: Request) {
   if (!user || (user.role !== 'agent' && !user.isAdmin)) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
   const all = Boolean(user.isAdmin) && new URL(req.url).searchParams.get('all') === '1';
   const team = agencyCan(user, 'listings') ? user.agencyId : null;
-  const items = await listApiKeys(user.id, all, team);
+  const [items, access] = await Promise.all([listApiKeys(user.id, all, team), apiAccess()]);
   if (!items) return NextResponse.json({ error: NO_MIGRATION }, { status: 501 });
-  return NextResponse.json({ items, team: team ? { id: team, name: agency?.name ?? '' } : null });
+  return NextResponse.json({ items, access, team: team ? { id: team, name: agency?.name ?? '' } : null });
 }
 
 /** Новий ключ — повертаємо його повністю один раз. { name, team: true } — ключ активної команди. */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user || user.role !== 'agent') return NextResponse.json({ error: 'Agent sign-in required' }, { status: 401 });
+  const access = await apiAccess();
+  if (!access.ok) {
+    return NextResponse.json({ error: 'The API is included in the Business plan and in developer plans.', code: 'plan_required' }, { status: 402 });
+  }
   const body = await req.json().catch(() => ({}));
   let agencyId: string | null = null;
   if (body.team === true) {

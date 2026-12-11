@@ -22,6 +22,8 @@ export const API_KEY_PREFIX = 'hog_live_';
 /** Скільки оголошень приймаємо одним запитом */
 export const API_BATCH_MAX = 100;
 /** Запитів на ключ за хвилину */
+/** Куди вести, коли тариф без API */
+export const API_PLAN_URL = 'https://www.hogarli.com/agent?tab=plan';
 export const API_RATE_PER_MIN = 120;
 /** Активних ключів на акаунт */
 export const API_KEYS_MAX = 10;
@@ -111,6 +113,11 @@ export async function authenticate(req: Request): Promise<ApiCtx | NextResponse>
   if (data.scopeOk === false) {
     await logRequest(ctx, 403);
     return apiError(403, 'forbidden', 'The person who created this team key no longer manages the team’s listings. Ask a team owner or manager to create a new key.');
+  }
+  // 0102: API — лише на тарифах з галочкою api (Business, забудовник) або «No limits»
+  if (data.planOk === false) {
+    await logRequest(ctx, 402);
+    return apiError(402, 'plan_required', `The API is included in the Business plan and in developer plans. Your listings stay on Hogarli; upgrade to keep syncing: ${API_PLAN_URL}`);
   }
   if (Number(data.recent) >= API_RATE_PER_MIN) {
     return NextResponse.json({ error: { code: 'rate_limited', message: `Up to ${API_RATE_PER_MIN} requests a minute per key. Send listings in batches of up to ${API_BATCH_MAX}.` } },

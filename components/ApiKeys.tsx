@@ -68,6 +68,7 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
   const [items, setItems] = useState<ApiKey[] | null>(null);
   // активна команда, якщо людина веде її оголошення: можна створити ключ команди
   const [team, setTeam] = useState<{ id: string; name: string } | null>(null);
+  const [access, setAccess] = useState<{ ok: boolean; plan: string }>({ ok: true, plan: '' });
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ApiKey | null>(null);
@@ -77,7 +78,7 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
     .then(async (res) => {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) setError(d.error ?? t('The API is not available'));
-      else { setError(''); setItems(d.items); setTeam(d.team ?? null); }
+      else { setError(''); setItems(d.items); setTeam(d.team ?? null); setAccess(d.access ?? { ok: true, plan: '' }); }
     })
     .catch(() => setError(t('The API is not available'))), [all, t]);
   useEffect(() => { load(); }, [load]);
@@ -100,7 +101,7 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
             {t('Your PMS or CRM sends listings, prices and availability to Hogarli the moment they change: a unit rented or sold there is updated here in seconds, without waiting for the nightly feed.')}
           </p>
         </div>
-        {!error && (
+        {!error && access.ok && (
           <button type="button" className="btn btn--sm btn--primary" onClick={() => setCreating(true)}>
             <Icon name="plus" size={16} /> {t('Create a key')}
           </button>
@@ -114,11 +115,24 @@ export default function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
         </div>
       )}
 
+      {!error && !access.ok && (
+        <div className="plan-over api-plan">
+          <span className="plan-over__ico"><Icon name="code" size={20} /></span>
+          <span className="plan-over__txt">
+            <b>{t('The API comes with the Business plan')}</b>
+            <span>{items?.length
+              ? t('Your keys are paused: requests get a “plan required” answer. Listings already sent stay on Hogarli.')
+              : t('Business and developer plans include the API, team keys and enquiries sent to your system. You are on {plan}.', { plan: access.plan || 'Free' })}</span>
+          </span>
+          <a className="btn btn--sm btn--primary plan-over__cta" href="/agent?tab=plan">{t('See plans')}</a>
+        </div>
+      )}
+
       {error ? (
         <EmptyState icon={<Icon name="key" size={28} />} title={t('The API is not available')} text={error} />
       ) : !items ? (
         <SkRows n={2} title={false} />
-      ) : !items.length ? (
+      ) : !items.length ? (!access.ok ? null :
         <EmptyState icon={<Icon name="key" size={28} />} title={t('No API keys yet')}
           text={t('Create a key and paste it into your PMS or CRM. Each system gets its own key.')} />
       ) : (

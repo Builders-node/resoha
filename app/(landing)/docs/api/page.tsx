@@ -57,6 +57,7 @@ const FIELDS: [string, string, string][] = [
 const ERRORS: [string, string, string][] = [
   ['400', 'bad_request', 'The body is not the JSON we expect.'],
   ['401', 'unauthorized', 'No key, a wrong key or a revoked key.'],
+  ['402', 'plan_required', 'The account’s plan does not include the API. Listings already sent stay on Hogarli; requests work again after an upgrade.'],
   ['403', 'forbidden', 'The key’s account is closed, or the person who made a team key no longer manages the team’s listings.'],
   ['404', 'not_found', 'No listing with this externalId for this key.'],
   ['413', 'too_many', 'More than 100 listings in one request.'],
@@ -199,7 +200,7 @@ export default async function ApiDocsPage() {
             </Link>
             <a className="btn btn--lg hero__ghost" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">{t('OpenAPI file')}</a>
           </div>
-          <p className="hero__note small">{t('Free on every plan. Listings sent through the API count towards your plan like any other.')}</p>
+          <p className="hero__note small">{t('Included in the Business plan (also during its free trial) and in developer plans. Listings sent through the API count towards your plan like any other.')}</p>
         </section>
 
         <section className="apid-cards" aria-label={t('What the API does')}>
@@ -232,7 +233,7 @@ export default async function ApiDocsPage() {
               <ol className="apid-steps">
                 <li>
                   <b>{t('Create a key')}</b>
-                  <p>{t('In your dashboard open Import & export → API and create a key. Agency owners, managers and listing editors can choose “Whole team”.')}</p>
+                  <p>{t('In your dashboard open Import & export → API and create a key. The API comes with the Business plan and developer plans. Agency owners, managers and listing editors can choose “Whole team”.')}</p>
                 </li>
                 <li>
                   <b>{t('Check it')}</b>
@@ -262,7 +263,7 @@ export default async function ApiDocsPage() {
                 <table className="table">
                   <thead><tr><th /><th>{t('Personal key')}</th><th>{t('Team key')}</th></tr></thead>
                   <tbody>
-                    <tr><th scope="row">{t('Who can create it')}</th><td data-label={t('Personal key')}>{t('Any realtor')}</td><td data-label={t('Team key')}>{t('The team owner, a manager or a listing editor')}</td></tr>
+                    <tr><th scope="row">{t('Who can create it')}</th><td data-label={t('Personal key')}>{t('A realtor on Business or a developer plan')}</td><td data-label={t('Team key')}>{t('The team owner, a manager or a listing editor')}</td></tr>
                     <tr><th scope="row">{t('What it sees')}</th><td data-label={t('Personal key')}>{t('Listings of the person who created it')}</td><td data-label={t('Team key')}>{t('Every listing of the team')}</td></tr>
                     <tr><th scope="row">{t('New listings belong to')}</th><td data-label={t('Personal key')}>{t('The key’s owner')}</td><td data-label={t('Team key')}>{t('The realtor named in agent, or the key’s creator')}</td></tr>
                     <tr><th scope="row">{t('Moving a listing')}</th><td data-label={t('Personal key')}>{t('Not possible')}</td><td data-label={t('Team key')}>{t('Send another agent to hand it to a colleague')}</td></tr>

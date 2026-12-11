@@ -7,7 +7,7 @@ import Icon from '@/components/Icon';
 import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
-import { listPlans, perMonth, periodCents, PROJECT_DISCOUNT_PCT, yearSavingPct, type Plan } from '@/lib/billing';
+import { listPlans, perMonth, periodCents, planHasApi, PROJECT_DISCOUNT_PCT, yearSavingPct, type Plan } from '@/lib/billing';
 import PeriodToggle from '@/components/PeriodToggle';
 import { listPackages, PROMO_PRODUCTS, fmtMoney, type PromoProduct } from '@/lib/promo';
 import { platformStats } from '@/lib/platformStats';
@@ -184,6 +184,7 @@ export default async function ForDevelopersPage() {
                 <p className="b2b-plan__blurb">{t(p.blurb)}</p>
                 <ul className="b2b-plan__list">
                   <li><Icon name="check" size={16} />{seats}</li>
+                  {planHasApi(p) && <li><Icon name="check" size={16} />{t('API for your PMS or CRM')}</li>}
                   {p.credits.map((c) => (
                     <li key={`${c.product}-${c.kind}`}>
                       <Icon name="check" size={16} />
