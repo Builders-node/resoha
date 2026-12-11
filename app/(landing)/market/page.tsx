@@ -73,7 +73,11 @@ export default async function MarketPage() {
   forSale.forEach((p) => used.add(p.src));
   // Районы: одно фото на район (первое объявление с фото), подпись — число объявлений.
   const areaCover = new Map<string, string>();
-  diverse(all).forEach((l) => { if (!areaCover.has(l.neighborhood) && !used.has(l.photos[0])) areaCover.set(l.neighborhood, l.photos[0]); });
+  // Сначала фото из нашего хранилища: чужие хотлинки (encuentra24) иногда не отдаются, и плитка остаётся тёмной.
+  const ownHosted = (src: string) => src.includes('/storage/v1/object/public/');
+  const areaPool = diverse(all);
+  [...areaPool.filter((l) => ownHosted(l.photos[0])), ...areaPool.filter((l) => !ownHosted(l.photos[0]))]
+    .forEach((l) => { if (!areaCover.has(l.neighborhood) && !used.has(l.photos[0])) areaCover.set(l.neighborhood, l.photos[0]); });
   const areaHref = (name: string) => {
     const area = areaForNeighborhood(name);
     return area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(name)}`;
