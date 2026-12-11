@@ -12,8 +12,8 @@ export const ES_B2B: Record<string, string> = {
 
   // for-developers
   'Sell your project on Hogarli: plans and promotion for developers': 'Venda su proyecto en Hogarli: planes y promoción para desarrolladores',
-  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $447 for 3 months per project, with a 14-day free trial.':
-    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $447 por 3 meses por proyecto, con 14 días de prueba gratis.',
+  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $149 a month per project, with a 14-day free trial.':
+    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $149 al mes por proyecto, con 14 días de prueba gratis.',
   'Sell your project to buyers already looking at Honduras': 'Venda su proyecto a compradores que ya buscan en Honduras',
   'Buyers from the US, Canada and Honduras compare Roatán, San Pedro Sula and Tegucigalpa on Hogarli. Give your project a page with live prices and units, and get every enquiry the moment it is sent.':
     'Compradores de EE. UU., Canadá y Honduras comparan Roatán, San Pedro Sula y Tegucigalpa en Hogarli. Dé a su proyecto una página con precios y unidades al día y reciba cada consulta en el momento en que se envía.',
@@ -199,4 +199,9 @@ export const ES_B2B: Record<string, string> = {
   'I have a promo code. Where do I enter it?': 'Tengo un código promocional. ¿Dónde lo introduzco?',
   'On the Plan tab of your agent dashboard. If you came from an invite link, the code is already filled in for you.':
     'En la pestaña Plan de su panel de agente. Si llegó desde un enlace de invitación, el código ya está puesto.',
+  // precio por mes grande, total del periodo pequeño
+  'a month': 'al mes',
+  'month': 'mes',
+  '{sum} for 3 months': '{sum} por 3 meses',
+  '{sum} a year': '{sum} al año',
 };
