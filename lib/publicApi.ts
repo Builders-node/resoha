@@ -1,0 +1,317 @@
+/**
+ * Відкрите API Hogarli (міграція 0100): PMS, CRM чи своя інтеграція шле оголошення й статуси
+ * на /api/v1/listings з ключем ріелтора, і сайт оновлюється одразу, без нічного фіда.
+ *
+ * Ключ — `hog_live_…`, у базі лише sha256. Оголошення шукаємо за externalId (код обʼєкта в PMS),
+ * тож повторний запит нічого не дублює. Перевірка й порівняння — ті самі, що в імпорті файлу
+ * та фіда (planImport), запис — функціями з секретом від імені власника ключа.
+ */
+import { createHash, randomBytes } from 'node:crypto';
+import { NextResponse } from 'next/server';
+import {
+  dealOf, matchArea, newListingInput, planImport, typeOf,
+  type ImportField, type ImportRow, type ImportedListing,
+} from './listingImport';
+import { notifySecret } from './notify';
+import { SQFT_PER_M2 } from './format';
+import { islandFor } from './regions';
+import { SITE_URL } from './site';
+import { supabaseAnon } from './supabase/anon';
+
+export const API_KEY_PREFIX = 'hog_live_';
+/** Скільки оголошень приймаємо одним запитом */
+export const API_BATCH_MAX = 100;
+/** Запитів на ключ за хвилину */
+export const API_RATE_PER_MIN = 120;
+/** Активних ключів на акаунт */
+export const API_KEYS_MAX = 10;
+
+export const LISTING_STATUSES = ['available', 'reserved', 'sold', 'rented'] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+/* ---------- ключі ---------- */
+
+export const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
+
+/** Новий ключ: показуємо людині один раз, зберігаємо відбиток і перші символи для впізнавання */
+export function generateKey() {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = randomBytes(40);
+  let body = '';
+  for (const b of bytes) if (b < 248 && body.length < 36) body += alphabet[b % 62];
+  while (body.length < 36) body += alphabet[randomBytes(1)[0] % 62];
+  const key = API_KEY_PREFIX + body;
+  return { key, hash: hashKey(key), prefix: key.slice(0, API_KEY_PREFIX.length + 4) };
+}
+
+/* ---------- відповіді ---------- */
+
+export interface ApiCtx {
+  keyId: string;
+  agentId: string;
+  agentName: string;
+  method: string;
+  path: string;
+}
+
+type Counts = Record<string, number>;
+type ApiError = { ref: string; error: string };
+
+export function apiError(status: number, code: string, message: string, extra?: Record<string, unknown>) {
+  return NextResponse.json({ error: { code, message, ...extra } }, { status, headers: { 'cache-control': 'no-store' } });
+}
+
+/** Запис у журнал ключа (History у кабінеті). Помилка журналу не ламає відповідь. */
+export async function logRequest(ctx: ApiCtx, status: number, counts: Counts = {}, errors: ApiError[] = []) {
+  try {
+    await supabaseAnon().rpc('api_log', {
+      p_secret: notifySecret(), p_key: ctx.keyId, p_method: ctx.method, p_path: ctx.path,
+      p_status: status, p_counts: counts, p_errors: errors.slice(0, 100),
+    });
+  } catch { /* журнал не головне */ }
+}
+
+/** Відповідь + запис у журнал */
+export async function reply(ctx: ApiCtx, status: number, body: unknown, counts: Counts = {}, errors: ApiError[] = []) {
+  await logRequest(ctx, status, counts, errors);
+  return NextResponse.json(body, { status, headers: { 'cache-control': 'no-store' } });
+}
+
+/**
+ * Ключ із `Authorization: Bearer …` або `X-Api-Key`. Повертає контекст або готову відповідь з помилкою:
+ * 401 — немає / неправильний ключ, 403 — власник уже не активний ріелтор, 429 — забагато запитів.
+ */
+export async function authenticate(req: Request): Promise<ApiCtx | NextResponse> {
+  const secret = notifySecret();
+  if (!secret) return apiError(503, 'not_configured', 'The Hogarli API is not configured on this server.');
+  const auth = req.headers.get('authorization') ?? '';
+  const key = (auth.match(/^Bearer\s+(.+)$/i)?.[1] ?? req.headers.get('x-api-key') ?? '').trim();
+  if (!key.startsWith(API_KEY_PREFIX) || key.length > 80) {
+    return apiError(401, 'unauthorized', 'Send your API key as “Authorization: Bearer hog_live_…”. Create one in your dashboard: Import & export → API.');
+  }
+  const { data, error } = await supabaseAnon().rpc('api_auth', { p_secret: secret, p_hash: hashKey(key) });
+  if (error) {
+    if (error.code === '42883' || error.code === 'PGRST202') return apiError(503, 'not_configured', 'The Hogarli API is not set up yet: database migration 0100 is missing.');
+    return apiError(500, 'server_error', 'Could not check the API key. Try again.');
+  }
+  if (!data) return apiError(401, 'unauthorized', 'This API key is wrong or was revoked.');
+  const url = new URL(req.url);
+  const ctx: ApiCtx = {
+    keyId: data.keyId, agentId: data.agentId, agentName: data.agentName ?? '',
+    method: req.method.toUpperCase(), path: (url.pathname + url.search).slice(0, 300),
+  };
+  if (!data.agentOk) {
+    await logRequest(ctx, 403);
+    return apiError(403, 'forbidden', 'The account that owns this key is no longer an active realtor account.');
+  }
+  if (Number(data.recent) >= API_RATE_PER_MIN) {
+    return NextResponse.json({ error: { code: 'rate_limited', message: `Up to ${API_RATE_PER_MIN} requests a minute per key. Send listings in batches of up to ${API_BATCH_MAX}.` } },
+      { status: 429, headers: { 'retry-after': '30', 'cache-control': 'no-store' } });
+  }
+  return ctx;
+}
+
+/* ---------- оголошення ---------- */
+
+type Existing = ImportedListing & {
+  status: ListingStatus; importOff: boolean; planWait: boolean; developmentId: string | null; createdAt: string;
+};
+
+/** Оголошення так, як його бачить API */
+export function publicListing(e: Existing) {
+  return {
+    id: e.id,
+    externalId: e.externalId,
+    url: `${SITE_URL}/listings/${e.id}`,
+    status: e.status,
+    published: e.active,
+    review: e.review,
+    waitingForPlan: e.planWait,
+    title: e.title, deal: e.deal, type: e.type, price: Number(e.price),
+    beds: e.beds, baths: Number(e.baths), sqft: e.sqft, lotAcres: Number(e.lotAcres), year: e.year, hoa: Number(e.hoa),
+    neighborhood: e.neighborhood, address: e.address, lat: e.lat, lng: e.lng,
+    description: e.text, photos: e.photos ?? [], oceanfront: e.oceanfront, tags: e.tags ?? [], sourceUrl: e.sourceUrl,
+    createdAt: e.createdAt,
+  };
+}
+
+export async function existingListings(agentId: string, refs?: string[]): Promise<Existing[]> {
+  const { data, error } = await supabaseAnon().rpc('api_existing', {
+    p_secret: notifySecret(), p_agent: agentId, p_refs: refs ?? null,
+  });
+  if (error) throw error;
+  return (data ?? []) as Existing[];
+}
+
+/** Поле рядка імпорту → колонка таблиці listings (як у lib/importSync.ts) */
+const COLUMN: Record<ImportField, string> = {
+  title: 'title', deal: 'deal', type: 'type', price: 'price', beds: 'beds', baths: 'baths', sqft: 'sqft',
+  lotAcres: 'lot_acres', year: 'year', hoa: 'hoa', neighborhood: 'neighborhood', address: 'address',
+  lat: 'lat', lng: 'lng', text: 'body', photos: 'photos', oceanfront: 'oceanfront', tags: 'tags', sourceUrl: 'source_url',
+};
+const NEW_FIELDS = Object.keys(COLUMN) as ImportField[];
+
+function columnsOf(row: Partial<ImportRow>, fields: ImportField[]) {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) if (row[f] !== undefined) out[COLUMN[f]] = row[f];
+  if (typeof row.neighborhood === 'string' && fields.includes('neighborhood')) out.island = islandFor(row.neighborhood);
+  return out;
+}
+
+/**
+ * Тіло запиту → рядок імпорту. Терпимо до назв полів, які шлють PMS:
+ * ref / reference, description / text, city / town як запасний район, areaM2, features.
+ */
+export function rowFromBody(raw: unknown, line: number, refFromPath?: string) {
+  const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const pick = (...keys: string[]) => keys.map((k) => b[k]).find((v) => v !== undefined && v !== null);
+  const row: Record<string, unknown> = { line };
+  row.externalId = refFromPath ?? pick('externalId', 'external_id', 'ref', 'reference');
+  const copy = (to: string, ...from: string[]) => { const v = pick(...from); if (v !== undefined) row[to] = v; };
+  copy('title', 'title', 'name');
+  const deal = pick('deal', 'dealType', 'deal_type');
+  if (deal !== undefined) row.deal = dealOf(deal) ?? String(deal);
+  const type = pick('type', 'propertyType', 'property_type');
+  if (type !== undefined) row.type = typeOf(type) ?? String(type);
+  copy('price', 'price');
+  copy('beds', 'beds', 'bedrooms');
+  copy('baths', 'baths', 'bathrooms');
+  copy('sqft', 'sqft', 'areaSqft', 'area_sqft');
+  const m2 = Number(pick('areaM2', 'area_m2', 'm2'));
+  if (row.sqft === undefined && Number.isFinite(m2) && m2 > 0) row.sqft = Math.round(m2 * SQFT_PER_M2);
+  copy('lotAcres', 'lotAcres', 'lot_acres');
+  copy('year', 'year', 'yearBuilt');
+  copy('hoa', 'hoa');
+  const area = pick('neighborhood', 'neighbourhood', 'area');
+  const city = pick('city', 'town');
+  if (area !== undefined || city !== undefined) {
+    row.neighborhood = matchArea(...[area, city].map((v) => (v === undefined ? undefined : String(v)))) ?? '';
+  }
+  copy('address', 'address');
+  copy('lat', 'lat', 'latitude');
+  copy('lng', 'lng', 'longitude');
+  copy('text', 'description', 'text', 'body');
+  copy('photos', 'photos', 'images');
+  copy('oceanfront', 'oceanfront', 'beachfront');
+  copy('tags', 'tags', 'features', 'amenities');
+  copy('sourceUrl', 'sourceUrl', 'source_url', 'url');
+  const status = pick('status');
+  return { raw: row, status, published: pick('published') };
+}
+
+export type ItemResult = {
+  externalId: string;
+  action: 'created' | 'updated' | 'unchanged' | 'error';
+  id?: string;
+  url?: string;
+  status?: ListingStatus;
+  published?: boolean;
+  review?: string;
+  changed?: string[];
+  error?: string;
+};
+
+/**
+ * Створити або оновити оголошення за externalId (ідемпотентно). Поле, якого немає в запиті,
+ * не чіпаємо. `status` — available / reserved / sold / rented (продане й здане зникає з каталогу).
+ * `published: false` — зняти з показу; `true` — повернути те, що зняли API чи фід.
+ */
+export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?: string): Promise<ItemResult[]> {
+  const parsed = items.map((it, i) => rowFromBody(it, i + 1, refFromPath));
+  const refs = parsed.map((p) => String(p.raw.externalId ?? '').trim()).filter(Boolean);
+  const existing = await existingListings(ctx.agentId, refs.length ? [...new Set(refs)] : ['']);
+  const byId = new Map(existing.map((e) => [e.id, e]));
+  const plans = planImport(parsed.map((p) => p.raw), existing);
+
+  const results: ItemResult[] = [];
+  const newRows: Record<string, unknown>[] = [];
+  const updates: { id: string; ref: string; set: Record<string, unknown> }[] = [];
+  const off: string[] = [];
+  const on: string[] = [];
+
+  plans.forEach((p, i) => {
+    const { status, published } = parsed[i];
+    const ref = String(p.row.externalId ?? '');
+    if (status !== undefined && !LISTING_STATUSES.includes(status as ListingStatus)) {
+      results.push({ externalId: ref, action: 'error', error: 'Unknown status — use available, reserved, sold or rented' });
+      return;
+    }
+    if (published !== undefined && typeof published !== 'boolean') {
+      results.push({ externalId: ref, action: 'error', error: 'published must be true or false' });
+      return;
+    }
+    if (p.kind === 'error') {
+      results.push({ externalId: ref, action: 'error', error: p.message });
+      return;
+    }
+    if (p.kind === 'new') {
+      const input = newListingInput(p.row);
+      newRows.push({ external_id: ref, ...columnsOf(input as Partial<ImportRow>, NEW_FIELDS), ...(status ? { status } : {}) });
+      results.push({ externalId: ref, action: 'created' });
+      if (published === false) results[results.length - 1].published = false; // знімемо після створення
+      return;
+    }
+    const cur = byId.get(p.id)!;
+    const set = p.kind === 'update' ? columnsOf(p.row, p.fields) : {};
+    const changed = p.kind === 'update' ? [...p.fields] as string[] : [];
+    if (status && status !== cur.status) { set.status = status; changed.push('status'); }
+    if (Object.keys(set).length) updates.push({ id: p.id, ref, set });
+    if (published === false && cur.active) { off.push(p.id); changed.push('published'); }
+    if (published === true && !cur.active && cur.importOff) { on.push(p.id); changed.push('published'); }
+    results.push({ externalId: ref, action: changed.length ? 'updated' : 'unchanged', id: p.id, changed });
+  });
+
+  if (newRows.length || updates.length || off.length || on.length) {
+    const { data, error } = await supabaseAnon().rpc('api_write', {
+      p_secret: notifySecret(), p_key: ctx.keyId, p_new: newRows, p_updates: updates, p_off: off, p_on: on,
+    });
+    if (error) throw error;
+    const created = new Map<string, string>((data.created ?? []).map((c: { ref: string; id: string }) => [c.ref, c.id]));
+    const failed = new Map<string, string>((data.errors ?? []).map((e: { ref: string; error: string }) => [e.ref, e.error]));
+    // нове, яке просили одразу не показувати
+    const hideNew = results.filter((r) => r.action === 'created' && r.published === false && created.has(r.externalId))
+      .map((r) => created.get(r.externalId)!);
+    if (hideNew.length) {
+      await supabaseAnon().rpc('api_write', { p_secret: notifySecret(), p_key: ctx.keyId, p_new: [], p_updates: [], p_off: hideNew, p_on: [] });
+    }
+    for (const r of results) {
+      if (r.action === 'error') continue;
+      if (failed.has(r.externalId)) { r.action = 'error'; r.error = cleanDbError(failed.get(r.externalId)!); delete r.changed; continue; }
+      if (r.action === 'created') {
+        const id = created.get(r.externalId);
+        if (!id) { r.action = 'error'; r.error = 'Could not create the listing'; continue; }
+        r.id = id;
+      }
+    }
+  }
+
+  // актуальний стан тих, що вдалися
+  const okIds = results.filter((r) => r.id && r.action !== 'error').map((r) => r.externalId);
+  if (okIds.length) {
+    const fresh = new Map((await existingListings(ctx.agentId, [...new Set(okIds)])).map((e) => [e.externalId, e]));
+    for (const r of results) {
+      const e = r.action !== 'error' ? fresh.get(r.externalId) : undefined;
+      if (!e) continue;
+      Object.assign(r, { id: e.id, url: `${SITE_URL}/listings/${e.id}`, status: e.status, published: e.active, review: e.review });
+      if (r.changed && !r.changed.length) delete r.changed;
+    }
+  }
+  return results;
+}
+
+/** Текст помилки бази → зрозумілий інтегратору */
+function cleanDbError(msg: string) {
+  if (/listings_agent_external_idx|duplicate key/i.test(msg)) return 'A listing with this externalId already exists';
+  if (/check constraint/i.test(msg)) return 'A value is out of range — check deal, type, status, price and coordinates';
+  return msg.slice(0, 200);
+}
+
+export const countsOf = (results: ItemResult[]) => ({
+  created: results.filter((r) => r.action === 'created').length,
+  updated: results.filter((r) => r.action === 'updated').length,
+  unchanged: results.filter((r) => r.action === 'unchanged').length,
+  errors: results.filter((r) => r.action === 'error').length,
+});
+
+export const errorsOf = (results: ItemResult[]) =>
+  results.filter((r) => r.action === 'error').map((r) => ({ ref: r.externalId, error: r.error ?? '' }));
