@@ -197,6 +197,8 @@ function SourceModal({ source, onClose, onSaved }: {
   const [name, setName] = useState(source?.name ?? '');
   const [schedule, setSchedule] = useState<'daily' | 'manual'>(source?.schedule ?? 'daily');
   const [unpublish, setUnpublish] = useState(source?.unpublishMissing ?? true);
+  const [hookUrl, setHookUrl] = useState(source?.webhookUrl ?? '');
+  const [hookSecret, setHookSecret] = useState('');
   const [saving, setSaving] = useState(false);
 
   async function save(e: React.FormEvent) {
@@ -205,7 +207,10 @@ function SourceModal({ source, onClose, onSaved }: {
     setSaving(true);
     const res = await fetch(source ? `/api/import/sources/${source.id}` : '/api/import/sources', {
       method: source ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: url.trim(), name: name.trim(), schedule, unpublishMissing: unpublish }),
+      body: JSON.stringify({
+        url: url.trim(), name: name.trim(), schedule, unpublishMissing: unpublish,
+        webhookUrl: hookUrl.trim(), webhookSecret: hookSecret.trim(),
+      }),
     }).catch(() => null);
     const d = await res?.json().catch(() => ({}));
     setSaving(false);
@@ -245,6 +250,21 @@ function SourceModal({ source, onClose, onSaved }: {
           <button type="button" role="switch" aria-checked={unpublish} aria-label={t('Unpublish listings that leave the feed')}
             className={`switch ${unpublish ? 'is-on' : ''}`} onClick={() => setUnpublish(!unpublish)} />
         </div>
+        <div className="field full">
+          <label htmlFor="feed-hook">{t('Send enquiries to (optional)')}</label>
+          <input id="feed-hook" className="input" type="url" value={hookUrl} onChange={(e) => setHookUrl(e.target.value)}
+            placeholder="https://your-crm.com/api/hogarli/leads" />
+          <span className="tiny muted">{t('Every enquiry, WhatsApp tap and viewing request on these listings is also sent to this link, signed with the secret below.')}</span>
+        </div>
+        {hookUrl.trim() && (
+          <div className="field full">
+            <label htmlFor="feed-hook-secret">{t('Signing secret')}</label>
+            <input id="feed-hook-secret" className="input" type="password" autoComplete="new-password" maxLength={200}
+              value={hookSecret} onChange={(e) => setHookSecret(e.target.value)}
+              required={!source?.webhookSecretSet} minLength={16}
+              placeholder={t(source?.webhookSecretSet ? 'Saved — leave empty to keep it' : 'At least 16 characters')} />
+          </div>
+        )}
         <div className="full adm-modal__foot">
           <button type="button" className="link-under" onClick={onClose}>{t('Cancel')}</button>
           <button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : source ? 'Save' : 'Connect and sync')}</button>

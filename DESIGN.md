@@ -1122,7 +1122,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
 Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
 Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · N unpublished»), Listings; в строке «Sync now» (`refresh`) и карандаш,
 в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
-`.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
+`.switch-row` «Unpublish listings that leave the feed», ниже поле `.field` «Send enquiries to (optional)» и, когда оно заполнено, «Signing secret» (`type=password`; сохранённый секрет не показываем — плейсхолдер «Saved — leave empty to keep it»; миграция 0100: заявки по объектам фида уходят туда подписанным POST). History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
 показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
 
 Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
