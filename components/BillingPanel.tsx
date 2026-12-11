@@ -324,14 +324,14 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                   {current && <span className="pill pill--on">{t('Current plan')}</span>}
                 </div>
                 <div className="plan-card__price">
-                  {free ? '$0' : fmtMoney(periodCents(p, interval), p.currency)}
-                  <span className="small muted"> / {free ? t('month') : `${t(PERIOD_LABEL[interval])}${p.perDevelopment ? ` · ${t('per project')}` : ''}`}</span>
+                  {free ? '$0' : fmtMoney(price, p.currency)}
+                  <span className="small muted"> / {t('month')}{!free && p.perDevelopment ? ` · ${t('per project')}` : ''}</span>
                 </div>
                 <span className="tiny muted">
                   {free ? ' '
                     : p.perDevelopment && projects > 1
                       ? t('{sum} for your {n} projects', { sum: fmtMoney(planTotalCents(p, interval, projects), p.currency), n: projects })
-                      : t('{sum} a month', { sum: fmtMoney(price, p.currency) })}
+                      : t(interval === 'year' ? '{sum} a year' : interval === 'quarter' ? '{sum} for 3 months' : '{sum} a month', { sum: fmtMoney(periodCents(p, interval), p.currency) })}
                 </span>
                 {p.blurb && <p className="small muted">{t(p.blurb)}</p>}
                 <PlanFeatures p={p} />
