@@ -135,3 +135,13 @@ export async function apiKeyRequests(id: string): Promise<ApiRequestRow[]> {
   if (error) throw error;
   return (data ?? []) as ApiRequestRow[];
 }
+
+export type ApiAccess = { ok: boolean; plan: string };
+
+/** Чи дає мій тариф API (міграція 0102). Без міграції — так, як було. */
+export async function apiAccess(): Promise<ApiAccess> {
+  const { data, error } = await (await supabaseServer()).rpc('api_access');
+  if (error || !data) return { ok: true, plan: '' };
+  const d = data as { ok?: boolean; plan?: string };
+  return { ok: d.ok !== false, plan: d.plan ?? '' };
+}

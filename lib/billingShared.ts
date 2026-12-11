@@ -32,6 +32,8 @@ export type Plan = {
   credits: PlanCredit[]; trialDays: number; sort: number; active: boolean;
   /** ціна за кожен ЖК (тарифи забудовника, міграція 0076) */
   perDevelopment: boolean;
+  /** API для PMS / CRM (міграція 0102) */
+  api?: boolean;
 };
 
 export type SubStatus = 'trialing' | 'active' | 'past_due' | 'unpaid' | 'canceled' | 'incomplete' | 'incomplete_expired' | 'paused';
@@ -140,6 +142,7 @@ export const mapPlan = (r: Row): Plan => ({
   })) : [],
   trialDays: r.trial_days ?? 0, sort: r.sort ?? 0, active: r.active !== false,
   perDevelopment: !!r.per_development,
+  api: r.api == null ? undefined : !!r.api,
 });
 
 export const mapSubscription = (r: Row): Subscription => ({
@@ -189,3 +192,7 @@ export const STATUS_LABEL: Record<SubStatus, string> = {
   trialing: 'Free trial', active: 'Active', past_due: 'Payment failed', unpaid: 'Unpaid', canceled: 'Cancelled',
   incomplete: 'Awaiting payment', incomplete_expired: 'Expired', paused: 'Paused',
 };
+
+/** Тарифи з API, поки в базі немає колонки api (міграція 0102) */
+export const API_PLAN_IDS = ['agency_business', 'developer', 'developer_plus', 'developer_ventas'];
+export const planHasApi = (p: Pick<Plan, 'id' | 'api'>) => p.api ?? API_PLAN_IDS.includes(p.id);

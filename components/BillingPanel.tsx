@@ -7,7 +7,7 @@ import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
   NO_OVERRIDE, PERIOD_LABEL, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, periodCents, planTotalCents, yearSavingPct,
-  type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
+  type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit, planHasApi,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
@@ -57,6 +57,7 @@ function PlanFeatures({ p }: { p: Plan }) {
       {p.credits.map((c, i) => (
         <li key={i}><Icon name="sparkle" size={16} /><span>{creditText(c, t)} {t('every month')}</span></li>
       ))}
+      {planHasApi(p) && <li><Icon name="code" size={16} /><span>{t('API for your PMS or CRM')}</span></li>}
     </ul>
   );
 }
