@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createImportSource, listImportSources } from '@/lib/importSources';
+import { cleanWebhookUrl, createImportSource, listImportSources } from '@/lib/importSources';
 import { safeTarget } from '@/lib/safeFetch';
 import { currentUser } from '@/lib/session';
 
@@ -22,6 +22,10 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const url = String(body.url ?? '').trim().slice(0, 1000);
   if (!await safeTarget(url)) return NextResponse.json({ error: 'Enter a public http(s) link to the feed' }, { status: 400 });
+  const webhookUrl = await cleanWebhookUrl(body.webhookUrl);
+  if (webhookUrl === null) return NextResponse.json({ error: 'Enter a public https link for enquiries' }, { status: 400 });
+  const webhookSecret = String(body.webhookSecret ?? '').trim().slice(0, 200);
+  if (webhookUrl && webhookSecret.length < 16) return NextResponse.json({ error: 'The signing secret needs at least 16 characters' }, { status: 400 });
   try {
     const id = await createImportSource({
       agentId: user.id,
@@ -29,6 +33,7 @@ export async function POST(req: Request) {
       url,
       schedule: body.schedule === 'manual' ? 'manual' : 'daily',
       unpublishMissing: body.unpublishMissing !== false,
+      webhookUrl, webhookSecret,
     });
     return NextResponse.json({ id });
   } catch (e) {

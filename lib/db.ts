@@ -1293,6 +1293,12 @@ export async function createLead(input: {
     ({ error } = await client.from('leads').insert({ ...row, message, channel: 'form' }));
   }
   if (error) throw error;
+  // оголошення з фіда (Stayboard, CRM агенції) — заявка йде й туди, якщо фід про це просить
+  const { sendLeadWebhook } = await import('./leadWebhook');
+  await sendLeadWebhook(listing.id, {
+    channel: input.channel ?? 'form', name: input.name, phone: input.phone, email: input.email ?? '',
+    message: input.message, visitAt: input.channel === 'visit' ? input.visitAt ?? null : null,
+  });
   return true;
 }
 
