@@ -52,7 +52,7 @@ export function GET() {
     info: {
       title: 'Hogarli API',
       version: '1.0.0',
-      description: `Push listings, prices and availability from your PMS or CRM to Hogarli. Create a key in your dashboard: Import & export → API. Up to ${API_BATCH_MAX} listings per request and ${API_RATE_PER_MIN} requests a minute per key. Fields you leave out are not changed. A personal key works with its owner’s listings; a team key works with every listing of the agency and can publish for any realtor in it. Docs: https://www.hogarli.com/docs/api New listings from unverified accounts wait for moderation (review: pending).`,
+      description: `Push listings, prices and availability from your PMS or CRM to Hogarli. Create a key in your dashboard: Import & export → API. Up to ${API_BATCH_MAX} listings per request and ${API_RATE_PER_MIN} requests a minute per key. The API is included in the Business plan and developer plans; other plans get 402 plan_required. Fields you leave out are not changed. A personal key works with its owner’s listings; a team key works with every listing of the agency and can publish for any realtor in it. Docs: https://www.hogarli.com/docs/api New listings from unverified accounts wait for moderation (review: pending).`,
     },
     // голий домен віддає 308 на www, а більшість клієнтів губить Authorization на редиректі
     servers: [{ url: `${SITE_URL.replace('://hogarli.com', '://www.hogarli.com')}/api/v1` }],
