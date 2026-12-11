@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return localized(PATH, {
     title: `${t('Sell your project on Hogarli: plans and promotion for developers')} | ${SITE_NAME}`,
-    description: t('A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $447 for 3 months per project, with a 14-day free trial.'),
+    description: t('A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $149 a month per project, with a 14-day free trial.'),
   });
 }
 
@@ -161,11 +161,11 @@ export default async function ForDevelopersPage() {
                     {(['quarter', 'year'] as const).map((iv) => (
                       <div key={iv} data-show={iv}>
                         <div className="b2b-plan__price">
-                          <b>{fmtMoney(periodCents(p, iv), p.currency)}</b>
-                          <span>{t(iv === 'year' ? 'a year per project' : 'for 3 months per project')}</span>
+                          <b>{fmtMoney(perMonth(p, iv), p.currency)}</b>
+                          <span>{t('a month per project')}</span>
                         </div>
                         <p className="b2b-plan__year small">
-                          {t('{sum} a month', { sum: fmtMoney(perMonth(p, iv), p.currency) })}
+                          {t(iv === 'year' ? '{sum} a year' : '{sum} for 3 months', { sum: fmtMoney(periodCents(p, iv), p.currency) })}
                           {iv === 'year' && saving ? ` · ${t('save {n}%', { n: saving })}` : ''}
                         </p>
                       </div>

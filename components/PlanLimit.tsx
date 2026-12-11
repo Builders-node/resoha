@@ -7,7 +7,7 @@ import { goCabinetTab } from '@/lib/cabinetBus';
 import { fmtMoney } from '@/lib/promoShared';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP } from '@/lib/site';
 import {
-  ADDON_SLOT_CENTS, LIMIT_NOUN, NO_OVERRIDE, fittingPlan, hasRoom, limitOf, limitLabel, overLimits, periodCents,
+  ADDON_SLOT_CENTS, LIMIT_NOUN, NO_OVERRIDE, fittingPlan, hasRoom, limitOf, limitLabel, overLimits, perMonth, periodCents,
   type BillingOverview, type LimitKey, type Plan, type PlanAudience,
 } from '@/lib/billingShared';
 
@@ -117,7 +117,7 @@ function PlanLimitModal({ ask, audience, onClose, onContinue }: {
               <span className="onb__ico"><Icon name="sparkle" size={20} /></span>
               <span className="onb__txt">
                 <b>{info.canManage ? t('Switch to {name}', { name: fit.name }) : t('Ask the owner to switch to {name}', { name: fit.name })}</b>
-                <span>{fmtMoney(periodCents(fit, 'quarter'), fit.currency)} / {t('3 months')}{fit.perDevelopment ? ` · ${t('per project')}` : ''} · {planGives(fit, what, t)}</span>
+                <span>{fmtMoney(perMonth(fit, 'quarter'), fit.currency)} / {t('month')}{fit.perDevelopment ? ` · ${t('per project')}` : ''} · {t('{sum} for 3 months', { sum: fmtMoney(periodCents(fit, 'quarter'), fit.currency) })} · {planGives(fit, what, t)}</span>
               </span>
               <Icon name="chevron" size={16} />
             </button>
