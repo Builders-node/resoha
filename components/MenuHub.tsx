@@ -109,6 +109,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
         <Row href={lp('/for-developers')} ico="building" label={t('For developers')} />
         <Row href={lp('/for-owners')} ico="key" label={t('For owners')} />
         <Row href={lp('/press')} ico="newspaper" label={t('For press')} />
+        <Row href={lp('/docs/api')} ico="code" label={t('API & integrations')} />
         <Row href={lp('/developments/offers')} ico="tag" label={t('Developer offers')} />
       </section>
 

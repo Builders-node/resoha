@@ -9,7 +9,7 @@ type Ctx = { params: Promise<{ ref: string }> };
 const refOf = async ({ params }: Ctx) => decodeURIComponent((await params).ref).trim().slice(0, 120);
 
 async function find(ctx: ApiCtx, ref: string) {
-  const [e] = await existingListings(ctx.agentId, [ref]);
+  const [e] = await existingListings(ctx, [ref]);
   return e;
 }
 

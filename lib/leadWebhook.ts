@@ -1,5 +1,5 @@
 /**
- * Заявка назад у систему, з якої прийшов фід (міграція 0100). Ріелтор, що веде обʼєкти
+ * Заявка назад у систему, з якої прийшов фід (міграція 0100) або яка створила оголошення через API (0101). Ріелтор, що веде обʼєкти
  * в Stayboard чи своїй CRM, бачить звернення з Hogarli там само, де веде обʼєкт.
  * Доставка — найкраща спроба: заявка в Hogarli вже збережена, помилка тут її не зупиняє.
  */
@@ -34,6 +34,8 @@ export async function sendLeadWebhook(listingId: string, lead: LeadPayload): Pro
       type: 'lead.created',
       createdAt: new Date().toISOString(),
       listing: { id: data.listingId, externalId: data.externalId },
+      // ріелтор оголошення (0101) — щоб CRM команди віддала заявку тому, хто веде обʼєкт
+      ...(data.agentId ? { agent: { id: data.agentId, name: data.agentName ?? '' } } : {}),
       lead: { ...lead, visitAt: lead.visitAt ?? null },
     });
     await fetch(target, {
