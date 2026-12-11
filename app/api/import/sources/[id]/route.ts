@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { deleteImportSource, updateImportSource } from '@/lib/importSources';
+import { cleanWebhookUrl, deleteImportSource, updateImportSource } from '@/lib/importSources';
 import { safeTarget } from '@/lib/safeFetch';
 import { currentUser } from '@/lib/session';
 
@@ -21,6 +21,18 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (body.schedule === 'daily' || body.schedule === 'manual') patch.schedule = body.schedule;
   if (typeof body.unpublishMissing === 'boolean') patch.unpublishMissing = body.unpublishMissing;
   if (typeof body.active === 'boolean') patch.active = body.active;
+  if (typeof body.webhookUrl === 'string') {
+    const webhookUrl = await cleanWebhookUrl(body.webhookUrl);
+    if (webhookUrl === null) return NextResponse.json({ error: 'Enter a public https link for enquiries' }, { status: 400 });
+    patch.webhookUrl = webhookUrl;
+    if (!webhookUrl) patch.webhookSecret = '';
+  }
+  // порожній секрет у формі — «не міняти»
+  if (typeof body.webhookSecret === 'string' && body.webhookSecret.trim()) {
+    const webhookSecret = body.webhookSecret.trim().slice(0, 200);
+    if (webhookSecret.length < 16) return NextResponse.json({ error: 'The signing secret needs at least 16 characters' }, { status: 400 });
+    patch.webhookSecret = webhookSecret;
+  }
   try {
     if (!await updateImportSource(id, patch)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ ok: true });

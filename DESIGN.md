@@ -846,13 +846,14 @@ UPPERCASE не используем, кроме подписей рейки `.si
   «Who we are» две колонки → четыре аудитории `.ab-aud` (покупатели, риелторы и агентства, застройщики, владельцы: текст,
   три пункта с галочкой, ссылка на свою страницу) → три правила → «How Hogarli works» шагами `.ab-steps` на серой секции →
   компания и контакты → `.lp-cta`.
-- **Страницы для бизнеса** `/for-developers` и `/press` (блок `.b2b-*`, как `/for-agents`): живые цифры `.b2b-stats` (тонкие крупные
+- **Страницы для бизнеса** `/for-developers`, `/for-agents` и `/press` (блок `.b2b-*`): живые цифры `.b2b-stats` (тонкие крупные
   `.stat`, блок прячется без данных), тарифы `.b2b-plans` — серые карточки радиус 24, самый сильный тариф — тёмная `--dark`,
   цена крупной тонкой цифрой, список с оранжевыми галочками; просування `.b2b-promo` — белые плашки в серой секции; данные для
   прессы — карточки `.guide-card` со ссылками `.link-under`. Пресс-кит `#press-kit` на `/press`: белые плитки `.b2b-kit` с превью
   (тёмное `--dark` для белых версий) и ссылками SVG/PNG, цвета `.b2b-swatches` из токенов, правила «Please do / don’t» плашками;
   файлы — `public/brand/kit/`, архив `public/brand/hogarli-press-kit.zip` (меняя логотип, пересобираем оба). Цены тарифов и пакетов берутся
-  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. Ссылки — группой «Hogarli for business» (раздел 14).
+  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. На `/for-agents` — Free, Pro и Business
+  (переключатель «3 months / 1 year», Free — «$0 forever»), под ними строка `.b2b-note` про лимит и промокод и продвижение объявления `.b2b-promos`. Ссылки — группой «Hogarli for business» (раздел 14).
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1122,7 +1123,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
 Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
 Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · N unpublished»), Listings; в строке «Sync now» (`refresh`) и карандаш,
 в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
-`.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
+`.switch-row` «Unpublish listings that leave the feed», ниже поле `.field` «Send enquiries to (optional)» и, когда оно заполнено, «Signing secret» (`type=password`; сохранённый секрет не показываем — плейсхолдер «Saved — leave empty to keep it»; миграция 0100: заявки по объектам фида уходят туда подписанным POST). History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
 показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
 
 Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
