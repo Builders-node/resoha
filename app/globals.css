@@ -5521,6 +5521,12 @@ li.gs__row{cursor:default;padding:10px 16px}
   background:linear-gradient(90deg,color-mix(in srgb,var(--dark) 92%,transparent) 0,color-mix(in srgb,var(--dark) 72%,transparent) 55%,color-mix(in srgb,var(--dark) 40%,transparent) 100%)}
 .lp .lp-cta--photo::before{z-index:0;mix-blend-mode:screen}
 .lp .lp-cta--photo .lp-cta__in{position:relative;z-index:1}
+/* /market: районы фото-лентой на серой плашке, «What this means for buyers» — текст + фото */
+.lp .mkt-sub{font-size:20px;font-weight:600;margin:28px 0 16px}
+.lp .section--soft .mkt-sub + .lp-rail + .chip-row{margin-top:20px}
+.lp .mkt-buyers{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start;margin:36px 0}
+.lp .mkt-buyers--solo{grid-template-columns:minmax(0,1fr)}
+.lp .mkt-buyers__photo{position:sticky;top:96px}
 @media (max-width:860px){
   .lp .lp-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:260px repeat(2,150px);gap:8px}
   .lp .lp-mosaic__tile:first-child{grid-column:span 2;grid-row:span 1}
@@ -5532,6 +5538,8 @@ li.gs__row{cursor:default;padding:10px 16px}
   .lp .lp-rail{grid-auto-columns:72%;margin-right:-16px;padding-right:16px}
   .lp .lp-head2--row{flex-wrap:wrap}
   .lp .lp-head2--row .btn{margin-left:0}
+  .lp .mkt-buyers{grid-template-columns:minmax(0,1fr);gap:24px}
+  .lp .mkt-buyers__photo{position:relative;top:auto}
 }
 @media (max-width:560px){
   .lp .lp-mosaic{grid-template-rows:220px 130px}

@@ -332,4 +332,16 @@ export const ES_LANDING: Record<string, string> = {
   'A Caribbean port city at the foot of Pico Bonito: family homes in gated residenciales, an airport with flights to the Bay Islands and ferries to Roatán and Utila.':
     'Ciudad portuaria del Caribe al pie del Pico Bonito: casas familiares en residenciales cerradas, aeropuerto con vuelos a las Islas de la Bahía y ferris a Roatán y Utila.',
   'Advertisement': 'Publicidad',
+  'About 340 homes for sale': 'Unas 340 casas a la venta',
+  'Roatán, May 2026': 'Roatán, mayo de 2026',
+  'About ten months to sell': 'Unos diez meses para vender',
+  'Median sold price near $354K': 'Precio de venta mediano cerca de $354K',
+  'Areas on Hogarli': 'Zonas en Hogarli',
+  '{n} listings': '{n} propiedades',
+  'Homes for sale in Roatán': 'Casas a la venta en Roatán',
+  'right now': 'ahora mismo',
+  'See all listings': 'Ver todos los anuncios',
+  'See what is on the market in Roatán': 'Vea lo que hay en el mercado de Roatán',
+  'Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.':
+    'Cada anuncio en Hogarli enlaza con la agencia que lo tiene. Busque gratis y escriba directamente al agente.',
 };
