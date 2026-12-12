@@ -5764,7 +5764,7 @@ li.gs__row{cursor:default;padding:10px 16px}
 .mkt-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ix-kpi__src{font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
 .ix-kpi__src:hover{color:var(--ink)}
-.lp .section--soft .ix-kpi{background:var(--bg)}
+.lp .section--soft .ix-kpi{background:var(--bg);min-height:140px}
 .lp .mkt-live .ix-kpis{margin:0}
 .mkt-table td:first-child{white-space:normal;min-width:240px}
 @media (max-width:860px){

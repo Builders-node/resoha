@@ -83,10 +83,12 @@ export default async function MarketPage() {
     return area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(name)}`;
   };
   const areasSorted = [...byArea.entries()].sort((a, b) => b[1] - a[1]);
-  const areaCards: Photo[] = areasSorted.filter(([name]) => areaCover.has(name)).map(([name, n]) => ({
+  // Районів по всій країні сотні: лентою — 12 найбільших з фото, чипами — ще до 24, решта — на /areas і в каталозі.
+  const areaCards: Photo[] = areasSorted.filter(([name]) => areaCover.has(name)).slice(0, 12).map(([name, n]) => ({
     src: areaCover.get(name)!, title: name, place: t('{n} listings', { n: fmtNumber(n) }), href: areaHref(name),
   }));
-  const areaRest = areasSorted.filter(([name]) => !areaCover.has(name));
+  const shown = new Set(areaCards.map((a) => a.title));
+  const areaRest = areasSorted.filter(([name]) => !shown.has(name)).slice(0, 24);
   // Фото к «What this means for buyers» и к призыву — сначала Роатан (страница про него), потом остальное.
   const spare = [...devs.filter((p) => isRoatan(p.place)), ...roatanSale, ...devs, ...photos.listings]
     .filter((p, i, xs) => !used.has(p.src) && xs.findIndex((x) => x.src === p.src) === i);
@@ -196,6 +198,7 @@ export default async function MarketPage() {
             {areaRest.map(([name, n]) => (
               <Link key={name} className="chip-btn" href={areaHref(name)}>{name} · {n}</Link>
             ))}
+            <Link className="chip-btn" href={lp('/areas')}>{t('All areas')} <Icon name="arrowRight" size={16} /></Link>
           </div>
         )}
       </section>
