@@ -826,8 +826,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .agency-sum__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .agency-sum__acts{display:flex;gap:8px;flex-wrap:wrap}
 .agency-sum__about{grid-column:1/-1;margin:12px 0 0}
-.agency-leave{margin-top:24px}
-.agency-leave .agency-leave__btn{color:var(--bad)}
+.agency-leave{margin-top:12px}
+.agency-leave__head{display:flex;align-items:center;gap:16px}
+.agency-leave__ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center}
+.agency-leave__text{flex:1;min-width:0}
+.agency-leave__text h3{font-size:16px;font-weight:600;margin:0 0 4px}
+.agency-leave__text p{margin:0}
+.agency-leave__btn{flex:none}
+.agency-leave__list{list-style:none;margin:16px 0 0;padding:16px 20px;background:var(--bg);border-radius:16px;box-shadow:var(--shadow-soft);display:grid;gap:10px;font-size:15px}
+.agency-leave__list li{display:flex;gap:10px;align-items:flex-start}
+.agency-leave__list li svg{flex:none;margin-top:3px;color:var(--ink-2)}
+@media (max-width:560px){.agency-leave__head{flex-wrap:wrap}.agency-leave__btn{width:100%}}
 .role-help{margin-top:16px}
 .role-help summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .role-help ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}

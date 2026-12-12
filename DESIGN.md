@@ -661,8 +661,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   кто ведёт страницы застройщиков. Кабинет не переключается сам в «режим застройщика» (Listings не становятся Units, меню не
   перестраивается). Одно слово — один смысл: Agency (не Team), People (люди агенции), Listings, Projects.
 - **Agency** (вкладка `team`) — карточка агенции `.agency-sum` (лого, имя, «роль · N people · телефон · email», «View public page»
-  `--ghost` и «Edit profile» `--primary` → `AdminModal`), под ней проверка `VerificationCard`, внизу — «Leave / Close {name}…»
-  красной ссылкой с `ask()`. Без агенции — «Open your own agency» и «Or join an existing one».
+  `--ghost` и «Edit profile» `--primary` → `AdminModal`), под ней проверка `VerificationCard`, внизу — карточка выхода `.agency-leave`
+  (серая плашка: иконка в квадрате `--bad-bg`, заголовок 16/600 «Leave / Close {name}», строка 13 `--ink-2`, справа `--danger`
+  «Leave agency…» / «Close agency…» через `ask()`; ниже белая карточка с `--shadow-soft` — что останется и что пропадёт). Единственный
+  владелец при других людях не может выйти — вместо красной кнопки серая «Go to People» (передать владение). Без агенции — «Open your own agency» и «Or join an existing one».
 - **People** (вкладка `people`) — таблица людей (`usePaged`, роль — `Select` в строке, в «⋯» — Edit и красное Remove),
   под ней раскрывашка `.role-help` «What each role can do» и таблица «Waiting to join» — только непринятые приглашения
   (принятые уже в таблице людей). Пригласить — одна кнопка `--primary` «Invite» → `AdminModal` с вкладками «By email» (email + роль
