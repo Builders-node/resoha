@@ -35,8 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 const PER_PAGE = 24;
-/** Скільки агентів показуємо в картці офісу; решта — «and N more». */
-const OFFICE_AGENTS = 5;
 
 export default async function AgencyPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -177,20 +175,10 @@ export default async function AgencyPage({ params, searchParams }: {
           <div className="org-offices">
             {offices.map((o) => (
               <div key={o.name} className="org-office">
-                <h3>{o.name}</h3>
+                <b className="org-office__name">{o.name}</b>
                 <div className="org-office__meta">
                   {[o.city, nListings(o.listings, lang), o.agents.length === 1 ? t('1 agent') : t('{n} agents', { n: o.agents.length })].filter(Boolean).join(' · ')}
                 </div>
-                {o.agents.length > 0 && (
-                  <ul className="org-office__agents">
-                    {o.agents.slice(0, OFFICE_AGENTS).map(([name, n]) => (
-                      <li key={name}><span>{name}</span><span className="org-office__n">{n}</span></li>
-                    ))}
-                  </ul>
-                )}
-                {o.agents.length > OFFICE_AGENTS && (
-                  <div className="org-office__more">{t('and {n} more', { n: o.agents.length - OFFICE_AGENTS })}</div>
-                )}
               </div>
             ))}
           </div>
