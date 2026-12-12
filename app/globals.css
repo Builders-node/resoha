@@ -913,6 +913,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .person:hover{border-color:var(--ink);background:var(--bg-soft)}
 .person .ava{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
 .person__name{font-weight:700}
+.person>div{min-width:0}
+/* кілька агенцій: основна з «…» і серий лічильник «+1»; повний список — у title і на профілі */
+.person__org{display:flex;align-items:center;gap:6px;min-width:0}
+.person__org>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.person__more{flex:none;padding:0 6px;border-radius:999px;background:var(--chip);color:var(--ink-2);font-size:12px;font-weight:500;line-height:18px}
+.person__here{color:var(--ink-2)}
 @media (max-width:760px){ .org{flex-direction:column;align-items:flex-start;text-align:left} }
 
 /* Сторінка ріелтора: шапка з контактами і фактами, під нею — усі його обʼєкти */
@@ -933,6 +939,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .agent-hero__meta>*{display:inline-flex;align-items:center;gap:6px}
 .agent-hero__agency{color:var(--ink)}
 .agent-hero__agency:hover{color:var(--orange)}
+.agent-hero__agency small{font-size:13px;font-weight:500;color:var(--ink-3)}
 .agent-hero__about{margin:14px 0 0;max-width:70ch;color:var(--ink-2);line-height:1.6}
 .agent-hero__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .agent-hero__actions .btn svg{width:18px;height:18px}

@@ -54,6 +54,8 @@ export default async function AgencyPage({ params, searchParams }: {
     getLang(),
   ]);
   const t = makeT(lang);
+  const teamListings = new Map<string, number>();
+  listings.forEach((l) => teamListings.set(l.agentId, (teamListings.get(l.agentId) ?? 0) + 1));
   const money = await getMoney();
   // перехід на сторінку просунутої агенції; getAgency позначку не читає, тож фільтрує сама база
   await trackPromo('agency', [{ id: agency.id, featured: true }], 'click');
@@ -161,8 +163,14 @@ export default async function AgencyPage({ params, searchParams }: {
                   {m.name}
                   {m.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                 </div>
-                <div className="muted small">{m.isOwner ? t('Owner') : t('Agent')}{m.experience ? ` · ${t('{n} yrs of experience', { n: m.experience })}` : ''}</div>
-                {m.languages.length > 0 && <div className="tiny muted">{t('Speaks {langs}', { langs: m.languages.join(', ') })}</div>}
+                {/* лише оголошення в цій агенції: якщо ріелтор ще й в іншій команді, ті тут не рахуються */}
+                <div className="muted small">{m.isOwner ? t('Owner') : t('Agent')} · {nListings(teamListings.get(m.id) ?? 0, lang)}</div>
+                {(m.experience > 0 || m.languages.length > 0) && (
+                  <div className="tiny muted">
+                    {[m.experience > 0 && t('{n} yrs of experience', { n: m.experience }),
+                      m.languages.length > 0 && t('Speaks {langs}', { langs: m.languages.join(', ') })].filter(Boolean).join(' · ')}
+                  </div>
+                )}
               </div>
             </Link>
           ))}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import AgencyRow from '@/components/AgencyRow';
 import Avatar from '@/components/Avatar';
 import Icon from '@/components/Icon';
-import { agencyBoard, listAgents, queryListings, ALL_LISTINGS } from '@/lib/db';
+import { agencyBoard, agentAgencies, listAgents, queryListings, ALL_LISTINGS } from '@/lib/db';
 import { nListings } from '@/lib/format';
 import { trackPromo } from '@/lib/promo';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -30,6 +30,8 @@ export default async function AgentsIndexPage() {
   listings.forEach((l) => byAgent.set(l.agentId, (byAgent.get(l.agentId) ?? 0) + 1));
 
   const sorted = [...agents].sort((a, b) => (byAgent.get(b.id) ?? 0) - (byAgent.get(a.id) ?? 0));
+  // ріелтор може бути в кількох агенціях: на картці — основна і «+N», повний список — у підказці й на профілі
+  const memberships = await agentAgencies(agents, listings);
 
   return (
     <div className="wrap">
@@ -72,7 +74,16 @@ export default async function AgentsIndexPage() {
                     {a.name}
                     {a.verified && <Icon name="verified" size={15} className="ico ico--verified" />}
                   </div>
-                  <div className="muted small">{a.agency || t('Independent agent')}</div>
+                  {(() => {
+                    const ags = memberships.get(a.id) ?? [];
+                    if (!ags.length) return <div className="muted small">{t('Independent agent')}</div>;
+                    return (
+                      <div className="muted small person__org" title={ags.length > 1 ? ags.map((g) => g.name).join(' · ') : undefined}>
+                        <span>{ags[0].name}</span>
+                        {ags.length > 1 && <span className="person__more">+{ags.length - 1}</span>}
+                      </div>
+                    );
+                  })()}
                   <div className="tiny muted">
                     {nListings(byAgent.get(a.id) ?? 0, lang)}
                     {a.reviews > 0 && ` · ${a.rating} ★ (${a.reviews})`}
