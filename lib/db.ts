@@ -94,6 +94,7 @@ export const mapListing = (r: Row): Listing => ({
   sourceName: r.source_name ?? '', sourceRef: r.source_ref ?? '', sourceUrl: r.source_url ?? '',
   // до міграції 0104 колонок немає
   sourceAgent: r.source_agent ?? '', sourceOffice: r.source_office ?? '',
+    sourceAgentPhone: r.source_agent_phone ?? '', sourceAgentEmail: r.source_agent_email ?? '',
   land: mapLand(r.land_facts),
   // до міграції 0028 колонки немає — тоді просто порожньо
   nearby: cleanNearby(r.nearby),
