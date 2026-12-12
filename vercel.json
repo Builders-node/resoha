@@ -5,6 +5,7 @@
     { "path": "/api/cron/indexnow", "schedule": "0 6 * * *" },
     { "path": "/api/cron/indexnow?all=1", "schedule": "0 7 1 * *" },
     { "path": "/api/cron/rankings", "schedule": "0 5 1 * *" },
+    { "path": "/api/cron/price-index", "schedule": "0 14 1 * *" },
     { "path": "/api/cron/import", "schedule": "0 9 * * *" }
   ]
 }

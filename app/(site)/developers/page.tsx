@@ -44,6 +44,7 @@ export default async function DevelopersPage() {
         </div>
         <div className="devs-head__acts">
           <Link className="btn btn--ghost" href={lp('/agents/top/developers')}>{t('Top developers of the month')}</Link>
+          <Link className="btn btn--ghost" href={lp('/developers/track-record')}>{t('Who delivers on time')}</Link>
           <Link className="btn btn--primary" href="/developer"><Icon name="plus" size={18} /> {t('Add your company')}</Link>
         </div>
       </header>

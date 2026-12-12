@@ -14,6 +14,7 @@ import {
   developerVip, getDeveloper, listBuildingsFor, listDevelopers, listDevelopments, listNewsFor, queryListings,
 } from '@/lib/db';
 import { developerStats } from '@/lib/developerStats';
+import { deliveryLog, summarize, trackItems } from '@/lib/trackRecord';
 import { getMoney } from '@/lib/currencyServer';
 import { SITE_NAME } from '@/lib/site';
 import { fmtDay, fromPrice, groupUnits, salesLabel } from '@/lib/units';
@@ -70,6 +71,9 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
     listBuildingsFor(all.filter((p) => p.developerId).map((p) => p.id)),
     vip ? listNewsFor(projects.map((p) => p.id), 6) : Promise.resolve([]),
   ]);
+  // Developer Track Record (0110): вчасно / із запізненням / дату перенесли
+  const track = summarize(trackItems(await deliveryLog(projects.map((p) => p.id))));
+  const trackDue = track.onTime + track.late + track.overdue;
   const stats = developerStats(projects, buildings);
 
   // міста — чипи-фільтри над ЖК, коли їх кілька («All · Roatán · Tegucigalpa»)
@@ -167,6 +171,21 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
             </div>
           </div>
         </>
+      )}
+
+      {track.items > 0 && (
+        <p className="devp-track">
+          <Icon name="clock" size={18} />
+          <span>
+            <b>{t('Delivery track record')}:</b>{' '}
+            {trackDue
+              ? t('{n} of {m} buildings delivered on time.', { n: track.onTime, m: trackDue })
+              : t('{n} buildings tracked, no deadline has passed yet.', { n: track.items })}
+            {track.overdue > 0 && <> <span className="pill pill--bad">{t('{n} overdue', { n: track.overdue })}</span></>}
+            {track.moved > 0 && <> <span className="pill pill--warn">{t('Date moved: {n}', { n: track.moved })}</span></>}
+            {' '}<Link className="link-under" href={lp('/developers/track-record')}>{t('How we measure')}</Link>
+          </span>
+        </p>
       )}
 
       {/* VIP: картка бренду — керівник (як у LUN) або логотип, гасло й перші рядки «про компанію» */}

@@ -838,8 +838,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .agency-sum__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .agency-sum__acts{display:flex;gap:8px;flex-wrap:wrap}
 .agency-sum__about{grid-column:1/-1;margin:12px 0 0}
-.agency-leave{margin-top:24px}
-.agency-leave .agency-leave__btn{color:var(--bad)}
+.agency-leave{margin-top:12px}
+.agency-leave__head{display:flex;align-items:center;gap:16px}
+.agency-leave__ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center}
+.agency-leave__text{flex:1;min-width:0}
+.agency-leave__text h3{font-size:16px;font-weight:600;margin:0 0 4px}
+.agency-leave__text p{margin:0}
+.agency-leave__btn{flex:none}
+.agency-leave__list{list-style:none;margin:16px 0 0;padding:16px 20px;background:var(--bg);border-radius:16px;box-shadow:var(--shadow-soft);display:grid;gap:10px;font-size:15px}
+.agency-leave__list li{display:flex;gap:10px;align-items:flex-start}
+.agency-leave__list li svg{flex:none;margin-top:3px;color:var(--ink-2)}
+@media (max-width:560px){.agency-leave__head{flex-wrap:wrap}.agency-leave__btn{width:100%}}
 .role-help{margin-top:16px}
 .role-help summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 .role-help ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
@@ -4582,13 +4591,26 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .promo-wiz .crm-tabs{background:var(--chip)}
 
 /* ---- Plan: метри і тарифи — білі картки на сірій плашці (03.12.2026) ---- */
-.plan-meters{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.plan-meter{background:var(--bg);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:10px}
-.plan-meter__top{margin:0;align-items:baseline}
-.plan-meter__top .small{color:var(--ink-2);font-weight:500}
-.plan-meter__top b{font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.plan-meters{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.plan-meter{background:var(--bg);border-radius:var(--radius-lg);padding:16px 20px;box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.plan-meter__top{margin:0;display:flex;justify-content:space-between;align-items:center;color:var(--ink-2)}
+.plan-meter__l{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.plan-meter__n{margin-top:auto;font-size:30px;font-weight:400;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.plan-meter__n .unit{color:var(--ink-3);font-size:20px}
+.plan-meter__sub{font-size:13px;color:var(--ink-2)}
 .plan-meter__bar{height:6px;border-radius:999px;background:var(--chip)}
 .plan-meter__bar span{border-radius:999px}
+.plan-note{margin:12px 0 0;font-size:13px;color:var(--ink-2);max-width:72ch}
+.plan-credits{margin-top:28px;display:block}
+.plan-credits__head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.plan-credits__head h4{font-size:16px;font-weight:600;margin:0}
+.plan-credits__card{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:0 20px}
+.plan-credits__card .plan-credit{background:none;border-radius:0;padding:14px 0;border-top:1px solid var(--line)}
+.plan-credits__card .plan-credit:first-child{border-top:0}
+.plan-credit__ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center}
+.plan-credit__txt{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.plan-credit__txt b{font-size:15px;font-weight:600}
+@media (max-width:560px){.plan-credit__row .btn{width:100%}}
 .plan-head{gap:8px}
 .plan-head .crm-tabs{margin:0}
 .plan-cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -4859,6 +4881,8 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl__id{align-items:center!important}
 .log-dl__id code{font-size:13px;color:var(--ink-2);word-break:break-all}
 .log-dl__id .btn--icon{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;background:var(--bg);border:0}
+.api-req__fields{background:var(--bg);margin-bottom:12px}
+.api-req__fields dd{font-size:13px;word-break:break-word}
 .log-dl__note{margin:12px 0 16px}
 @media (max-width:560px){ .log-dl > div{grid-template-columns:minmax(0,1fr);gap:4px} }
 
@@ -5787,3 +5811,17 @@ li.gs__row{cursor:default;padding:10px 16px}
   .apid-steps li{padding:16px 16px 16px 60px}
   .apid-steps li::before{left:16px;top:16px}
 }
+
+/* Roatán Property Report: підписка преси на «Індекс Hogarli» (міграція 0107) — біла картка на сірій секції */
+.press-sub{margin-top:20px;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;display:flex;flex-direction:column;gap:12px}
+.press-sub__head{display:flex;flex-direction:column;gap:4px}
+.press-sub__head b{font-size:16px;font-weight:600}
+.press-sub__fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center}
+.press-sub__ok{margin-top:20px}
+@media (max-width:860px){.press-sub__fields{grid-template-columns:minmax(0,1fr)}.press-sub__fields .input{font-size:16px}}
+.track-stats{margin:24px 0 0}
+/* Developer Track Record на сторінці забудовника (0108): один рядок під шапкою */
+.devp-track{display:flex;gap:8px;align-items:flex-start;margin:16px 0 0;font-size:15px;color:var(--ink-2)}
+.devp-track > svg{flex:none;margin-top:2px;color:var(--ink-3)}
+.devp-track b{color:var(--ink);font-weight:600}
+.devp-track .pill{vertical-align:1px}

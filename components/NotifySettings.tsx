@@ -4,7 +4,10 @@ import Icon from './Icon';
 import { toast } from './Toaster';
 import { useT } from './LangProvider';
 
-type Settings = { emailLeads: boolean; emailAlerts: boolean; telegramLinked: boolean; telegramLink: string };
+type Settings = {
+  emailLeads: boolean; emailAlerts: boolean; telegramLinked: boolean; telegramLink: string;
+  whatsappLinked?: boolean; whatsappLink?: string;
+};
 
 /**
  * Куди слати сповіщення. Ріелтору — заявки й візити на пошту та в Telegram;
@@ -26,12 +29,14 @@ export default function NotifySettings({ agent }: { agent: boolean }) {
 
   // вернувся з Telegram — перевіримо, чи привʼязався чат
   useEffect(() => {
-    const onFocus = () => { if (s && !s.telegramLinked && s.telegramLink) load(); };
+    const onFocus = () => {
+      if (s && ((!s.telegramLinked && s.telegramLink) || (!s.whatsappLinked && s.whatsappLink))) load();
+    };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [s, load]);
 
-  async function save(patch: Partial<Settings> & { unlinkTelegram?: boolean }) {
+  async function save(patch: Partial<Settings> & { unlinkTelegram?: boolean; unlinkWhatsapp?: boolean }) {
     const res = await fetch('/api/notify/settings', {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
     });
@@ -65,6 +70,27 @@ export default function NotifySettings({ agent }: { agent: boolean }) {
           </span>
           <input type="checkbox" role="switch" checked={s.emailAlerts} onChange={(e) => save({ emailAlerts: e.target.checked })} />
         </label>
+        {(s.whatsappLinked || s.whatsappLink) && (
+          <div className="notify-row">
+            <span>
+              <b>WhatsApp</b>
+              <span className="tiny muted">
+                {s.whatsappLinked
+                  ? t(agent ? 'Connected. Enquiries, saved searches and price drops also arrive in WhatsApp. Reply STOP there to turn it off.'
+                    : 'Connected. Saved searches and price drops also arrive in WhatsApp. Reply STOP there to turn it off.')
+                  : t(agent ? 'Get enquiries, saved searches and price drops in WhatsApp. Press Connect and send the prepared message.'
+                    : 'Get saved searches and price drops in WhatsApp. Press Connect and send the prepared message.')}
+              </span>
+            </span>
+            {s.whatsappLinked ? (
+              <button type="button" className="btn btn--sm btn--ghost" onClick={() => save({ unlinkWhatsapp: true })}>{t('Disconnect')}</button>
+            ) : (
+              <a className="btn btn--sm btn--primary" href={s.whatsappLink} target="_blank" rel="noreferrer">
+                <Icon name="chat" size={16} /> {t('Connect')}
+              </a>
+            )}
+          </div>
+        )}
         {agent && (s.telegramLinked || s.telegramLink) && (
           <div className="notify-row">
             <span>
