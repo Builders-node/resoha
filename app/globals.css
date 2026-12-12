@@ -404,8 +404,20 @@ textarea.input{resize:vertical;min-height:96px}
 .fsec__ico{display:flex;align-items:center}
 .fgroup{margin-bottom:20px}
 .fgroup:last-child{margin-bottom:0}
-.fgroup > h5{font-size:15px;font-weight:700;margin:0 0 10px}
+.fgroup > h5,.fgroup__head > h5{font-size:15px;font-weight:700;margin:0 0 10px}
+.fgroup__head > h5{margin:0}
 .fgroup__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+/* «City and area» у фільтрах: лічильник у чипі, «More cities» — свій Select у вигляді чипа, пошук і «Show all» районів */
+.chip-btn__n{margin-left:4px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
+.chip-btn.is-on .chip-btn__n{color:rgba(255,255,255,.6)}
+.sel.chip-btn{background:var(--chip);padding:10px 14px 10px 20px;border-radius:12px;font-weight:600;max-width:260px}
+.fsec .sel.chip-btn{font-size:15px}
+.sel.chip-btn:hover{background:var(--chip-hover)}
+.sel.chip-btn.is-on{background:var(--ink);color:#fff}
+.sel.chip-btn.is-on .sel__caret{color:#fff}
+.farea__search{margin-bottom:12px}
+.farea__more{margin-top:14px;font-size:15px}
+.fgroup__clear{font-size:13px}
 .range-inputs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:6px}
 .range-inputs .input{background:var(--chip);border-color:transparent;text-align:center;font-weight:700;border-radius:12px;padding:12px}
 .cur-toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink-2)}
