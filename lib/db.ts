@@ -200,6 +200,44 @@ export async function agencyMembers(agencyId: string, withContacts = false): Pro
   return (legacy ?? []).map(mapAgent);
 }
 
+export type AgentAgency = { id: string; name: string; isOwner: boolean; listings: number };
+
+/**
+ * Усі агенції ріелторів для публічних сторінок: людина може бути в кількох командах (agency_members).
+ * Основна — перша: де в нього найбільше живих оголошень, далі — де він власник, далі — активна в кабінеті,
+ * далі — давніша. Активна команда в кабінеті сама по собі не вирішує: вона змінюється від перемикання.
+ * listings — його живі оголошення саме в цій агенції (з переданого списку).
+ */
+export async function agentAgencies(
+  agents: Pick<Agent, 'id' | 'agencyId' | 'agency' | 'isOwner'>[],
+  listings: Pick<Listing, 'agentId' | 'agencyId'>[],
+): Promise<Map<string, AgentAgency[]>> {
+  const ids = agents.map((a) => a.id);
+  const out = new Map<string, AgentAgency[]>();
+  if (!ids.length) return out;
+  const per = new Map<string, number>();
+  listings.forEach((l) => { if (l.agencyId) per.set(`${l.agentId}:${l.agencyId}`, (per.get(`${l.agentId}:${l.agencyId}`) ?? 0) + 1); });
+  const { data, error } = await (await db()).from('agency_members')
+    .select('profile_id, is_owner, joined_at, agency:agencies(id, name)').in('profile_id', ids).order('joined_at');
+  const rows: Row[] = error ? [] : (data ?? []);
+  const byAgent = new Map<string, Row[]>();
+  rows.filter((r) => r.agency).forEach((r) => byAgent.set(r.profile_id, [...(byAgent.get(r.profile_id) ?? []), r]));
+  for (const a of agents) {
+    const own = byAgent.get(a.id) ?? [];
+    // до міграції 0040 (або без членства) — лише агенція з профілю
+    const list: (AgentAgency & { active: boolean; order: number })[] = own.length
+      ? own.map((r, i) => ({ id: r.agency.id, name: r.agency.name, isOwner: !!r.is_owner,
+          listings: per.get(`${a.id}:${r.agency.id}`) ?? 0, active: r.agency.id === a.agencyId, order: i }))
+      : a.agencyId && a.agency
+        ? [{ id: a.agencyId, name: a.agency, isOwner: a.isOwner, listings: per.get(`${a.id}:${a.agencyId}`) ?? 0, active: true, order: 0 }]
+        : [];
+    list.sort((x, y) => y.listings - x.listings || Number(y.isOwner) - Number(x.isOwner)
+      || Number(y.active) - Number(x.active) || x.order - y.order);
+    out.set(a.id, list.map(({ id, name, isOwner, listings: n }) => ({ id, name, isOwner, listings: n })));
+  }
+  return out;
+}
+
 export type TeamMembership = {
   agency: Agency; isOwner: boolean; active: boolean;
   /** роль у цій команді (міграція 0055) і скільки в неї живих оголошень — для перемикача команд у кабінеті */
