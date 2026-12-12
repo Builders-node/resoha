@@ -43,8 +43,8 @@ export const ES_CONTENT: Record<string, string> = {
     "No. El pasaporte del terreno muestra lo que se ha confirmado sobre un lote y cuándo, para que pueda comparar terrenos rápidamente. Pida siempre a su propio abogado hondureño que revise el título en el Instituto de la Propiedad antes de pagar un depósito.",
   "Which areas of Roatán does Hogarli cover?":
     "¿Qué zonas de Roatán cubre Hogarli?",
-  "The whole island: West Bay, West End, Sandy Bay, Coxen Hole, Flowers Bay, French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay, Crawfish Rock, Oak Ridge, Punta Gorda and Camp Bay.":
-    "Toda la isla: West Bay, West End, Sandy Bay, Coxen Hole, Flowers Bay, French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay, Crawfish Rock, Oak Ridge, Punta Gorda y Camp Bay.",
+  "The whole island: West Bay, West End, Sandy Bay, Coxen Hole, Flowers Bay, French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay, Crawfish Rock, Oak Ridge, Punta Gorda, Punta Blanca, Diamond Rock and Camp Bay.":
+    "Toda la isla: West Bay, West End, Sandy Bay, Coxen Hole, Flowers Bay, French Harbour, Parrot Tree, Palmetto Bay, Pristine Bay, Crawfish Rock, Oak Ridge, Punta Gorda, Punta Blanca, Diamond Rock y Camp Bay.",
   /* ---------- Довідка /faq (lib/content/help.ts) ---------- */
   "Buying property on Roatán as a foreigner":
     "Comprar una propiedad en Roatán siendo extranjero",

@@ -45,6 +45,8 @@ export const REGIONS: Region[] = [
       'Crawfish Rock': [16.3699, -86.4747],
       'Oak Ridge': [16.3890, -86.3591],
       'Punta Gorda': [16.4145, -86.3674],
+      'Punta Blanca': [16.4180, -86.3527],
+      'Diamond Rock': [16.4186, -86.3263],
       'Camp Bay': [16.4302, -86.2819],
     },
   },
