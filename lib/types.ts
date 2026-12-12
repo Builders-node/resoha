@@ -122,6 +122,9 @@ export interface Listing {
   sourceName: string;
   sourceRef: string;
   sourceUrl: string;
+  /** Агент і офіс на сайті-джерелі (імпорт, міграція 0104): «Listed by …» */
+  sourceAgent?: string;
+  sourceOffice?: string;
   land: LandFacts | null;
   /** Місця поблизости, додані ріелтором вручну */
   nearby: NearbyPlace[];
