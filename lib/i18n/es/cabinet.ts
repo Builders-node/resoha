@@ -1216,4 +1216,8 @@ export const ES_CABINET: Record<string, string> = {
   'e.g. Stayboard': 'p. ej., Stayboard',
   'status: available, reserved, sold or rented. Sold and rented leave the catalogue; available brings the listing back.': 'status: available, reserved, sold o rented. Lo vendido y alquilado sale del catálogo; available lo devuelve.',
   '{n} unchanged': '{n} sin cambios',
+  'Any source': 'Cualquier origen',
+  'Added by hand': 'Agregados a mano',
+  'Sent through the API': 'Enviado por la API',
+  'Synced from a feed': 'Sincronizado desde un feed',
 };
