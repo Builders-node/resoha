@@ -71,7 +71,7 @@ export async function sendTelegram(chatId: number | string, text: string) {
 }
 
 /**
- * WhatsApp Business Cloud API (міграція 0109): WHATSAPP_TOKEN — постійний токен системного користувача,
+ * WhatsApp Business Cloud API (міграція 0111): WHATSAPP_TOKEN — постійний токен системного користувача,
  * WHATSAPP_PHONE_ID — id номера відправника. Поза 24-годинним вікном Meta пропускає лише схвалені шаблони:
  * якщо задано WHATSAPP_TEMPLATE (категорія Utility, одна змінна {{1}} у тілі), шлемо ним, інакше — звичайним текстом.
  */

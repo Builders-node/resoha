@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Developer Track Record (міграція 0108, lib/trackRecord.ts): хто здає вчасно.
+ * Developer Track Record (міграція 0110, lib/trackRecord.ts): хто здає вчасно.
  * Каркас як у рейтингів (RankingPage): H1 → лід → дата початку відстеження → цифри → таблиця → «How we measure».
  */
 export default async function TrackRecordPage() {

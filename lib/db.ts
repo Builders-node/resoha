@@ -2000,7 +2000,7 @@ export async function getNotifySettings(userId: string): Promise<NotifySettings 
   const client = await db();
   let { data, error } = await client.from('notify_settings')
     .select('email_leads, email_alerts, telegram_chat_id, telegram_token, whatsapp_phone, whatsapp_token').eq('user_id', userId).maybeSingle();
-  // до міграції 0109 колонок WhatsApp немає — читаємо без них
+  // до міграції 0111 колонок WhatsApp немає — читаємо без них
   if (error) ({ data, error } = await client.from('notify_settings')
     .select('email_leads, email_alerts, telegram_chat_id, telegram_token').eq('user_id', userId).maybeSingle() as never);
   if (error || !data) return null;
@@ -2234,4 +2234,38 @@ export async function agentResponseStats(from: string, to: string): Promise<Agen
     agentId: r.agent_id, enough: Boolean(r.enough), answeredShare: Number(r.answered_share) || 0,
     medianHours: r.median_hours === null ? null : Number(r.median_hours),
   }));
+}
+
+/**
+ * Звідки прийшли оголошення: ключ API (api_key_id) чи фід (import_source_id) — для пометки в кабінеті.
+ * Читаємо від імені того, хто відкрив кабінет: назви ключів і фідів RLS показує лише власнику й команді,
+ * гостю колонки не видно — тоді просто нічого не позначаємо.
+ */
+export async function listingSources(ids: string[]): Promise<Map<string, { kind: 'api' | 'feed'; name: string }>> {
+  const out = new Map<string, { kind: 'api' | 'feed'; name: string }>();
+  if (!ids.length) return out;
+  try {
+    const client = await db();
+    const rows: Row[] = [];
+    for (let i = 0; i < ids.length; i += 300) {
+      const { data, error } = await client.from('listings').select('id, api_key_id, import_source_id')
+        .in('id', ids.slice(i, i + 300)).or('api_key_id.not.is.null,import_source_id.not.is.null');
+      if (error) return out;
+      rows.push(...(data ?? []));
+    }
+    if (!rows.length) return out;
+    const keyIds = [...new Set(rows.map((r) => r.api_key_id).filter(Boolean))];
+    const feedIds = [...new Set(rows.map((r) => r.import_source_id).filter(Boolean))];
+    const [keys, feeds] = await Promise.all([
+      keyIds.length ? client.from('api_keys').select('id, name').in('id', keyIds) : Promise.resolve({ data: [] as Row[] }),
+      feedIds.length ? client.from('import_sources').select('id, name').in('id', feedIds) : Promise.resolve({ data: [] as Row[] }),
+    ]);
+    const keyName = new Map((keys.data ?? []).map((k: Row) => [k.id, k.name ?? '']));
+    const feedName = new Map((feeds.data ?? []).map((f: Row) => [f.id, f.name ?? '']));
+    for (const r of rows) {
+      if (r.api_key_id) out.set(r.id, { kind: 'api', name: keyName.get(r.api_key_id) ?? '' });
+      else if (r.import_source_id) out.set(r.id, { kind: 'feed', name: feedName.get(r.import_source_id) ?? '' });
+    }
+  } catch { /* пометка не головне */ }
+  return out;
 }

@@ -179,7 +179,7 @@ export const ES_MARKETING: Record<string, string> = {
   'nothing under construction': 'sin obras en curso',
   'Top developers of the month': 'Mejores desarrolladores del mes',
   'Top agencies of the month': 'Mejores agencias del mes',
-  /* Roatán Property Report: випуски індексу й розсилка пресі (0107) */
+  /* Roatán Property Report: випуски індексу й розсилка пресі (0109) */
   'Final edition, calculated from {n} open home and condo listings': 'Edición final, calculada con {n} anuncios abiertos de casas y apartamentos',
   'Earlier editions': 'Ediciones anteriores',
   'The final {month} edition of the Hogarli Price Index: median prices per m², rents and rental yields in Honduras. Free to cite.':

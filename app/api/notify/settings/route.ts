@@ -15,7 +15,7 @@ export async function GET() {
       emailLeads: settings.emailLeads, emailAlerts: settings.emailAlerts, telegramLinked: settings.telegramLinked,
       // посилання на бота — лише ріелтору й лише коли бот налаштований
       telegramLink: user.role === 'agent' && bot ? `https://t.me/${bot.replace(/^@/, '')}?start=${settings.telegramToken}` : '',
-      // WhatsApp (0109) — усім: людина сама пише нашому номеру готовий текст, це й є згода
+      // WhatsApp (0111) — усім: людина сама пише нашому номеру готовий текст, це й є згода
       whatsappLinked: settings.whatsappLinked,
       whatsappLink: wa && whatsappReady() && settings.whatsappToken
         ? `https://wa.me/${wa}?text=${encodeURIComponent(`START ${settings.whatsappToken}`)}` : '',

@@ -301,10 +301,11 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
       <div className="panel" style={{ marginTop: 20 }}>
         <div className="plan-head">
           <h3>{t('Plans')}</h3>
-          <div className="crm-tabs" role="tablist">
+          {/* тарифи забудовника — лише тому, хто веде проекти забудовника; ріелтору чужі тарифи тільки заважають */}
+          {(developer || audience === 'developer') && <div className="crm-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={audience === 'agency'} className={`crm-tab ${audience === 'agency' ? 'is-on' : ''}`} onClick={() => setAudience('agency')}>{t('Agencies and agents')}</button>
             <button type="button" role="tab" aria-selected={audience === 'developer'} className={`crm-tab ${audience === 'developer' ? 'is-on' : ''}`} onClick={() => setAudience('developer')}>{t('Developers')}</button>
-          </div>
+          </div>}
           <div className="crm-tabs" role="tablist" aria-label={t('Billing period')}>
             <button type="button" role="tab" aria-selected={interval === 'quarter'} className={`crm-tab ${interval === 'quarter' ? 'is-on' : ''}`} onClick={() => setPeriod('quarter')}>{t('3 months')}</button>
             <button type="button" role="tab" aria-selected={interval === 'year'} className={`crm-tab ${interval === 'year' ? 'is-on' : ''}`} onClick={() => setPeriod('year')}>

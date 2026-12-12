@@ -71,7 +71,7 @@ export default async function DeveloperPage({ params, searchParams }: Props) {
     listBuildingsFor(all.filter((p) => p.developerId).map((p) => p.id)),
     vip ? listNewsFor(projects.map((p) => p.id), 6) : Promise.resolve([]),
   ]);
-  // Developer Track Record (0108): вчасно / із запізненням / дату перенесли
+  // Developer Track Record (0110): вчасно / із запізненням / дату перенесли
   const track = summarize(trackItems(await deliveryLog(projects.map((p) => p.id))));
   const trackDue = track.onTime + track.late + track.overdue;
   const stats = developerStats(projects, buildings);

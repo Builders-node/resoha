@@ -5,7 +5,7 @@ import { priceIndexFindings, type PriceIndex } from './priceIndex';
 import { SITE_URL } from './site';
 
 /**
- * Листи «Roatán Property Report» для преси (міграція 0107): привітання після підписки і щомісячний
+ * Листи «Roatán Property Report» для преси (міграція 0109): привітання після підписки і щомісячний
  * випуск «Індексу Hogarli». Мова — та, якою людина підписалась (EN або ES), без змішування.
  */
 const usd = USD_MONEY.amount;

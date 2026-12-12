@@ -26,7 +26,7 @@ export default function InviteAccept({ token, info, me }: {
     setBusy(false);
     if (!res.ok) return toast(d.error ?? 'Could not join');
     toast(`Welcome to ${info.agency.name}`);
-    router.push('/agent?tab=team');
+    router.push('/agent?tab=people');
     router.refresh();
   }
 
@@ -51,7 +51,7 @@ export default function InviteAccept({ token, info, me }: {
           <button type="button" className="btn btn--ghost btn--lg" onClick={() => openAuth('login', 'agent')}>Sign in</button>
         </div>
       ) : me.inAgency ? (
-        <Link className="btn btn--primary btn--lg" href="/agent?tab=team">You are in this team — open it</Link>
+        <Link className="btn btn--primary btn--lg" href="/agent?tab=people">You are in this team — open it</Link>
       ) : me.role !== 'agent' ? (
         <p className="note-ok" style={{ justifyContent: 'center' }}>
           You are signed in with a buyer account. Sign in with an agent account to join the agency.

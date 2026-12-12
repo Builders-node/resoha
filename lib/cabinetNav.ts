@@ -4,38 +4,18 @@ import type { Tab } from './agentTabs';
 export type NavItem = { tab: Tab; icon: string; label: string; count?: number; alert?: boolean };
 
 /**
- * Меню кабінету за розділами: що продаю, хто звернувся, як просуваю, хто я.
- * «Add listing» сюди не входить — це окрема кнопка над меню.
+ * Одне меню для всіх: ріелтор, агенція й забудовник бачать ті самі пункти з тими самими словами
+ * (раніше кабінет сам перемикався в «режим забудовника» — Listings ставали Units, і людина губилась).
+ * Робота → Ріст → Налаштування. «Add listing» сюди не входить — це окрема кнопка над меню.
+ * Developers — лише тому, хто веде сторінки забудовників.
  */
-export function navGroups({ agency, total, newLeads, developer }: { agency: boolean; total: number; newLeads: number; developer: boolean }): { title: string; items: NavItem[] }[] {
-  // у забудовника той самий кабінет, але мовою його роботи: проєкти, квартири, компанія
-  if (developer) {
-    return [
-      { title: 'Sales', items: [
-        { tab: 'developments', icon: 'building', label: 'Projects' },
-        // компанії-забудовники, яких веде акаунт (їх може бути кілька) — поруч із їхніми проектами
-        { tab: 'developer', icon: 'briefcase', label: 'Developers' },
-        { tab: 'listings', icon: 'home', label: 'Units', count: total },
-        { tab: 'leads', icon: 'inbox', label: 'Leads', count: newLeads || undefined, alert: true },
-        { tab: 'visits', icon: 'calendar', label: 'Visits' },
-      ] },
-      { title: 'Growth', items: [
-        { tab: 'analytics', icon: 'chart', label: 'Analytics' },
-        { tab: 'import', icon: 'download', label: 'Import & export' },
-        { tab: 'promote', icon: 'sparkle', label: 'Promote' },
-      ] },
-      { title: 'Account', items: [
-        { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
-        { tab: 'plan', icon: 'wallet', label: 'Plan' },
-      ] },
-    ];
-  }
+export function navGroups({ agency, total, newLeads, developers }: {
+  agency: boolean; total: number; newLeads: number; developers: boolean;
+}): { title: string; items: NavItem[] }[] {
   return [
-    { title: 'Sales', items: [
+    { title: 'Work', items: [
       { tab: 'listings', icon: 'home', label: 'Listings', count: total },
       { tab: 'developments', icon: 'building', label: 'Projects' },
-      { tab: 'developer', icon: 'briefcase', label: 'Developers' },
-      { tab: 'import', icon: 'download', label: 'Import & export' },
       { tab: 'leads', icon: 'inbox', label: 'Leads', count: newLeads || undefined, alert: true },
       { tab: 'visits', icon: 'calendar', label: 'Visits' },
     ] },
@@ -43,10 +23,12 @@ export function navGroups({ agency, total, newLeads, developer }: { agency: bool
       { tab: 'analytics', icon: 'chart', label: 'Analytics' },
       { tab: 'promote', icon: 'sparkle', label: 'Promote' },
     ] },
-    { title: 'Account', items: [
-      { tab: 'team', icon: 'users', label: agency ? 'Team' : 'Agency' },
+    { title: 'Settings', items: [
+      { tab: 'team', icon: 'briefcase', label: 'Agency' },
+      ...(agency ? [{ tab: 'people' as Tab, icon: 'users', label: 'People' }] : []),
+      ...(developers ? [{ tab: 'developer' as Tab, icon: 'crane', label: 'Developers' }] : []),
+      { tab: 'import', icon: 'download', label: 'Import & export' },
       { tab: 'plan', icon: 'wallet', label: 'Plan' },
     ] },
   ];
 }
-

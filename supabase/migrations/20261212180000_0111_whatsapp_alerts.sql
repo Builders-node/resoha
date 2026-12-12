@@ -1,4 +1,4 @@
--- 0109: сповіщення в WhatsApp (WhatsApp Business Cloud API).
+-- 0111: сповіщення в WhatsApp (WhatsApp Business Cloud API).
 -- Людина сама пише нашому номеру «START <токен>» (кнопка «Connect WhatsApp» у налаштуваннях сповіщень відкриває
 -- wa.me з готовим текстом) — це і є її згода; вебхук /api/whatsapp/webhook привʼязує номер до акаунта.
 -- «STOP» у чаті відʼєднує номер. Шле застосунок (lib/notify), без ключів WHATSAPP_* канал мовчить, як Telegram без бота.

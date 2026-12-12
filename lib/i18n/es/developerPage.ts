@@ -87,7 +87,7 @@ export const ES_DEVELOPER_PAGE: Record<string, string> = {
   'Brand colour is available on Proyecto Pro and Hogarli Ventas': 'El color de marca está disponible con Proyecto Pro y Hogarli Ventas',
   'The brand colour needs a database update (migration 0090)': 'El color de marca necesita una actualización de la base de datos (migración 0090)',
   'The company leader needs a database update (migration 0089)': 'El director de la empresa requiere una actualización de la base de datos (migración 0089)',
-  /* Developer Track Record (0108) */
+  /* Developer Track Record (0110) */
   'Which developers in Honduras deliver on time':
     'Qué desarrolladores de Honduras entregan a tiempo',
   'Developer Track Record: every completion date a developer promised on Hogarli, and whether they delivered on time, late or moved the date.':

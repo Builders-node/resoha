@@ -42,7 +42,8 @@ export interface ApiRequestRow {
   method: string;
   path: string;
   status: number;
-  counts: Record<string, number>;
+  /** created / updated / unchanged / errors — числа; sent і changed — поле → скільки оголошень */
+  counts: Record<string, number | Record<string, number>>;
   errors: { ref: string; error: string }[];
 }
 

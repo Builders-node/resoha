@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/site';
 import { supabaseAnon } from '@/lib/supabase/anon';
 
 /**
- * Вебхук WhatsApp Business Cloud API (міграція 0109).
+ * Вебхук WhatsApp Business Cloud API (міграція 0111).
  * GET — перевірка Meta при підключенні (hub.verify_token = WHATSAPP_VERIFY_TOKEN).
  * POST — вхідні повідомлення, підписані X-Hub-Signature-256 (HMAC SHA-256 тіла ключем WHATSAPP_APP_SECRET):
  *   «START <токен>» — людина натиснула «Connect WhatsApp» у налаштуваннях і надіслала готовий текст: привʼязуємо номер;
