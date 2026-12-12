@@ -108,10 +108,10 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
 
   /*
    * Імпорт з іншого сайту (міграція 0104): обʼєкт веде агент джерела, а не власник облікового запису.
-   * Тоді в картці — його ім'я й офіс і кнопка на оригінал, де покупець сам відкриє телефон;
+   * Тоді в картці — його ім'я й офіс і кнопка на оригінал (якщо посилання є), де покупець сам відкриє телефон;
    * чужі телефон і месенджери власника не показуємо, щоб не плутати. Заявка з форми — як і раніше, сюди.
    */
-  const src = listing.sourceAgent && listing.sourceUrl && listing.sourceAgent !== agent.name
+  const src = listing.sourceAgent && listing.sourceAgent !== agent.name
     ? { name: listing.sourceAgent, office: listing.sourceOffice ?? '', url: listing.sourceUrl, site: listing.sourceName || listing.sourceOffice || '' }
     : null;
 
@@ -269,7 +269,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
           </div>
           )}
 
-          {src && (
+          {src?.url && (
             <a className="cc__btn cc__btn--site" href={src.url} target="_blank" rel="noreferrer nofollow"
               onClick={() => gaLead('agency_link', gaTarget)}>
               <Icon name="phone" size={22} /> <span className="cc__lbl">{t('Contacts on {site}', { site: src.site })}</span>
