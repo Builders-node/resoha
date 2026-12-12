@@ -16,7 +16,8 @@ import { SITE_NAME } from '@/lib/site';
 import Avatar from '@/components/Avatar';
 import JsonLd from '@/components/JsonLd';
 import { agentLd, graph } from '@/lib/seo';
-import { loadRanking, periodLabel } from '@/lib/agentRanking';
+import { periodLabel } from '@/lib/agentRanking';
+import { agentAward } from '@/lib/rankings';
 import { countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
 import type { SortKey } from '@/lib/types';
 
@@ -44,15 +45,14 @@ export default async function AgentPage({ params, searchParams }: {
   const agent = await loadAgent(id);
   if (!agent) notFound();
 
-  const [agency, listings, session, lang, replies, ranking] = await Promise.all([
+  const [agency, listings, session, lang, replies, award] = await Promise.all([
     getAgency(agent.agencyId),
     queryListings({ agentId: agent.id, sort: 'new' }),
     getSession(),
     getLang(),
     agentReplyHours(id),
-    loadRanking().catch(() => null),
+    agentAward(id).catch(() => null),
   ]);
-  const myRank = ranking?.rows.find((r) => r.agent.id === agent.id && r.top);
   const t = makeT(lang);
   const reply = replies.get(agent.id);
   const replyText = reply !== undefined ? (() => { const r = replyLabel(reply); return t(r.en, { n: r.n ?? 0 }); })() : '';
@@ -114,9 +114,9 @@ export default async function AgentPage({ params, searchParams }: {
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
               )}
             </div>
-            {myRank && ranking && (
-              <Link className="top-pill" href={lp('/agents/top')}>
-                <Icon name="star" size={16} /> {t('Top agent #{n} · {month}', { n: myRank.rank, month: periodLabel(ranking.period, lang) })}
+            {award && (
+              <Link className="top-pill" href={lp(`/agents/top/agents/${award.month.slice(0, 7)}`)}>
+                <Icon name="star" size={16} /> {t('#{n} agent of {month}', { n: award.rank, month: periodLabel({ from: award.month, to: award.month, month: award.month }, lang) })}
               </Link>
             )}
             <dl className="agent-hero__facts">

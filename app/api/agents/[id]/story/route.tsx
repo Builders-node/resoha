@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
-import { loadRanking, periodLabel } from '@/lib/agentRanking';
+import { periodLabel } from '@/lib/agentRanking';
 import { getAgent } from '@/lib/db';
+import { agentMonthPlace } from '@/lib/rankings';
 import { isLang, makeT } from '@/lib/i18n';
 import { LOGO_PATHS, LOGO_TONES, LOGO_VIEWBOX } from '@/lib/logo';
 
@@ -18,9 +19,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const agent = await getAgent(id).catch(() => null);
   if (!agent || agent.role !== 'agent') return new Response('Not found', { status: 404 });
 
-  const { period, rows } = await loadRanking().catch(() => ({ period: null, rows: [] }));
-  const me = rows.find((r) => r.agent.id === id);
-  const top = Boolean(me?.top && period);
+  // те саме звання, що на сторінці рейтингу й у профілі: зі знімка місяця
+  const me = await agentMonthPlace(id).catch(() => null);
+  const top = Boolean(me?.top);
+  const period = me ? { from: me.month, to: me.month, month: me.month } : null;
 
   return new ImageResponse(
     (

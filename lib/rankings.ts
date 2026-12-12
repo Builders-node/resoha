@@ -249,6 +249,27 @@ export async function loadMonth(kind: RankKind, month: string, now = new Date())
 }
 
 /**
+ * Звання «Топ-агент» для профілю, бейджа й сторіс — завжди з того самого знімка, що й сторінка рейтингу.
+ * Раніше профіль щодня перераховував «минулий місяць» за сьогоднішніми оголошеннями, тож
+ * ріелтор, що прийшов у грудні, ставав «топом листопада», хоча в архіві листопада його нема.
+ * Знімка ще нема (перші години 1-го числа) — живий розрахунок, як на сторінці рейтингу.
+ */
+export type AgentAward = { rank: number; month: string; score: number; listings: number; top: boolean };
+
+/** Місце ріелтора в останньому закритому місяці (будь-яке, не лише топ) — для сторіс */
+export async function agentMonthPlace(agentId: string, now = new Date()): Promise<AgentAward | null> {
+  const month = rankingPeriod(now).month.slice(0, 10);
+  const { rows } = await loadMonth('agent', month, now);
+  const me = rows.find((r) => r.id === agentId);
+  return me ? { rank: me.rank, month, score: me.score, listings: Number(me.metrics.listings ?? 0), top: me.top } : null;
+}
+
+export async function agentAward(agentId: string, now = new Date()): Promise<AgentAward | null> {
+  const me = await agentMonthPlace(agentId, now);
+  return me?.top ? me : null;
+}
+
+/**
  * Рік: середній бал за місяці року, що є в архіві (місяць без участі — 0 балів),
  * плюс скільки місяців у рейтингу, скільки разів у топі і найкраще місце.
  */
