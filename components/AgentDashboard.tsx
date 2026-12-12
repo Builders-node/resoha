@@ -23,6 +23,7 @@ import type { Tab } from '@/lib/agentTabs';
 import Avatar from './Avatar';
 import { useT } from './LangProvider';
 import TabStrip from './TabStrip';
+import TeamSwitcher, { type TeamOption } from './TeamSwitcher';
 import VisitsCalendar from './VisitsCalendar';
 import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import { navGroups } from '@/lib/cabinetNav';
@@ -36,7 +37,7 @@ import { usePlanGuard } from './PlanLimit';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
 type Member = Agent & { listings?: number };
-type Team = { agency: Agency; isOwner: boolean; active: boolean };
+type Team = TeamOption;
 
 export default function AgentDashboard({ session, initialTab }: { session: Session; initialTab?: Tab }) {
   const router = useRouter();
@@ -197,16 +198,13 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               {agent.name}
               {agent.verified && <Icon name="verified" size={17} className="ico ico--verified" />}
             </h2>
-            <div className="muted">
-              {/* кілька команд — назва стає перемикачем активної */}
+            <div className="muted profile-head__meta">
+              {/* кілька команд — назва стає перемикачем активної (DESIGN.md §14) */}
               {agency && teams.length > 1 ? (
-                <select className="team-switch" value={agency.id} aria-label={t('Switch team')}
-                  onChange={(e) => switchTeam(e.target.value)}>
-                  {teams.map((t) => <option key={t.agency.id} value={t.agency.id}>{t.agency.name}</option>)}
-                </select>
-              ) : agency ? agency.name : t('Independent agent')}
-              {agency && agencyRoleOf(role) !== 'agent' && <span className="pill pill--off" style={{ marginLeft: 8 }}>{t(roleLabel(agencyRoleOf(role)))}</span>}
-              {agent.phone && ` · ${agent.phone}`}
+                <TeamSwitcher teams={teams} current={agency} onSwitch={switchTeam} onManage={() => go('team')} />
+              ) : <span>{agency ? agency.name : t('Independent agent')}</span>}
+              {agency && agencyRoleOf(role) !== 'agent' && <span className="pill pill--off">{t(roleLabel(agencyRoleOf(role)))}</span>}
+              {agent.phone && <span className="profile-head__phone">{agent.phone}</span>}
             </div>
           </div>
         </div>

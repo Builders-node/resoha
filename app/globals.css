@@ -810,7 +810,44 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .team-row__txt{display:flex;flex-direction:column;min-width:0}
 .team-row__name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team-row__acts{margin-left:auto;display:flex;gap:8px;align-items:center}
-.team-switch{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px;background:#fff;max-width:220px}
+/* Перемикач команди в шапці кабінету (components/TeamSwitcher.tsx, DESIGN.md §14) */
+.profile-head__meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.profile-head__phone{white-space:nowrap}
+.tsw{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;height:36px;padding:0 10px 0 6px;border:1px solid var(--line);
+  border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;
+  transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.tsw:hover,.tsw.is-open{border-color:var(--ink)}
+.tsw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tsw__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.tsw__caret{color:var(--ink-2);flex:none;transition:transform var(--dur) var(--ease)}
+.tsw.is-open .tsw__caret{transform:rotate(180deg)}
+.tsw-logo{display:inline-grid;place-items:center;flex:none;background:var(--dark);color:#fff;font-weight:600;object-fit:cover}
+.tsw-logo--24{width:24px;height:24px;border-radius:999px;font-size:9px}
+.tsw-logo--36{width:36px;height:36px;border-radius:10px;font-size:13px}
+.tsw-logo--img{background:var(--bg);border:1px solid var(--line)}
+.tsw-pop{position:fixed;z-index:2100;width:340px;max-width:calc(100vw - 16px);max-height:min(440px,calc(100vh - 16px));overflow:auto;
+  padding:8px;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-float)}
+.tsw-cap{padding:8px 12px 6px;font-size:13px;font-weight:500;color:var(--ink-3)}
+.tsw-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:none;
+  font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.tsw-item:hover,.tsw-item:focus-visible{background:var(--bg-soft);outline:none}
+.tsw-item.is-on{background:var(--bg-soft)}
+.tsw-item__txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.tsw-item__name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsw-item__meta{font-size:13px;color:var(--ink-2)}
+.tsw-item__check{color:var(--ink);flex:none}
+.tsw-sep{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.tsw-manage{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;
+  font:inherit;font-size:15px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.tsw-manage:hover{background:var(--bg-soft);color:var(--ink)}
+.tsw-sheet{padding-bottom:env(safe-area-inset-bottom)}
+.tsw-sheet .tsw-item{min-height:56px;padding:10px 8px}
+.tsw-sheet .tsw-manage{min-height:48px;padding:10px 8px}
+@media (max-width:860px){
+  .profile-head__meta{width:100%}
+  .tsw{height:40px;max-width:100%}
+  .tsw__name{max-width:none}
+}
 .switch-inline{flex-direction:row !important;gap:24px;flex-wrap:wrap}
 .switch-inline label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)}
 
