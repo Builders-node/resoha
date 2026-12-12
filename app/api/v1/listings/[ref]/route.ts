@@ -1,5 +1,5 @@
 import {
-  authenticate, countsOf, errorsOf, existingListings, publicListing, reply, upsertListings, type ApiCtx,
+  authenticate, countsOf, errorsOf, logCountsOf, existingListings, publicListing, reply, upsertListings, type ApiCtx,
 } from '@/lib/publicApi';
 
 export const dynamic = 'force-dynamic';
@@ -37,9 +37,9 @@ async function upsertOne(req: Request, c: Ctx) {
   try {
     const [r] = await upsertListings(ctx, [body], ref);
     if (r.action === 'error') {
-      return reply(ctx, 422, { error: { code: 'invalid', message: r.error }, result: r }, countsOf([r]), errorsOf([r]));
+      return reply(ctx, 422, { error: { code: 'invalid', message: r.error }, result: r }, logCountsOf([r], [body]), errorsOf([r]));
     }
-    return reply(ctx, r.action === 'created' ? 201 : 200, r, countsOf([r]));
+    return reply(ctx, r.action === 'created' ? 201 : 200, r, logCountsOf([r], [body]));
   } catch {
     return reply(ctx, 500, { error: { code: 'server_error', message: 'Could not save the listing. Send it again.' } });
   }
