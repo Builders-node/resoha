@@ -11,8 +11,19 @@ import type { StatRow } from './types';
 
 /** Менше оголошень у групі — медіана нічого не каже, групу не показуємо */
 const MIN_N = 3;
+/** Місто з меншою кількістю оголошень — «малий ринок»: у таблицях окремо, у висновках і на графіку не беремо */
+export const MAIN_MIN = 10;
+export const isMainCity = (c: CityIndex) => c.saleCount + c.rentCount >= MAIN_MIN;
+/** Валова дохідність поза цими межами — майже напевно помилка в даних (ціна в лемпірах, оренда за день) */
+const YIELD_MIN = 1;
+const YIELD_MAX = 20;
 
-export type IndexValue = { value: number; change: number | null; count: number };
+/**
+ * value — медіана всіх відкритих оголошень; change (за рік) і mom (за місяць) — зміна цін ТИХ САМИХ
+ * оголошень, що були на сайті і тоді, і тепер. Інакше новий імпорт сотні дешевших квартир виглядав би
+ * як «ціни впали на 20% за місяць».
+ */
+export type IndexValue = { value: number; change: number | null; mom?: number | null; count: number };
 
 export type BedsRow = {
   /** 0 — студія, 1, 2, 3 (= 3+) */
@@ -41,6 +52,11 @@ export type CityIndex = {
 export type PriceIndex = {
   /** перший день місяця випуску, ISO */
   month: string;
+  /**
+   * live — поточний місяць, рахується наживо; final — випуск, заморожений cron 1-го числа;
+   * rebuilt — минулий місяць, відновлений з історії цін (до того, як почали заморожувати). Старі знімки — без поля.
+   */
+  kind?: 'live' | 'final' | 'rebuilt';
   cities: CityIndex[];
   /** райони з найбільшим зростанням ціни за m² за рік (усі міста) */
   rising: (AreaRow & { city: string })[];
@@ -53,14 +69,21 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+/** Зміна медіани тих самих оголошень: «тоді» → «тепер», у відсотках до десятих */
+function sameListings(rows: StatRow[], then: (r: StatRow) => number | null | undefined, f: (price: number, r: StatRow) => number): number | null {
+  const pairs = rows.filter((r) => then(r) != null);
+  if (pairs.length < MIN_N) return null;
+  const a = median(pairs.map((r) => f(then(r)!, r)));
+  const b = median(pairs.map((r) => f(r.price, r)));
+  return a > 0 ? Math.round(((b - a) / a) * 1000) / 10 : null;
+}
+
 function value(rows: StatRow[], f: (price: number, r: StatRow) => number): IndexValue | null {
   if (rows.length < MIN_N) return null;
-  const now = median(rows.map((r) => f(r.price, r)));
-  const old = rows.filter((r) => r.priceThen !== null).map((r) => f(r.priceThen!, r));
-  const then = old.length >= MIN_N ? median(old) : 0;
   return {
-    value: Math.round(now),
-    change: then > 0 ? Math.round(((now - then) / then) * 1000) / 10 : null,
+    value: Math.round(median(rows.map((r) => f(r.price, r)))),
+    change: sameListings(rows, (r) => r.priceThen, f),
+    mom: sameListings(rows, (r) => r.priceMonth, f),
     count: rows.length,
   };
 }
@@ -81,7 +104,8 @@ export function buildPriceIndex(rows: StatRow[], now = new Date()): PriceIndex {
     const beds: BedsRow[] = [0, 1, 2, 3].map((b) => {
       const s = value(sale.filter((r) => bedsOf(r) === b), (p) => p);
       const rn = value(rent.filter((r) => bedsOf(r) === b), (p) => p);
-      return { beds: b, sale: s, rent: rn, yieldPct: s && rn ? Math.round(((rn.value * 12) / s.value) * 1000) / 10 : null };
+      const y = s && rn ? Math.round(((rn.value * 12) / s.value) * 1000) / 10 : null;
+      return { beds: b, sale: s, rent: rn, yieldPct: y !== null && y >= YIELD_MIN && y <= YIELD_MAX ? y : null };
     });
 
     const byArea = new Map<string, StatRow[]>();
@@ -137,24 +161,42 @@ export function priceIndexCsv(ix: PriceIndex): string[][] {
 
 type Tr = (key: string, vars?: Record<string, string | number>) => string;
 
-/** Головні висновки місяця — готові речення для статті й листа пресі */
-export function priceIndexFindings(cities: CityIndex[], t: Tr, usd: (n: number) => string): string[] {
+/**
+ * Зміна ціни за m² міста за місяць — по тих самих оголошеннях (IndexValue.mom). Для старих знімків без mom
+ * поля — null: різниця медіан двох різних наборів оголошень вводила б в оману.
+ */
+export function monthChange(c: CityIndex): number | null {
+  return c.perM2?.mom ?? null;
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
+
+/** Головні висновки місяця — готові речення для статті й листа пресі. Лише міста з MAIN_MIN+ оголошень. */
+export function priceIndexFindings(cities: CityIndex[], t: Tr, usd: (n: number) => string, prev?: PriceIndex | null, prevLabel?: string): string[] {
   const out: string[] = [];
-  const priced = cities.filter((c) => c.perM2);
+  const main = cities.filter(isMainCity);
+  const priced = main.filter((c) => c.perM2);
   if (priced.length >= 2) {
-    const [hi, lo] = [...priced].sort((a, b) => b.perM2!.value - a.perM2!.value).filter((_, i, a) => i === 0 || i === a.length - 1);
+    const sorted = [...priced].sort((a, b) => b.perM2!.value - a.perM2!.value);
+    const [hi, lo] = [sorted[0], sorted[sorted.length - 1]];
     out.push(t('A square metre in {hi} costs a median {hiv}, against {lov} in {lo}.', {
       hi: hi.name, hiv: usd(hi.perM2!.value), lo: lo.name, lov: usd(lo.perM2!.value),
     }));
   }
-  for (const c of priced) {
-    if (c.perM2!.change !== null) {
-      out.push(t('In {city}, the median asking price per m² changed {pct}% in a year.', {
-        city: c.name, pct: `${c.perM2!.change > 0 ? '+' : ''}${c.perM2!.change.toFixed(1)}`,
-      }));
+  if (prev && prevLabel) {
+    for (const c of priced) {
+      const ch = monthChange(c);
+      if (ch !== null && Math.abs(ch) >= 0.1) {
+        out.push(t('In {city}, asking prices per m² of the same listings moved {pct}% since {month}.', { city: c.name, pct: signed(ch), month: prevLabel }));
+      }
     }
   }
-  const yields = cities.flatMap((c) => c.beds.filter((b) => b.yieldPct !== null).map((b) => ({ c, b })))
+  for (const c of priced) {
+    if (c.perM2!.change !== null) {
+      out.push(t('In {city}, the median asking price per m² changed {pct}% in a year.', { city: c.name, pct: signed(c.perM2!.change) }));
+    }
+  }
+  const yields = main.flatMap((c) => c.beds.filter((b) => b.yieldPct !== null).map((b) => ({ c, b })))
     .sort((a, b) => b.b.yieldPct! - a.b.yieldPct!);
   if (yields.length) {
     const { c, b } = yields[0];
@@ -164,7 +206,7 @@ export function priceIndexFindings(cities: CityIndex[], t: Tr, usd: (n: number) 
         beds: b.beds === 3 ? '3+' : b.beds, city: c.name, pct: b.yieldPct!.toFixed(1),
       }));
   }
-  for (const c of cities) {
+  for (const c of main) {
     if (c.areas.length >= 2) {
       out.push(t('The most expensive area of {city} is {area} at {v} per m².', {
         city: c.name, area: c.areas[0].name, v: usd(c.areas[0].perM2.value),

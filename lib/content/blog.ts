@@ -46,6 +46,7 @@ export const POSTS: Post[] = [
   {
     slug: 'houses-for-sale-in-tegucigalpa-neighbourhoods-and-prices',
     title: 'Houses for sale in Tegucigalpa: neighbourhoods, prices and what to check',
+    seoTitle: 'Houses for sale in Tegucigalpa: areas and prices',
     description: 'Houses for sale in Tegucigalpa: the colonias buyers look at, indicative prices per m², house vs apartment vs residencial, and the water, hillside and title checks.',
     topic: 'market',
     icon: 'building',
@@ -144,6 +145,7 @@ export const POSTS: Post[] = [
   {
     slug: 'houses-for-sale-in-san-pedro-sula-neighbourhoods-and-prices',
     title: 'Houses for sale in San Pedro Sula: neighbourhoods, prices and what to check',
+    seoTitle: 'Houses for sale in San Pedro Sula: areas and prices',
     description: 'Houses for sale in San Pedro Sula: the colonias buyers look at, recent prices for houses, apartments and land, and what to check on floods, security and title.',
     topic: 'market',
     icon: 'home',
@@ -241,6 +243,7 @@ export const POSTS: Post[] = [
   {
     slug: 'housing-bonus-and-mortgages-in-honduras',
     title: 'Housing bonus and mortgages in Honduras: how to finance a home in 2026',
+    seoTitle: 'Housing bonus and mortgages in Honduras in 2026',
     description: 'Mortgage in Honduras explained: bank loans, Banhprovi and RAP funds, the 2026 housing bonus, owner financing and what foreigners can realistically get.',
     topic: 'buying',
     icon: 'wallet',
@@ -367,6 +370,7 @@ export const POSTS: Post[] = [
   {
     slug: 'buying-land-in-honduras-lots-and-fincas',
     title: 'Land for sale in Honduras: how to buy a lot or a finca without surprises',
+    seoTitle: 'Land for sale in Honduras: how to buy a lot or finca',
     description: 'Looking at land for sale in Honduras? How to check title, survey, road, water, power and subdivision approval before you buy a lot, a finca or beachfront land.',
     topic: 'buying',
     icon: 'land',
@@ -493,6 +497,7 @@ export const POSTS: Post[] = [
   {
     slug: 'cost-of-living-in-roatan',
     title: 'Cost of living in Roatán in 2026: rent, food, power and a monthly budget',
+    seoTitle: 'Cost of living in Roatán in 2026: rent, food, power',
     description: 'The cost of living in Roatán in 2026: monthly budgets for singles, couples and families, rent by area, RECO electricity, groceries, healthcare and residency.',
     topic: 'living',
     icon: 'island',

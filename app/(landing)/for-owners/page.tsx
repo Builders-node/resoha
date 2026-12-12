@@ -14,7 +14,7 @@ import { CONTACT_EMAIL, CONTACT_WHATSAPP, SITE_NAME } from '@/lib/site';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return localized('/for-owners', {
-    title: `${t('Sell or rent out your property in Honduras')} | ${SITE_NAME} ${t('for owners')}`,
+    title: `${t('Sell or rent out your property in Honduras')} | ${SITE_NAME}`,
     description: t('List your home, condo or lot on Hogarli for free, or let us connect you with a local agency that sells it for you.'),
   });
 }

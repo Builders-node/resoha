@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
-import { priceStatsRows } from '@/lib/db';
+import { priceHistoryListings } from '@/lib/db';
 import { notifySecret, sendEmail } from '@/lib/notify';
 import { buildPriceIndex, lastClosedMonth, parseIndexMonth } from '@/lib/priceIndex';
-import { yearAgo } from '@/lib/priceStats';
+import { rowsBefore } from '@/lib/priceIndexHistory';
 import { pressEditionEmail } from '@/lib/pressReport';
 import { supabaseAnon } from '@/lib/supabase/anon';
 
@@ -17,7 +17,7 @@ function same(a: string, b: string) {
 /**
  * Roatán Property Report: 1-го числа заморожує «Індекс Hogarli» за минулий місяць у price_index_snapshots
  * (міграція 0109) і розсилає випуск пресі. Повторний виклик перезаписує знімок, але лист тій самій людині
- * вдруге не йде (press_subscribers.last_sent). ?month=2026-11 — заморозити конкретний місяць (цифри — як зараз);
+ * вдруге не йде (press_subscribers.last_sent). ?month=2026-11 — заморозити конкретний місяць (ціни на його кінець з історії цін);
  * &send=0 — лише знімок, без листів.
  */
 async function run(req: Request) {
@@ -31,7 +31,10 @@ async function run(req: Request) {
 
   const params = new URL(req.url).searchParams;
   const month = parseIndexMonth(params.get('month') ?? '') ?? lastClosedMonth();
-  const ix = { ...buildPriceIndex(await priceStatsRows(yearAgo())), month: `${month}T00:00:00.000Z` };
+  // ціни на кінець місяця з історії (listing_prices) — ті самі цифри, що й у ряду на сторінці, зі зміною за місяць
+  const start = new Date(`${month}T00:00:00.000Z`);
+  const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)).toISOString();
+  const ix = { ...buildPriceIndex(rowsBefore(await priceHistoryListings(), end), start), month: start.toISOString(), kind: 'final' as const };
   if (!ix.total) return NextResponse.json({ month, saved: false, reason: 'no listings' });
 
   const client = supabaseAnon();

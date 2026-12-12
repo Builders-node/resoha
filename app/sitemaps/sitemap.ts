@@ -13,7 +13,7 @@ import { cloneMap } from '@/lib/clones';
 import { supabaseAnon } from '@/lib/supabase/anon';
 import { both, sitemapDevelopments, sitemapIds, sitemapListings, sitemapNews } from '@/lib/sitemapData';
 import { newsPath } from '@/lib/newsUrl';
-import { indexMonths } from '@/lib/priceIndexArchive';
+import { indexHistory } from '@/lib/priceIndexArchive';
 
 /**
  * Карта сайту кількома файлами (/sitemaps/sitemap/<id>.xml), список файлів — у /sitemap.xml.
@@ -52,7 +52,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/market', { lastModified: new Date(MARKET_UPDATED), changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/rental-yield-calculator', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/market/price-index', { changeFrequency: 'weekly', priority: 0.8 }),
-      ...(await indexMonths()).flatMap((m) => both(`/market/price-index/${m.slice(0, 7)}`, { lastModified: new Date(m), changeFrequency: 'yearly', priority: 0.5 })),
+      ...(await indexHistory()).filter((h) => h.kind !== 'live').flatMap((h) => both(`/market/price-index/${h.month.slice(0, 7)}`, { lastModified: new Date(h.month), changeFrequency: 'yearly', priority: 0.5 })),
       ...both('/agents/top', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/agents/top/agencies', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/agents/top/developers', { changeFrequency: 'monthly', priority: 0.5 }),

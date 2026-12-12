@@ -522,6 +522,16 @@ export interface StatRow {
   /** місто або острів (колонка `island`) — для «Індексу Hogarli» по містах */
   island: string;
   priceThen: number | null;
+  /** ціна того самого оголошення наприкінці попереднього місяця — для зміни за місяць в «Індексі Hogarli» */
+  priceMonth?: number | null;
+}
+
+/** Оголошення з історією цін — щоб відновити «Індекс Hogarli» за минулі місяці */
+export interface HistoryListing extends Omit<StatRow, 'priceThen' | 'priceMonth'> {
+  /** коли оголошення вперше зʼявилось на сайті */
+  since: string;
+  /** зміни ціни (listing_prices), від найстаршої */
+  points: { at: string; price: number }[];
 }
 
 /** Перемикачі сайту з адмінки (міграція 0052). */

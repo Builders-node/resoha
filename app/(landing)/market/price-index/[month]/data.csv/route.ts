@@ -1,10 +1,10 @@
-import { parseIndexMonth, priceIndexCsv } from '@/lib/priceIndex';
-import { indexSnapshot } from '@/lib/priceIndexArchive';
+import { MONTH_RE, priceIndexCsv } from '@/lib/priceIndex';
+import { indexHistory } from '@/lib/priceIndexArchive';
 
-/** CSV замороженого випуску — ті самі цифри, що на сторінці місяця */
+/** CSV випуску за місяць — ті самі цифри, що на сторінці місяця */
 export async function GET(_req: Request, { params }: { params: Promise<{ month: string }> }) {
-  const iso = parseIndexMonth((await params).month);
-  const ix = iso ? await indexSnapshot(iso) : null;
+  const { month } = await params;
+  const ix = MONTH_RE.test(month) ? (await indexHistory()).find((h) => h.month.slice(0, 7) === month) : null;
   if (!ix) return new Response('Not found', { status: 404 });
   const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const body = priceIndexCsv(ix).map((r) => r.map(cell).join(',')).join('\n');

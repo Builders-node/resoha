@@ -96,7 +96,8 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/land-passport')}>{t('Land passport')}</Link>
             </nav>
             <div className="lp-foot__card">
-              <h3>{t('Find your place in Honduras')}</h3>
+              {/* не заголовок: картка повторюється в футері кожної сторінки і не повинна ламати структуру h1–h2 */}
+              <p className="lp-foot__title">{t('Find your place in Honduras')}</p>
               <p className="small">{t('Search homes, condos, rentals and land on one map and contact the agent directly. Free for buyers.')}</p>
               <Link className="btn btn--block lp-foot__btn" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={16} /></Link>
               <Link className="btn btn--block lp-foot__ghost" href={lp('/for-agents')}>{t('List your properties')}</Link>

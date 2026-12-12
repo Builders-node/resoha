@@ -38,7 +38,7 @@ export default async function GuidesPage() {
       <div className="guide-list guide-list--wide">
         {GUIDES.map((g) => (
           <Link key={g.slug} className="guide-card" href={lp(`/guides/${g.slug}`)}>
-            <b>{t(g.title)}</b>
+            <h2 className="guide-card__t">{t(g.title)}</h2>
             <span className="small muted">{t(g.description)}</span>
             <span className="tiny muted">{t('Updated')} {fmtDate(g.updated, lang)}</span>
           </Link>

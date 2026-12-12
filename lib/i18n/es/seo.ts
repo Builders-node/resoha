@@ -97,4 +97,6 @@ export const ES_SEO: Record<string, string> = {
   'More property like this': 'Más propiedades como esta',
   'All units in {name}': 'Todas las unidades de {name}',
   'Breadcrumbs': 'Ruta de navegación',
+  'Honduras property blog': 'blog inmobiliario de Honduras',
+  'Rankings': 'Rankings',
 };
