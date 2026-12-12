@@ -221,10 +221,10 @@ textarea.input{resize:vertical;min-height:96px}
 .fav.is-on{color:#e11d48}
 
 /* Оверлейна картка (як плитки ЖК на головній ЛУН) */
-.ov{position:relative;border-radius:var(--radius);overflow:hidden;display:block;color:#fff;aspect-ratio:4/3;
+.ov{position:relative;border-radius:var(--radius);overflow:hidden;display:block;color:#fff;aspect-ratio:5/4;
   background:var(--dark);isolation:isolate}
-.ov--tall{aspect-ratio:3/4}
-.ov--wide{aspect-ratio:4/3}
+.ov--tall{aspect-ratio:7/10}
+.ov--wide{aspect-ratio:5/4}
 .ov--area{aspect-ratio:16/10}
 .ov img{width:100%;height:100%;object-fit:cover;transition:.4s}
 .ov:hover img{transform:scale(1.05)}
@@ -1128,8 +1128,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
    Next стрімить loading.tsx — краще каркас, ніж завислий попередній екран. */
 @keyframes sk-pulse{0%{opacity:1}50%{opacity:.45}100%{opacity:1}}
 .sk{background:var(--bg-soft);border-radius:8px;animation:sk-pulse 1.4s ease-in-out infinite}
-.sk--card{border-radius:var(--radius);aspect-ratio:4/3;animation-delay:.05s}
-.sk--tall{aspect-ratio:3/4}
+.sk--card{border-radius:var(--radius);aspect-ratio:5/4;animation-delay:.05s}
+.sk--tall{aspect-ratio:7/10}
 .sk--line{height:12px}
 .sk--title{height:26px;max-width:340px;border-radius:10px}
 .sk--h1{height:34px;max-width:420px;border-radius:10px}
@@ -5371,7 +5371,7 @@ button.co-link:hover{background:var(--soft-hover);color:var(--ink)}
   .devp-tile__l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .devp-head__logo{min-height:0;padding:16px}
   .devp-head__logo img,.devp-head__logo .nophoto{max-height:88px}
-  .devp-grid .ov{aspect-ratio:4/3}
+  .devp-grid .ov{aspect-ratio:5/4}
 }
 /* ---- /profile — одна сторінка профілю для всіх ролей, без бокового меню (03.12.2026) ---- */
 .dash--solo{grid-template-columns:minmax(0,1fr);max-width:944px}
