@@ -3,8 +3,7 @@ import {
   adminDeleteListing, adminListAgencies, adminListLog, adminListOwners, adminListReviews, adminListUsers,
   adminLog, adminOverview, adminSetAgencyFlags, adminSetListingFlags, adminSetProfileFlags, adminMakeRealtor,
   adminDeleteReview, adminUpdateProfile, listLeads, queryListings,
-  adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners,
-} from '@/lib/db';
+  adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners, ALL_LISTINGS } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import { adminPersonStats } from '@/lib/adminPerson';
 
@@ -19,7 +18,7 @@ export async function GET(req: Request) {
     {
       // owners — щоб показати, чиє оголошення, і щоб було на кого записати нове
       const [items, owners] = await Promise.all([
-        queryListings({ includeInactive: true, sort: 'new' }), adminListOwners(),
+        queryListings({ includeInactive: true, sort: 'new' }, ALL_LISTINGS), adminListOwners(),
       ]);
       return NextResponse.json({ items, owners });
     }
@@ -28,7 +27,7 @@ export async function GET(req: Request) {
     case 'developments':
     {
       const [developments, listings] = await Promise.all([
-        adminListDevelopments(), queryListings({ includeInactive: true, sort: 'new' }),
+        adminListDevelopments(), queryListings({ includeInactive: true, sort: 'new' }, ALL_LISTINGS),
       ]);
       // хто веде кожен ЖК — щоб адмін бачив, чий проєкт він править
       const owners = section === 'developments' ? await adminDevelopmentOwners(developments) : {};

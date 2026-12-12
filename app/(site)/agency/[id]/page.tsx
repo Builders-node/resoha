@@ -10,7 +10,7 @@ import EmptyState from '@/components/EmptyState';
 import { ScopedFilterChips, ScopedFiltersButton, ScopedFiltersClear } from '@/components/ScopedFilters';
 import type { SortKey } from '@/lib/types';
 import { EMPTY_FILTERS, countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
-import { agencyMembers, getAgency, getFavorites, queryListings } from '@/lib/db';
+import { ALL_LISTINGS, agencyMembers, getAgency, getFavorites, queryListings } from '@/lib/db';
 import { trackPromo } from '@/lib/promo';
 import { fmtNumber, nListings } from '@/lib/format';
 import { getSession } from '@/lib/session';
@@ -35,7 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 const PER_PAGE = 24;
-const AGENCY_MAX = 5000;
 /** Скільки агентів показуємо в картці офісу; решта — «and N more». */
 const OFFICE_AGENTS = 5;
 
@@ -52,7 +51,7 @@ export default async function AgencyPage({ params, searchParams }: {
   const [team, listings, session, lang] = await Promise.all([
     agencyMembers(agency.id),
     // усі об'єкти агенції, не перші 500: від них лічильники, вкладки й сторінки
-    queryListings({ agencyId: agency.id, sort: 'new' }, AGENCY_MAX),
+    queryListings({ agencyId: agency.id, sort: 'new' }, ALL_LISTINGS),
     getSession(),
     getLang(),
   ]);
@@ -68,7 +67,7 @@ export default async function AgencyPage({ params, searchParams }: {
   const filtered = countActive(filters) > 0;
   // лише сортування з модалки — теж окремий запит, але «нічого не знайдено» тоді не буває
   const matched = filtered || filters.sort
-    ? await queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agencyId: agency.id, sort: (filters.sort || 'new') as SortKey }, AGENCY_MAX)
+    ? await queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agencyId: agency.id, sort: (filters.sort || 'new') as SortKey }, ALL_LISTINGS)
     : listings;
   const filterQs = toQuery({ ...EMPTY_FILTERS, ...filters });
   const shown = deal ? matched.filter((l) => l.deal === deal) : matched;
@@ -111,7 +110,6 @@ export default async function AgencyPage({ params, searchParams }: {
   const offices = [...officeMap].map(([name, o]) => ({
     name, listings: o.listings, agents: byCount(o.agents), city: byCount(o.cities)[0]?.[0] ?? '',
   })).sort((a, b) => b.listings - a.listings);
-  const agentNames = new Set([...team.map((m) => m.name), ...listings.map((l) => l.sourceAgent).filter(Boolean)]);
   const about = agency.about || t('Roatán real-estate agency on Hogarli.');
   // крихти як у підвалі сторінки
   const crumbs = [
@@ -146,7 +144,7 @@ export default async function AgencyPage({ params, searchParams }: {
 
       <div className="stats" style={{ marginTop: 24 }}>
         <div className="stat"><span className="muted small">{t('Listings')}</span><b>{listings.length}</b></div>
-        <div className="stat"><span className="muted small">{t('Agents')}</span><b>{agentNames.size}</b></div>
+        <div className="stat"><span className="muted small">{t('Agents')}</span><b>{team.length}</b></div>
         <div className="stat"><span className="muted small">{areas.length === 1 ? t('City') : t('Cities')}</span><b>{areas.length}</b></div>
         <div className="stat">
           <span className="muted small">{cheapest ? t('From') : t('Views')}</span>

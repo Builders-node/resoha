@@ -6,7 +6,7 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { AREAS, areaRegion } from '@/lib/content/areas';
 import { REGIONS } from '@/lib/regions';
-import { queryListings } from '@/lib/db';
+import { queryListings, ALL_LISTINGS } from '@/lib/db';
 import { nListings } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -32,7 +32,7 @@ export default async function AreasPage() {
   const lp = await getLp();
   const lang = await getLang();
   const t = makeT(lang);
-  const all = await queryListings();
+  const all = await queryListings({}, ALL_LISTINGS);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas', path: '/areas' }];
   return (
     <div className="wrap page">
