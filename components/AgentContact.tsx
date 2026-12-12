@@ -110,15 +110,17 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
    * Імпорт з іншого сайту (міграція 0104): обʼєкт веде агент джерела, а не власник облікового запису.
    * Тоді в картці — його ім'я й офіс і кнопка на оригінал (якщо посилання є), де покупець сам відкриє телефон;
    * чужі телефон і месенджери власника не показуємо, щоб не плутати. Заявка з форми — як і раніше, сюди.
+   * Якщо відомий робочий номер агента джерела (0105) — телефон і WhatsApp ведуть на нього.
    */
   const src = listing.sourceAgent && listing.sourceAgent !== agent.name
     ? { name: listing.sourceAgent, office: listing.sourceOffice ?? '', url: listing.sourceUrl, site: listing.sourceName || listing.sourceOffice || '' }
     : null;
 
-  const msg = t('Hi {name}, I\'m interested in "{what}" ', { name: agent.name.split(' ')[0], what: topic ?? listing.title })
+  const phone = src ? listing.sourceAgentPhone ?? '' : agent.phone;
+  const msg = t('Hi {name}, I\'m interested in "{what}" ', { name: (src?.name ?? agent.name).split(' ')[0], what: topic ?? listing.title })
     + `${topic ? '' : `(${fmtPrice(listing.price, listing.deal, lang)}) `}— ${listingUrl}`;
   // WhatsApp — основний канал на цьому ринку; без окремого номера пробуємо звичайний телефон
-  const wa = src ? '' : digits(agent.whatsapp || agent.phone);
+  const wa = src ? digits(phone) : digits(agent.whatsapp || agent.phone);
   const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : '';
   const viberHref = !src && agent.viber && digits(agent.viber) ? `viber://chat?number=%2B${digits(agent.viber)}` : '';
   const tgHref = !src && agent.telegram ? telegramHref(agent.telegram) : '';
@@ -285,9 +287,9 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
             </div>
           )}
 
-          {!src && agent.phone && (shown ? (
-            <a className="cc__btn cc__btn--phone" href={`tel:+${digits(agent.phone)}`}>
-              <Icon name="phone" size={22} /> <span className="cc__lbl">{agent.phone}</span>
+          {phone && (shown ? (
+            <a className="cc__btn cc__btn--phone" href={`tel:+${digits(phone)}`}>
+              <Icon name="phone" size={22} /> <span className="cc__lbl">{phone}</span>
             </a>
           ) : (
             <button className="cc__btn cc__btn--phone" onClick={() => { setShown(true); track('phone'); }}>
@@ -409,7 +411,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
       {extra}
 
       {sticky && (
-        <StickyContactBar waHref={waHref} telHref={!src && agent.phone ? `tel:+${digits(agent.phone)}` : ''} visitHref={visitHref}
+        <StickyContactBar waHref={waHref} telHref={phone ? `tel:+${digits(phone)}` : ''} visitHref={visitHref}
           onWhatsApp={() => { track('whatsapp'); noteWhatsApp(); }}
           onCall={() => track('phone')}
           onBook={() => {
