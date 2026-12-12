@@ -31,6 +31,7 @@ import BrokenPhotos from './BrokenPhotos';
 import { SkInline, SkRows } from './Skeleton';
 import EmptyState from './EmptyState';
 import PersonDetails from './PersonDetails';
+import AgencyAdmin from './AgencyAdmin';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
 type Quality = Record<QualityKey, number>;
@@ -109,6 +110,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   const [log, setLog] = useState<AdminLogEntry[]>([]);
   // агенції, які цей адмін закріпив — нагорі таблиці й на вкладці «Pinned»
   const agencyPins = usePins('agency');
+  // «Edit agency»: профіль, команда, оголошення й тариф однієї агенції
+  const [agencyOpen, setAgencyOpen] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState<AdminLogEntry | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -605,14 +608,18 @@ export default function AdminPanel({ session }: { session: Session }) {
                         <td data-label="Agency">
                           <div className="adm-obj">
                             {/* «логотип» агенції — її колір і ініціали, як на плитках агенцій на сайті */}
-                            <span className="adm-logo" style={{ background: agency.brand }} aria-hidden>
-                              {agency.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
-                            </span>
+                            {agency.logo
+                              ? <img className="adm-logo adm-logo--img" src={agency.logo} alt="" />
+                              : (
+                                <span className="adm-logo" style={{ background: agency.brand }} aria-hidden>
+                                  {agency.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+                                </span>
+                              )}
                             <div>
-                              <Link href={`/agency/${agency.id}`} className="adm-obj__name">
+                              <button type="button" className="adm-obj__name" onClick={() => setAgencyOpen(agency.id)}>
                                 {agency.name}{agency.verified && <Icon name="verified" size={16} className="ico adm-verified" aria-hidden={false} role="img" aria-label="Verified" />}
                                 {agencyPins.isPinned(agency.id) && <Icon name="pushpin" size={16} className="pin-mark" aria-hidden={false} role="img" aria-label="Pinned" />}
-                              </Link>
+                              </button>
                               <div className="tiny muted">{agency.email || 'no email'} · joined {fmtDate(agency.createdAt)}</div>
                             </div>
                           </div>
@@ -624,11 +631,12 @@ export default function AdminPanel({ session }: { session: Session }) {
                         </td>
                         <td className="td--act">
                           <RowActions actions={[
+                            { label: 'Edit agency', icon: 'pencil', onClick: () => setAgencyOpen(agency.id) },
                             {
                               label: agencyPins.isPinned(agency.id) ? 'Unpin' : 'Pin to the top', icon: 'pushpin', on: agencyPins.isPinned(agency.id),
                               onClick: () => agencyPins.toggle(agency.id),
                             },
-                            { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}` },
+                            { label: 'Open agency page', icon: 'eye', href: `/agency/${agency.id}`, newTab: true },
                             {
                               label: agency.verified ? 'Remove verification…' : 'Verify…', icon: 'verified', on: agency.verified,
                               onClick: () => confirmAct(
@@ -653,6 +661,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                 {pgAgencies.pager}
               </>
             )}
+            {agencyOpen && <AgencyAdmin id={agencyOpen} onClose={() => setAgencyOpen(null)} onChanged={() => load('agencies')} />}
           </div>
         )}
 

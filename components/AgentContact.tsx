@@ -106,13 +106,22 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
   const similarTitle = [listing.deal === 'rent' ? t('Rentals') : t('For sale'), listing.neighborhood || listing.island]
     .filter(Boolean).join(', ');
 
+  /*
+   * Імпорт з іншого сайту (міграція 0104): обʼєкт веде агент джерела, а не власник облікового запису.
+   * Тоді в картці — його ім'я й офіс і кнопка на оригінал, де покупець сам відкриє телефон;
+   * чужі телефон і месенджери власника не показуємо, щоб не плутати. Заявка з форми — як і раніше, сюди.
+   */
+  const src = listing.sourceAgent && listing.sourceUrl && listing.sourceAgent !== agent.name
+    ? { name: listing.sourceAgent, office: listing.sourceOffice ?? '', url: listing.sourceUrl, site: listing.sourceName || listing.sourceOffice || '' }
+    : null;
+
   const msg = t('Hi {name}, I\'m interested in "{what}" ', { name: agent.name.split(' ')[0], what: topic ?? listing.title })
     + `${topic ? '' : `(${fmtPrice(listing.price, listing.deal, lang)}) `}— ${listingUrl}`;
   // WhatsApp — основний канал на цьому ринку; без окремого номера пробуємо звичайний телефон
-  const wa = digits(agent.whatsapp || agent.phone);
+  const wa = src ? '' : digits(agent.whatsapp || agent.phone);
   const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : '';
-  const viberHref = agent.viber && digits(agent.viber) ? `viber://chat?number=%2B${digits(agent.viber)}` : '';
-  const tgHref = agent.telegram ? telegramHref(agent.telegram) : '';
+  const viberHref = !src && agent.viber && digits(agent.viber) ? `viber://chat?number=%2B${digits(agent.viber)}` : '';
+  const tgHref = !src && agent.telegram ? telegramHref(agent.telegram) : '';
   const messengers = [
     waHref && { key: 'wa', href: waHref, label: 'WhatsApp', mark: <WhatsAppMark /> },
     viberHref && { key: 'viber', href: viberHref, label: 'Viber', mark: <ViberMark /> },
@@ -240,6 +249,15 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
 
           {place && <div className="cc__addr">{place}</div>}
 
+          {src ? (
+            <div className="cc__agent">
+              <Avatar src="" name={src.name} />
+              <div>
+                <span className="cc__name">{src.name}</span>
+                {src.office && <span className="cc__org cc__org--plain">{src.office}</span>}
+              </div>
+            </div>
+          ) : (
           <div className="cc__agent">
             <Link href={lp(`/agents/${agent.id}`)}><Avatar src={agent.avatar} name={agent.name} /></Link>
             <div>
@@ -249,8 +267,16 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                 : <span className="cc__org cc__org--plain">{agent.agency || t('Independent agent')}</span>}
             </div>
           </div>
+          )}
 
-          {agent.verified && (
+          {src && (
+            <a className="cc__btn cc__btn--site" href={src.url} target="_blank" rel="noreferrer nofollow"
+              onClick={() => gaLead('agency_link', gaTarget)}>
+              <Icon name="phone" size={22} /> <span className="cc__lbl">{t('Contacts on {site}', { site: src.site })}</span>
+            </a>
+          )}
+
+          {!src && agent.verified && (
             <div className="cc__verified">
               {t('Verified agent')}
               <span className="cc__badge" title={t('Licence and ID checked by Hogarli')}>
@@ -259,7 +285,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
             </div>
           )}
 
-          {agent.phone && (shown ? (
+          {!src && agent.phone && (shown ? (
             <a className="cc__btn cc__btn--phone" href={`tel:+${digits(agent.phone)}`}>
               <Icon name="phone" size={22} /> <span className="cc__lbl">{agent.phone}</span>
             </a>
@@ -383,7 +409,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
       {extra}
 
       {sticky && (
-        <StickyContactBar waHref={waHref} telHref={agent.phone ? `tel:+${digits(agent.phone)}` : ''} visitHref={visitHref}
+        <StickyContactBar waHref={waHref} telHref={!src && agent.phone ? `tel:+${digits(agent.phone)}` : ''} visitHref={visitHref}
           onWhatsApp={() => { track('whatsapp'); noteWhatsApp(); }}
           onCall={() => track('phone')}
           onBook={() => {

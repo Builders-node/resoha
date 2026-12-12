@@ -54,6 +54,9 @@ export const mapAgency = (r: Row): Agency => ({
   id: r.id, name: r.name, brand: r.brand, phone: r.phone, email: r.email ?? '', about: r.about,
   verified: r.verified, ownerId: r.owner_id, inviteCode: r.invite_code ?? '', createdAt: r.created_at,
   featured: r.featured ?? false, featuredRank: r.featured_rank ?? 0,
+  // до міграції 0103 колонок немає, а публічні вибірки їх і не просять — тоді порожньо
+  logo: r.logo ?? '', cover: r.cover ?? '', website: r.website ?? '', whatsapp: r.whatsapp ?? '',
+  address: r.address ?? '', offices: Array.isArray(r.offices) ? r.offices : [],
 });
 
 export const mapAgent = (r: Row): Agent => ({
@@ -75,7 +78,7 @@ const mapLand = (r: Row | null | undefined): LandFacts | null => r ? ({
   ready: Boolean(r.ready), checkedAt: r.checked_at ?? null, checkedBy: r.checker?.name ?? '',
 }) : null;
 
-const mapListing = (r: Row): Listing => ({
+export const mapListing = (r: Row): Listing => ({
   id: r.id, deal: r.deal, type: r.type, title: r.title, island: r.island,
   neighborhood: r.neighborhood, address: r.address, price: Number(r.price),
   oldPrice: Number(r.old_price ?? 0), hoa: Number(r.hoa),
@@ -117,7 +120,7 @@ const REVIEWS: ListingReview[] = ['draft', 'pending', 'approved', 'rejected'];
 
 /** Паспорт ділянки їде разом з оголошенням; !inner — коли фільтруємо за готовністю. */
 const LAND_EMBED = '*, checker:profiles!land_facts_checked_by_fkey(name)';
-const listingCols = (q: ListingQuery, base = '*') =>
+export const listingCols = (q: ListingQuery, base = '*') =>
   `${base}, land_facts${q.ready ? '!inner' : ''}(${LAND_EMBED}), development:developments(name, slug)`;
 
 const mapLead = (r: Row): Lead => ({
@@ -1410,7 +1413,7 @@ export async function adminListUsers(): Promise<Agent[]> {
 export async function adminListAgencies() {
   const client = await db();
   const [{ data: agencies }, { data: members }, { data: listings }] = await Promise.all([
-    client.from('agencies').select(AGENCY_PUBLIC_COLS).order('created_at', { ascending: false }),
+    client.from('agencies').select(`${AGENCY_PUBLIC_COLS}, logo`).order('created_at', { ascending: false }),
     client.from('agency_members').select('agency_id'),
     client.from('listings').select('agency_id'),
   ]);
