@@ -193,6 +193,8 @@ export const ES_LANDING: Record<string, string> = {
   'Prices below the west': 'Precios por debajo del oeste',
   '{n} on Hogarli': '{n} en Hogarli',
   'Not sure yet? Read': '¿Aún no lo decide? Lea',
+  'Other cities and towns': 'Otras ciudades y pueblos',
+  'No area guide yet for these places, but you can see what is listed in each.': 'Aún no hay guía de zona para estos lugares, pero puede ver lo que se anuncia en cada uno.',
   'the best areas to live in Roatán, compared': 'las mejores zonas para vivir en Roatán, comparadas',
   'Coxen Hole & Flowers Bay': 'Coxen Hole y Flowers Bay',
   'French Harbour & the central coast': 'French Harbour y la costa central',

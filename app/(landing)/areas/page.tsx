@@ -34,6 +34,10 @@ export default async function AreasPage() {
   const t = makeT(lang);
   const all = await queryListings({}, ALL_LISTINGS);
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas', path: '/areas' }];
+  // міста без сторінки району — посиланнями на їхні оголошення, найбільші спершу
+  const towns = REGIONS.filter((r) => !AREAS.some((a) => areaRegion(a) === r.name))
+    .map((r) => ({ r, n: all.filter((l) => l.island === r.name).length }))
+    .sort((a, b) => b.n - a.n || a.r.name.localeCompare(b.r.name));
   return (
     <div className="wrap page">
       <JsonLd data={graph(breadcrumbLd(crumbs), {
@@ -44,6 +48,7 @@ export default async function AreasPage() {
       <h1>{t('Areas of Roatán, San Pedro Sula and Tegucigalpa: where to buy')}</h1>
       {REGIONS.map((r) => {
         const areas = AREAS.filter((a) => areaRegion(a) === r.name);
+        if (!areas.length) return null;
         return (
           <section key={r.slug} className="section" style={{ paddingTop: 8 }}>
             <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 8 }}>{r.name}</h2>
@@ -67,6 +72,19 @@ export default async function AreasPage() {
           </section>
         );
       })}
+      {towns.length > 0 && (
+        <section className="section" style={{ paddingTop: 8 }}>
+          <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 8 }}>{t('Other cities and towns')}</h2>
+          <p className="page__lead">{t('No area guide yet for these places, but you can see what is listed in each.')}</p>
+          <div className="chip-row">
+            {towns.map(({ r, n }) => (
+              <Link key={r.slug} className="chip-btn" href={lp(`/listings?island=${encodeURIComponent(r.name)}`)}>
+                {r.name}{n > 0 && <span className="muted"> · {n}</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <p className="small muted" style={{ marginTop: 24 }}>
         {t('Not sure yet? Read')} <Link className="link-accent" href={lp('/guides/best-areas-to-live-in-roatan')}>{t('the best areas to live in Roatán, compared')}</Link>.
       </p>
