@@ -50,9 +50,11 @@ export default async function AreasPage() {
         const areas = AREAS.filter((a) => areaRegion(a) === r.name);
         if (!areas.length) return null;
         return (
-          <section key={r.slug} className="section" style={{ paddingTop: 8 }}>
-            <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 8 }}>{r.name}</h2>
-            {LEAD[r.name] && <p className="page__lead">{t(LEAD[r.name])}</p>}
+          <section key={r.slug} className="section">
+            <div className="section__head lp-head2">
+              <h2>{r.name}</h2>
+              {LEAD[r.name] && <p>{t(LEAD[r.name])}</p>}
+            </div>
             <div className="grid grid--3">
               {areas.map((a) => {
                 const n = all.filter((l) => a.neighborhoods.includes(l.neighborhood)).length;
@@ -73,9 +75,11 @@ export default async function AreasPage() {
         );
       })}
       {towns.length > 0 && (
-        <section className="section" style={{ paddingTop: 8 }}>
-          <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 8 }}>{t('Other cities and towns')}</h2>
-          <p className="page__lead">{t('No area guide yet for these places, but you can see what is listed in each.')}</p>
+        <section className="section">
+          <div className="section__head lp-head2">
+            <h2>{t('Other cities and towns')}</h2>
+            <p>{t('No area guide yet for these places, but you can see what is listed in each.')}</p>
+          </div>
           <div className="chip-row">
             {towns.map(({ r, n }) => (
               <Link key={r.slug} className="chip-btn" href={lp(`/listings?island=${encodeURIComponent(r.name)}`)}>
@@ -85,8 +89,8 @@ export default async function AreasPage() {
           </div>
         </section>
       )}
-      <p className="small muted" style={{ marginTop: 24 }}>
-        {t('Not sure yet? Read')} <Link className="link-accent" href={lp('/guides/best-areas-to-live-in-roatan')}>{t('the best areas to live in Roatán, compared')}</Link>.
+      <p className="ix-note">
+        <Icon name="info" size={16} />{t('Not sure yet? Read')} <Link className="link-under" href={lp('/guides/best-areas-to-live-in-roatan')}>{t('the best areas to live in Roatán, compared')}</Link>.
       </p>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>

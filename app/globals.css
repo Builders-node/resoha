@@ -5760,10 +5760,13 @@ li.gs__row{cursor:default;padding:10px 16px}
 /* /market: районы фото-лентой на серой плашке, «What this means for buyers» — текст + фото */
 .lp .mkt-sub{font-size:20px;font-weight:600;margin:28px 0 16px}
 .lp .section--soft .mkt-sub + .lp-rail + .chip-row{margin-top:20px}
-.lp .mkt-buyers{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start;margin:36px 0}
-.lp .mkt-buyers--solo{grid-template-columns:minmax(0,1fr)}
-.lp .section + .mkt-buyers{margin-top:8px}
-.lp .mkt-buyers__photo{position:sticky;top:96px}
+/* /market: поради покупцеві — 4 картки 2×2, як «How the index is calculated» */
+.mkt-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ix-kpi__src{font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.ix-kpi__src:hover{color:var(--ink)}
+.lp .section--soft .ix-kpi{background:var(--bg)}
+.lp .mkt-live .ix-kpis{margin:0}
+.mkt-table td:first-child{white-space:normal;min-width:240px}
 @media (max-width:860px){
   .lp .lp-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:260px repeat(2,150px);gap:8px}
   .lp .lp-mosaic__tile:first-child{grid-column:span 2;grid-row:span 1}
@@ -5775,8 +5778,8 @@ li.gs__row{cursor:default;padding:10px 16px}
   .lp .lp-rail{grid-auto-columns:72%;margin-right:-16px;padding-right:16px}
   .lp .lp-head2--row{flex-wrap:wrap}
   .lp .lp-head2--row .btn{margin-left:0}
-  .lp .mkt-buyers{grid-template-columns:minmax(0,1fr);gap:24px}
-  .lp .mkt-buyers__photo{position:relative;top:auto}
+  .mkt-tips{grid-template-columns:minmax(0,1fr)}
+  .mkt-table td:first-child{min-width:0}
 }
 @media (max-width:560px){
   .lp .lp-mosaic{grid-template-rows:220px 130px}

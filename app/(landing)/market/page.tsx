@@ -15,7 +15,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { getMoney } from '@/lib/currencyServer';
 import Icon from '@/components/Icon';
 import OptImg from '@/components/OptImg';
-import { LpMosaic, LpPhoto, LpRail } from '@/components/LpPhotos';
+import { LpMosaic, LpRail } from '@/components/LpPhotos';
 import { landingPhotos, type LpPhoto as Photo } from '@/lib/landingPhotos';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,8 +90,7 @@ export default async function MarketPage() {
   // Фото к «What this means for buyers» и к призыву — сначала Роатан (страница про него), потом остальное.
   const spare = [...devs.filter((p) => isRoatan(p.place)), ...roatanSale, ...devs, ...photos.listings]
     .filter((p, i, xs) => !used.has(p.src) && xs.findIndex((x) => x.src === p.src) === i);
-  const buyersPhoto = spare[0];
-  const ctaPhoto = spare[1];
+  const ctaPhoto = spare[0];
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Market report', path: '/market' }];
 
   return (
@@ -110,15 +109,39 @@ export default async function MarketPage() {
         citation: [...new Set(MARKET_FACTS.map((f) => f.source.url))],
       })} />
 
-      <h1>{t('Roatán real-estate market report')}</h1>
-      <p className="prose__meta tiny muted">{t('Figures checked')} <time dateTime={MARKET_UPDATED}>{fmtDate(MARKET_UPDATED, lang)}</time> · {t('Hogarli catalogue counts update live')}</p>
+      <header className="lp-hero ix-hero">
+        <span className="hero__eyebrow">{t('Market report')}</span>
+        <h1>{t('Roatán real-estate market report')}</h1>
+        <p className="lp-hero__lead">{t('How many homes are for sale, what they sell for, how long it takes and what buying costs, with a source for every number.')}</p>
+        <p className="ix-hero__status"><Icon name="calendar" size={16} />{t('Figures checked')} <time dateTime={MARKET_UPDATED}>{fmtDate(MARKET_UPDATED, lang)}</time> · {t('Hogarli catalogue counts update live')}</p>
+        <div className="hero__cta">
+          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale&island=Roat%C3%A1n')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('See homes for sale')}</Link>
+          <Link className="btn btn--ghost btn--lg" href={lp('/market/price-index')}>{t('Hogarli Price Index')}</Link>
+        </div>
+      </header>
 
       <LpMosaic photos={mosaic} lp={lp} notes={[
         { icon: 'home', title: t('About 340 homes for sale'), text: t('Roatán, May 2026') },
         { icon: 'clock', title: t('About ten months to sell'), text: t('Median sold price near $354K') },
       ]} />
 
-      <section className="answer" aria-label={t('Summary')}>
+      <section className="ix-kpis" aria-label={t('Key figures')}>
+        {[
+          { l: t('Homes for sale'), v: '≈ 340', n: t('May 2026'), s: MARKET_FACTS[0].source },
+          { l: t('Time to sell'), v: t('≈ 10 months'), n: t('9 sales closed in May 2026'), s: MARKET_FACTS[2].source },
+          { l: t('Median sold price'), v: '≈ $354K', n: t('Asking ≈ $475K · buyers negotiate 5–9%'), s: MARKET_FACTS[3].source },
+          { l: t('Holiday-rental occupancy'), v: '43%', n: t('$209 a night on average'), s: MARKET_FACTS[11].source },
+        ].map((k) => (
+          <div key={k.l} className="ix-kpi">
+            <span className="ix-kpi__l">{k.l}</span>
+            <b>{k.v}</b>
+            <span className="ix-kpi__n">{k.n}</span>
+            <a className="ix-kpi__src" href={k.s.url} target="_blank" rel="noopener">{t('Source: {name}', { name: k.s.name })}</a>
+          </div>
+        ))}
+      </section>
+
+      <section className="answer ix-facts" aria-label={t('Summary')}>
         <span className="answer__k">{t('The market in one paragraph')}</span>
         <p>
           {t('Roatán is a slow buyer’s market. About 340 homes were for sale in May 2026 and only 9 sold that month, with homes taking around ten months to sell. The median asking price was about $475,000 against a median sold price near $354,000, and buyers typically negotiate 5–9% off. Prices are rising about 6% a year in US dollars. Holiday rentals are consolidating: listings fell by half in a year while occupancy held at 43%.')}
@@ -126,36 +149,40 @@ export default async function MarketPage() {
       </section>
 
       <section className="section">
-        <div className="section__head"><h2>{t('Key figures')}</h2></div>
-        <div className="prose__table">
-          <table className="table">
+        <div className="section__head lp-head2">
+          <h2>{t('Key figures')}</h2>
+          <p>{t('Every number with the source it comes from. Click a source to check it.')}</p>
+        </div>
+        <div className="ix-card">
+          <table className="table ix-table mkt-table">
             <thead><tr><th>{t('Metric')}</th><th>{t('Value')}</th><th>{t('Source')}</th></tr></thead>
             <tbody>
               {MARKET_FACTS.map((f) => (
                 <tr key={f.label}>
-                  <td>{t(f.label)}{f.note && <span className="muted small"> ({t(f.note)})</span>}</td>
-                  <td><b>{t(f.value)}</b></td>
-                  <td><a className="link-accent small" href={f.source.url} target="_blank" rel="noopener">{f.source.name}</a></td>
+                  <td>{t(f.label)}{f.note && <span className="ix-muted"> · {t(f.note)}</span>}</td>
+                  <td data-label={t('Value')}><b>{t(f.value)}</b></td>
+                  <td data-label={t('Source')}><a className="link-under" href={f.source.url} target="_blank" rel="noopener">{f.source.name}</a></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="small muted" style={{ marginTop: 12 }}>
-          {t('Direct flights to Roatán (RTB):')} {DIRECT_FLIGHTS.join(', ')}.
-        </p>
+        <p className="ix-note"><Icon name="plane" size={16} />{t('Direct flights to Roatán (RTB):')} {DIRECT_FLIGHTS.join(', ')}.</p>
       </section>
 
-      <section className="section section--soft rounded">
-        <div className="section__head">
-          <h2>{t('On Hogarli right now')}</h2>
-          <p>{t('Live counts from our own catalogue. They grow as island agencies join.')}</p>
+      <section className="section section--soft rounded mkt-live">
+        <div className="section__head lp-head2 lp-head2--row">
+          <div>
+            <h2>{t('On Hogarli right now')}</h2>
+            <p>{t('Live counts from our own catalogue. They grow as island agencies join.')}</p>
+          </div>
+          <Link className="btn btn--ghost" href={lp('/market/price-index')}>{t('Prices by month')}</Link>
         </div>
-        <div className="stats">
-          <div className="stat"><span className="muted small">{t('Active listings')}</span><b>{fmtNumber(all.length)}</b></div>
-          <div className="stat"><span className="muted small">{t('For sale')}</span><b>{fmtNumber(sale.length)}</b></div>
-          <div className="stat"><span className="muted small">{t('For rent')}</span><b>{fmtNumber(all.length - sale.length)}</b></div>
-          <div className="stat"><span className="muted small">{t('Median home asking price')}</span>
+        <div className="ix-kpis">
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('Active listings')}</span><b>{fmtNumber(all.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('For sale')}</span><b>{fmtNumber(sale.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('For rent')}</span><b>{fmtNumber(all.length - sale.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('Median home asking price')}</span>
             <b>{median(homes.map((l) => l.price)) !== null ? money.amount(median(homes.map((l) => l.price))!) : '—'}</b></div>
         </div>
         {areaCards.length > 0 && (
@@ -183,27 +210,40 @@ export default async function MarketPage() {
         </section>
       )}
 
-      <section className={`mkt-buyers${buyersPhoto ? '' : ' mkt-buyers--solo'}`}>
-      <div className="prose prose--flush">
-        <h2>{t('What this means for buyers')}</h2>
-        <ul>
-          <li><b>{t('You have time and leverage.')}</b> {t('With roughly 340 homes on the market and single-digit monthly sales, there is no need to rush or to pay the asking price.')}</li>
-          <li><b>{t('Due diligence matters more than speed.')}</b> {t('There is no MLS and agents need no licence, so verify the title and the seller. See')} <Link className="link-accent" href={lp('/guides/how-to-check-land-title-in-roatan')}>{t('how to check a land title')}</Link>.</li>
-          <li><b>{t('Budget beyond the price.')}</b> {t('Add 3–7% for closing costs; see')} <Link className="link-accent" href={lp('/guides/roatan-closing-costs')}>{t('Roatán closing costs')}</Link>.</li>
-          <li><b>{t('Rental numbers need to be real.')}</b> {t('Use island-wide occupancy and rates, not brochure projections; see')} <Link className="link-accent" href={lp('/guides/roatan-rental-income')}>{t('Roatán rental income')}</Link>.</li>
-        </ul>
-      </div>
-      {buyersPhoto && <LpPhoto photo={buyersPhoto} lp={lp} className="mkt-buyers__photo" />}
+      <section className="section">
+        <div className="section__head lp-head2"><h2>{t('What this means for buyers')}</h2></div>
+        <div className="mkt-tips">
+          <div className="lp-card ix-method__card">
+            <span className="lp-ico"><Icon name="clock" size={20} /></span>
+            <h3>{t('You have time and leverage.')}</h3>
+            <p>{t('With roughly 340 homes on the market and single-digit monthly sales, there is no need to rush or to pay the asking price.')}</p>
+          </div>
+          <div className="lp-card ix-method__card">
+            <span className="lp-ico"><Icon name="shield" size={20} /></span>
+            <h3>{t('Due diligence matters more than speed.')}</h3>
+            <p>{t('There is no MLS and agents need no licence, so verify the title and the seller. See')} <Link className="link-under" href={lp('/guides/how-to-check-land-title-in-roatan')}>{t('how to check a land title')}</Link>.</p>
+          </div>
+          <div className="lp-card ix-method__card">
+            <span className="lp-ico"><Icon name="tag" size={20} /></span>
+            <h3>{t('Budget beyond the price.')}</h3>
+            <p>{t('Add 3–7% for closing costs; see')} <Link className="link-under" href={lp('/guides/roatan-closing-costs')}>{t('Roatán closing costs')}</Link>.</p>
+          </div>
+          <div className="lp-card ix-method__card">
+            <span className="lp-ico"><Icon name="chart" size={20} /></span>
+            <h3>{t('Rental numbers need to be real.')}</h3>
+            <p>{t('Use island-wide occupancy and rates, not brochure projections; see')} <Link className="link-under" href={lp('/guides/roatan-rental-income')}>{t('Roatán rental income')}</Link>.</p>
+          </div>
+        </div>
       </section>
 
-      <section className="prose prose--flush">
-        <h2>{t('Sources')}</h2>
+      <section className="section mkt-sources">
+        <div className="section__head lp-head2">
+          <h2>{t('Sources')}</h2>
+          <p>{t('Journalists and researchers are welcome to cite this page. Please link to {url}.', { url: `${SITE_URL}/market` })}</p>
+        </div>
         <SourceList sources={MARKET_FACTS.map((f) => f.source)} />
-        <p className="small">
-          <Link className="link-accent" href={lp('/market/price-index')}>{t('Hogarli Price Index')}</Link>: {t('monthly prices per m², rents and yields in Roatán, San Pedro Sula and Tegucigalpa.')}
-        </p>
-        <p className="small muted">
-          {t('Journalists and researchers are welcome to cite this page. Please link to {url}.', { url: `${SITE_URL}/market` })}
+        <p className="ix-note">
+          <Icon name="info" size={16} /><Link className="link-under" href={lp('/market/price-index')}>{t('Hogarli Price Index')}</Link>: {t('monthly prices per m², rents and yields in Roatán, San Pedro Sula and Tegucigalpa.')}
         </p>
       </section>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />

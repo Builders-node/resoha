@@ -248,4 +248,16 @@ export const ES_MARKETING: Record<string, string> = {
   'Monthly median prices per m², rents and rental yields in Roatán, San Pedro Sula, Tegucigalpa and other cities of Honduras, month by month, from open listings on Hogarli. Free to cite.': 'Precios medianos por m², alquileres y rentabilidad en Roatán, San Pedro Sula, Tegucigalpa y otras ciudades de Honduras, mes a mes, con los anuncios abiertos en Hogarli. Libre para citar.',
   'The {month} edition of the Hogarli Price Index: median prices per m², rents and rental yields in Honduras. Free to cite.': 'La edición de {month} del Índice Hogarli: precios medianos por m², alquileres y rentabilidad en Honduras. Libre para citar.',
   'In {city}, asking prices per m² of the same listings moved {pct}% since {month}.': 'En {city}, el precio de oferta por m² de los mismos anuncios cambió {pct}% desde {month}.',
+  /* /market (2026-12) */
+  'How many homes are for sale, what they sell for, how long it takes and what buying costs, with a source for every number.': 'Cuántas viviendas hay en venta, a qué precio se venden, cuánto tardan y cuánto cuesta comprar, con una fuente para cada cifra.',
+  'See homes for sale': 'Ver viviendas en venta',
+  'Time to sell': 'Tiempo de venta',
+  '9 sales closed in May 2026': '9 ventas cerradas en mayo de 2026',
+  'Median sold price': 'Precio mediano de venta',
+  'Asking ≈ $475K · buyers negotiate 5–9%': 'Oferta ≈ $475K · los compradores negocian 5–9%',
+  'Holiday-rental occupancy': 'Ocupación del alquiler vacacional',
+  '$209 a night on average': '$209 por noche en promedio',
+  'Source: {name}': 'Fuente: {name}',
+  'Every number with the source it comes from. Click a source to check it.': 'Cada cifra con la fuente de donde sale. Haga clic en una fuente para comprobarla.',
+  'Prices by month': 'Precios por mes',
 };
