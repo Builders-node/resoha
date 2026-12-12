@@ -7,8 +7,8 @@ import Icon from '@/components/Icon';
 import AgentReviews from '@/components/AgentReviews';
 import AgentListings from '@/components/AgentListings';
 import { TelegramMark, ViberMark, WhatsAppMark } from '@/components/AgentContact';
-import { agentReplyHours, canReviewAgent, getAgency, getAgent, getFavorites, queryListings } from '@/lib/db';
-import { replyLabel, telegramHref } from '@/lib/format';
+import { agentAgencies, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
+import { nListings, replyLabel, telegramHref } from '@/lib/format';
 import { getSession } from '@/lib/session';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
@@ -45,8 +45,7 @@ export default async function AgentPage({ params, searchParams }: {
   const agent = await loadAgent(id);
   if (!agent) notFound();
 
-  const [agency, listings, session, lang, replies, award] = await Promise.all([
-    getAgency(agent.agencyId),
+  const [listings, session, lang, replies, award] = await Promise.all([
     queryListings({ agentId: agent.id, sort: 'new' }),
     getSession(),
     getLang(),
@@ -54,6 +53,9 @@ export default async function AgentPage({ params, searchParams }: {
     agentAward(id).catch(() => null),
   ]);
   const t = makeT(lang);
+  // усі агенції ріелтора (людина може працювати в кількох); основна — перша, з неї крихти й JSON-LD
+  const agencies = (await agentAgencies([agent], listings)).get(agent.id) ?? [];
+  const agency = agencies[0] ?? null;
   const reply = replies.get(agent.id);
   const replyText = reply !== undefined ? (() => { const r = replyLabel(reply); return t(r.en, { n: r.n ?? 0 }); })() : '';
   // фільтри каталогу з адреси — лише по об'єктах цього ріелтора; угоду й тип перемикає сам список
@@ -104,11 +106,17 @@ export default async function AgentPage({ params, searchParams }: {
           <div className="agent-hero__info">
             <div className="agent-hero__title">
               <h1>{agent.name}</h1>
-              <span className="agent-hero__kicker">{t(agent.isOwner ? 'Owner' : 'Agent')}</span>
+              <span className="agent-hero__kicker">{t((agency ? agency.isOwner : agent.isOwner) ? 'Owner' : 'Agent')}</span>
             </div>
             <div className="agent-hero__meta">
-              {agency
-                ? <Link className="agent-hero__agency" href={lp(`/agency/${agency.id}`)}><Icon name="building" size={16} />{agency.name}</Link>
+              {agencies.length > 0
+                ? agencies.map((g) => (
+                  <Link key={g.id} className="agent-hero__agency" href={lp(`/agency/${g.id}`)}>
+                    <Icon name="building" size={16} />{g.name}
+                    {/* кілька агенцій — скільки оголошень він веде в кожній */}
+                    {agencies.length > 1 && <small>{nListings(g.listings, lang)}</small>}
+                  </Link>
+                ))
                 : <span><Icon name="user" size={16} />{t('Independent agent')}</span>}
               {agent.languages.length > 0 && (
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
