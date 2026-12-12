@@ -1,5 +1,5 @@
 import { loadRanking, rankingPeriod, TOP_N, type AgentRank, type RankingPeriod } from './agentRanking';
-import { agencyBoard, listDevelopers, listDevelopments, queryListings } from './db';
+import { agencyBoard, listDevelopers, listDevelopments, queryListings, ALL_LISTINGS } from './db';
 import { listingScore } from './listingScore';
 import { supabaseServer } from './supabase/server';
 import type { Agency, Developer, Development, Listing } from './types';
@@ -182,7 +182,7 @@ async function entityStats(period: RankingPeriod): Promise<EntityStat[]> {
 }
 
 async function liveAgencies(period: RankingPeriod) {
-  const [board, listings, stats] = await Promise.all([agencyBoard(), queryListings(), entityStats(period)]);
+  const [board, listings, stats] = await Promise.all([agencyBoard(), queryListings({}, ALL_LISTINGS), entityStats(period)]);
   return rankAgencies(board.map((b) => b.agency), listings, stats, period);
 }
 
@@ -192,7 +192,7 @@ async function liveDevelopers(period: RankingPeriod) {
   const [developers, developments, listings, docs, progress, stats] = await Promise.all([
     listDevelopers(),
     listDevelopments(),
-    queryListings(),
+    queryListings({}, ALL_LISTINGS),
     client.from('development_documents').select('development_id').eq('verified', true).limit(5000),
     // фото стройки «за місяць»: або підписані цим місяцем, або додані протягом нього
     client.from('development_progress').select('development_id, month, created_at')

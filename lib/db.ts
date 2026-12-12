@@ -386,6 +386,8 @@ export async function queryPins(query: ListingQuery = {}) {
 }
 
 const PAGE_ROWS = 1000;
+/** Для лічильників і рейтингів по всьому сайту: не перші 500, а всі (з запасом). */
+export const ALL_LISTINGS = 20000;
 
 /** max — скільки найбільше: каталогу вистачає 500, сторінці агенції потрібні всі її об'єкти. */
 export async function queryListings(query: ListingQuery = {}, max = 500): Promise<Listing[]> {
@@ -1870,7 +1872,7 @@ export async function adminAnalyticsRaw(days: number) {
   const client = await db();
   const since = new Date(Date.now() - 2 * days * 86400000).toISOString();
   const [listings, events, leads, devs, people, agencies, searches, market] = await Promise.all([
-    queryListings({ includeInactive: true }),
+    queryListings({ includeInactive: true }, ALL_LISTINGS),
     readAll((a, b) => client.from('listing_events')
       .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, created_at')
       .gte('created_at', since).order('created_at').range(a, b)),

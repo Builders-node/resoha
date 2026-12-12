@@ -1,4 +1,4 @@
-import { agentResponseStats, listAgents, queryListings, type AgentResponse } from './db';
+import { agentResponseStats, listAgents, queryListings, type AgentResponse, ALL_LISTINGS } from './db';
 import { intlLocale, type Lang } from './i18n';
 import { listingScore } from './listingScore';
 import type { Agent, Listing } from './types';
@@ -83,7 +83,7 @@ export async function loadRanking(now = new Date()) {
   const period = rankingPeriod(now);
   const [agents, listings, responses] = await Promise.all([
     listAgents(),
-    queryListings(),
+    queryListings({}, ALL_LISTINGS),
     agentResponseStats(period.from, period.to),
   ]);
   return { period, rows: rankAgents(agents, listings, responses) };
