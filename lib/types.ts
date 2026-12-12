@@ -154,6 +154,8 @@ export interface Listing {
   buildingId: string | null;   // дім у ЖК
   unitNo: string;
   floor: number | null;
+  /** Звідки оголошення: ключ API або фід (лише власнику й команді в кабінеті) */
+  importedVia?: { kind: 'api' | 'feed'; name: string } | null;
   /** вільна / бронь / продана / здана */
   status: UnitStatus;
   /** Характеристики для таблиці на сторінці (lib/details.ts) */

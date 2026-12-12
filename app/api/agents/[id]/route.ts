@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { agencyMembers, agentStats, getAgency, getAgent, queryListings } from '@/lib/db';
+import { agencyMembers, agentStats, getAgency, getAgent, listingSources, queryListings } from '@/lib/db';
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,6 +17,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       : queryListings({ agentId: id, includeInactive: true }),
     agentStats(id, agent.agencyId, scope),
   ]);
+
+  // пометка «API · Stayboard» / «Feed · …» у таблиці кабінету; гостю RLS нічого не віддасть
+  const via = await listingSources(listings.map((l) => l.id));
+  for (const l of listings) l.importedVia = via.get(l.id) ?? null;
 
   return NextResponse.json({ agent, agency, team, listings, stats, scope });
 }
