@@ -14,7 +14,7 @@ import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
 import type { ExistingUnit } from './priceList';
 import { SOCIAL_KEYS } from './types';
-import type { DeveloperSocials, DeveloperLeader, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow } from './types';
+import type { DeveloperSocials, DeveloperLeader, DevGuide, AdminLogEntry, Agency, Agent, Building, Deal, Developer, DevFinance, Development, DevelopmentOffer, DevelopmentDocument, DevelopmentNews, ProgressEntry, LandFacts, Lead, Listing, ListingQuery, ListingReport, ListingReview, NotifySettings, PricePoint, ReportReason, Review, SavedSearch, SiteSettings, StatRow, HistoryListing } from './types';
 import { cleanBrandColor } from './brandColor';
 import { pingDeveloper, pingDevelopment, pingListings } from './indexNow';
 
@@ -1975,6 +1975,36 @@ export async function priceStatsRows(asOf: string): Promise<StatRow[]> {
   return rows.map((r) => ({
     deal: r.deal, type: r.type, beds: Number(r.beds) || 0, price: Number(r.price), sqft: Number(r.sqft) || 0,
     neighborhood: r.neighborhood, island: islandFor(r.neighborhood, r.island), priceThen: then.get(r.id) ?? null,
+  }));
+}
+
+/**
+ * Історія для «Індексу Hogarli» по місяцях: усі відкриті квартири й будинки та всі зміни їхніх цін
+ * (listing_prices). З цього lib/priceIndexHistory.ts відновлює, які оголошення й за якою ціною були
+ * на сайті наприкінці кожного минулого місяця.
+ */
+export async function priceHistoryListings(): Promise<HistoryListing[]> {
+  const client = await db();
+  const { data, error } = await applyFilters(client.from('listings')
+    .select('id, deal, type, beds, price, sqft, neighborhood, island, created_at, published_at'), {})
+    .in('type', ['condo', 'house']).limit(3000);
+  if (error) throw error;
+  const rows = (data ?? []) as Row[];
+  const points = new Map<string, { at: string; price: number; deal: string }[]>();
+  // id у URL — шматками, щоб запит не впирався в довжину адреси
+  for (let i = 0; i < rows.length; i += 150) {
+    const ids = rows.slice(i, i + 150).map((r) => r.id);
+    const { data: pts } = await client.from('listing_prices').select('listing_id, price, deal, changed_at')
+      .in('listing_id', ids).order('changed_at', { ascending: true }).limit(5000);
+    (pts ?? []).forEach((p: Row) => {
+      points.set(p.listing_id, [...(points.get(p.listing_id) ?? []), { at: p.changed_at, price: Number(p.price), deal: p.deal }]);
+    });
+  }
+  return rows.map((r) => ({
+    deal: r.deal, type: r.type, beds: Number(r.beds) || 0, price: Number(r.price), sqft: Number(r.sqft) || 0,
+    neighborhood: r.neighborhood, island: islandFor(r.neighborhood, r.island),
+    since: r.published_at ?? r.created_at,
+    points: (points.get(r.id) ?? []).filter((p) => p.deal === r.deal).map(({ at, price }) => ({ at, price })),
   }));
 }
 
