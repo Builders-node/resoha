@@ -7,13 +7,12 @@ import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
   NO_OVERRIDE, PERIOD_LABEL, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, periodCents, planTotalCents, yearSavingPct,
-  type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit,
+  type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit, planHasApi,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { PlanOverBanner } from './PlanLimit';
-import AdminModal from './AdminModal';
 
 type Data = BillingOverview & {
   plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'paypal' | 'manual';
@@ -58,6 +57,7 @@ function PlanFeatures({ p }: { p: Plan }) {
       {p.credits.map((c, i) => (
         <li key={i}><Icon name="sparkle" size={16} /><span>{creditText(c, t)} {t('every month')}</span></li>
       ))}
+      {planHasApi(p) && <li><Icon name="code" size={16} /><span>{t('API for your PMS or CRM')}</span></li>}
     </ul>
   );
 }
@@ -103,7 +103,6 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const [creditOpen, setCreditOpen] = useState<number | null>(null);
   const [creditTarget, setCreditTarget] = useState('');
   /** вибір способу оплати, коли є і картка, і PayPal */
-  const [payFor, setPayFor] = useState<Plan | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/billing');
@@ -170,16 +169,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const card = data.payments === 'stripe' || data.payments === 'stripe-test';
   const paypalSub = paidSub?.provider === 'paypal';
 
-  /** Новий тариф: картка чи PayPal. Є обидва — спершу вибір у вікні. */
-  const choose = (p: Plan) => {
-    if (card && data.paypal) { setPayFor(p); return; }
-    post(`plan:${p.id}`, { action: 'checkout', planId: p.id, interval, method: card ? 'stripe' : 'paypal' });
-  };
-  const pay = (method: 'stripe' | 'paypal') => {
-    const p = payFor;
-    setPayFor(null);
-    if (p) post(`plan:${p.id}`, { action: 'checkout', planId: p.id, interval, method });
-  };
+  /** Новий тариф. Увімкнений PayPal — лише через нього (рішення Edward 10.12.2026), інакше картка Stripe. */
+  const choose = (p: Plan) => post(`plan:${p.id}`, { action: 'checkout', planId: p.id, interval, method: card ? 'stripe' : 'paypal' });
 
   /** Кнопка банера: показати тариф, де все вміститься. */
   const upgradeTo = (p: Plan) => {
@@ -341,7 +332,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                   {free ? ' '
                     : p.perDevelopment && projects > 1
                       ? t('{sum} for your {n} projects', { sum: fmtMoney(planTotalCents(p, interval, projects), p.currency), n: projects })
-                      : t(interval === 'year' ? '{sum} billed once a year' : '{sum} billed every 3 months', { sum: fmtMoney(periodCents(p, interval), p.currency) })}
+                      : t(interval === 'year' ? '{sum} a year' : interval === 'quarter' ? '{sum} for 3 months' : '{sum} a month', { sum: fmtMoney(periodCents(p, interval), p.currency) })}
                 </span>
                 {p.blurb && <p className="small muted">{t(p.blurb)}</p>}
                 <PlanFeatures p={p} />
@@ -382,35 +373,11 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
           <p className="tiny muted" style={{ marginTop: 12 }}>{t('PayPal test mode: pay with a sandbox buyer account.')}</p>
         )}
         <p className="tiny muted" style={{ marginTop: 12 }}>
-          {t(card && data.paypal ? 'Pay by card (Stripe) or PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.'
-            : data.paypal ? 'Secure payment by PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.'
+          {t(data.paypal ? 'Secure payment by PayPal. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.'
               : 'Secure card payment by Stripe. Cancel any time; the plan works until the end of the paid period. Prices in US dollars.')}
         </p>
       </div>
 
-      {payFor && (
-        <AdminModal title={t('How would you like to pay?')} sub={`${payFor.name} · ${fmtMoney(planTotalCents(payFor, interval, projects), payFor.currency)} / ${t(PERIOD_LABEL[interval])}`}
-          onClose={() => setPayFor(null)}>
-          <div className="onb__rows">
-            <button type="button" className="onb__row" onClick={() => pay('stripe')}>
-              <span className="onb__ico"><Icon name="card" size={20} /></span>
-              <span className="onb__txt">
-                <b>{t('Card')}</b>
-                <span>{t('Visa, Mastercard or Amex. Secure payment by Stripe.')}</span>
-              </span>
-              <Icon name="chevron" size={16} />
-            </button>
-            <button type="button" className="onb__row" onClick={() => pay('paypal')}>
-              <span className="onb__ico"><Icon name="paypal" size={20} /></span>
-              <span className="onb__txt">
-                <b>PayPal</b>
-                <span>{t('Your PayPal balance or a card saved in PayPal. You confirm on the PayPal site and come back here.')}</span>
-              </span>
-              <Icon name="chevron" size={16} />
-            </button>
-          </div>
-        </AdminModal>
-      )}
 
       {data.invoices.length > 0 && (
         <div className="panel" style={{ marginTop: 20 }}>

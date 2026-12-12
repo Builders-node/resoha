@@ -12,8 +12,8 @@ export const ES_B2B: Record<string, string> = {
 
   // for-developers
   'Sell your project on Hogarli: plans and promotion for developers': 'Venda su proyecto en Hogarli: planes y promoción para desarrolladores',
-  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $447 for 3 months per project, with a 14-day free trial.':
-    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $447 por 3 meses por proyecto, con 14 días de prueba gratis.',
+  'A full project page with live prices and units, enquiries straight to your sales team and a monthly report. From $149 a month per project, with a 14-day free trial.':
+    'Una página completa del proyecto con precios y unidades al día, consultas directas a su equipo de ventas y un informe mensual. Desde $149 al mes por proyecto, con 14 días de prueba gratis.',
   'Sell your project to buyers already looking at Honduras': 'Venda su proyecto a compradores que ya buscan en Honduras',
   'Buyers from the US, Canada and Honduras compare Roatán, San Pedro Sula and Tegucigalpa on Hogarli. Give your project a page with live prices and units, and get every enquiry the moment it is sent.':
     'Compradores de EE. UU., Canadá y Honduras comparan Roatán, San Pedro Sula y Tegucigalpa en Hogarli. Dé a su proyecto una página con precios y unidades al día y reciba cada consulta en el momento en que se envía.',
@@ -41,6 +41,7 @@ export const ES_B2B: Record<string, string> = {
   'save {n}%': 'ahorre {n}%',
   'Billed monthly, by agreement': 'Facturación mensual, según acuerdo',
   'Unlimited team members': 'Miembros del equipo ilimitados',
+  'API for your PMS or CRM': 'API para su PMS o CRM',
   'Up to {n} team members': 'Hasta {n} miembros del equipo',
   '{what} all month': '{what} todo el mes',
   '{what} for {days} days every month': '{what} durante {days} días cada mes',
@@ -165,4 +166,43 @@ export const ES_B2B: Record<string, string> = {
   'Top developers of the month': 'Mejores desarrolladores del mes',
   'A monthly ranking of developers and their projects on Hogarli, with past months in the archive.': 'Un ranking mensual de desarrolladores y sus proyectos en Hogarli, con los meses anteriores en el archivo.',
   'Archive': 'Archivo',
+
+  // for-agents: tarifas y promoción
+  'Plans for agents and agencies': 'Planes para agentes y agencias',
+  'Start free and stay free for up to {n} listings. Paid plans begin with {days} days free, then you pay for 3 months or for a year.':
+    'Empiece gratis y siga gratis con hasta {n} anuncios. Los planes de pago empiezan con {days} días gratis; después paga por 3 meses o por un año.',
+  'Pay for 3 months or for a year.': 'Pague por 3 meses o por un año.',
+  'Free': 'Gratis',
+  'forever': 'para siempre',
+  'No card needed': 'Sin tarjeta',
+  'a year': 'al año',
+  'for 3 months': 'por 3 meses',
+  'Up to {n} published listing': 'Hasta {n} anuncio publicado',
+  'Up to {n} published listings': 'Hasta {n} anuncios publicados',
+  'Unlimited listings': 'Anuncios ilimitados',
+  '{n} new development': '{n} proyecto nuevo',
+  '{n} new developments': '{n} proyectos nuevos',
+  'Unlimited new developments': 'Proyectos nuevos ilimitados',
+  'Up to {n} team member': 'Hasta {n} miembro del equipo',
+  '{n} × {what} every month': '{n} × {what} cada mes',
+  '{n} × {what} for {days} days every month': '{n} × {what} durante {days} días cada mes',
+  'Create a free account': 'Crear una cuenta gratis',
+  'Over the limit? Nothing gets taken down: switch plans or add one more listing for {price}. No commission on your sales, and promo codes go in on the Plan tab of your dashboard.':
+    '¿Superó el límite? No se retira nada: cambie de plan o agregue un anuncio más por {price}. Sin comisión sobre sus ventas; los códigos promocionales se introducen en la pestaña Plan de su panel.',
+  'Promote a single listing for a day, a week or a month, on any plan. Paid with PayPal in your dashboard.':
+    'Promocione un anuncio por un día, una semana o un mes, con cualquier plan. Se paga con PayPal desde su panel.',
+  '{price} each time': '{price} cada vez',
+  'The Free plan costs nothing and keeps up to 10 listings published. Pro and Business start with 90 days free; after that you pay for 3 months or for a year. Hogarli does not take a share of your sales commission.':
+    'El plan Gratis no cuesta nada y mantiene hasta 10 anuncios publicados. Pro y Business empiezan con 90 días gratis; después paga por 3 meses o por un año. Hogarli no se queda con parte de su comisión de venta.',
+  'What happens if I go over my plan’s limit?': '¿Qué pasa si supero el límite de mi plan?',
+  'Nothing you have published is taken down. New listings are saved and wait until you switch to a bigger plan or add a single extra listing.':
+    'No se retira nada de lo que ya publicó. Los anuncios nuevos se guardan y esperan hasta que cambie a un plan mayor o agregue un anuncio adicional.',
+  'I have a promo code. Where do I enter it?': 'Tengo un código promocional. ¿Dónde lo introduzco?',
+  'On the Plan tab of your agent dashboard. If you came from an invite link, the code is already filled in for you.':
+    'En la pestaña Plan de su panel de agente. Si llegó desde un enlace de invitación, el código ya está puesto.',
+  // precio por mes grande, total del periodo pequeño
+  'a month': 'al mes',
+  'month': 'mes',
+  '{sum} for 3 months': '{sum} por 3 meses',
+  '{sum} a year': '{sum} al año',
 };

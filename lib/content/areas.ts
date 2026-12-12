@@ -190,7 +190,7 @@ export const AREAS: Area[] = [
   {
     slug: 'east-end',
     name: 'East End: Punta Gorda & Camp Bay',
-    neighborhoods: ['Punta Gorda', 'Camp Bay'],
+    neighborhoods: ['Punta Gorda', 'Punta Blanca', 'Diamond Rock', 'Camp Bay'],
     summary: 'The East End of Roatán, from Punta Gorda to Camp Bay, is the least developed part of the island, with long quiet beaches, large lots and the most room to build.',
     priceRange: null,
     priceSource: null,

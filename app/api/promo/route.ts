@@ -5,6 +5,12 @@ import {
   listCampaigns, listPackages, promoTargets, sweepPromotions, type PromoKind,
 } from '@/lib/promo';
 import { createCheckout, stripeEnabled, stripeTestMode } from '@/lib/stripe';
+import { createOrder, paypalConfig, paypalEnabled } from '@/lib/paypal';
+
+/** Чим платять за просування: PayPal, якщо його ключі задані, інакше Stripe, інакше вручну. */
+const payments = () =>
+  paypalEnabled() ? (paypalConfig().env === 'sandbox' ? 'paypal-test' : 'paypal')
+  : stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual';
 
 /** Вкладка Promote у кабінеті: пакети, що можна просувати, і свої кампанії. */
 export async function GET() {
@@ -18,7 +24,7 @@ export async function GET() {
     const [effects, daily] = await Promise.all([campaignEffects(started), campaignDaily(started)]);
     return NextResponse.json({
       packages, campaigns, targets, effects, daily,
-      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
+      payments: payments(),
     });
   } catch (e) {
     // база ще без міграції 0046
@@ -46,14 +52,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });
   }
 
+  const origin = new URL(req.url).origin;
+  const description = `${campaign.targetName} — ${PROMO_PRODUCTS[campaign.product].blurb} (${fmtMoney(campaign.priceCents, campaign.currency)})`;
+
+  if (paypalEnabled()) {
+    try {
+      const order = await createOrder({
+        customId: `hgpromo:${campaign.id}`,
+        name: campaignTitle(campaign),
+        description,
+        amountCents: campaign.priceCents,
+        currency: campaign.currency,
+        returnUrl: `${origin}/api/promo/paypal/confirm`,
+        cancelUrl: `${origin}/agent?tab=promote&canceled=1`,
+      });
+      await attachSession(campaign.id, order.id);
+      return NextResponse.json({ campaign, checkoutUrl: order.approveUrl });
+    } catch (e) {
+      await cancelCampaign(campaign.id).catch(() => {});
+      console.error('PayPal order failed:', (e as Error).message);
+      return NextResponse.json({ error: 'Payment is unavailable right now, please try again later' }, { status: 502 });
+    }
+  }
+
   if (!stripeEnabled()) return NextResponse.json({ campaign, checkoutUrl: null });
 
-  const origin = new URL(req.url).origin;
   try {
     const session = await createCheckout({
       campaignId: campaign.id,
       name: campaignTitle(campaign),
-      description: `${campaign.targetName} — ${PROMO_PRODUCTS[campaign.product].blurb} (${fmtMoney(campaign.priceCents, campaign.currency)})`,
+      description,
       amountCents: campaign.priceCents,
       currency: campaign.currency,
       email: user.email || undefined,

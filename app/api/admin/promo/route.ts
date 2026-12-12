@@ -6,6 +6,7 @@ import {
   listCampaigns, listPackages, markRefunded, savePackage, sweepPromotions, type PromoKind, type PromoProduct,
 } from '@/lib/promo';
 import { createRefund, paymentIntentOf, stripeEnabled, stripeTestMode } from '@/lib/stripe';
+import { paypalConfig, paypalEnabled, refundCapture } from '@/lib/paypal';
 
 /** Вкладка Promotions в адмінці: усі кампанії, виручка, ціни пакетів. */
 export async function GET() {
@@ -17,7 +18,8 @@ export async function GET() {
     const effects = await campaignEffects(campaigns.filter((c) => c.status === 'active' || c.status === 'ended').map((c) => c.id));
     return NextResponse.json({
       campaigns, packages, effects,
-      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
+      payments: paypalEnabled() ? (paypalConfig().env === 'sandbox' ? 'paypal-test' : 'paypal')
+        : stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
     });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message, unavailable: true }, { status: 503 });
@@ -66,7 +68,7 @@ export async function POST(req: Request) {
 }
 
 /**
- * Повернути гроші за кампанію й зупинити її. Оплачене через Stripe повертаємо через API Stripe
+ * Повернути гроші за кампанію й зупинити її. Оплачене через Stripe чи PayPal повертаємо через їхній API
  * (вебхук charge.refunded потім прийде й нічого не зламає); оплачене вручну — лише
  * позначаємо: гроші адмін повертає тим самим шляхом, яким їх отримав.
  */
@@ -92,6 +94,17 @@ async function refund(id: string, actor: { id: string; name: string }) {
       amount = r.amount;
     } catch (e) {
       return NextResponse.json({ error: `Stripe: ${(e as Error).message}` }, { status: 502 });
+    }
+  } else if (c.payMethod === 'paypal') {
+    if (!paypalEnabled()) {
+      return NextResponse.json({ error: 'PayPal is not connected here — refund it in your PayPal account instead' }, { status: 400 });
+    }
+    if (!c.payRef) return NextResponse.json({ error: 'No PayPal payment is linked to this campaign' }, { status: 400 });
+    try {
+      const r = await refundCapture(c.payRef, `hogarli-refund-${c.id}`);
+      refundRef = r.id;
+    } catch (e) {
+      return NextResponse.json({ error: `PayPal: ${(e as Error).message}` }, { status: 502 });
     }
   }
   await markRefunded({ id: c.id }, { amountCents: amount, refundRef });

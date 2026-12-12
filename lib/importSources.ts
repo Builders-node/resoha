@@ -1,6 +1,7 @@
 /**
  * Підключені фіди (міграція 0097) від імені користувача: RLS пускає ріелтора до своїх, адміна — до всіх.
  */
+import { safeTarget } from './safeFetch';
 import { supabaseServer } from './supabase/server';
 
 export interface ImportSource {
@@ -13,6 +14,9 @@ export interface ImportSource {
   schedule: 'daily' | 'manual';
   unpublishMissing: boolean;
   active: boolean;
+  /** Куди слати заявки (міграція 0100); секрет клієнту не віддаємо — лише чи він заданий */
+  webhookUrl: string;
+  webhookSecretSet: boolean;
   lastRunAt: string | null;
   lastStatus: '' | 'ok' | 'partial' | 'failed' | 'guarded';
   lastCounts: Record<string, number>;
@@ -59,7 +63,8 @@ export async function listImportSources(all: boolean): Promise<ImportSource[] | 
   for (const l of linked ?? []) counts.set(l.import_source_id, (counts.get(l.import_source_id) ?? 0) + 1);
   return rows.map((r: Row): ImportSource => ({
     id: r.id, agentId: r.agent_id, agentName: names.get(r.agent_id) ?? '', name: r.name, url: r.url, format: r.format,
-    schedule: r.schedule, unpublishMissing: r.unpublish_missing, active: r.active, lastRunAt: r.last_run_at,
+    schedule: r.schedule, unpublishMissing: r.unpublish_missing, active: r.active,
+    webhookUrl: r.webhook_url ?? '', webhookSecretSet: Boolean(r.webhook_secret), lastRunAt: r.last_run_at,
     lastStatus: r.last_status, lastCounts: r.last_counts ?? {}, lastError: r.last_error ?? '',
     listings: counts.get(r.id) ?? 0, createdAt: r.created_at,
   }));
@@ -71,21 +76,24 @@ export async function canSeeSource(id: string) {
   return data as { id: string; agent_id: string } | null;
 }
 
-export async function createImportSource(input: { agentId: string; name: string; url: string; schedule: string; unpublishMissing: boolean }) {
+export async function createImportSource(input: { agentId: string; name: string; url: string; schedule: string; unpublishMissing: boolean; webhookUrl?: string; webhookSecret?: string }) {
   const { data, error } = await (await supabaseServer()).from('import_sources').insert({
     agent_id: input.agentId, name: input.name, url: input.url, schedule: input.schedule, unpublish_missing: input.unpublishMissing,
+    ...(input.webhookUrl ? { webhook_url: input.webhookUrl, webhook_secret: input.webhookSecret ?? '' } : {}),
   }).select('id').single();
   if (error) throw error;
   return data.id as string;
 }
 
-export async function updateImportSource(id: string, patch: Partial<{ name: string; url: string; schedule: string; unpublishMissing: boolean; active: boolean }>) {
+export async function updateImportSource(id: string, patch: Partial<{ name: string; url: string; schedule: string; unpublishMissing: boolean; active: boolean; webhookUrl: string; webhookSecret: string }>) {
   const row: Row = {};
   if (patch.name !== undefined) row.name = patch.name;
   if (patch.url !== undefined) row.url = patch.url;
   if (patch.schedule !== undefined) row.schedule = patch.schedule;
   if (patch.unpublishMissing !== undefined) row.unpublish_missing = patch.unpublishMissing;
   if (patch.active !== undefined) row.active = patch.active;
+  if (patch.webhookUrl !== undefined) row.webhook_url = patch.webhookUrl;
+  if (patch.webhookSecret !== undefined) row.webhook_secret = patch.webhookSecret;
   const { data, error } = await (await supabaseServer()).from('import_sources').update(row).eq('id', id).select('id').maybeSingle();
   if (error) throw error;
   return Boolean(data);
@@ -105,4 +113,12 @@ export async function listImportRuns(sourceId: string): Promise<ImportRun[]> {
     id: r.id, startedAt: r.started_at, finishedAt: r.finished_at, trigger: r.trigger, status: r.status,
     counts: r.counts ?? {}, errors: r.errors ?? [], message: r.message ?? '',
   }));
+}
+
+/** Адреса для заявок: порожньо або публічне https-посилання */
+export async function cleanWebhookUrl(raw: unknown): Promise<string | null> {
+  const url = String(raw ?? '').trim().slice(0, 1000);
+  if (!url) return '';
+  const target = await safeTarget(url);
+  return target && target.protocol === 'https:' ? url : null;
 }

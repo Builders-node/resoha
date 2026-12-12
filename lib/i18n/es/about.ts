@@ -92,8 +92,6 @@ export const ES_ABOUT: Record<string, string> = {
   '1 year': '1 año',
   'per project': 'por proyecto',
   '{sum} a month': '{sum} al mes',
-  '{sum} billed every 3 months': '{sum} cada 3 meses',
-  '{sum} billed once a year': '{sum} una vez al año',
   'a year per project': 'al año por proyecto',
   'for 3 months per project': 'por 3 meses por proyecto',
   'Pay for 3 months or for a year. Each project is billed on its own; from the third project, {pct}% off each one.':

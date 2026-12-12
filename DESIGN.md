@@ -490,13 +490,15 @@ UPPERCASE не используем, кроме подписей рейки `.si
   внизу «Cancel» ссылкой и «Save as a draft anyway». Аккаунт «без лимитов» — `.pill--ink` «No limits» вместо баннера.
 - **Период оплаты тарифа — «3 months / 1 year»** (решение Edward 10.12.2026, миграция 0098): помесячно не продаём.
   Переключатель — вкладки-сегмент (в кабинете на вкладке Plan, на лендинге `PeriodToggle` в `.b2b-period`, у года — «−17%» серым).
-  Крупная цифра — цена в месяц («$149 / month · per project»; решение Edward 10.12.2026), под ней мелко 13 `--ink-2` сумма за период: «$447 billed every 3 months» / «$1,490 billed once a year». Цена за 3 месяца =
+  Крупная цифра — цена **в месяц** («$149 a month per project», в кабинете «$149 / month · per project»), под ней 13 `--ink-2`
+  сумма за период («$447 for 3 months», «$1,490 a year · save 17%»; решение Edward 11.12.2026). Так везде: лендинги, вкладка Plan, окно лимита. Цена за 3 месяца =
   3 × месячная (`periodCents`, `QUARTER_OFF_PCT = 0`), год — `price_year_cents`. Stripe — month × 3, PayPal — MONTH × 3.
   Старые помесячные подписки продолжают работать и показываются «/ month».
-- **Способ оплаты тарифа** (`BillingPanel`): если включены и карта (Stripe), и PayPal (миграция 0096), «Choose …» открывает
-  `AdminModal` «How would you like to pay?» с двумя строками `.onb__row` — «Card» (иконка `card`) и «PayPal» (иконка `paypal`, `fill`),
-  в подзаголовке тариф и сумма за период. Включён один способ — окна нет, сразу оплата. Тариф, оплаченный через PayPal, —
-  кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»; «Keep my plan» после отмены нет (PayPal не умеет возобновлять).
+- **Оплата — только PayPal** (решение Edward 10.12.2026; тарифы — миграция 0096, просування — 0099): если ключи PayPal заданы,
+  все новые оплаты идут через него — «Choose …» на вкладке Plan и «Pay» в Promote сразу ведут на PayPal, окна выбора способа нет;
+  Stripe остаётся только для уже оформленных подписок. Подпись под кнопкой — «Secure payment by PayPal…», в песочнице — строка
+  «test mode» 13 `--ink-2`. Тариф, оплаченный через PayPal, — кнопка `--ghost` «Manage in PayPal» вместо «Card and invoices»;
+  «Keep my plan» после отмены нет (PayPal не умеет возобновлять). Возврат за просування в админке — через PayPal API.
 
 - **Промокоды** (миграция 0095, Admin → Billing → «Promo codes»): таблица кодов (Code + заметка, Plan + кому, Free for, Used «N / max»,
   Valid until, статус-пилюля: Active `--on`, Paused / Expired `--off`, Used up `--warn`); в строке — «Copy invite link» и карандаш,
@@ -837,6 +839,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   (они «плавают»); на телефоне — одно крупное и два малых, одна карточка-факт. `LpRail` — лента карточек вбок (фото 4:3 радиус 16,
   название 15/600, район). `LpPhoto` — одно фото 4:3 в блоке «текст + фото». У `.lp-cta--photo` фото под тёмным градиентом `--dark`.
   Мозаика стоит на «О нас», «For agents / developers / owners» и «For press».
+  На «Рынке» `/market` (11.12.2026): мозаика из объявлений и ЖК Роатана под H1 с двумя фактами, районы — лентой `LpRail` на серой
+  плашке «On Hogarli right now» (обложка — фото первого объявления района, подпись «N listings»; районы без фото — чипами),
+  «Homes for sale in Roatán right now» лентой, «What this means for buyers» — текст + `LpPhoto` (`.mkt-buyers`, фото липнет справа,
+  на телефоне — под текстом), внизу `.lp-cta--photo`.
 - **Шапка лендингов** — компактная: «Explore» (гайды, блог, районы, рынок, паспорт, FAQ) и «For business» (агенты, застройщики,
   владельцы, пресса) — выпадающие меню `.lp-dd` по наведению и фокусу (белый поповер радиус 16, `--shadow-float`, пункты 15/500),
   рядом «About» и чёрная «Browse listings». ≤1080px — бургер со всеми ссылками списком.
@@ -845,13 +851,15 @@ UPPERCASE не используем, кроме подписей рейки `.si
   «Who we are» две колонки → четыре аудитории `.ab-aud` (покупатели, риелторы и агентства, застройщики, владельцы: текст,
   три пункта с галочкой, ссылка на свою страницу) → три правила → «How Hogarli works» шагами `.ab-steps` на серой секции →
   компания и контакты → `.lp-cta`.
-- **Страницы для бизнеса** `/for-developers` и `/press` (блок `.b2b-*`, как `/for-agents`): живые цифры `.b2b-stats` (тонкие крупные
+- **Страницы для бизнеса** `/for-developers`, `/for-agents` и `/press` (блок `.b2b-*`): живые цифры `.b2b-stats` (тонкие крупные
   `.stat`, блок прячется без данных), тарифы `.b2b-plans` — серые карточки радиус 24, самый сильный тариф — тёмная `--dark`,
   цена крупной тонкой цифрой, список с оранжевыми галочками; просування `.b2b-promo` — белые плашки в серой секции; данные для
   прессы — карточки `.guide-card` со ссылками `.link-under`. Пресс-кит `#press-kit` на `/press`: белые плитки `.b2b-kit` с превью
   (тёмное `--dark` для белых версий) и ссылками SVG/PNG, цвета `.b2b-swatches` из токенов, правила «Please do / don’t» плашками;
   файлы — `public/brand/kit/`, архив `public/brand/hogarli-press-kit.zip` (меняя логотип, пересобираем оба). Цены тарифов и пакетов берутся
-  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. Ссылки — группой «Hogarli for business» (раздел 14).
+  из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. На `/for-agents` — Free, Pro и Business
+  (переключатель «3 months / 1 year», Free — «$0 forever»), под ними строка `.b2b-note` про лимит и промокод и продвижение объявления `.b2b-promos`. Ссылки — группой «Hogarli for business» (раздел 14).
+- **Документация API** `/docs/api` — тот же каркас `.lp`, оглавление и секции `.apid-*` (раздел 22, сороковой проход).
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1121,7 +1129,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
 Schedule («Every night» / «By hand» / `pill--off` Paused), Last sync (пилюля `pill--on` Synced, `pill--warn` Synced with skips и
 Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · N unpublished»), Listings; в строке «Sync now» (`refresh`) и карандаш,
 в «⋯» — History, Pause/Resume, красное Disconnect через `ask()`. Подключение и правка — `AdminModal`: ссылка, имя, «When to sync» вкладками,
-`.switch-row` «Unpublish listings that leave the feed». History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
+`.switch-row` «Unpublish listings that leave the feed», ниже поле `.field` «Send enquiries to (optional)» и, когда оно заполнено, «Signing secret» (`type=password`; сохранённый секрет не показываем — плейсхолдер «Saved — leave empty to keep it»; миграция 0100: заявки по объектам фида уходят туда подписанным POST). History — `AdminModal wide`: таблица запусков с `usePaged`, клик по строке
 показывает плашку `.feeds__detail` (`--bg-soft`) с причинами пропусков. Ниже — «Check a feed once» (прежний ручной просмотр фида).
 
 Тридцать седьмой проход 09.12.2026 — промокоды для агентств и пробный период без карты (раздел 10).
@@ -1129,6 +1137,32 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 Тридцать восьмой проход 10.12.2026 — лендинги по референсу emerald24.co.uk (раздел 17): кремовый фон, пастель и коралл
 заменены белым, `--panel` / `--orange-soft` и `--orange`; заголовки до 80/56px, кнопки радиус 10 капителями с `.lp-ar`,
 штриховка в углу карточек, тёмный призыв с оранжевым свечением. Страница «О нас» переписана как визитка всей платформы.
+
+Тридцать девятый проход 11.12.2026 — открытое API для PMS и CRM (`ApiKeys`, миграция 0100): вкладка «API» в Import & export
+после «Feeds». Шапка «API keys» 16/600 с пояснением и `--primary` «Create a key» справа, у админа вкладки Mine / Everyone; таблица —
+белая карточка `.feeds__card` (Key: название 15/600 кнопкой и префикс `hog_live_ab12…` моноширинным 12 `--ink-2`, Last used, Listings,
+статус `pill--on` Active / `pill--off` Revoked); в строке «Requests» (`clock`) и карандаш, в «⋯» — красное Revoke через `ask()`.
+Создание — `AdminModal`: поле Name, затем ключ один раз в `CopyBox` с «Copy key». Журнал — `AdminModal wide`: таблица запросов
+(время, метод и путь, код ответа пилюлей `--on` / `--warn` / `--bad`, изменения) с `usePaged`, клик показывает `.feeds__detail` с ошибками.
+Ниже — белая карточка `.api-howto` с `--shadow-soft`: адрес, заголовок, правила и пример `curl` на `--bg-soft` радиус 12, ссылка OpenAPI `.link-under`.
+
+Сороковой проход 11.12.2026 — документация API и командные ключи (миграция 0101):
+
+- Страница `/docs/api` (и `/es/docs/api`) в стиле `.lp`: герой с `.lp-ar` «Create an API key», три карточки `.lp-card.apid-card`
+  (личные ключи, ключи команды, заявки обратно), ниже `.apid-layout` — липкое оглавление `.apid-nav` слева (на ≤1080px — дорожка-сегмент
+  над текстом) и секции `.apid-sec`, разделённые линией `--line`. Шаги — серые плашки `.apid-steps` с белым кружком-номером; код —
+  тёмные блоки `.apid-code` (`--dark`, моноширинный 13, радиус 16); предупреждение — `.apid-note` на `--warn-bg`; таблицы полей,
+  ошибок и сравнения ключей — `.apid-table` (рамка `--line`, радиус 16; на телефоне — карточки с `data-label`, как все `.table`);
+  метод запроса — пастельная пилюля `.apid-method--get/post/put/patch/delete` (GET `--info`, POST `--ok`, PUT и PATCH `--warn`, DELETE `--bad`).
+  Ссылка «API & integrations» — в группе «Hogarli for business» (шапка `.lp`, оба футера, хаб `/menu`).
+- Вкладка «API» в Import & export: колонка «Access» — `pill--info` «Team · {агентство}» или `pill--off` «Personal», под ключом
+  строка 12 `--ink-2` «Enquiries to {host}»; «Rename» → карандаш «Edit» (`AdminModal`: имя + «Send enquiries to» и «Signing secret»).
+  В «Create a key» — вкладки-сегмент «Only mine / Whole team» (видны владельцу, менеджеру и редактору объявлений агентства) с пояснением.
+
+Сорок первый проход 11.12.2026 — API только на тарифах с API (миграция 0102, `billing_plans.api`: Business и тарифы застройщика;
+«No limits» и админы — всегда): во вкладке «API» без такого тарифа вместо «Create a key» — баннер `.plan-over.api-plan` (иконка `code`
+в мягком квадрате, «The API comes with the Business plan» 15/600, строка 13 `--ink-2`, одна `--primary` «See plans»; на ≤560px кнопка
+под текстом на всю ширину). В карточках тарифов (`/for-agents`, `/for-developers`, вкладка Plan) — строка «API for your PMS or CRM».
 
 Осталось (переводим при следующей правке этих мест):
 

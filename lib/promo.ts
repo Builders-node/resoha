@@ -124,7 +124,7 @@ export async function attachSession(id: string, session: string) {
  * Активувати оплачену кампанію. Адмін — від свого імені; сервер після перевірки
  * в Stripe — із секретом PROMO_SECRET (той самий, що в private.promo_config).
  */
-export async function activateCampaign(id: string, method: 'stripe' | 'manual', ref = '', withSecret = false) {
+export async function activateCampaign(id: string, method: 'stripe' | 'paypal' | 'manual', ref = '', withSecret = false) {
   const p_secret = withSecret ? process.env.PROMO_SECRET ?? null : null;
   const { data, error } = await (await supabaseServer())
     .rpc('promo_activate', { p_id: id, p_method: method, p_ref: ref, p_secret });
