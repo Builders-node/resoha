@@ -116,7 +116,55 @@ export const REGIONS: Region[] = [
       'Sambo Creek': [15.7918, -86.6306],
     },
   },
+  // Інші міста й містечка (з оголошень RE/MAX Honduras, 12.12.2026), за абеткою. Поки що без
+  // поділу на райони: єдиний «район» — саме місто, щоб форма оголошення мала що вибрати.
+  town('ajuterique', 'Ajuterique', 'Comayagua', [14.383, -87.7]),
+  town('alubaren', 'Alubarén', 'Francisco Morazán', [13.783, -87.467]),
+  town('amapala', 'Amapala', 'Valle', [13.292, -87.654]),
+  town('apacilagua', 'Apacilagua', 'Choluteca', [13.467, -87.017]),
+  town('arizona', 'Arizona', 'Atlántida', [15.65, -87.33]),
+  town('catacamas', 'Catacamas', 'Olancho', [14.9, -85.9]),
+  town('choloma', 'Choloma', 'Cortés', [15.614, -87.953]),
+  town('choluteca', 'Choluteca', 'Choluteca', [13.301, -87.191]),
+  town('comayagua', 'Comayagua', 'Comayagua', [14.452, -87.637]),
+  town('copan-ruinas', 'Copán Ruinas', 'Copán', [14.837, -89.156]),
+  town('el-porvenir', 'El Porvenir', 'Atlántida', [15.73, -86.93]),
+  town('el-progreso', 'El Progreso', 'Yoro', [15.4, -87.8]),
+  town('el-triunfo', 'El Triunfo', 'Choluteca', [13.1, -87.0]),
+  town('la-esperanza', 'La Esperanza', 'Intibucá', [14.311, -88.177]),
+  town('la-libertad', 'La Libertad', 'Comayagua', [14.72, -87.6]),
+  town('la-lima', 'La Lima', 'Cortés', [15.433, -87.917]),
+  town('la-masica', 'La Masica', 'Atlántida', [15.633, -87.1]),
+  town('las-vegas', 'Las Vegas', 'Santa Bárbara', [14.867, -88.067]),
+  town('nueva-arcadia', 'Nueva Arcadia', 'Copán', [15.155, -88.65]),
+  town('olanchito', 'Olanchito', 'Yoro', [15.483, -86.567]),
+  town('omoa', 'Omoa', 'Cortés', [15.776, -88.038]),
+  town('petoa', 'Petoa', 'Santa Bárbara', [15.267, -88.283]),
+  town('potrerillos', 'Potrerillos', 'Cortés', [15.233, -87.967]),
+  town('puerto-cortes', 'Puerto Cortés', 'Cortés', [15.849, -87.94]),
+  town('san-jose-de-las-colinas', 'San José de las Colinas', 'Santa Bárbara', [15.033, -88.3]),
+  town('san-lorenzo', 'San Lorenzo', 'Valle', [13.424, -87.447]),
+  town('san-luis', 'San Luis', 'Santa Bárbara', [15.08, -88.39]),
+  town('santa-cruz-de-yojoa', 'Santa Cruz de Yojoa', 'Cortés', [14.983, -87.9]),
+  town('santa-fe', 'Santa Fe', 'Colón', [15.98, -86.03]),
+  town('santa-rita', 'Santa Rita', 'Yoro', [15.2, -87.88]),
+  town('santa-rosa-de-copan', 'Santa Rosa de Copán', 'Copán', [14.767, -88.778]),
+  town('siguatepeque', 'Siguatepeque', 'Comayagua', [14.598, -87.835]),
+  town('talanga', 'Talanga', 'Francisco Morazán', [14.4, -87.083]),
+  town('tatumbla', 'Tatumbla', 'Francisco Morazán', [13.997, -87.09]),
+  town('tela', 'Tela', 'Atlántida', [15.776, -87.461]),
+  town('tocoa', 'Tocoa', 'Colón', [15.683, -86.0]),
+  town('trujillo', 'Trujillo', 'Colón', [15.916, -85.954]),
+  town('utila', 'Utila', 'Islas de la Bahía', [16.097, -86.904], { departmentEn: 'Bay Islands' }),
+  town('villanueva', 'Villanueva', 'Cortés', [15.316, -88.0]),
+  town('yamaranguila', 'Yamaranguila', 'Intibucá', [14.283, -88.233]),
 ];
+
+/** Місто без районів: центр, межі ±0.15° для перевірки піна, єдиний район — саме місто */
+function town(slug: string, name: string, department: string, centre: [number, number], extra: { departmentEn?: string } = {}): Region {
+  const [lat, lng] = centre;
+  return { slug, name, department, ...extra, centre, zoom: 13, bbox: [lat - 0.15, lng - 0.15, lat + 0.15, lng + 0.15], areas: { [name]: centre } };
+}
 
 export const DEFAULT_REGION = REGIONS[0];
 

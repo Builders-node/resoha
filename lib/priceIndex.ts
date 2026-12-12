@@ -102,7 +102,7 @@ export function buildPriceIndex(rows: StatRow[], now = new Date()): PriceIndex {
       saleCount: sale.length,
       rentCount: rent.length,
     };
-  }).filter((c) => c.saleCount + c.rentCount > 0);
+  }).filter((c) => c.perM2 || c.saleMedian || c.rentMedian); // міста без жодної медіани — лише «—» у таблиці
 
   const rising = cities
     .flatMap((c) => c.areas.map((a) => ({ ...a, city: c.name })))
