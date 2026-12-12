@@ -16,6 +16,7 @@ import {
 } from '@/lib/listingImport';
 import { readXlsx } from '@/lib/xlsx';
 import { downloadBlob, writeXlsx } from '@/lib/xlsxWrite';
+import Select from './Select';
 
 type Source = 'csv' | 'feed' | 'api' | 'export';
 type Kind = ImportPlan['kind'];
@@ -386,7 +387,7 @@ function ColumnMapper({ name, table, initial, onClose, onApply }: {
               <td><b>{h || t('Column {n}', { n: i + 1 })}</b></td>
               <td data-label={t('Examples')} className="small muted"><span className="imp-map__ex">{samples(i).join(' · ') || '—'}</span></td>
               <td data-label={t('Hogarli field')}>
-                <select className="input input--sm" value={byCol[i] ?? ''} aria-label={t('Hogarli field for {col}', { col: h })}
+                <Select className="input input--sm" value={byCol[i] ?? ''} aria-label={t('Hogarli field for {col}', { col: h })}
                   onChange={(e) => setByCol((m) => ({ ...m, [i]: e.target.value as MapField | '' }))}>
                   <option value="">{t('Skip')}</option>
                   {MAP_FIELDS.map((f) => (
@@ -394,7 +395,7 @@ function ColumnMapper({ name, table, initial, onClose, onApply }: {
                       {t(f.label)}{f.required ? ' *' : ''}
                     </option>
                   ))}
-                </select>
+                </Select>
               </td>
             </tr>
           ))}

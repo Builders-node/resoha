@@ -14,6 +14,7 @@ import type { Building, Development, Listing } from '@/lib/types';
 import { SkPanel } from './Skeleton';
 import { DevelopmentManager } from './DevelopmentsPanel';
 import OnBehalfNote from './OnBehalfNote';
+import Select from './Select';
 
 type Kind = 'development' | 'building' | 'listing';
 type AdminDevelopment = Development & { buildings: Building[]; units: number };
@@ -273,12 +274,12 @@ export default function FeaturedAdmin({ mode }: { mode: 'featured' | 'developmen
             <input className="input" type="search" value={q} placeholder="Find a project, building or listing…"
               onChange={(e) => setQ(e.target.value)} />
           </div>
-          <select className="input" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
+          <Select className="input" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             <option value="all">Everything</option>
             <option value="development">Projects</option>
             <option value="building">Buildings</option>
             <option value="listing">Listings</option>
-          </select>
+          </Select>
         </div>
         {term.length >= 2 && (candidates.length === 0
           ? <p className="muted small">Nothing to add matches this search.</p>

@@ -2,6 +2,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useT } from './LangProvider';
 import Pager from './Pager';
+import Select from './Select';
 
 /** Скільки рядків показувати на сторінці таблиці — вибір один на всі таблиці й запамʼятовується в браузері. */
 export const PER_OPTIONS = [10, 25, 50, 100] as const;
@@ -62,9 +63,9 @@ export function TableFoot({ total, page, count, per, onGo, onPer }: {
       {count > 1 ? <Pager page={page} count={count} onGo={onGo} /> : <span className="table-foot__gap" />}
       <label className="table-foot__per small muted">
         {t('Rows per page')}
-        <select className="input input--sm" value={per} onChange={(e) => onPer(Number(e.target.value))}>
+        <Select className="input input--sm" value={per} onChange={(e) => onPer(Number(e.target.value))}>
           {PER_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        </Select>
       </label>
     </div>
   );

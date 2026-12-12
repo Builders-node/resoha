@@ -13,6 +13,7 @@ import { SkInline, SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import { PlanOverBanner } from './PlanLimit';
+import Select from './Select';
 
 type Data = BillingOverview & {
   plans: Plan[]; invoices: Invoice[]; payments: 'stripe' | 'stripe-test' | 'paypal' | 'manual';
@@ -275,10 +276,10 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                         <span className="small muted">{t('Nothing published to promote yet.')}</span>
                       ) : (
                         <>
-                          <select value={creditTarget} onChange={(e) => setCreditTarget(e.target.value)} aria-label={t('What to promote')}>
+                          <Select value={creditTarget} onChange={(e) => setCreditTarget(e.target.value)} aria-label={t('What to promote')}>
                             <option value="">{t('Pick what to promote')}</option>
                             {options.map((o) => <option key={o.id} value={o.id}>{o.name}{o.sub ? ` · ${o.sub}` : ''}</option>)}
-                          </select>
+                          </Select>
                           <button type="button" className="btn btn--sm btn--primary" disabled={!creditTarget || !!busy}
                             onClick={async () => {
                               const ok = await post('credit', { action: 'credit', kind: c.kind, targetId: creditTarget, product: c.product, days: c.days });

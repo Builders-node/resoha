@@ -8,6 +8,7 @@ import { toast } from './Toaster';
 import { PLACE_KINDS, kindIcon, kindLabel, parseLatLng, type MapPlace, type PlaceKind } from '@/lib/mapPlaces';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
+import Select from './Select';
 
 type Draft = { id: string | null; kind: PlaceKind; name: string; nameEs: string; note: string; lat: number; lng: number };
 const EMPTY: Draft = { id: null, kind: 'beach', name: '', nameEs: '', note: '', lat: 16.32, lng: -86.53 };
@@ -74,9 +75,9 @@ export default function MapPlacesAdmin() {
         <AdminModal wide title={draft.id ? `Edit ${draft.name || 'place'}` : 'Add place'} onClose={() => setDraft(null)}>
         <form className="form-grid mplaces__form" onSubmit={save}>
           <div className="field"><label>Type</label>
-            <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as PlaceKind })}>
+            <Select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as PlaceKind })}>
               {PLACE_KINDS.map(([k, label, ico]) => <option key={k} value={k}>{ico} {label}</option>)}
-            </select></div>
+            </Select></div>
           <div className="field"><label>Name</label>
             <input className="input" required maxLength={120} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               placeholder="West Bay Beach" /></div>

@@ -11,6 +11,7 @@ import {
 } from '@/lib/verificationShared';
 import { SkPanel } from './Skeleton';
 import { ask } from './Confirm';
+import Select from './Select';
 
 type Picked = { file: File; kind: DocKind };
 
@@ -166,10 +167,10 @@ export default function VerificationCard({ id, kind, subjectId, name, verified, 
                     <li key={i}>
                       <Icon name="deed" size={16} />
                       <span className="verify__fname" title={p.file.name}>{p.file.name}</span>
-                      <select className="input small" value={p.kind} aria-label={t('Document type')}
+                      <Select className="input small" value={p.kind} aria-label={t('Document type')}
                         onChange={(e) => setPicked((x) => x.map((y, j) => (j === i ? { ...y, kind: e.target.value as DocKind } : y)))}>
                         {DOC_KINDS.map((k) => <option key={k} value={k}>{t(DOC_LABELS[k])}</option>)}
-                      </select>
+                      </Select>
                       <button type="button" className="btn btn--ghost btn--sm btn--icon" aria-label={t('Remove {name}', { name: p.file.name })}
                         onClick={() => setPicked((x) => x.filter((_, j) => j !== i))}><Icon name="trash" size={15} /></button>
                     </li>

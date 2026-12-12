@@ -15,6 +15,7 @@ import {
   KIND_NAMES, STATUS_NAMES, STATUS_PILL,
   type AccountInvite, type InviteKind, type InviteStatus,
 } from '@/lib/accountInvitesShared';
+import Select from './Select';
 
 type Plan = { id: string; audience: string; name: string; active: boolean };
 type Pick = { id: string; name: string; slug?: string };
@@ -319,10 +320,10 @@ function AccountForm({ invite, data, onClose, onSaved, post }: {
                 </div>
                 {f.source === 'existing' ? (
                   <div className="field full"><label>{f.kind === 'agency' ? 'Agency' : 'Developer'}</label>
-                    <select className="input" value={f.existingId} required onChange={(e) => set('existingId', e.target.value)}>
+                    <Select className="input" value={f.existingId} required onChange={(e) => set('existingId', e.target.value)}>
                       <option value="">Pick one…</option>
                       {picks.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </select>
+                    </Select>
                     <span className="tiny muted">It moves to the client with its listings and projects. An earlier open invitation for it stops working.</span>
                   </div>
                 ) : (
@@ -393,10 +394,10 @@ function AccountForm({ invite, data, onClose, onSaved, post }: {
 
         <h4 className="full acc-form__h">Plan and email</h4>
         <div className="field"><label>Plan</label>
-          <select className="input" value={f.planId} onChange={(e) => set('planId', e.target.value)}>
+          <Select className="input" value={f.planId} onChange={(e) => set('planId', e.target.value)}>
             <option value="">Free (no plan)</option>
             {plans.map((p) => <option key={p.id} value={p.id}>{p.name}{p.active ? '' : ' (by hand only)'}</option>)}
-          </select>
+          </Select>
           <span className="tiny muted">Given for free until the date, like Billing → manual plan. Starts when they activate.</span>
         </div>
         <div className="field"><label>Plan until</label>

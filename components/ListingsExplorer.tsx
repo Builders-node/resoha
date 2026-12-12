@@ -27,6 +27,7 @@ import CatalogPager, { catalogHref } from './CatalogPager';
 import Link from 'next/link';
 import { SkInline } from './Skeleton';
 import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
+import Select from './Select';
 
 function MapLoading() {
   const t = useT();
@@ -378,11 +379,11 @@ export default function ListingsExplorer({
               <div className="fbar" role="search">
                 <label className="fbar__city">
                   <Icon name="pin" size={18} />
-                  <select className="fbar__sel" value={filters.island} aria-label={t('City')}
+                  <Select className="fbar__sel" value={filters.island} aria-label={t('City')}
                     onChange={(e) => set({ island: e.target.value, bbox: '', neighborhoods: filters.neighborhoods.filter((n) => !e.target.value || islandFor(n) === e.target.value) })}>
                     <option value="">{t('All cities')}</option>
                     {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <input className="fbar__q" type="search" placeholder={t('Area, resort, street…')} aria-label={t('Search')}
                   value={qDraft} onChange={(e) => typeQ(e.target.value)}
@@ -421,9 +422,9 @@ export default function ListingsExplorer({
             <span className="list-meta__count">{loading ? <SkInline width={90} /> : nListings(total, lang)}</span>
             <label className="list-sort">
               <span className="sr-only">{t('Sort')}</span>
-              <select className="input input--sm" value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
+              <Select className="input input--sm" value={filters.sort} onChange={(e) => set({ sort: e.target.value })}>
                 {SORTS.map((s) => <option key={s.v} value={s.v}>{t(s.label)}</option>)}
-              </select>
+              </Select>
             </label>
             <button type="button" className="btn btn--sm btn--ghost list-save" onClick={saveSearch}
               aria-label={t('Save search')} title={t('Save search')}>

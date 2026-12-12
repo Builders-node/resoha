@@ -35,6 +35,8 @@ export const ES_SHELL: Record<string, string> = {
   'Privacy': 'Privacidad',
   'Terms': 'Términos',
   'Close': 'Cerrar',
+  // свій селект Select
+  'Nothing matches the search': 'Nada coincide con la búsqueda',
 
   // футер
   'Property in Honduras: Roatán and the Bay Islands, San Pedro Sula and Tegucigalpa. Every listing links back to the agency that holds it.':

@@ -10,6 +10,7 @@ import { ADDON_SLOT_CENTS, STATUS_LABEL, type BillingOverride, type Plan, type P
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import Select from './Select';
 
 type OverrideRow = BillingOverride & { kind: SubjectKind; id: string; name: string; note: string; updatedAt: string };
 
@@ -227,10 +228,10 @@ export default function BillingAdmin() {
                 developments: ovr.developments, seats: ovr.seats, note: ovr.note }, 'Limits saved')) setOvr(null);
             }}>
               <div className="field full"><label>Account</label>
-                <select className="input" required value={ovr.target} onChange={(e) => setOvr({ ...ovr, target: e.target.value })}>
+                <Select className="input" required value={ovr.target} onChange={(e) => setOvr({ ...ovr, target: e.target.value })}>
                   <option value="">Agency or independent agent…</option>
                   {data.targets.map((x) => <option key={`${x.kind}:${x.id}`} value={`${x.kind}:${x.id}`}>{x.name} · {x.kind === 'agency' ? 'agency' : 'agent'}</option>)}
-                </select></div>
+                </Select></div>
               <div className="switch-row full">
                 <span className="switch-row__label">No limits<span className="small muted"> — any number of projects, listings and team members</span></span>
                 <button type="button" role="switch" aria-checked={ovr.unlimited} aria-label="No limits"
@@ -309,17 +310,17 @@ export default function BillingAdmin() {
                 <input className="input" required pattern="[A-Za-z0-9-]{3,32}" maxLength={32} disabled={!promo.isNew} value={promo.code}
                   onChange={(e) => setPromo({ ...promo, code: e.target.value.toUpperCase().replace(/\s+/g, '') })} placeholder="FOUNDING90" /></div>
               <div className="field"><label>Plan</label>
-                <select className="input" required value={promo.planId} onChange={(e) => setPromo({ ...promo, planId: e.target.value })}>
+                <Select className="input" required value={promo.planId} onChange={(e) => setPromo({ ...promo, planId: e.target.value })}>
                   {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.audience})</option>)}
-                </select></div>
+                </Select></div>
               <div className="field"><label>Free for, days</label>
                 <input className="input" type="number" inputMode="numeric" min={1} max={365} required value={promo.days} onChange={(e) => setPromo({ ...promo, days: e.target.value })} /></div>
               <div className="field"><label>Who can use it</label>
-                <select className="input" value={promo.audience} onChange={(e) => setPromo({ ...promo, audience: e.target.value as PromoForm['audience'] })}>
+                <Select className="input" value={promo.audience} onChange={(e) => setPromo({ ...promo, audience: e.target.value as PromoForm['audience'] })}>
                   <option value="agency">Agencies</option>
                   <option value="agent">Independent agents</option>
                   <option value="any">Anyone</option>
-                </select></div>
+                </Select></div>
               <div className="field"><label>Max uses (empty — no limit)</label>
                 <input className="input" type="number" inputMode="numeric" min={1} value={promo.maxUses} onChange={(e) => setPromo({ ...promo, maxUses: e.target.value })} /></div>
               <div className="field"><label>Valid until (empty — no end)</label>
@@ -409,15 +410,15 @@ export default function BillingAdmin() {
               }
             }}>
               <div className="field full"><label>Account</label>
-                <select className="input" required value={grant.target} onChange={(e) => setGrant({ ...grant, target: e.target.value })}>
+                <Select className="input" required value={grant.target} onChange={(e) => setGrant({ ...grant, target: e.target.value })}>
                   <option value="">Agency or independent agent…</option>
                   {data.targets.map((x) => <option key={`${x.kind}:${x.id}`} value={`${x.kind}:${x.id}`}>{x.name} · {x.kind === 'agency' ? 'agency' : 'agent'}</option>)}
-                </select></div>
+                </Select></div>
               <div className="field"><label>Plan</label>
-                <select className="input" required value={grant.planId} onChange={(e) => setGrant({ ...grant, planId: e.target.value })}>
+                <Select className="input" required value={grant.planId} onChange={(e) => setGrant({ ...grant, planId: e.target.value })}>
                   <option value="">Plan…</option>
                   {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.audience})</option>)}
-                </select></div>
+                </Select></div>
               <div className="field"><label>Until</label>
                 <input className="input" type="date" required value={grant.until} onChange={(e) => setGrant({ ...grant, until: e.target.value })} /></div>
               <div className="field full"><label>Note (why)</label>
