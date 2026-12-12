@@ -12,7 +12,7 @@ const PUBLIC: RegExp[] = [
   /^\/$/,
   /^\/(listings|developments|developers|areas|guides|blog|agents|agency)(\/|$)/,
   /^\/(market|faq|land-passport|about|for-agents|for-developers|for-owners|press)$/,
-  /^\/market\/price-index$/,
+  /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,
 ];
 

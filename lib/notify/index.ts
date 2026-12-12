@@ -8,7 +8,7 @@ import { render, type Card } from './templates';
 
 /**
  * Відправка сповіщень із черги notify_outbox (міграція 0050).
- * Пошта — Resend (RESEND_API_KEY, EMAIL_FROM), Telegram — бот (TELEGRAM_BOT_TOKEN).
+ * Пошта — Resend (RESEND_API_KEY, EMAIL_FROM), Telegram — бот (TELEGRAM_BOT_TOKEN), WhatsApp — Cloud API (WHATSAPP_*).
  * Без ключа канал просто мовчить: рядок позначається відправленим з поміткою, щоб не копитись.
  * Секрет — той самий рядок, що в private.promo_config (NOTIFY_SECRET або PROMO_SECRET).
  */
@@ -70,9 +70,41 @@ export async function sendTelegram(chatId: number | string, text: string) {
   return res.ok ? null : `telegram ${res.status}: ${(await res.text()).slice(0, 200)}`;
 }
 
+/**
+ * WhatsApp Business Cloud API (міграція 0111): WHATSAPP_TOKEN — постійний токен системного користувача,
+ * WHATSAPP_PHONE_ID — id номера відправника. Поза 24-годинним вікном Meta пропускає лише схвалені шаблони:
+ * якщо задано WHATSAPP_TEMPLATE (категорія Utility, одна змінна {{1}} у тілі), шлемо ним, інакше — звичайним текстом.
+ */
+export const whatsappReady = () => Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID);
+
+export async function sendWhatsApp(phone: string, text: string) {
+  const token = process.env.WHATSAPP_TOKEN;
+  const from = process.env.WHATSAPP_PHONE_ID;
+  if (!token || !from) return 'whatsapp: WHATSAPP_TOKEN is not set';
+  const template = process.env.WHATSAPP_TEMPLATE;
+  // у змінній шаблону не можна переносів рядка й довгих пробілів
+  const flat = text.replace(/\s*\n+\s*/g, ' · ').replace(/\s{2,}/g, ' ').slice(0, 1000);
+  const body = template
+    ? { type: 'template', template: { name: template, language: { code: process.env.WHATSAPP_TEMPLATE_LANG || 'en' },
+        components: [{ type: 'body', parameters: [{ type: 'text', text: flat }] }] } }
+    : { type: 'text', text: { preview_url: true, body: text.slice(0, 4000) } };
+  const res = await fetch(`https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v26.0'}/${from}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: phone, ...body }),
+  });
+  return res.ok ? null : `whatsapp ${res.status}: ${(await res.text()).slice(0, 200)}`;
+}
+
+/** Покупцю в WhatsApp іде короткий текст листа; ріелтору — той самий, що в Telegram */
+const WA_ALERTS = new Set(['price_drop', 'saved_search', 'dev_news', 'dev_price_alert']);
+const waText = (kind: string, m: { text: string; telegram: string }) =>
+  m.telegram || (WA_ALERTS.has(kind) ? `${m.text.split(/\nUnsubscribe:/)[0].trim()}\n\nReply STOP to turn off WhatsApp alerts.` : '');
+
 type Claimed = {
   id: number; kind: string; email: string; name: string;
   telegram_chat_id: number | null; unsub_token: string | null; payload: Record<string, unknown>;
+  whatsapp_phone?: string | null;
 };
 
 /**
@@ -102,6 +134,11 @@ export async function processOutbox(client: SupabaseClient = supabaseAnon(), bat
       }
       if (msg && r.telegram_chat_id && msg.telegram) {
         const e = await sendTelegram(r.telegram_chat_id, msg.telegram).catch((x) => `telegram: ${(x as Error).message}`);
+        if (e) errors.push(e); else delivered = true;
+      }
+      const wa = msg && r.whatsapp_phone ? waText(r.kind, msg) : '';
+      if (wa && r.whatsapp_phone) {
+        const e = await sendWhatsApp(r.whatsapp_phone, wa).catch((x) => `whatsapp: ${(x as Error).message}`);
         if (e) errors.push(e); else delivered = true;
       }
       // нема куди слати (вимкнено, немає адреси, немає ключа) — закриваємо, щоб не повторювати
