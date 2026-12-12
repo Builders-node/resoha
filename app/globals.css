@@ -4282,6 +4282,7 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 }
 /* назва обʼєкта в таблиці кабінету — один рядок з трикрапкою, повна назва в title */
 .tbl-title{display:block;max-width:420px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.via-pill{display:inline-flex;align-items:center;gap:4px;margin:4px 0 2px}
 .tbl-title:hover{color:var(--orange)}
 @media (max-width:860px){ .tbl-title{white-space:normal;max-width:none} }
 .bulk-bar__clear{margin-left:auto}

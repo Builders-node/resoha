@@ -52,6 +52,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
   const [type, setType] = useState('');
   const [status, setStatus] = useState('');
   const [agent, setAgent] = useState('');
+  const [source, setSource] = useState('');
   const [sort, setSort] = useState<Sort>('new');
   // явно розгорнуті/згорнуті групи; решта — за правилом COLLAPSE_OVER
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -73,7 +74,13 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
   const agents = useMemo(() => (agentName ? [...new Set(listings.map((l) => l.agentId))] : []), [listings, agentName]);
   const hasStandalone = listings.some((l) => !l.developmentId);
 
-  const filtering = Boolean(q || dev || deal || type || status || agent);
+  const sources = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const l of listings) if (l.importedVia) m.set(`${l.importedVia.kind}:${l.importedVia.name}`, viaLabel(l.importedVia));
+    return [...m].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [listings]);
+
+  const filtering = Boolean(q || dev || deal || type || status || agent || source);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -82,6 +89,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
       if (deal && l.deal !== deal) return false;
       if (type && l.type !== type) return false;
       if (agent && l.agentId !== agent) return false;
+      if (source === 'manual' ? l.importedVia : source && (!l.importedVia || `${l.importedVia.kind}:${l.importedVia.name}` !== source)) return false;
       const lc = lifecycle(l);
       if (status === 'live' && lc.key !== 'live') return false;
       if (status === 'hidden' && l.active) return false;
@@ -102,7 +110,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
       unit: (a, b) => unitNo(a).localeCompare(unitNo(b)),
     };
     return list.sort(by[sort]);
-  }, [listings, q, dev, deal, type, status, agent, sort, scores]);
+  }, [listings, q, dev, deal, type, status, agent, source, sort, scores]);
 
   const groups = useMemo(() => {
     const m = new Map<string, Group>();
@@ -148,7 +156,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groups, open, filtering, per]);
 
-  const filterKey = JSON.stringify([q, dev, deal, type, status, agent, sort]);
+  const filterKey = JSON.stringify([q, dev, deal, type, status, agent, source, sort]);
   const pageCount = pages.length;
   const cur = Math.min(pageAt.key === filterKey ? pageAt.page : 1, pageCount);
 
@@ -158,7 +166,7 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
   }
 
   function reset() {
-    setQ(''); setDev(''); setDeal(''); setType(''); setStatus(''); setAgent('');
+    setQ(''); setDev(''); setDeal(''); setType(''); setStatus(''); setAgent(''); setSource('');
   }
 
   const bulk = Boolean(onBulkDone);
@@ -212,6 +220,13 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
           <Select className="input" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label={t('Agent')}>
             <option value="">{t('All agents')}</option>
             {agents.map((id) => <option key={id} value={id}>{agentName(id)}</option>)}
+          </Select>
+        )}
+        {sources.length > 0 && (
+          <Select className="input" value={source} onChange={(e) => setSource(e.target.value)} aria-label={t('Source')}>
+            <option value="">{t('Any source')}</option>
+            {sources.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            <option value="manual">{t('Added by hand')}</option>
           </Select>
         )}
         <Select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('Sort')}>
@@ -297,6 +312,11 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
                             <Photo className="thumb" src={l.photos[0]} label="" />
                             <div style={{ minWidth: 0 }}>
                               <Link className="tbl-title" href={`/listings/${l.id}`} title={l.title}>{l.title}</Link>
+                              {l.importedVia && (
+                                <span className="pill pill--info via-pill" title={t(l.importedVia.kind === 'api' ? 'Sent through the API' : 'Synced from a feed')}>
+                                  <Icon name={l.importedVia.kind === 'api' ? 'code' : 'plug'} size={16} />{viaLabel(l.importedVia)}
+                                </span>
+                              )}
                               <div className="tiny muted">
                                 {l.unitNo && `${t('Unit {n}', { n: l.unitNo })} · `}{t(DEAL_LABELS[l.deal])} · {l.neighborhood} · {fmtDate(l.createdAt)}
                               </div>
@@ -393,3 +413,9 @@ function QualityCell({ score, onEdit }: { score: { pct: number; hints: string[] 
   );
 }
 
+
+/** «API · Stayboard» / «Feed · Kyero»: назва ключа чи фіда, як її задали в Import & export */
+function viaLabel(v: { kind: 'api' | 'feed'; name: string }) {
+  const kind = v.kind === 'api' ? 'API' : 'Feed';
+  return v.name ? `${kind} · ${v.name}` : kind;
+}
