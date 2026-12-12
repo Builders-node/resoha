@@ -1246,4 +1246,8 @@ export const ES_CABINET: Record<string, string> = {
   'Publish under': 'Publicar bajo',
   'One code for everyone: a realtor enters it at signup or in their dashboard and joins {name} as an agent. Change their role here afterwards.': 'Un código para todos: el agente lo introduce al registrarse o en su panel y se une a {name} como agente. Después puede cambiar su rol aquí.',
   'Company pages of the developers whose projects you sell. To give a page to the developer itself, use Hand over in the ⋯ menu.': 'Páginas de las desarrolladoras cuyos proyectos usted vende. Para entregar una página a la propia desarrolladora, use «Traspasar» en el menú ⋯.',
+  'Any source': 'Cualquier origen',
+  'Added by hand': 'Agregados a mano',
+  'Sent through the API': 'Enviado por la API',
+  'Synced from a feed': 'Sincronizado desde un feed',
 };
