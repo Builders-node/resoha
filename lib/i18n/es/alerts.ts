@@ -32,4 +32,13 @@ export const ES_ALERTS: Record<string, string> = {
   'See current results': 'Ver resultados actuales',
   'This link is not valid any more. Save the search again on the listings page.':
     'Este enlace ya no es válido. Guarde la búsqueda de nuevo en la página de anuncios.',
+  /* WhatsApp (0109) */
+  'Connected. Enquiries, saved searches and price drops also arrive in WhatsApp. Reply STOP there to turn it off.':
+    'Conectado. Las consultas, búsquedas guardadas y bajadas de precio también llegan por WhatsApp. Responda BAJA allí para desactivarlo.',
+  'Connected. Saved searches and price drops also arrive in WhatsApp. Reply STOP there to turn it off.':
+    'Conectado. Las búsquedas guardadas y bajadas de precio también llegan por WhatsApp. Responda BAJA allí para desactivarlo.',
+  'Get enquiries, saved searches and price drops in WhatsApp. Press Connect and send the prepared message.':
+    'Reciba consultas, búsquedas guardadas y bajadas de precio por WhatsApp. Pulse Conectar y envíe el mensaje preparado.',
+  'Get saved searches and price drops in WhatsApp. Press Connect and send the prepared message.':
+    'Reciba búsquedas guardadas y bajadas de precio por WhatsApp. Pulse Conectar y envíe el mensaje preparado.',
 };

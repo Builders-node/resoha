@@ -517,6 +517,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   запоминает код (`PromoCapture`, зелёная плашка `.promo-note` `--ok-bg`), и Plan подставляет его сам. Под кнопкой пробного
   периода — «No card needed for the trial.» 13 `--ink-2`.
 
+- **WhatsApp-уведомления** (миграция 0109, `sendWhatsApp` в `lib/notify`): в «Notifications» (`NotifySettings`) — строка `.notify-row`
+  «WhatsApp» для всех ролей, как Telegram: пояснение 12 `--ink-2`, справа `btn--sm --primary` «Connect» (иконка `chat` 16) — открывает
+  `wa.me` с готовым «START <токен>»; привязано — `--ghost` «Disconnect». Покупателю идут сохранённые поиски и снижения цен, риелтору ещё и заявки.
+  Без ключей `WHATSAPP_*` строки нет. Текст сообщения — короткий текст письма, в конце «Reply STOP…».
 - **Письма** (`lib/notify/emailKit.ts`, шаблоны — `lib/notify/templates.ts`; письма входа и подтверждения — `lib/notify/authEmails.ts`:
   Supabase их не шлёт, а через хук «Send Email» зовёт `/api/auth/email-hook`, и всё уходит через Resend из кода). Почта не знает CSS-переменных — токены переписаны в `C`.
   Фон `--panel`, сверху логотип `public/brand/email-logo.png` 132×37, ниже белая карточка радиус 24 без тени и рамки,
@@ -1235,6 +1239,8 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 
 Сорок шестой проход 12.12.2026 — Developer Track Record: журнал сроков, страница «Which developers deliver on time» и строка на странице застройщика (раздел 14);
 таблицы в гайдах (`Blocks`) получили `data-label`, на телефоне у каждого значения видна колонка.
+
+Сорок седьмой проход 12.12.2026 — уведомления в WhatsApp: строка «WhatsApp» в настройках уведомлений (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

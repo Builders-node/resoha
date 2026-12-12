@@ -199,6 +199,9 @@ export interface NotifySettings {
   emailAlerts: boolean;
   telegramLinked: boolean;
   telegramToken: string;
+  /** WhatsApp (0109): привʼязаний номер і токен для «START <токен>» */
+  whatsappLinked: boolean;
+  whatsappToken: string;
 }
 
 /** Одна точка в історії ціни */
