@@ -715,6 +715,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   цветом агентства / логотипом застройщика) → «Full ranking» — таблица `RankingTable` в рамке `--line` радиус 16 с `usePaged`
   (номер места серым перед названием, на телефоне — карточки с `data-label`) → ссылка «Earlier months and years» → «How the ranking works».
   Архив — годы `h2`, строки через линию: месяц слева, ссылки `.link-under` справа. Пусто — `EmptyState`.
+  Рейтинг всегда за **последний закрытый месяц**: 1-го числа cron замораживает его, и весь следующий месяц показывается он.
+  Под лидом — строка 13 `--ink-3` «The ranking for November 2026 is final. The December 2026 ranking comes out on January 1.»
+  Пилюля на профиле риелтора `.top-pill` — «#1 agent of November 2026» (ES «Agente n.º 1 de noviembre de 2026»), ведёт на страницу этого месяца;
+  профиль, бейдж и сторис берут место из того же снимка, что и страница рейтинга (`agentAward` в `lib/rankings.ts`), а не пересчитывают месяц заново.
 - **Страница застройщика** `/developers/<slug>` (по LUN, миграция 0087) — два уровня:
   обычная — H1, слева логотип на плашке `--panel` радиус 24, справа цифры `.devp-stats` (иконка в круге `--orange-soft`:
   «N buildings under construction · in N developments», «N delivered», год основания; ноль — серым кругом и текстом «Nothing…»)

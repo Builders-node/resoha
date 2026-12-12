@@ -20,9 +20,10 @@ export default function AgentBadgePanel({ agentId }: { agentId: string }) {
     <div className="panel" style={{ marginTop: 16 }}>
       <h3>Your Hogarli badge</h3>
       <p className="muted small" style={{ margin: '4px 0 12px' }}>
-        Every month Hogarli ranks agents by listing quality, reply speed and reviews. The top 3 get a
-        “Top agent” badge for the month; everyone else gets an “Agent on Hogarli” badge. Share the story image on
-        Instagram or WhatsApp and put the badge on your website: it updates itself each month.
+        Every month Hogarli ranks agents by listing quality, reply speed and reviews. On the 1st the month closes,
+        and its top 3 get a “Top agent” badge that names that month (for example, “November” all through December);
+        everyone else gets an “Agent on Hogarli” badge. Share the story image on Instagram or WhatsApp and put the badge
+        on your website: it updates itself on the 1st of each month.
         {' '}<a className="link-accent" href="/agents/top" target="_blank" rel="noopener">See the ranking</a>
       </p>
       <div className="badge-panel">
