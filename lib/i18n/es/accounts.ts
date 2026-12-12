@@ -176,6 +176,7 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'Offices': 'Oficinas',
   '1 agent': '1 agente',
   'and {n} more': 'y {n} más',
+  'Contacts on {site}': 'Contactos en {site}',
   'From': 'Desde',
   'Views': 'Visitas',
   'Open in search': 'Abrir en la búsqueda',
