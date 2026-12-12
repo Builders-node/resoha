@@ -726,7 +726,7 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
 
       {data.developments.length > 0 && (
         <div className="panel">
-          <h4>{t('Developments')}</h4>
+          <h4>{t('Projects')}</h4>
           <p className="muted tiny an-cap">{t('Page views of the development plus views of its units')}</p>
           <DevTable rows={data.developments} />
         </div>

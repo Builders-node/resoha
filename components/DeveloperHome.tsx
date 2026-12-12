@@ -68,7 +68,7 @@ export default function DeveloperHome({ developers, dev, onSelect, projects, uni
             <div className="co-links dh-head__chips">
               <span className="co-link"><Icon name="crane" size={16} /><b>{fmtNumber(projects.length)}</b> {t(projects.length === 1 ? 'project' : 'projects')}</span>
               <span className="co-link"><Icon name="home" size={16} /><b>{fmtNumber(units)}</b> {t(units === 1 ? 'unit' : 'units')}</span>
-              {team && <button type="button" className="co-link" onClick={() => goCabinetTab('team')}>
+              {team && <button type="button" className="co-link" onClick={() => goCabinetTab('people')}>
                 <Icon name="users" size={16} /><b>{fmtNumber(people)}</b> {t(people === 1 ? 'person in the team' : 'people in the team')}
               </button>}
             </div>
@@ -137,7 +137,7 @@ export default function DeveloperHome({ developers, dev, onSelect, projects, uni
       <section className="panel">
         <div className="fgroup__head">
           <h3>{t('Who works here')}</h3>
-          <button type="button" className="btn" onClick={() => goCabinetTab('team')}>{t('Manage team')}</button>
+          <button type="button" className="btn" onClick={() => goCabinetTab('people')}>{t('Manage team')}</button>
         </div>
         {team === null ? <SkRows n={2} title={false} /> : (
           <ul className="dh-team">

@@ -64,7 +64,7 @@ export default function GettingStarted({ meId, avatar, contacts, total, active, 
       done: verified || review, note: !verified && review ? 'Under review' : undefined, act: 'Get verified', href: '/profile#verify' },
     isOwner
       ? { id: 'team', icon: 'users', title: 'Invite your realtors', text: 'Send a code, and their listings go out under your brand.',
-          done: members > 1, act: 'Invite', onClick: () => go('team') }
+          done: members > 1, act: 'Invite', onClick: () => go('people') }
       : { id: 'team', icon: 'users', title: 'Join or create an agency', text: 'Have an invite code? List under their brand — or start your own team.',
           done: inAgency, act: 'Open', onClick: () => go('team') },
     { id: 'tour', icon: 'compass', title: 'Take the dashboard tour', text: 'One minute: what each section of the dashboard is for.',

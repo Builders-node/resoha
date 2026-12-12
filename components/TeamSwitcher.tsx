@@ -18,15 +18,21 @@ export function TeamLogo({ agency, size = 36 }: { agency: Agency; size?: 24 | 36
 }
 
 /**
- * Перемикач активної команди в шапці кабінету (DESIGN.md §14): біла пілюля з лого, назвою й шевроном.
+ * Перемикач агенції — над меню кабінету на ПК і в шапці на телефоні (DESIGN.md §14): біла пілюля з лого, назвою й шевроном.
+ * Він лише показує кабінет обраної агенції; куди піде нове оголошення, людина бачить і обирає у формі («Publish under»).
  * На ПК відкриває білий поповер під кнопкою, на телефоні — нижній лист. Рядок команди: лого, назва,
- * «роль · N listings», галочка в активної; внизу — «Manage teams».
+ * «роль · N listings», галочка в активної; внизу — «Agency settings», «New agency…», «Join with a code…».
  */
-export default function TeamSwitcher({ teams, current, onSwitch, onManage }: {
+export default function TeamSwitcher({ teams, current, onSwitch, onManage, onCreate, onJoin, block = false }: {
   teams: TeamOption[];
   current: Agency;
   onSwitch: (agencyId: string) => void;
   onManage?: () => void;
+  /** «New agency…» і «Join with a code…» — тут, а не окремим блоком «Your teams» на сторінці агенції */
+  onCreate?: () => void;
+  onJoin?: () => void;
+  /** на всю ширину — у меню кабінету */
+  block?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState<false | 'pop' | 'sheet'>(false);
@@ -78,7 +84,7 @@ export default function TeamSwitcher({ teams, current, onSwitch, onManage }: {
 
   const list = (
     <>
-      <div className="tsw-cap">{t('Your teams')}</div>
+      <div className="tsw-cap">{t('Your agencies')}</div>
       {teams.map((x) => {
         const on = x.agency.id === current.id;
         const meta = [t(roleLabel(x.role ?? (x.isOwner ? 'owner' : 'agent')))];
@@ -95,33 +101,41 @@ export default function TeamSwitcher({ teams, current, onSwitch, onManage }: {
           </button>
         );
       })}
+      {(onManage || onCreate || onJoin) && <hr className="tsw-sep" />}
       {onManage && (
-        <>
-          <hr className="tsw-sep" />
-          <button type="button" className="tsw-manage" onClick={() => { setOpen(false); onManage(); }}>
-            <Icon name="users" size={18} /> {t('Manage teams')}
-          </button>
-        </>
+        <button type="button" className="tsw-manage" onClick={() => { setOpen(false); onManage(); }}>
+          <Icon name="sliders" size={18} /> {t('Agency settings')}
+        </button>
+      )}
+      {onCreate && (
+        <button type="button" className="tsw-manage" onClick={() => { setOpen(false); onCreate(); }}>
+          <Icon name="plus" size={18} /> {t('New agency…')}
+        </button>
+      )}
+      {onJoin && (
+        <button type="button" className="tsw-manage" onClick={() => { setOpen(false); onJoin(); }}>
+          <Icon name="key" size={18} /> {t('Join with a code…')}
+        </button>
       )}
     </>
   );
 
   return (
     <>
-      <button ref={btnRef} type="button" className={`tsw ${open ? 'is-open' : ''}`} onClick={toggle}
-        aria-haspopup="menu" aria-expanded={!!open} title={t('Switch team')}>
+      <button ref={btnRef} type="button" className={`tsw ${block ? 'tsw--block' : ''} ${open ? 'is-open' : ''}`} onClick={toggle}
+        aria-haspopup="menu" aria-expanded={!!open} title={t('Switch agency')}>
         <TeamLogo agency={current} size={24} />
         <span className="tsw__name">{current.name}</span>
         <Icon name="caretDown" size={16} className="tsw__caret" />
       </button>
       {open === 'pop' && createPortal(
-        <div className="tsw-pop" role="menu" aria-label={t('Switch team')} ref={popRef} onKeyDown={arrows}
+        <div className="tsw-pop" role="menu" aria-label={t('Switch agency')} ref={popRef} onKeyDown={arrows}
           style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' }}>{list}</div>,
         document.body,
       )}
       {open === 'sheet' && createPortal(
         <div className="sheet-wrap">
-          <div className="sheet" ref={popRef} role="menu" aria-label={t('Switch team')} onKeyDown={arrows}>
+          <div className="sheet" ref={popRef} role="menu" aria-label={t('Switch agency')} onKeyDown={arrows}>
             <div className="sheet__head">
               <span className="sheet__grip" />
               <button type="button" className="modal__close sheet__close" aria-label={t('Close')} title={t('Close')} onClick={() => setOpen(false)}>
