@@ -4,6 +4,7 @@ import { getLang } from './i18n/server';
 import { langAlternates, localePath } from './i18n/paths';
 import { SITE_NAME } from './site';
 import { ES_META } from './i18n/es/meta';
+import { makeT } from './i18n';
 
 /** Межі сніпета: <title> до 65 знаків, meta description до 155 — довше Google обрізає. */
 export const TITLE_LIMIT = 65;
@@ -35,6 +36,11 @@ export async function localized(path: string, meta: Metadata = {}, lang?: Lang):
   const url = localePath(l, path);
   if (l === 'es' && ES_META[path]) meta = withText(meta, ES_META[path]);
   meta = fitSnippet(meta);
+  const og = (meta.openGraph ?? {}) as { title?: string; images?: unknown };
+  // своя openGraph у сторінки затирає картку з app/opengraph-image.tsx, тож без images
+  // у соцмережах і месенджерах сторінка йшла без картинки — підставляємо картку з назвою сторінки
+  // у оголошення своя картка з фото (listings/[id]/opengraph-image.tsx) — її не перебиваємо
+  const card = og.images || path.startsWith('/listings/') ? null : shareCard(og.title ?? (typeof meta.title === 'string' ? meta.title : SITE_NAME), path, l);
   return {
     ...meta,
     alternates: { ...meta.alternates, canonical: url, languages: langAlternates(path) },
@@ -42,11 +48,30 @@ export async function localized(path: string, meta: Metadata = {}, lang?: Lang):
       siteName: SITE_NAME,
       type: 'website',
       ...(meta.openGraph as object | undefined),
+      ...(card ? { images: [card] } : {}),
       url,
       locale: OG_LOCALE[l],
       alternateLocale: [OG_LOCALE[l === 'es' ? 'en' : 'es']],
     } as Metadata['openGraph'],
+    ...(card ? { twitter: { card: 'summary_large_image', ...(meta.twitter as object | undefined), images: [card.url] } } : {}),
   };
+}
+
+/** Розділ сайту над назвою на картці: за першим сегментом адреси. */
+const KICKER: Record<string, string> = {
+  areas: 'Areas', guides: 'Guides', blog: 'Blog', market: 'Market', faq: 'FAQ', about: 'About',
+  'for-agents': 'For agents', 'for-developers': 'For developers', 'for-owners': 'For owners', press: 'For press',
+  docs: 'API & integrations', 'land-passport': 'Land passport', 'rental-yield-calculator': 'Guides',
+  agents: 'Rankings', developers: 'Developers', developments: 'New builds',
+};
+
+/** Картка 1200×630 з назвою сторінки (app/og.png/route.tsx); « | Hogarli» з назви прибираємо — лого вже на картці. */
+export function shareCard(title: string, path: string, lang: Lang) {
+  const name = title.replace(/\s*\|\s*[^|]+$/, '').trim() || SITE_NAME;
+  const seg = path.split(/[/?]/)[1] ?? '';
+  const kicker = KICKER[seg] ? makeT(lang)(KICKER[seg]) : '';
+  const q = new URLSearchParams({ title: name, ...(kicker ? { kicker } : {}) });
+  return { url: `/og.png?${q}`, width: 1200, height: 630, alt: name };
 }
 
 /**

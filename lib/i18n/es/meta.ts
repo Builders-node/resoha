@@ -87,4 +87,35 @@ export const ES_META: Record<string, { title?: string; description?: string }> =
     title: 'Mesa de anuncios de Hogarli: agente independiente | Hogarli',
     description: 'No somos corredores. Esta cuenta reúne anuncios públicos de agencias de la isla; cada propiedad enlaza a su agencia y las consultas se le reenvían.',
   },
+  '/guides/honduras-home-loans-for-hondurans-abroad': {
+    title: 'Préstamos de vivienda para hondureños en el exterior 2026 | Hogarli',
+  },
+  '/guides/buying-property-in-san-pedro-sula': {
+    title: 'Comprar propiedad en San Pedro Sula: precios y zonas | Hogarli',
+  },
+  '/guides/buying-property-in-tegucigalpa': {
+    title: 'Comprar propiedad en Tegucigalpa: zonas, precios y riesgos | Hogarli',
+  },
+  '/guides/honduras-real-estate-scams': {
+    title: 'Estafas inmobiliarias en Honduras: cómo revisar una propiedad | Hogarli',
+  },
+  '/guides/roatan-vs-costa-rica-panama-belize-mexico': {
+    title: 'Roatán frente a Costa Rica, Panamá, Belice y México | Hogarli',
+  },
+  '/blog/buying-land-in-honduras-lots-and-fincas': {
+    title: 'Terrenos en venta en Honduras: cómo comprar un lote o finca | Hogarli',
+  },
+  '/blog/cost-of-living-in-roatan': {
+    title: 'Costo de vida en Roatán en 2026: alquiler, comida y luz | Hogarli',
+  },
+  '/blog/houses-for-sale-in-san-pedro-sula-neighbourhoods-and-prices': {
+    title: 'Casas en venta en San Pedro Sula: colonias y precios | Hogarli',
+  },
+  '/blog/housing-bonus-and-mortgages-in-honduras': {
+    title: 'Bono de vivienda y crédito hipotecario en Honduras 2026 | Hogarli',
+  },
+  '/': {
+    title: 'Bienes raíces en Honduras: Roatán, Tegucigalpa y San Pedro Sula | Hogarli',
+    description: 'Casas, condominios, alquileres y terrenos en Roatán, Islas de la Bahía, Tegucigalpa y San Pedro Sula, de agencias locales y con pasaporte del terreno.',
+  },
 };
