@@ -43,6 +43,8 @@ const FIELDS: [string, string, string][] = [
   ['price', 'number', 'USD. Sale price, or rent per month.'],
   ['status', 'available | reserved | sold | rented', 'Sold and rented leave the catalogue; available brings the listing back.'],
   ['published', 'boolean', 'false hides the listing; true shows again a listing hidden by the API or a feed.'],
+  ['development', 'string', 'Publish the listing as a unit of an existing project: its id, slug or exact name from GET /developments. Send "" to take it out of the project.'],
+  ['building · unitNo · floor', 'string · string · integer', 'Building id or name inside the project (left out: the project’s only building), unit number and floor.'],
   ['agent', 'string', 'Team keys only: id or email of the realtor the listing belongs to. Changing it hands the listing to that realtor.'],
   ['beds · baths', 'number', 'Bedrooms and bathrooms.'],
   ['sqft · areaM2', 'number', 'Living area in square feet, or in square metres.'],
@@ -115,6 +117,25 @@ const code = {
   -d '{ "status": "reserved", "price": 279000 }'`,
   agents: `curl ${BASE}/agents \\
   -H "Authorization: Bearer hog_live_…"`,
+  developments: `curl ${BASE}/developments \\
+  -H "Authorization: Bearer hog_live_…"`,
+  developmentsRes: `{
+  "items": [
+    {
+      "id": "e349…", "slug": "duna-tower", "name": "Duna Tower",
+      "owner": { "id": "219c…", "name": "Ana López" }, "units": 50,
+      "buildings": [ { "id": "bf1e…", "name": "Duna Tower", "floors": 14 } ],
+      "url": "https://www.hogarli.com/developments/duna-tower"
+    }
+  ],
+  "total": 1
+}`,
+  unit: `curl -X PUT ${BASE}/listings/duna-tower-908 \\
+  -H "Authorization: Bearer hog_live_…" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "development": "duna-tower", "unitNo": "908", "floor": 9,
+        "title": "Duna Tower · Unit 908 · 1 Bedroom", "deal": "sale",
+        "type": "condo", "price": 245000, "beds": 1, "baths": 1 }'`,
   agentsRes: `{
   "scope": "team",
   "team": { "id": "2b7e…", "name": "Bay Islands Realty" },
@@ -305,8 +326,16 @@ export default async function ApiDocsPage() {
                 <Code label={t('Response')}>{code.agentsRes}</Code>
               </Endpoint>
 
+              <Endpoint method="GET" path="/developments">
+                <p>{t('Projects the key can publish units into: your own and those of teams where you manage listings (a team key: the team’s projects), with their buildings. Put the id, slug or name into development.')}</p>
+                <Code label={t('Request')}>{code.developments}</Code>
+                <Code label={t('Response')}>{code.developmentsRes}</Code>
+                <p>{t('Units of these projects are matched by externalId even when another realtor of the team created them, so the API updates the unit that is already in the project instead of making a copy. A new unit goes to the project owner unless you name an agent; area and map position come from the project.')}</p>
+                <Code label={t('Request')}>{code.unit}</Code>
+              </Endpoint>
+
               <Endpoint method="GET" path="/listings">
-                <p>{t('Listings the key can see that have an externalId. Filters: page, limit (up to 200), status, published, agent.')}</p>
+                <p>{t('Listings the key can see that have an externalId. Filters: page, limit (up to 200), status, published, agent, development.')}</p>
               </Endpoint>
 
               <Endpoint method="POST" path="/listings">

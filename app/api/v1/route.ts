@@ -13,6 +13,7 @@ export async function GET(req: Request) {
     team: ctx.agencyId ? { id: ctx.agencyId, name: ctx.agencyName } : null,
     endpoints: [
       'GET /api/v1/agents',
+      'GET /api/v1/developments',
       'GET /api/v1/listings',
       'POST /api/v1/listings',
       'GET /api/v1/listings/{externalId}',
