@@ -8,6 +8,7 @@ import { useT } from './LangProvider';
 import { AnalyticsSkeleton } from './Skeleton';
 import { usePaged, Paged } from './usePaged';
 import EmptyState from './EmptyState';
+import Select from './Select';
 
 /**
  * Вкладка «Analytics» у кабінеті ріелтора / агенції. Дані рахує /api/analytics,
@@ -342,9 +343,9 @@ export function ListingTable({ rows, agentName }: { rows: ListingStat[]; agentNa
         {/* на телефоні заголовків колонок немає — сортуємо списком */}
         <label className="an-sort">
           {t('Sort by')}
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+          <Select className="" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             {SORTS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="an-check">
           <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} /> {t('Only listings that need attention')}

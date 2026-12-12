@@ -12,6 +12,7 @@ import StageTrack from './StageTrack';
 import { useMoney } from './CurrencyProvider';
 import { useLp } from './useLp';
 import { type MapCam, restoreView, saveView } from '@/lib/catalogView';
+import Select from './Select';
 
 /** Що памʼятаємо, щоб «Назад» зі сторінки ЖК повертав той самий вид */
 type Snapshot = {
@@ -187,11 +188,11 @@ export default function DevelopmentsExplorer({ items: all, cityPage, cityLinks =
               <div className="fbar" role="search">
                 <label className="fbar__city">
                   <Icon name="pin" size={18} />
-                  <select className="fbar__sel" value={city} aria-label={t('City')}
+                  <Select className="fbar__sel" value={city} aria-label={t('City')}
                     onChange={(e) => { setCity(e.target.value); setF((v) => ({ ...v, area: '' })); }}>
                     <option value="">{t('All cities')}</option>
                     {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <input className="fbar__q" type="search" placeholder={t('Development, developer, area…')} aria-label={t('Search')}
                   value={q} onChange={(e) => setQ(e.target.value)} />

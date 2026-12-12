@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { mapStyle } from '@/lib/mapStyle';
 import { EMPTY_PLACE, NEARBY_CATEGORIES, NEARBY_MAX, NEARBY_UNITS, type NearbyPlace } from '@/lib/nearby';
 import { useT } from './LangProvider';
+import Select from './Select';
 
 /**
  * Секція форми «What's nearby»: ріелтор сам перелічує кафе, пляжі, парки.
@@ -42,18 +43,18 @@ export default function NearbyEditor({
         <div key={i} className="nearby-row">
           <input className="input nearby-row__name" placeholder={t('Name, e.g. Sundowners Beach Bar')} value={p.name}
             maxLength={80} onChange={(e) => set(i, { name: e.target.value })} aria-label={t('Place name')} />
-          <select className="input" value={p.category} aria-label={t('Category')}
+          <Select className="input" value={p.category} aria-label={t('Category')}
             onChange={(e) => set(i, { category: e.target.value as NearbyPlace['category'] })}>
             {NEARBY_CATEGORIES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
+          </Select>
           <div className="nearby-row__dist">
             <input className="input" type="number" min="0" step="any" placeholder="—" aria-label={t('Distance')}
               value={p.distance ?? ''}
               onChange={(e) => set(i, { distance: e.target.value === '' ? null : Number(e.target.value) })} />
-            <select className="input" value={p.unit} aria-label={t('Unit')}
+            <Select className="input" value={p.unit} aria-label={t('Unit')}
               onChange={(e) => set(i, { unit: e.target.value as NearbyPlace['unit'] })}>
               {NEARBY_UNITS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="nearby-row__act">
             <button type="button" className={`btn btn--ghost btn--sm${picking === i ? ' is-on' : ''}`}

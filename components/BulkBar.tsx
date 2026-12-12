@@ -5,6 +5,7 @@ import { toast } from './Toaster';
 import { UNIT_STATUSES } from '@/lib/units';
 import type { Listing } from '@/lib/types';
 import { ask } from './Confirm';
+import Select from './Select';
 
 type Mode = '' | 'price' | 'status';
 
@@ -68,11 +69,11 @@ export default function BulkBar({ listings, onClear, onDone }: {
 
       {mode === 'price' && (
         <form className="bulk-bar__row" onSubmit={applyPrice}>
-          <select className="input input--sm" value={priceMode} onChange={(e) => setPriceMode(e.target.value as 'percent' | 'set')}
+          <Select className="input input--sm" value={priceMode} onChange={(e) => setPriceMode(e.target.value as 'percent' | 'set')}
             aria-label="How to change the price">
             <option value="percent">Change by %</option>
             <option value="set">Set the same price</option>
-          </select>
+          </Select>
           <input className="input input--sm" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)}
             placeholder={priceMode === 'percent' ? 'e.g. -5 or 10' : 'e.g. 250000'} aria-label="Value" style={{ width: 150 }} />
           <button className="btn btn--sm btn--primary" disabled={busy || !value.trim()}>Apply to {n}</button>
@@ -84,9 +85,9 @@ export default function BulkBar({ listings, onClear, onDone }: {
 
       {mode === 'status' && (
         <form className="bulk-bar__row" onSubmit={(e) => { e.preventDefault(); run({ action: 'status', status }, 'Status updated'); }}>
-          <select className="input input--sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+          <Select className="input input--sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
             {UNIT_STATUSES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
+          </Select>
           <button className="btn btn--sm btn--primary" disabled={busy}>Apply to {n}</button>
           <span className="tiny muted">Sold and rented listings leave the general search; development units stay on the development page.</span>
         </form>

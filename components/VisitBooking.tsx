@@ -11,6 +11,7 @@ import {
   BOOK_DAYS, CONTACT_PREFS, NO_LIMITS, SALES_TZ, VISIT_TOPICS, WEEKDAYS, addDays, freeSlotsFor, officeTimeToDate, officeToday,
   scheduleLines, slotPart, weekdayOf, type Availability, type WeekSchedule,
 } from '@/lib/visits';
+import Select from './Select';
 
 /**
  * Свята й зайняті слоти ЖК (0055): спершу те, що прийшло зі сторінки, потім свіжі дані з API.
@@ -201,9 +202,9 @@ export default function VisitBooking({ devId, devName, address, schedule, blacko
           <input className="input" name="phone" type="tel" placeholder={`${t('Phone / WhatsApp')} *`} defaultValue={me?.phone ?? ''} required maxLength={40} />
           <label className="visit__field">
             <span className="tiny muted">{t('Preferred contact')}</span>
-            <select className="input" name="contactVia" defaultValue="phone">
+            <Select className="input" name="contactVia" defaultValue="phone">
               {CONTACT_PREFS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select>
+            </Select>
           </label>
           <textarea className="input" name="message" rows={4} placeholder={t('Additional comment')} maxLength={1200} />
           {/* приманка для ботів: людина цього поля не бачить і не заповнює */}

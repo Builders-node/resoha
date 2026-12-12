@@ -24,6 +24,7 @@ import { useLang, useT } from './LangProvider';
 import Photo from './Photo';
 import { useLp } from './useLp';
 import { planWaitNotice } from './PlanLimit';
+import Select from './Select';
 
 /**
  * Кроки форми: одна тема на екран, щоб ріелтор не губився в сорока полях.
@@ -643,11 +644,11 @@ export default function ListingForm({
         <section data-step={0} hidden={show(0)} className="lf__sec">
           {asAdmin && !editing && (
             <div className="field"><label>{t('Listed by')}</label>
-              <select className="input" name="agentId" required defaultValue={owners?.[0]?.id ?? ''}>
+              <Select className="input" name="agentId" required defaultValue={owners?.[0]?.id ?? ''}>
                 {(owners ?? []).map((o) => (
                   <option key={o.id} value={o.id}>{o.name}{o.agency ? ` — ${o.agency}` : ''}</option>
                 ))}
-              </select></div>
+              </Select></div>
           )}
 
           <div className="field"><label>{t('Listing type')}</label>
@@ -687,22 +688,22 @@ export default function ListingForm({
 
           {/* Продане чи здане зникає з пошуку, але лишається на сторінці ЖК */}
           <div className="field"><label>{t('Status')}</label>
-            <select className="input" name="status" defaultValue={v?.status ?? 'available'}>
+            <Select className="input" name="status" defaultValue={v?.status ?? 'available'}>
               {UNIT_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select></div>
+            </Select></div>
         </section>
 
         {/* 2. Де */}
         <section data-step={1} hidden={show(1)} className="lf__sec">
           <div className="lf__row">
             <div className="field"><label>{t('City')}</label>
-              <select className="input" name="island" value={city} onChange={(e) => pickCity(e.target.value)}>
+              <Select className="input" name="island" value={city} onChange={(e) => pickCity(e.target.value)}>
                 {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
-              </select></div>
+              </Select></div>
             <div className="field"><label>{t('Area')}</label>
-              <select className="input" name="neighborhood" value={area} onChange={(e) => pickArea(e.target.value)}>
+              <Select className="input" name="neighborhood" value={area} onChange={(e) => pickArea(e.target.value)}>
                 {areas.filter((a) => a.island === city || a.name === area).map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
-              </select></div>
+              </Select></div>
             <div className="field"><label>{t('Address')}</label>
               <input className="input" name="address" defaultValue={v?.address} placeholder={city === 'Roatán' ? 'West Bay Beach Rd' : 'Blvd. Morazán'} /></div>
           </div>
@@ -726,7 +727,7 @@ export default function ListingForm({
               </div>
               <div className="lf__row">
                 <div className="field"><label>{t('Development')}</label>
-                  <select className="input" value={developmentId}
+                  <Select className="input" value={developmentId}
                     onChange={(e) => { setDevelopmentId(e.target.value); setBuildings([]); setBuildingId(''); }}>
                     <option value="">— {t('Standalone property')} —</option>
                     {/* ЖК згруповані за забудовником — так легше знайти потрібний */}
@@ -735,7 +736,7 @@ export default function ListingForm({
                         {developments.filter((d) => d.developer === by).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                       </optgroup>
                     ))}
-                  </select>
+                  </Select>
                   {developmentId && (
                     <span className="tiny muted">
                       Developer: {developments.find((d) => d.id === developmentId)?.developer || 'not specified'}
@@ -743,10 +744,10 @@ export default function ListingForm({
                   )}</div>
                 {developmentId && buildings.length > 0 && (
                   <div className="field"><label>{t('Building')}</label>
-                    <select className="input" value={buildingId} onChange={(e) => setBuildingId(e.target.value)}>
+                    <Select className="input" value={buildingId} onChange={(e) => setBuildingId(e.target.value)}>
                       <option value="">—</option>
                       {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                    </select></div>
+                    </Select></div>
                 )}
                 {developmentId && (
                   <div className="field"><label>{t('Unit number')}</label>
@@ -806,10 +807,10 @@ export default function ListingForm({
             <div className="lf__row lf__row--3">
               {DETAIL_FIELDS.filter((f) => !f.rentOnly || deal === 'rent').map((f) => (
                 <div key={f.key} className="field"><label>{t(f.label)}</label>
-                  <select className="input" name={`detail_${f.key}`} defaultValue={v?.details[f.key] ?? ''}>
+                  <Select className="input" name={`detail_${f.key}`} defaultValue={v?.details[f.key] ?? ''}>
                     <option value="">—</option>
                     {f.options.map(([val, label]) => <option key={val} value={val}>{t(label)}</option>)}
-                  </select></div>
+                  </Select></div>
               ))}
             </div>
             <div className="field full" style={{ marginTop: 12 }}><label>{t('In the apartment')}</label>
@@ -834,9 +835,9 @@ export default function ListingForm({
               <div className="lf__row lf__row--3">
                 {LAND_FIELDS.map((f) => (
                   <div key={f.key} className="field"><label>{t(f.label)}</label>
-                    <select className="input" name={`land_${f.key}`} defaultValue={v?.land?.[f.key] ?? EMPTY_LAND[f.key]}>
+                    <Select className="input" name={`land_${f.key}`} defaultValue={v?.land?.[f.key] ?? EMPTY_LAND[f.key]}>
                       {f.options.map(([val, label]) => <option key={val} value={val}>{t(label)}</option>)}
-                    </select></div>
+                    </Select></div>
                 ))}
               </div>
             </div>

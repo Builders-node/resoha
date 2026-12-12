@@ -10,6 +10,7 @@ import { statusLabel, toM2, unitTypeLabel } from '@/lib/units';
 import { readXlsx } from '@/lib/xlsx';
 import type { Building, Development } from '@/lib/types';
 import { useT } from './LangProvider';
+import Select from './Select';
 
 const FIELD_LABEL: Record<keyof UnitFields, string> = { price: 'Price', beds: 'Type', floor: 'Floor', sqft: 'Area', status: 'Status' };
 const show = (k: keyof UnitFields, v: UnitFields[keyof UnitFields]) =>
@@ -81,10 +82,10 @@ export default function PriceListImport({ dev, buildings, onAdded }: { dev: Deve
         <button type="button" className={`chip-btn ${deal === 'rent' ? 'is-on' : ''}`} onClick={() => { setDeal('rent'); reset(); }}>{t('For rent')}</button>
       </div>
       {buildings.length > 0 && (
-        <select className="input" value={buildingId} onChange={(e) => { setBuildingId(e.target.value); reset(); }} style={{ maxWidth: 320 }}>
+        <Select className="input" value={buildingId} onChange={(e) => { setBuildingId(e.target.value); reset(); }} style={{ maxWidth: 320 }}>
           <option value="">{t('Whole development')}</option>
           {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </select>
+        </Select>
       )}
 
       <div className="chip-row">

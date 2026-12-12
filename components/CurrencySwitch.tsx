@@ -4,6 +4,7 @@ import { useTransition } from 'react';
 import { CURRENCIES, CURRENCY_COOKIE, CURRENCY_NAMES, isCurrency, type Currency } from '@/lib/currency';
 import { useMoney } from './CurrencyProvider';
 import { useT } from './LangProvider';
+import Select from './Select';
 
 const LABELS: Record<Currency, string> = { USD: 'USD $', HNL: 'HNL L', CAD: 'CAD $', EUR: 'EUR €' };
 
@@ -27,9 +28,9 @@ export default function CurrencySwitch({ className = '' }: { className?: string 
   return (
     <label className={`curswitch ${className}`} aria-busy={pending} title={t('Prices are stored in US dollars; other currencies are converted at the daily rate.')}>
       <span className="sr-only">{t('Currency')}</span>
-      <select value={cur} onChange={(e) => pick(e.target.value)} aria-label={t('Currency')}>
+      <Select className="" value={cur} onChange={(e) => pick(e.target.value)} aria-label={t('Currency')}>
         {CURRENCIES.map((c) => <option key={c} value={c} title={t(CURRENCY_NAMES[c])}>{LABELS[c]}</option>)}
-      </select>
+      </Select>
     </label>
   );
 }

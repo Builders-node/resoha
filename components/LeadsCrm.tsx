@@ -14,6 +14,7 @@ import { QuickReply, RemindButton, RemindPill } from './LeadQuickActions';
 import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
 import EmptyState from './EmptyState';
+import Select from './Select';
 
 const DAY = 24 * 60 * 60 * 1000;
 const CHANNELS: [Lead['channel'], string][] = [['form', 'Form'], ['whatsapp', 'WhatsApp'], ['visit', 'Visit or viewing']];
@@ -160,29 +161,29 @@ export default function LeadsCrm({ leads, meId, meName = '', isOwner, agencyId, 
               <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
                 placeholder={t('Search by name, phone, email, property or message')} aria-label={t('Search enquiries')} />
             </div>
-            <select className="input" value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t('Channel')}>
+            <Select className="input" value={channel} onChange={(e) => setChannel(e.target.value)} aria-label={t('Channel')}>
               <option value="">{t('Any channel')}</option>
               {CHANNELS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select>
+            </Select>
             {objects.length > 1 && (
-              <select className="input" value={object} onChange={(e) => setObject(e.target.value)} aria-label={t('Property')}>
+              <Select className="input" value={object} onChange={(e) => setObject(e.target.value)} aria-label={t('Property')}>
                 <option value="">{t('All properties')}</option>
                 {objects.map(([k, name]) => <option key={k} value={k}>{k.startsWith('d:') ? t('{name} (development)', { name }) : name}</option>)}
-              </select>
+              </Select>
             )}
             {agents.length > 1 && (
-              <select className="input" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label={t('Agent')}>
+              <Select className="input" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label={t('Agent')}>
                 <option value="">{t('All agents')}</option>
                 {agents.map((id) => <option key={id} value={id}>{agentName(id)}</option>)}
-              </select>
+              </Select>
             )}
-            <select className="input" value={period} aria-label={t('Period')}
+            <Select className="input" value={period} aria-label={t('Period')}
               onChange={(e) => { setPeriod(e.target.value); setSince(Date.now() - Number(e.target.value) * DAY); }}>
               <option value="">{t('Any time')}</option>
               <option value="7">{t('Last 7 days')}</option>
               <option value="30">{t('Last 30 days')}</option>
               <option value="90">{t('Last 90 days')}</option>
-            </select>
+            </Select>
           </div>
           <div className="dash-filters__sum small muted">
             {filtering ? t('{n} of {total} enquiries', { n: shown.length, total: leads.length }) : t('{total} enquiries', { total: leads.length })}
@@ -270,10 +271,10 @@ function LeadRow({ lead: l, meId, meName, agentName, canAssign, members, expande
         </div>
 
         <div className="crm-row__stage">
-          <select className={`crm-stage ${stageTone(l.status)}`} value={l.status} aria-label={t('Stage')}
+          <Select className={`crm-stage ${stageTone(l.status)}`} value={l.status} aria-label={t('Stage')}
             onChange={(e) => setStage(e.target.value as LeadStatus)}>
             {LEAD_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select>
+          </Select>
         </div>
 
         <div className="crm-row__act">
@@ -329,11 +330,11 @@ function LostForm({ initial = '', onSave, onCancel }: { initial?: string; onSave
   return (
     <form className="crm-lost" onSubmit={(e) => { e.preventDefault(); if (reason) onSave(reason); }}>
       <span className="small"><b>{t('Why was it lost?')}</b></span>
-      <select className="input input--sm" value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t('Reason')} autoFocus>
+      <Select className="input input--sm" value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t('Reason')} autoFocus>
         <option value="">{t('Choose a reason…')}</option>
         {LOST_REASONS.map((r) => <option key={r} value={r}>{t(r)}</option>)}
         <option value="other">{t('Other…')}</option>
-      </select>
+      </Select>
       {pick === 'other' && (
         <input className="input input--sm" value={other} maxLength={300} placeholder={t('Reason')}
           onChange={(e) => setOther(e.target.value)} aria-label={t('Other reason')} />
@@ -394,10 +395,10 @@ function LeadDetail({ lead: l, canAssign, members, agentName, onChanged }: {
         {canAssign && team.length > 1 && (
           <label className="field">
             <span className="small muted">{t('Assigned agent')}</span>
-            <select className="input input--sm" value={l.agentId} onChange={(e) => reassign(e.target.value)}>
+            <Select className="input input--sm" value={l.agentId} onChange={(e) => reassign(e.target.value)}>
               {!team.some((m) => m.id === l.agentId) && <option value={l.agentId}>{agentName(l.agentId)}</option>}
               {team.map((m) => <option key={m.id} value={m.id}>{m.name || t('Agent')}{m.isOwner ? ` (${t('owner')})` : ''}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         {l.status === 'lost' && (editLost

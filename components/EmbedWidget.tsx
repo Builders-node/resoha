@@ -6,6 +6,7 @@ import { fmtNumber, fmtPrice, fmtPriceShort } from '@/lib/format';
 import { statusLabel, toM2, type UnitStatus } from '@/lib/units';
 import type { Deal } from '@/lib/types';
 import { gaLead } from '@/lib/gtag';
+import Select from './Select';
 
 /** Квартира у віджеті: лише те, що показуємо, — без решти полів оголошення */
 export interface EmbedUnit {
@@ -218,7 +219,7 @@ export default function EmbedWidget({ units, view: initialView, canGrid, form, d
               <div className="embedw__formhead full">
                 <b>{t('Ask about prices & availability')}</b>
               </div>
-              <select className="input full" name="unit" value={picked} onChange={(e) => setPicked(e.target.value)}
+              <Select className="input full" name="unit" value={picked} onChange={(e) => setPicked(e.target.value)}
                 aria-label={t('Unit')}>
                 <option value="">{t('Any unit — general enquiry')}</option>
                 {units.filter(isOpen).sort(byNo).map((u) => (
@@ -226,7 +227,7 @@ export default function EmbedWidget({ units, view: initialView, canGrid, form, d
                     {`${u.unitNo || '—'} · ${kind(u.beds)}${u.floor !== null ? ` · ${t('Floor')} ${u.floor}` : ''} · ${fmtPrice(u.price, u.deal, lang)}`}
                   </option>
                 ))}
-              </select>
+              </Select>
               <input className="input" name="name" placeholder={t('Your name')} required maxLength={120} />
               <input className="input" name="phone" placeholder={t('Phone / WhatsApp')} required maxLength={40} />
               <input className="input full" name="email" type="email" placeholder={t('Email (optional)')} maxLength={200} />

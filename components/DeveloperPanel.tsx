@@ -19,6 +19,7 @@ import { ask } from './Confirm';
 import { usePins } from './usePins';
 import HandoverModal from './HandoverModal';
 import DeveloperHome from './DeveloperHome';
+import Select from './Select';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -138,10 +139,10 @@ export default function DeveloperPanel() {
         <div className="co-tools">
           <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={t('Search {n} developers', { n: items.length })} aria-label={t('Search developers')} />
-          <select className="input co-tools__sort" value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'new')} aria-label={t('Sort')}>
+          <Select className="input co-tools__sort" value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'new')} aria-label={t('Sort')}>
             <option value="name">{t('Name A–Z')}</option>
             <option value="new">{t('Recently added')}</option>
-          </select>
+          </Select>
           <div className="crm-tabs co-tabs" role="tablist" aria-label={t('Filter developers')}>
             {(['all', 'pinned', 'verified', 'nologo', 'nocontacts'] as Filter[]).map((f) => {
               const n = f === 'pinned' ? items.filter((d) => pins.isPinned(d.id)).length : items.filter(FILTERS[f]).length;
@@ -449,11 +450,11 @@ function FormFields({ dev, logo, setLogo, cover, setCover, leaderPhoto, setLeade
         ))}
         {admin && (
           <div className="field full"><label>{t('Company page')}</label>
-            <select className="input" name="pageTier" defaultValue={dev?.pageTier ?? 'auto'}>
+            <Select className="input" name="pageTier" defaultValue={dev?.pageTier ?? 'auto'}>
               <option value="auto">{t('By plan: VIP on Proyecto Pro and Hogarli Ventas')}</option>
               <option value="vip">{t('Always VIP')}</option>
               <option value="basic">{t('Always basic')}</option>
-            </select></div>
+            </Select></div>
         )}
     </>
   );

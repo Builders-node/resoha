@@ -14,6 +14,7 @@ import { useT } from './LangProvider';
 import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import Select from './Select';
 
 type Member = Agent & { listings?: number };
 type Team = { agency: Agency; isOwner: boolean; active: boolean };
@@ -344,12 +345,12 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
                   <td data-label={t('Listings')}>{m.listings ?? 0}</td>
                   <td data-label={t('Role')}>
                     {canEdit(m) && m.id !== meId ? (
-                      <select className="input input--sm role-select" value={agencyRoleOf(m)} aria-label={t('Role of {name}', { name: m.name })}
+                      <Select className="input input--sm role-select" value={agencyRoleOf(m)} aria-label={t('Role of {name}', { name: m.name })}
                         onChange={(e) => setRole(m, e.target.value as AgencyRole)}>
                         {AGENCY_ROLES.filter((r) => isOwner || r.role !== 'owner').map((r) => (
                           <option key={r.role} value={r.role} title={t(r.hint)}>{t(r.label)}</option>
                         ))}
-                      </select>
+                      </Select>
                     ) : (
                       <span className={`pill ${m.isOwner ? 'pill--ink' : 'pill--off'}`}>{t(roleLabel(agencyRoleOf(m)))}</span>
                     )}
