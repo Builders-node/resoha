@@ -40,9 +40,12 @@ export default async function MarketPage() {
   const money = await getMoney();
   const [all, photos] = await Promise.all([queryListings({}, ALL_LISTINGS), landingPhotos()]);
   const sale = all.filter((l) => l.deal === 'sale');
-  const homes = sale.filter((l) => l.type !== 'land');
+  // «On Hogarli right now» — только Роатан: страница про остров, а каталог теперь вся Гондурас (импорт RE/MAX).
+  const roatan = all.filter((l) => l.island === 'Roatán');
+  const roatanSaleAll = roatan.filter((l) => l.deal === 'sale');
+  const roatanHomes = roatanSaleAll.filter((l) => l.type !== 'land');
   const byArea = new Map<string, number>();
-  all.forEach((l) => byArea.set(l.neighborhood, (byArea.get(l.neighborhood) ?? 0) + 1));
+  roatan.forEach((l) => { if (l.neighborhood) byArea.set(l.neighborhood, (byArea.get(l.neighborhood) ?? 0) + 1); });
   // Фото — только настоящие: объявления и ЖК Роатана (страница про Роатан), остальное — запасом.
   const isRoatan = (p: string) => p.includes('Roatán');
   const devs = [...photos.developments.filter((p) => isRoatan(p.place)), ...photos.developments.filter((p) => !isRoatan(p.place))];
@@ -75,20 +78,20 @@ export default async function MarketPage() {
   const areaCover = new Map<string, string>();
   // Сначала фото из нашего хранилища: чужие хотлинки (encuentra24) иногда не отдаются, и плитка остаётся тёмной.
   const ownHosted = (src: string) => src.includes('/storage/v1/object/public/');
-  const areaPool = diverse(all);
+  const areaPool = diverse(roatan);
   [...areaPool.filter((l) => ownHosted(l.photos[0])), ...areaPool.filter((l) => !ownHosted(l.photos[0]))]
     .forEach((l) => { if (!areaCover.has(l.neighborhood) && !used.has(l.photos[0])) areaCover.set(l.neighborhood, l.photos[0]); });
   const areaHref = (name: string) => {
     const area = areaForNeighborhood(name);
     return area ? `/areas/${area.slug}` : `/listings?neighborhoods=${encodeURIComponent(name)}`;
   };
+  // Коротко: до 6 районов с фото и хотя бы 2 объявлениями; районы без фото — чипами, но только от 3 объявлений и не больше 6.
   const areasSorted = [...byArea.entries()].sort((a, b) => b[1] - a[1]);
-  // Районів по всій країні сотні: лентою — 12 найбільших з фото, чипами — ще до 24, решта — на /areas і в каталозі.
-  const areaCards: Photo[] = areasSorted.filter(([name]) => areaCover.has(name)).slice(0, 12).map(([name, n]) => ({
+  const areaCards: Photo[] = areasSorted.filter(([name, n]) => n >= 2 && areaCover.has(name)).slice(0, 6).map(([name, n]) => ({
     src: areaCover.get(name)!, title: name, place: t('{n} listings', { n: fmtNumber(n) }), href: areaHref(name),
   }));
-  const shown = new Set(areaCards.map((a) => a.title));
-  const areaRest = areasSorted.filter(([name]) => !shown.has(name)).slice(0, 24);
+  const carded = new Set(areaCards.map((a) => a.title));
+  const areaRest = areasSorted.filter(([name, n]) => n >= 3 && !carded.has(name)).slice(0, 6);
   // Фото к «What this means for buyers» и к призыву — сначала Роатан (страница про него), потом остальное.
   const spare = [...devs.filter((p) => isRoatan(p.place)), ...roatanSale, ...devs, ...photos.listings]
     .filter((p, i, xs) => !used.has(p.src) && xs.findIndex((x) => x.src === p.src) === i);
@@ -176,16 +179,16 @@ export default async function MarketPage() {
         <div className="section__head lp-head2 lp-head2--row">
           <div>
             <h2>{t('On Hogarli right now')}</h2>
-            <p>{t('Live counts from our own catalogue. They grow as island agencies join.')}</p>
+            <p>{t('Live counts of Roatán listings in our own catalogue. They grow as island agencies join.')}</p>
           </div>
           <Link className="btn btn--ghost" href={lp('/market/price-index')}>{t('Prices by month')}</Link>
         </div>
         <div className="ix-kpis">
-          <div className="ix-kpi"><span className="ix-kpi__l">{t('Active listings')}</span><b>{fmtNumber(all.length)}</b></div>
-          <div className="ix-kpi"><span className="ix-kpi__l">{t('For sale')}</span><b>{fmtNumber(sale.length)}</b></div>
-          <div className="ix-kpi"><span className="ix-kpi__l">{t('For rent')}</span><b>{fmtNumber(all.length - sale.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('Active listings')}</span><b>{fmtNumber(roatan.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('For sale')}</span><b>{fmtNumber(roatanSaleAll.length)}</b></div>
+          <div className="ix-kpi"><span className="ix-kpi__l">{t('For rent')}</span><b>{fmtNumber(roatan.length - roatanSaleAll.length)}</b></div>
           <div className="ix-kpi"><span className="ix-kpi__l">{t('Median home asking price')}</span>
-            <b>{median(homes.map((l) => l.price)) !== null ? money.amount(median(homes.map((l) => l.price))!) : '—'}</b></div>
+            <b>{median(roatanHomes.map((l) => l.price)) !== null ? money.amount(median(roatanHomes.map((l) => l.price))!) : '—'}</b></div>
         </div>
         {areaCards.length > 0 && (
           <>

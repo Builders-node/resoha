@@ -8,6 +8,7 @@ import { REGIONS, islandFor } from '@/lib/regions';
 import { useLang, useT } from './LangProvider';
 import { useMoney } from './CurrencyProvider';
 import CurrencySwitch from './CurrencySwitch';
+import Select from './Select';
 
 type Facets = {
   total: number;
@@ -44,6 +45,13 @@ const BUILD = [
   { v: 'new', label: 'New build' },
   { v: 'resale', label: 'Resale' },
 ];
+/** скільки міст чипами (решта — у селекті «More cities») і районів до «Show all» */
+const TOP_CITIES = 5;
+const AREA_LIMIT = 10;
+const AREA_SEARCH_FROM = 20;
+const areaCityOf = (a: { name: string; island?: string }) => a.island ?? islandFor(a.name);
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 const ADDED = [
   { v: '', label: 'Any time' },
   { v: '1', label: 'Today' },
@@ -88,9 +96,47 @@ export default function FiltersModal({
     return () => { dead = true; clearTimeout(timer); };
   }, [qs, open]);
 
-  const scoped = Boolean(draft.agentId || draft.agencyId);
-  const islandCount = (name: string) => facets?.islands?.find((i) => i.name === name)?.count ?? 0;
-  const regions = scoped ? REGIONS.filter((r) => islandCount(r.name) > 0) : REGIONS;
+  const [allAreas, setAllAreas] = useState(false);
+  const [areaQ, setAreaQ] = useState('');
+
+  /* міста — лише ті, де щось є, від більших до менших; обране місто завжди серед чипів */
+  const cities = useMemo(() => (facets?.islands ?? []).filter((c) => c.count > 0).sort((a, b) => b.count - a.count), [facets]);
+  const topCities = cities.slice(0, TOP_CITIES);
+  const moreCities = cities.slice(TOP_CITIES);
+  const moreOn = Boolean(draft.island) && !topCities.some((c) => c.name === draft.island);
+
+  /* райони обраного міста (без міста — усі, найпопулярніші першими); «район» з назвою міста —
+     це місто без районів, його не дублюємо. Обрані райони завжди видно, навіть поза першою десяткою. */
+  const areas = useMemo(() => {
+    const cityNames = new Set(REGIONS.map((r) => r.name));
+    return (facets?.areas ?? [])
+      .filter((a) => a.count > 0 && !cityNames.has(a.name))
+      .filter((a) => !draft.island || areaCityOf(a) === draft.island)
+      .sort((a, b) => b.count - a.count);
+  }, [facets, draft.island]);
+  const shownAreas = useMemo(() => {
+    if (allAreas) {
+      const q = fold(areaQ.trim());
+      return q ? areas.filter((a) => fold(a.name).includes(q)) : areas;
+    }
+    const top = areas.slice(0, AREA_LIMIT);
+    const picked = areas.filter((a) => draft.neighborhoods.includes(a.name) && !top.includes(a));
+    return [...top, ...picked];
+  }, [areas, allAreas, areaQ, draft.neighborhoods]);
+
+  // місто району — з фасетів (там і імпортовані райони, яких немає в REGIONS), інакше з довідника
+  const areaCity = (n: string) => {
+    const a = facets?.areas.find((x) => x.name === n);
+    return a ? areaCityOf(a) : islandFor(n);
+  };
+  const pickCity = (name: string) => {
+    setAllAreas(false); setAreaQ('');
+    set({
+      island: name,
+      // районів іншого міста в новому місті не буває — прибираємо, щоб не отримати нуль результатів
+      neighborhoods: name ? draft.neighborhoods.filter((n) => areaCity(n) === name) : draft.neighborhoods,
+    });
+  };
 
   const set = (patch: Partial<Filters>) => setDraft((d) => ({ ...d, ...patch }));
   const toggleIn = (list: string[], v: string) =>
@@ -370,33 +416,64 @@ export default function FiltersModal({
             </div>
           </section>
 
-          {/* ——— City and areas ——— */}
+          {/* ——— City and areas ———
+              Після імпорту RE/MAX міст і районів стало ~60, і суцільна стіна чипів читалась погано.
+              Тепер: найбільші міста чипами + решта в селекті з пошуком; райони — лише обраного міста
+              (без міста — найпопулярніші), першими 10 з «Show all». Порожні міста й райони не показуємо. */}
           <section className="fsec">
             <div className="fsec__head"><span className="fsec__ico"><Icon name="pin" size={19} /></span><h4>{t('City and area')}</h4></div>
-            {/* на сторінці агенції чи ріелтора — лише міста, де в них щось є; одне місто — вибирати нічого */}
-            {(!scoped || regions.length > 1) && (
-            <div className="chip-row" style={{ marginBottom: 12 }}>
-              <button className={`chip-btn ${!draft.island ? 'is-on' : ''}`} onClick={() => set({ island: '' })}>{t('All of Honduras')}</button>
-              {regions.map((r) => (
-                <button key={r.slug} className={`chip-btn ${draft.island === r.name ? 'is-on' : ''}`}
-                  onClick={() => set({
-                    island: r.name,
-                    // районів іншого міста в новому місті не буває — прибираємо, щоб не отримати нуль результатів
-                    neighborhoods: draft.neighborhoods.filter((n) => islandFor(n) === r.name),
-                  })}>
-                  {r.name} <span className="muted" style={{ marginLeft: 4 }}>{islandCount(r.name)}</span>
-                </button>
-              ))}
-            </div>
+            {/* на сторінці агенції чи ріелтора — одне місто: вибирати нічого */}
+            {cities.length > 1 && (
+              <div className="fgroup">
+                <h5>{t('City')}</h5>
+                <div className="chip-row">
+                  <button className={`chip-btn ${!draft.island ? 'is-on' : ''}`} onClick={() => pickCity('')}>{t('All of Honduras')}</button>
+                  {topCities.map((c) => (
+                    <button key={c.name} className={`chip-btn ${draft.island === c.name ? 'is-on' : ''}`} onClick={() => pickCity(c.name)}>
+                      {c.name} <span className="chip-btn__n">{c.count}</span>
+                    </button>
+                  ))}
+                  {moreCities.length > 0 && (
+                    <Select className={`chip-btn chip-btn--sel ${moreOn ? 'is-on' : ''}`} aria-label={t('More cities')} search
+                      value={moreOn ? draft.island : ''} onChange={(e) => pickCity(e.target.value)}>
+                      <option value="">{t('More cities')}</option>
+                      {moreCities.map((c) => <option key={c.name} value={c.name}>{`${c.name} · ${c.count}`}</option>)}
+                    </Select>
+                  )}
+                </div>
+              </div>
             )}
-            <div className="chip-row">
-              {(facets?.areas ?? []).filter((a) => !draft.island || (a.island ?? islandFor(a.name)) === draft.island).map((a) => (
-                <button key={a.name} className={`chip-btn ${draft.neighborhoods.includes(a.name) ? 'is-on' : ''}`}
-                  onClick={() => set({ neighborhoods: toggleIn(draft.neighborhoods, a.name) })}>
-                  {a.name} <span className="muted" style={{ marginLeft: 4 }}>{a.count}</span>
-                </button>
-              ))}
-            </div>
+            {areas.length > 0 && (
+              <div className="fgroup">
+                <div className="fgroup__head">
+                  <h5>{draft.island ? t('Areas in {city}', { city: draft.island }) : t('Popular areas')}</h5>
+                  {draft.neighborhoods.length > 0 && (
+                    <button type="button" className="link-under fgroup__clear" onClick={() => set({ neighborhoods: [] })}>{t('Clear')}</button>
+                  )}
+                </div>
+                {allAreas && areas.length > AREA_SEARCH_FROM && (
+                  <label className="dash-filters__search farea__search">
+                    <Icon name="search" size={18} />
+                    <input className="input" type="search" placeholder={t('Search areas')} aria-label={t('Search areas')}
+                      value={areaQ} onChange={(e) => setAreaQ(e.target.value)} />
+                  </label>
+                )}
+                <div className="chip-row">
+                  {shownAreas.map((a) => (
+                    <button key={a.name} className={`chip-btn ${draft.neighborhoods.includes(a.name) ? 'is-on' : ''}`}
+                      onClick={() => set({ neighborhoods: toggleIn(draft.neighborhoods, a.name) })}>
+                      {a.name} <span className="chip-btn__n">{a.count}</span>
+                    </button>
+                  ))}
+                  {allAreas && !shownAreas.length && <span className="small muted">{t('Nothing found')}</span>}
+                </div>
+                {areas.length > AREA_LIMIT && (
+                  <button type="button" className="link-under farea__more" onClick={() => { setAllAreas(!allAreas); setAreaQ(''); }}>
+                    {allAreas ? t('Show fewer') : t('Show all {n} areas', { n: areas.length })}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         </div>
 

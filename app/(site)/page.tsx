@@ -25,7 +25,11 @@ import { cookies } from 'next/headers';
 import { CITY_COOKIE, islandFor, regionBySlug } from '@/lib/regions';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return localized('/');
+  // заголовок макета (92 знаки) Google обрізав посередині — для головної коротша версія до 65 знаків
+  return localized('/', {
+    title: 'Honduras Real Estate: Roatán, Tegucigalpa & San Pedro Sula | Hogarli',
+    description: 'Homes, condos, rentals and land in Roatán, the Bay Islands, Tegucigalpa and San Pedro Sula from local agencies, with a land passport on every lot.',
+  });
 }
 
 /** Картка району завжди веде в каталог з цим районом — однаково для всіх районів і мов. */

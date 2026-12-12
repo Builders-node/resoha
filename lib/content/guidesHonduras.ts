@@ -13,6 +13,7 @@ export const HONDURAS_GUIDES: Guide[] = [
   {
     slug: 'honduras-home-loans-for-hondurans-abroad',
     title: 'Home loans for Hondurans living abroad: Banhprovi rates and requirements in 2026',
+    seoTitle: 'Home loans for Hondurans abroad: Banhprovi in 2026',
     short: 'Home loans from abroad',
     description: 'How Hondurans in the United States can finance a home in Honduras: Banhprovi rates for 2026, the documents banks ask for and how they compare with RAP and regular mortgages.',
     published: '2026-10-16',
@@ -71,6 +72,7 @@ export const HONDURAS_GUIDES: Guide[] = [
   {
     slug: 'buying-property-in-san-pedro-sula',
     title: 'Buying property in San Pedro Sula: prices, areas and flood risk in 2026',
+    seoTitle: 'Buying property in San Pedro Sula: prices and areas',
     short: 'Buying in San Pedro Sula',
     description: 'What houses and land cost in San Pedro Sula, which areas are most sought after, how gated communities work and how to check flood risk before you buy.',
     published: '2026-10-16',
@@ -140,6 +142,7 @@ export const HONDURAS_GUIDES: Guide[] = [
   {
     slug: 'buying-property-in-tegucigalpa',
     title: 'Buying property in Tegucigalpa: best areas, prices and landslide risk',
+    seoTitle: 'Buying property in Tegucigalpa: areas, prices, risks',
     short: 'Buying in Tegucigalpa',
     description: 'The most sought-after areas of Tegucigalpa, what apartments and land have cost, where the city sees landslide risk and how to find current prices.',
     published: '2026-10-16',
@@ -202,6 +205,7 @@ export const HONDURAS_GUIDES: Guide[] = [
   {
     slug: 'honduras-real-estate-scams',
     title: 'Real-estate scams in Honduras and how to check a property before you pay',
+    seoTitle: 'Real-estate scams in Honduras: how to check a property',
     short: 'Avoiding scams',
     description: 'The property scams reported in Honduras, from fake Facebook listings to lots sold seven times, and the registry checks that protect you.',
     published: '2026-10-16',
