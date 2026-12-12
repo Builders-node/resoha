@@ -1264,4 +1264,9 @@ export const ES_CABINET: Record<string, string> = {
   'The agency and its public page are removed.': 'Se eliminan la agencia y su página pública.',
   'You lose access to the agency’s leads and settings.': 'Pierde el acceso a los contactos y ajustes de la agencia.',
   'Your other agencies are not affected — switch to them above the menu.': 'Sus otras agencias no cambian: cámbiese a ellas desde el selector sobre el menú.',
+  'No limit on this plan': 'Sin límite en este plan',
+  'Unused ones do not carry over.': 'Las que no use no pasan al mes siguiente.',
+  '{n} of {m} left': 'Quedan {n} de {m}',
+  '{kind} · one at a time': '{kind} · una a la vez',
+  '{kind} · {n} days each': '{kind} · {n} días cada una',
 };
