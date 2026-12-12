@@ -761,6 +761,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   внутри `DevelopmentShell` на вкладке News — ссылка «All news» `.link-under` сверху, дата 13 `--ink-3`, заголовок 24/600, фото 16:9
   радиус 24, текст 16/1.6 с переносами, ниже «More news from {name}» строками `.dteaser-list`. Разметка `NewsArticle`, в sitemap
   каждая новость; устаревший заголовок в адресе — 308 на актуальный. Карточки новостей в списке, на обзоре ЖК и у застройщика ведут сюда.
+- **Developer Track Record** `/developers/track-record` (миграция 0108, `lib/trackRecord.ts`): каждая смена стадии и срока ЖК и дома
+  пишется в `delivery_log` (триггер, править нельзя). Страница — как рейтинги: H1 → лид → «Tracking since…» 13 `--ink-3` → четыре плитки `.stat`
+  (`.track-stats`) → таблица `TrackRecordTable` в рамке `.rank-table` с `usePaged` (Buildings tracked · on time · late · Overdue now — пилюля `--bad` ·
+  Date moved — пилюля `--warn` · On time %; нули `.an-zero`; на телефоне — карточки с `data-label`) → «How we measure» списком. На странице
+  застройщика под шапкой — одна строка `.devp-track` (иконка `clock` `--ink-3`, «Delivery track record:» 600, те же пилюли, ссылка `.link-under`);
+  в шапке `/developers` — `--ghost` «Who delivers on time».
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
 - **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
   (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile
@@ -1226,6 +1232,9 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 поиск при 9+ вариантах (раздел 6). Фоновые SVG-шевроны у `.fbar__sel`, `.crm-stage` и `::after` у `.curswitch` убраны: шеврон рисует сам `Select`.
 
 Сорок пятый проход 12.12.2026 — Roatán Property Report: архив выпусков индекса цен и подписка прессы (раздел 17).
+
+Сорок шестой проход 12.12.2026 — Developer Track Record: журнал сроков, страница «Which developers deliver on time» и строка на странице застройщика (раздел 14);
+таблицы в гайдах (`Blocks`) получили `data-label`, на телефоне у каждого значения видна колонка.
 
 Осталось (переводим при следующей правке этих мест):
 

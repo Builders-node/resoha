@@ -56,6 +56,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/agents/top', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/agents/top/agencies', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/agents/top/developers', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/developers/track-record', { changeFrequency: 'weekly', priority: 0.5 }),
       ...both('/agents/top/archive', { changeFrequency: 'monthly', priority: 0.4 }),
       ...both('/areas', { changeFrequency: 'weekly', priority: 0.8 }),
       ...AREAS.flatMap((a) => both(`/areas/${a.slug}`, { changeFrequency: 'weekly', priority: 0.8 })),
