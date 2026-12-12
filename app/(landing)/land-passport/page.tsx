@@ -5,7 +5,9 @@ import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
-import { queryListings } from '@/lib/db';
+import { LpCta, LpLive, LpSteps } from '@/components/LpLive';
+import { filterListings, median, openListings } from '@/lib/lpLive';
+import { getMoney } from '@/lib/currencyServer';
 import { LAND_FIELDS, isChecked } from '@/lib/land';
 import { getT, getLp } from '@/lib/i18n/server';
 import { breadcrumbLd, faqLd, graph } from '@/lib/seo';
@@ -35,16 +37,31 @@ const FAQ = [
   { q: 'Who fills in the land passport?', a: 'The listing agent fills it in from documents and site visits, and the passport shows who checked it and on which date. Items nobody has confirmed are shown as “Not confirmed”, never guessed.' },
   { q: 'Is the land passport a legal title guarantee?', a: 'No. It is a structured record of what has been confirmed about the lot. Always have your own Honduran attorney check the title at the Instituto de la Propiedad before paying a deposit.' },
   { q: 'Does the land passport cost anything?', a: 'No. The passport and its PDF report are free for buyers and for agents listing land on Hogarli.' },
+  { q: 'How much land can a foreigner buy on Roatán?', a: 'A foreign individual can own up to 3,000 m² in a coastal or border zone such as the Bay Islands. Larger lots are bought through a Honduran company. The survey on file shows the exact size. See [can foreigners buy property](/guides/can-foreigners-buy-property-in-roatan).' },
+  { q: 'What if a fact is “Not confirmed”?', a: 'It means nobody has checked it yet, not that it is bad. Ask the agent for the document or a photo, and make the deposit conditional on it in your offer.' },
+  { q: 'Can I compare several lots?', a: 'Yes. Download the PDF report of each lot and read them side by side, or add the listings to Compare to see price, size and title next to each other.' },
+  { q: 'Does the passport work on the mainland?', a: 'Yes. The same eight facts apply to land in San Pedro Sula, Tegucigalpa and La Ceiba; only the permit authority changes from ZOLITUR to the municipality.' },
+];
+
+const HOW = [
+  { title: 'Open any land listing', text: 'The passport card is on the listing page, with the readiness score and the date of the last check.' },
+  { title: 'Read the eight facts', text: 'Green means confirmed with a document or a site visit; grey means nobody has confirmed it yet.' },
+  { title: 'Download the PDF', text: 'One page with the lot, the facts and the score. Send it to your attorney before you make an offer.' },
+  { title: 'Ask about the gaps', text: 'Write to the agent about anything not confirmed, and make your deposit conditional on it.' },
 ];
 
 export default async function LandPassportPage() {
   const lp = await getLp();
   const t = await getT();
-  const land = await queryListings({ type: 'land' });
+  const land = filterListings(await openListings(), { type: 'land' });
   const checked = land.filter((l) => isChecked(l.land)).length;
+  const ready = land.filter((l) => l.land?.ready).length;
+  const money = await getMoney();
+  const lotMedian = median(land.filter((l) => l.deal === 'sale').map((l) => l.price));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Land passport', path: '/land-passport' }];
 
   return (
+    <>
     <div className="wrap page">
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQ), {
         '@type': 'WebPage',
@@ -53,23 +70,37 @@ export default async function LandPassportPage() {
         description: 'A standard checklist of title, access, utilities, permits, zone and slope for every land listing on Roatán.',
       })} />
 
-      <section className="hero hero--dark">
+      <header className="lp-hero ix-hero">
         <span className="hero__eyebrow">{t('Free for every lot on Hogarli')}</span>
         <h1>{t('The land passport: know what you are buying before you fly')}</h1>
-        <p className="hero__sub">
+        <p className="lp-hero__lead">
           {t('Buying land on Roatán means asking the same eight questions about every lot. The land passport puts the answers in one place, marks what is confirmed and what is not, and shows who checked it and when.')}
         </p>
         <div className="hero__cta">
-          <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale&type=land&ready=1')}>{t('Ready-to-build land')} <Icon name="arrowRight" size={18} /></Link>
-          <Link className="btn btn--lg hero__ghost" href={lp('/listings?deal=sale&type=land')}>{t('All land & lots')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale&type=land&ready=1')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Ready-to-build land')}</Link>
+          <Link className="btn btn--ghost btn--lg" href={lp('/listings?deal=sale&type=land')}>{t('All land & lots')}</Link>
         </div>
-        {land.length > 0 && (
-          <p className="tiny hero__note">{t('{checked} of {total} land listings on Hogarli have a completed passport.', { checked, total: land.length })}</p>
-        )}
-      </section>
+      </header>
+
+      {land.length > 0 && (
+        <section className="ix-kpis" aria-label={t('Key figures')}>
+          {[
+            { l: t('Land listings'), v: land.length, n: t('Live from the Hogarli catalogue') },
+            { l: t('Completed passports'), v: checked, n: t('{checked} of {total} land listings on Hogarli have a completed passport.', { checked, total: land.length }) },
+            { l: t('Ready to build'), v: ready, n: t('Title, road, power and water all confirmed.') },
+            { l: t('Median lot price'), v: lotMedian !== null ? money.amount(lotMedian) : '—', n: t('Asking prices, not sold prices') },
+          ].map((k) => (
+            <div key={k.l} className="ix-kpi">
+              <span className="ix-kpi__l">{k.l}</span>
+              <b>{k.v}</b>
+              <span className="ix-kpi__n">{k.n}</span>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="section">
-        <div className="section__head">
+        <div className="section__head lp-head2">
           <h2>{t('Eight facts, checked for every lot')}</h2>
           <p>{t('The first four decide the readiness score. The rest tell you what building will involve.')}</p>
         </div>
@@ -106,31 +137,43 @@ export default async function LandPassportPage() {
       </section>
 
       <section className="section">
-        <div className="cta">
-          <div>
-            <h2>{t('Download it, send it to your lawyer')}</h2>
-            <p className="muted" style={{ fontSize: 16, margin: '12px 0 0' }}>
-              {t('Every passport can be downloaded as a one-page PDF report with the lot’s details, the eight facts, the readiness score and the date of the check. It is the fastest way to brief your attorney and compare lots side by side.')}
-            </p>
-          </div>
-          <div className="panel">
-            <h3>{t('Selling land?')}</h3>
-            <p className="small muted" style={{ margin: '8px 0 16px' }}>
-              {t('A completed passport answers buyers’ first questions before they ask, and lots marked Ready to build can be found with their own filter.')}
-            </p>
-            <Link className="btn btn--primary" href={lp('/for-agents')}>{t('List land on Hogarli')}</Link>
-          </div>
+        <div className="section__head lp-head2">
+          <h2>{t('How to use it')}</h2>
+          <p>{t('Every Hogarli lot carries a land passport. Download it, send it to your lawyer and compare lots side by side.')}</p>
         </div>
+        <LpSteps steps={HOW.map((x) => ({ title: t(x.title), text: t(x.text) }))} />
+        <p className="ix-note">
+          <Icon name="land" size={16} />{t('Selling land?')} {t('A completed passport answers buyers’ first questions before they ask, and lots marked Ready to build can be found with their own filter.')}
+          {' '}<Link className="link-under" href={lp('/for-agents')}>{t('List land on Hogarli')}</Link>
+        </p>
       </section>
 
-      <section className="prose prose--flush">
+      <LpLive
+        mode="land"
+        stats={false}
+        title={t('Land for sale on Hogarli now')}
+        lead={t('Lots and fincas from every region, one per project, with their asking prices.')}
+        filter={{ deal: 'sale', type: 'land' }}
+        more={{ href: '/listings?deal=sale&type=land', label: t('All land & lots') }}
+        cities
+      />
+
+      <section className="section prose prose--flush lp-faq">
         <h2>{t('Land passport: questions')}</h2>
-        <Faq items={FAQ} open={FAQ.length} />
+        <Faq items={FAQ} open={2} />
         <p className="small muted">
           {t('Learn more in')} <Link className="link-accent" href={lp('/guides/how-to-check-land-title-in-roatan')}>{t('how to check a land title on Roatán')}</Link>.
         </p>
       </section>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>
+    <LpCta
+      title={t('Find a lot you can build on')}
+      text={t('Filter land by “Ready to build” and see title, road, power and water before you fly.')}
+      primary={{ href: '/listings?deal=sale&type=land&ready=1', label: t('Ready-to-build land') }}
+      secondary={{ href: '/guides/how-to-check-land-title-in-roatan', label: t('How to check a land title') }}
+      photo={11}
+    />
+    </>
   );
 }

@@ -11,6 +11,7 @@ import EverySubCard from '@/components/EverySubCard';
 import Faq from '@/components/Faq';
 import Figure from '@/components/Figure';
 import Icon from '@/components/Icon';
+import { LpLive } from '@/components/LpLive';
 import JsonLd from '@/components/JsonLd';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
@@ -148,11 +149,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           <section className="prose__cta">
             <div>
-              <h2>{t('See what is for sale on Roatán')}</h2>
-              <p className="muted">{t('Homes, condos and land from island agencies, each linked to the agency that holds it.')}</p>
+              <h2>{t('See what is for sale in {region}', { region: g.region ?? 'Roatán' })}</h2>
+              <p className="muted">{t('Homes, condos and land from local agencies, each linked to the agency that holds it.')}</p>
             </div>
             <div className="prose__cta-btns">
-              <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
+              <Link className="btn btn--orange btn--lg" href={lp(`/listings?deal=sale&island=${encodeURIComponent(g.region ?? 'Roatán')}`)}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
               <Link className="btn btn--ghost btn--lg" href={lp('/listings?deal=sale&type=land')}>{t('Land with a passport')}</Link>
             </div>
           </section>
@@ -172,6 +173,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           )}
         </div>
       </div>
+
+      <LpLive
+        title={t('{region} on Hogarli right now', { region: g.region ?? 'Roatán' })}
+        lead={t('Live counts and real listings from the Hogarli catalogue, to put this guide to work.')}
+        filter={{ island: g.region ?? 'Roatán' }}
+        more={{ href: `/listings?island=${encodeURIComponent(g.region ?? 'Roatán')}`, label: t('See all listings') }}
+      />
 
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </article>

@@ -3,6 +3,7 @@ import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
+import { LpCta, LpLive } from '@/components/LpLive';
 import Icon from '@/components/Icon';
 import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
@@ -51,6 +52,8 @@ const FAQ = [
   { q: 'I have a promo code. Where do I enter it?', a: 'On the Plan tab of your agent dashboard. If you came from an invite link, the code is already filled in for you.' },
   { q: 'Do buyers contact me or Hogarli?', a: 'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.' },
   { q: 'Can my whole team join?', a: 'Yes. The agency owner creates the agency and shares an invite code; each agent then publishes and manages their own listings, and the owner sees the whole agency’s enquiries.' },
+  { q: 'Can I import my listings instead of typing them?', a: 'Yes. Upload an Excel or CSV file, connect an XML feed that syncs every night, or use the API on the Business plan. See [API & integrations](/docs/api).' },
+  { q: 'Do buyers find my listings on Google?', a: 'Yes. Every listing, agency and agent profile has its own page in English and Spanish, with structured data that search engines read, and it appears in saved-search alerts that buyers receive by email.' },
   { q: 'Will my listings be duplicated or out of date?', a: 'Each listing keeps a link to its source and the agent who holds it. You can edit, pause or remove listings at any time from your dashboard.' },
 ];
 
@@ -86,6 +89,7 @@ export default async function ForAgentsPage() {
   };
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }];
   return (
+    <>
     <div className="wrap page">
       <JsonLd data={graph(breadcrumbLd(crumbs), faqLd(FAQ), {
         '@type': 'Service',
@@ -231,11 +235,26 @@ export default async function ForAgentsPage() {
         </div>
       </section>
 
-      <section className="prose prose--flush">
+      <LpLive
+        title={t('The market your listings join')}
+        lead={t('Live numbers from the Hogarli catalogue: how many homes are listed, what they ask and where.')}
+        more={{ href: '/market/price-index', label: t('Hogarli Price Index') }}
+        cities
+      />
+
+      <section className="section prose prose--flush lp-faq">
         <h2>{t('Questions from agents')}</h2>
-        <Faq items={FAQ} open={FAQ.length} />
+        <Faq items={FAQ} open={2} />
       </section>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>
+    <LpCta
+      title={t('Start with the Free plan')}
+      text={t('Publish up to 10 listings for free, answer buyers on your own WhatsApp and upgrade when you need more.')}
+      primary={{ href: '/signup?as=agent', label: t('Create a free account') }}
+      secondary={{ href: '/docs/api', label: t('API & integrations') }}
+      photo={15}
+    />
+    </>
   );
 }
