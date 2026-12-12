@@ -1,5 +1,5 @@
 import {
-  API_BATCH_MAX, authenticate, countsOf, errorsOf, existingListings, publicListing, reply, upsertListings,
+  API_BATCH_MAX, authenticate, countsOf, errorsOf, logCountsOf, existingListings, publicListing, reply, upsertListings,
 } from '@/lib/publicApi';
 
 export const dynamic = 'force-dynamic';
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   try {
     const results = await upsertListings(ctx, list);
     const counts = countsOf(results);
-    return reply(ctx, 200, { results, ...counts }, counts, errorsOf(results));
+    return reply(ctx, 200, { results, ...counts }, logCountsOf(results, list), errorsOf(results));
   } catch {
     return reply(ctx, 500, { error: { code: 'server_error', message: 'Could not save the listings. Nothing is lost on your side — send them again.' } });
   }

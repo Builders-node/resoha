@@ -4847,6 +4847,8 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl__id{align-items:center!important}
 .log-dl__id code{font-size:13px;color:var(--ink-2);word-break:break-all}
 .log-dl__id .btn--icon{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;background:var(--bg);border:0}
+.api-req__fields{background:var(--bg);margin-bottom:12px}
+.api-req__fields dd{font-size:13px;word-break:break-word}
 .log-dl__note{margin:12px 0 16px}
 @media (max-width:560px){ .log-dl > div{grid-template-columns:minmax(0,1fr);gap:4px} }
 
