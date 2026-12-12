@@ -5,6 +5,7 @@ import { toast } from './Toaster';
 import { uploadPhotos } from '@/lib/uploadPhotos';
 import { ROOMS, type PhotoRooms, type RoomKey } from '@/lib/rooms';
 import { useT } from './LangProvider';
+import Select from './Select';
 
 /**
  * Завантаження фото обʼєкта: файли стискаються в браузері й одразу летять у Storage, у формі лишаються URL.
@@ -101,11 +102,11 @@ export default function PhotoUploader({
               <img src={url} alt="" draggable={false} />
               {i === 0 && <span className="badge badge--brand shot__cover">{t('Cover')}</span>}
               {rooms && (
-                <select className={`shot__room ${rooms[url] ? 'is-set' : ''}`} value={rooms[url] ?? ''}
+                <Select className={`shot__room ${rooms[url] ? 'is-set' : ''}`} value={rooms[url] ?? ''}
                   onChange={(e) => setRoom(url, e.target.value)} aria-label={t('Room in this photo')}>
                   <option value="">{t('Room…')}</option>
                   {ROOMS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                </select>
+                </Select>
               )}
               <div className="shot__bar">
                 <button type="button" className="btn btn--sm btn--ghost" onClick={() => move(url, -1)} disabled={i === 0} aria-label={t('Move left')}>←</button>

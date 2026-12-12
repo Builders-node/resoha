@@ -6,6 +6,7 @@ import Icon from './Icon';
 import { useT } from './LangProvider';
 import { WEEKDAYS, type WeekSchedule } from '@/lib/visits';
 import { DEFAULT_VIEWING_SCHEDULE } from '@/lib/viewings';
+import Select from './Select';
 
 /** Години кроком 30 хв (06:00–22:00) + поточне значення, якщо воно поза цим проміжком */
 const SLOTS = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
@@ -111,15 +112,15 @@ export default function ViewingHoursSettings() {
                     <b className="vh__name">{t(WEEKDAYS[i])}</b>
                     {d.on ? (
                       <span className="vh__time">
-                        <select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
+                        <Select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
                           aria-label={`${t(WEEKDAYS[i])} ${t('from')}`}>
                           {slotOptions(d.open).map((v) => <option key={v} value={v}>{v}</option>)}
-                        </select>
+                        </Select>
                         <span className="muted">–</span>
-                        <select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
+                        <Select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
                           aria-label={`${t(WEEKDAYS[i])} ${t('to')}`}>
                           {slotOptions(d.close).map((v) => <option key={v} value={v}>{v}</option>)}
-                        </select>
+                        </Select>
                       </span>
                     ) : <span className="small muted vh__time">{t('Closed')}</span>}
                   </div>

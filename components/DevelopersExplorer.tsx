@@ -7,6 +7,7 @@ import Photo from './Photo';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { photoUrl } from '@/lib/format';
+import Select from './Select';
 
 export type DevCard = {
   id: string;
@@ -102,18 +103,18 @@ export default function DevelopersExplorer({ devs }: { devs: DevCard[] }) {
         </label>
         {cities.length > 1 && (
           <label>{t('City')}
-            <select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
+            <Select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
               <option value="">{t('All cities')}</option>
               {cities.map((c) => <option key={c} value={c}>{t(c)}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         <label>{t('Projects on Hogarli')}
-          <select className="input" value={has} onChange={(e) => setHas(e.target.value)}>
+          <Select className="input" value={has} onChange={(e) => setHas(e.target.value)}>
             <option value="">{t('Any')}</option>
             <option value="yes">{t('With projects')}</option>
             <option value="no">{t('No projects yet')}</option>
-          </select>
+          </Select>
         </label>
       </div>
 

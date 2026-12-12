@@ -6,6 +6,7 @@ import Icon from './Icon';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { CITY_COOKIE, REGIONS } from '@/lib/regions';
+import Select from './Select';
 
 const SALE_TILES = [
   { label: 'Condos', href: '/listings?deal=sale&type=condo', icon: 'building' },
@@ -38,11 +39,11 @@ export default function HomeTiles({ city }: { city: string }) {
 
   return (
     <div className="tiles-block">
-      <select className="input tiles-city" value={city} onChange={(e) => pick(e.target.value)} aria-label={t('City')}
+      <Select className="input tiles-city" value={city} onChange={(e) => pick(e.target.value)} aria-label={t('City')}
         disabled={pending} aria-busy={pending}>
         <option value="">{t('All cities')}</option>
         {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
-      </select>
+      </Select>
 
       <h3>{t('For sale')}</h3>
       <div className="tiles">

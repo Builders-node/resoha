@@ -14,6 +14,7 @@ import { UNIT_STATUSES, statusLabel } from '@/lib/units';
 import type { Listing, PropertyType } from '@/lib/types';
 import { useT } from './LangProvider';
 import EmptyState from './EmptyState';
+import Select from './Select';
 
 type Sort = 'new' | 'price_asc' | 'price_desc' | 'views' | 'unit';
 type Group = { key: string; name: string; slug: string | null; items: Listing[] };
@@ -181,24 +182,24 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
             placeholder={t('Search by title, unit number or area')} aria-label={t('Search listings')} />
         </div>
         {(devs.length > 0) && (
-          <select className="input" value={dev} onChange={(e) => setDev(e.target.value)} aria-label={t('Development')}>
+          <Select className="input" value={dev} onChange={(e) => setDev(e.target.value)} aria-label={t('Development')}>
             <option value="">{t('All developments')}</option>
             {devs.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             {hasStandalone && <option value={STANDALONE}>{t('Standalone only')}</option>}
-          </select>
+          </Select>
         )}
-        <select className="input" value={deal} onChange={(e) => setDeal(e.target.value)} aria-label={t('Deal')}>
+        <Select className="input" value={deal} onChange={(e) => setDeal(e.target.value)} aria-label={t('Deal')}>
           <option value="">Sale &amp; rent</option>
           <option value="sale">{t(DEAL_LABELS.sale)}</option>
           <option value="rent">{t(DEAL_LABELS.rent)}</option>
-        </select>
+        </Select>
         {types.length > 1 && (
-          <select className="input" value={type} onChange={(e) => setType(e.target.value)} aria-label={t('Type')}>
+          <Select className="input" value={type} onChange={(e) => setType(e.target.value)} aria-label={t('Type')}>
             <option value="">{t('All types')}</option>
             {types.map((x) => <option key={x} value={x}>{t(TYPE_LABELS[x as PropertyType])}</option>)}
-          </select>
+          </Select>
         )}
-        <select className="input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('Status')}>
+        <Select className="input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('Status')}>
           <option value="">{t('Any status')}</option>
           <option value="live">{t('Live')}</option>
           <option value="hidden">{t('Hidden')}</option>
@@ -206,20 +207,20 @@ export default function DashboardListings({ listings, agentName, onEdit, onToggl
           <option value="expiring">{t('Expiring or expired')}</option>
           <option value="lowq">{t('Quality under 70%')}</option>
           {UNIT_STATUSES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-        </select>
+        </Select>
         {agentName && agents.length > 1 && (
-          <select className="input" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label={t('Agent')}>
+          <Select className="input" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label={t('Agent')}>
             <option value="">{t('All agents')}</option>
             {agents.map((id) => <option key={id} value={id}>{agentName(id)}</option>)}
-          </select>
+          </Select>
         )}
-        <select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('Sort')}>
+        <Select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('Sort')}>
           <option value="new">{t('Newest first')}</option>
           <option value="price_asc">{t('Price: low to high')}</option>
           <option value="price_desc">{t('Price: high to low')}</option>
           <option value="views">{t('Most viewed')}</option>
           <option value="unit">{t('Unit number')}</option>
-        </select>
+        </Select>
       </div>
       <div className="dash-filters__sum small muted">
         {filtering ? t('{n} of {total} listings', { n: shown.length, total: listings.length }) : t('{total} listings', { total: listings.length })}

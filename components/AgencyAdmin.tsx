@@ -19,6 +19,7 @@ import { AGENCY_ROLES, roleLabel, type AgencyRole } from '@/lib/teamRoles';
 import { limitOf, STATUS_LABEL, type LimitKey, type Plan } from '@/lib/billingShared';
 import type { AdminAgency } from '@/lib/adminAgency';
 import type { AgencyOffice, Listing } from '@/lib/types';
+import Select from './Select';
 
 type Tab = 'profile' | 'team' | 'listings' | 'plan';
 const EMPTY_OFFICE: AgencyOffice = { name: '', city: '', address: '', phone: '', email: '', website: '' };
@@ -266,10 +267,10 @@ function TeamTab({ data, onChanged }: { data: AdminAgency; onChanged: () => void
                   </td>
                   <td data-label="Listings" className="adm-num">{fmtNumber(m.listings)}</td>
                   <td data-label="Role">
-                    <select className="input input--sm role-select" value={m.teamRole} aria-label={`Role of ${m.name}`}
+                    <Select className="input input--sm role-select" value={m.teamRole} aria-label={`Role of ${m.name}`}
                       onChange={(e) => setRole(m, e.target.value as AgencyRole)}>
                       {AGENCY_ROLES.map((r) => <option key={r.role} value={r.role} title={r.hint}>{r.label}</option>)}
-                    </select>
+                    </Select>
                   </td>
                   <td className="td--act">
                     <RowActions actions={[
@@ -296,9 +297,9 @@ function TeamTab({ data, onChanged }: { data: AdminAgency; onChanged: () => void
             <div className="field full"><label>Account email</label>
               <input className="input" type="email" required value={add.email} onChange={(e) => setAdd({ ...add, email: e.target.value })} placeholder="realtor@…" /></div>
             <div className="field full"><label>Role</label>
-              <select className="input" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value as AgencyRole })}>
+              <Select className="input" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value as AgencyRole })}>
                 {AGENCY_ROLES.map((r) => <option key={r.role} value={r.role}>{r.label} — {r.hint}</option>)}
-              </select></div>
+              </Select></div>
             <p className="full small muted">The person needs a realtor account. No account yet? Send an invitation from Accounts.</p>
             <div className="full adm-modal__foot">
               <button type="button" className="link-under" onClick={() => setAdding(false)}>Cancel</button>
@@ -470,10 +471,10 @@ function PlanTab({ data, onChanged }: { data: AdminAgency; onChanged: () => void
             }
           }}>
             <div className="field full"><label>Plan</label>
-              <select className="input" required value={g.planId} onChange={(e) => setG({ ...g, planId: e.target.value })}>
+              <Select className="input" required value={g.planId} onChange={(e) => setG({ ...g, planId: e.target.value })}>
                 <option value="">Pick a plan…</option>
                 {plans.filter((p) => p.id !== 'free').map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select></div>
+              </Select></div>
             <div className="field"><label>Until</label>
               <input className="input" type="date" required value={g.until} onChange={(e) => setG({ ...g, until: e.target.value })} /></div>
             <div className="field"><label>Note</label>

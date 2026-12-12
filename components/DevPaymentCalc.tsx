@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useT } from './LangProvider';
 import { useMoney } from './CurrencyProvider';
 import type { DevFinance } from '@/lib/types';
+import Select from './Select';
 
 /** Платіж по розстрочці: ануїтет, якщо ставка є; інакше рівні частини */
 export function installment(principal: number, months: number, ratePct: number) {
@@ -36,9 +37,9 @@ export default function DevPaymentCalc({ finance, prices }: { finance: DevFinanc
       <div className="pcalc__in">
         <label className="field"><span className="small muted">{t('Unit price')}</span>
           {sorted.length > 1 && sorted.length <= 40 ? (
-            <select className="input" value={price} onChange={(e) => setPrice(Number(e.target.value))}>
+            <Select className="input" value={price} onChange={(e) => setPrice(Number(e.target.value))}>
               {sorted.map((p) => <option key={p} value={p}>{money.amount(p)}</option>)}
-            </select>
+            </Select>
           ) : (
             <input className="input" type="number" min={1} value={price} onChange={(e) => setPrice(Math.max(0, Number(e.target.value)))} />
           )}

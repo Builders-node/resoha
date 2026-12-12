@@ -8,6 +8,7 @@ import { AGENCY_ROLES, roleLabel, type AgencyRole } from '@/lib/teamRoles';
 import { useT } from './LangProvider';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
+import Select from './Select';
 
 const STATUS: Record<Invite['status'], [string, string]> = {
   pending: ['Waiting', 'pill--on'], accepted: ['Joined', 'pill--off'], revoked: ['Withdrawn', 'pill--off'], expired: ['Expired', 'pill--off'],
@@ -65,9 +66,9 @@ export default function TeamInvites({ agencyName, canInviteOwner }: { agencyName
       </p>
       <form className="team-invite" onSubmit={invite}>
         <input className="input" name="email" type="email" required maxLength={200} placeholder="colleague@agency.com" aria-label={t('Email')} />
-        <select className="input" value={role} onChange={(e) => setRole(e.target.value as AgencyRole)} aria-label={t('Role')}>
+        <Select className="input" value={role} onChange={(e) => setRole(e.target.value as AgencyRole)} aria-label={t('Role')}>
           {roles.map((r) => <option key={r.role} value={r.role}>{t(r.label)}</option>)}
-        </select>
+        </Select>
         <button className="btn btn--primary" disabled={sending}>{t(sending ? 'Sending…' : 'Send invitation')}</button>
       </form>
       <p className="tiny muted" style={{ marginTop: 8 }}>{t(AGENCY_ROLES.find((r) => r.role === role)?.hint ?? '')}.</p>

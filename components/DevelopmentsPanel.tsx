@@ -29,6 +29,7 @@ import { openInCabinet, takeCabinetOpen } from '@/lib/cabinetBus';
 import DeveloperSelect from './DeveloperSelect';
 import Avatar from './Avatar';
 import { fmtNumber } from '@/lib/format';
+import Select from './Select';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -297,19 +298,19 @@ function NewDevelopment({ developerId, onCancel, onCreated }: { developerId?: st
           <input className="input" name="name" required maxLength={120} placeholder={t('Ocean View Residences')} autoFocus /></div>
         {picker.field}
         <div className="field"><label>{t('Area')}</label>
-          <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
+          <Select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
             <AreaOptions current={area} />
-          </select></div>
+          </Select></div>
         <div className="field"><label>{t('Sales')}</label>
-          <select className="input" name="sales" defaultValue="open">
+          <Select className="input" name="sales" defaultValue="open">
             {SALES_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select></div>
+          </Select></div>
         <div className="field"><label>{t('Completion')}</label>
           <input className="input" name="completion" maxLength={40} placeholder="Q4 2026" /></div>
         <div className="field"><label>{t('Construction stage')}</label>
-          <select className="input" name="stage" defaultValue="construction">
+          <Select className="input" name="stage" defaultValue="construction">
             {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select></div>
+          </Select></div>
         <div className="field"><label>{t('Built, %')}</label>
           <input className="input" name="progress" type="number" min={0} max={100} placeholder="60" /></div>
         <div className="adm-modal__foot full">
@@ -558,15 +559,15 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
             <input className="input" name="name" required maxLength={120} defaultValue={dev.name} /></div>
           {picker.field}
           <div className="field"><label>{t('Sales')}</label>
-            <select className="input" name="sales" defaultValue={dev.sales}>
+            <Select className="input" name="sales" defaultValue={dev.sales}>
               {SALES_STATUSES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select></div>
+            </Select></div>
           <div className="field"><label>{t('Completion')}</label>
             <input className="input" name="completion" maxLength={40} defaultValue={dev.completion} placeholder="Q4 2026" /></div>
           <div className="field"><label>{t('Construction stage')}</label>
-            <select className="input" name="stage" defaultValue={dev.stage}>
+            <Select className="input" name="stage" defaultValue={dev.stage}>
               {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select>
+            </Select>
             <span className="tiny muted">{t('With one building it also sets the building; with several it follows the least ready one.')}</span></div>
           <div className="field"><label>{t('Built so far')}</label>
             <Unit suf="%">
@@ -644,9 +645,9 @@ function FeaturesSection({ dev, patch }: { dev: Development; patch: Patch }) {
               <input className="input" name="hoa" type="number" min={0} defaultValue={dev.hoa ?? ''} />
             </Unit></div>
           <div className="field"><label>{t('Rentals')}</label>
-            <select className="input" name="rentals" defaultValue={dev.rentals ?? ''}>
+            <Select className="input" name="rentals" defaultValue={dev.rentals ?? ''}>
               {RENTAL_RULES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select></div>
+            </Select></div>
           <div className="field full"><label>{t('Amenities')}</label>
             <input className="input" name="amenities" maxLength={600} defaultValue={dev.amenities.join(', ')}
               placeholder={t('Pool, gym, rooftop terrace, 24/7 security')} />
@@ -729,12 +730,12 @@ function LocationSection({ dev, patch, onVisit }: {
       <Card title={t('Address')}>
         <div className="form-grid">
           <div className="field"><label>{t('Area')}</label>
-            <select className="input" value={area} onChange={(e) => {
+            <Select className="input" value={area} onChange={(e) => {
               setArea(e.target.value);
               if (AREA_CENTRES[e.target.value]) setPin(AREA_CENTRES[e.target.value]);
             }}>
               <AreaOptions current={area} />
-            </select></div>
+            </Select></div>
           <div className="field"><label>{t('Address')}</label>
             <input className="input" name="address" maxLength={120} defaultValue={dev.address} /></div>
           <div className="field full"><label>{t('Location on the map')}</label>
@@ -761,15 +762,15 @@ function LocationSection({ dev, patch, onVisit }: {
               <b className="vh__name">{t(WEEKDAYS[i])}</b>
               {d.on ? (
                 <span className="vh__time">
-                  <select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
+                  <Select className="input input--sm" value={d.open} onChange={(e) => setDay(i, { open: e.target.value })}
                     aria-label={`${t(WEEKDAYS[i])} ${t('from')}`}>
                     {slotOptions(d.open).map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
+                  </Select>
                   <span className="muted">–</span>
-                  <select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
+                  <Select className="input input--sm" value={d.close} onChange={(e) => setDay(i, { close: e.target.value })}
                     aria-label={`${t(WEEKDAYS[i])} ${t('to')}`}>
                     {slotOptions(d.close).map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
+                  </Select>
                 </span>
               ) : <span className="small muted vh__time">{t('Closed')}</span>}
             </div>
@@ -970,9 +971,9 @@ function BuildingsEditor({ devId, items, units, onChange }: { devId: string; ite
           <div className="field"><label>{t('Name')}</label>
             <input className="input" name="name" required maxLength={60} defaultValue={b?.name} placeholder={t('Building A')} /></div>
           <div className="field"><label>{t('Stage')}</label>
-            <select className="input" name="stage" defaultValue={b?.stage ?? 'construction'}>
+            <Select className="input" name="stage" defaultValue={b?.stage ?? 'construction'}>
               {BUILDING_STAGES.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select></div>
+            </Select></div>
           <div className="field"><label>{t('Floors')}</label>
             <input className="input" name="floors" type="number" min={1} max={200} defaultValue={b?.floors ?? ''} /></div>
           <div className="field"><label>{t('Completion')}</label>
@@ -1083,9 +1084,9 @@ function DocumentsEditor({ devId, isAdmin }: { devId: string; isAdmin: boolean }
         <AdminModal title={t(d ? 'Edit {name}' : 'Add document', { name: d?.title ?? '' })} onClose={() => setEditing(null)}>
         <form className="form-grid" onSubmit={save} key={d?.id ?? 'new'}>
           <div className="field"><label>{t('Type')}</label>
-            <select className="input" name="kind" defaultValue={d?.kind ?? 'permit'}>
+            <Select className="input" name="kind" defaultValue={d?.kind ?? 'permit'}>
               {DOC_KINDS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-            </select></div>
+            </Select></div>
           <div className="field"><label>{t('Title')}</label>
             <input className="input" name="title" required maxLength={120} defaultValue={d?.title} placeholder={t('Municipal construction permit')} /></div>
           <div className="field"><label>{t('Number')}</label>
@@ -1202,10 +1203,10 @@ function ProgressEditor({ devId, buildings }: { devId: string; buildings: Buildi
             <input className="input" name="month" type="month" required defaultValue={e?.month.slice(0, 7) ?? new Date().toISOString().slice(0, 7)} /></div>
           {buildings.length > 0 && (
             <div className="field"><label>{t('Building')}</label>
-              <select className="input" name="buildingId" defaultValue={e?.buildingId ?? ''}>
+              <Select className="input" name="buildingId" defaultValue={e?.buildingId ?? ''}>
                 <option value="">{t('Whole project')}</option>
                 {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select></div>
+              </Select></div>
           )}
           <div className="field full"><label>{t('Note')}</label>
             <input className="input" name="note" maxLength={500} defaultValue={e?.note} placeholder={t('Frame up to floor 6, windows going in')} /></div>

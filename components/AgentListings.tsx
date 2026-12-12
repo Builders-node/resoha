@@ -8,6 +8,7 @@ import Icon from './Icon';
 import { useT } from './LangProvider';
 import EmptyState from './EmptyState';
 import { ScopedFilterChips, ScopedFiltersButton, ScopedFiltersClear } from './ScopedFilters';
+import Select from './Select';
 
 /** 24 ділиться на 2, 3 і 4 колонки — остання лінійка сторінки без дірок */
 const PAGE = 24;
@@ -101,11 +102,11 @@ export default function AgentListings({ listings, favIds, agentId, total, filter
         )}
         <label className="agent-list__sort small muted">
           <Icon name="sort" size={16} />
-          <select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('Sort')}>
+          <Select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t('Sort')}>
             <option value="new">{t('Newest first')}</option>
             <option value="price_asc">{t('Cheapest first')}</option>
             <option value="price_desc">{t('Most expensive')}</option>
-          </select>
+          </Select>
         </label>
         <ScopedFiltersButton agentId={agentId} />
       </div>

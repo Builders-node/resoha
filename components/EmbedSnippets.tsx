@@ -4,6 +4,7 @@ import { toast } from './Toaster';
 import { embedPath, embedSnippet, type EmbedView } from '@/lib/embed';
 import type { Development } from '@/lib/types';
 import { useT } from './LangProvider';
+import Select from './Select';
 
 /**
  * Код віджета ЖК для сайту забудовника: шахматка чи список квартир із формою заявки.
@@ -58,21 +59,21 @@ export default function EmbedSnippets({ companyIds }: { companyIds: string[] }) 
         <div className="embed-snip">
           <div className="embed-snip__opts">
             <label>Development
-              <select className="input" value={slug} onChange={(e) => setSlug(e.target.value)}>
+              <Select className="input" value={slug} onChange={(e) => setSlug(e.target.value)}>
                 {devs.map((d) => <option key={d.id} value={d.slug}>{d.name}</option>)}
-              </select>
+              </Select>
             </label>
             <label>Layout
-              <select className="input" value={view} onChange={(e) => setView(e.target.value as EmbedView | '')}>
+              <Select className="input" value={view} onChange={(e) => setView(e.target.value as EmbedView | '')}>
                 <option value="">{t('Grid by floor (list if no floors)')}</option>
                 <option value="list">{t('Unit list')}</option>
-              </select>
+              </Select>
             </label>
             <label>Language
-              <select className="input" value={lang} onChange={(e) => setLang(e.target.value as 'en' | 'es')}>
+              <Select className="input" value={lang} onChange={(e) => setLang(e.target.value as 'en' | 'es')}>
                 <option value="en">{t('English')}</option>
                 <option value="es">{t('Español')}</option>
-              </select>
+              </Select>
             </label>
           </div>
           <label className="small" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
