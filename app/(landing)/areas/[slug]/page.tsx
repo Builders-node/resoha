@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import Crumbs from '@/components/Crumbs';
 import EverySubCard from '@/components/EverySubCard';
 import Faq from '@/components/Faq';
+import { LpCta } from '@/components/LpLive';
+import { liveStats } from '@/lib/lpLive';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import ListingCard from '@/components/ListingCard';
@@ -53,7 +55,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
   const listings = await queryListings({ neighborhoods: a.neighborhoods });
   const sale = listings.filter((l) => l.deal === 'sale');
-  const from = sale.length ? Math.min(...sale.map((l) => l.price)) : null;
+  const priced = sale.filter((l) => l.price > 0).map((l) => l.price);
+  const from = priced.length ? Math.min(...priced) : null;
+  const st = liveStats(listings);
   const region = areaRegion(a);
   const isCity = a.name === region;
   const department = regionByName(region)?.department ?? 'Islas de la Bahía';
@@ -80,6 +84,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
     .sort((x, y) => Number(areaRegion(y) === region) - Number(areaRegion(x) === region));
 
   return (
+    <>
     <div className="wrap page">
       <JsonLd data={graph(place, list, faqLd(a.faq), breadcrumbLd(crumbs))} />
 
@@ -91,7 +96,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         <p>{t(a.summary)}</p>
       </section>
 
-      <div className="stats area-stats">
+      <div className={`stats area-stats${st.medianHome !== null ? ' area-stats--4' : ''}`}>
         <div className="stat">
           <span className="muted small">{t('Typical prices')}</span>
           <b>{a.priceRange ?? t(a.priceNote ?? 'Too few sales')}</b>
@@ -102,6 +107,13 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <b>{nListings(listings.length, lang)}</b>
           <span className="tiny muted">{from !== null ? t('For sale from {price}', { price: money.amount(from) }) : t('Live count from our catalogue')}</span>
         </div>
+        {st.medianHome !== null && (
+          <div className="stat">
+            <span className="muted small">{t('Median asking price')}</span>
+            <b>{money.amount(st.medianHome)}</b>
+            <span className="tiny muted">{t('{sale} for sale · {rent} for rent', { sale: st.sale, rent: st.rent })}</span>
+          </div>
+        )}
         <div className="stat stat--wide">
           <span className="muted small">{t('Best for')}</span>
           <b className="stat__text">{t(a.bestFor)}</b>
@@ -178,12 +190,20 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       </section>
 
       <section className="section">
-        <h2 style={{ fontSize: 'var(--fs-h2)', marginBottom: 16 }}>{t('Other areas and cities')}</h2>
+        <div className="section__head lp-head2"><h2>{t('Other areas and cities')}</h2></div>
         <div className="chip-row">
           {others.map((o) => <Link key={o.slug} className="chip-btn" href={lp(`/areas/${o.slug}`)}>{t(o.name)}</Link>)}
         </div>
       </section>
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>
+    <LpCta
+      title={t('See what is listed in {area}', { area: name })}
+      text={t('Every home, condo and lot on the map, with the agency that holds it. Search for free and write to the agent directly.')}
+      primary={{ href: `${filterHref}&deal=sale`, label: t('Homes for sale') }}
+      secondary={{ href: '/areas', label: t('All areas') }}
+      photo={a.slug.length}
+    />
+    </>
   );
 }

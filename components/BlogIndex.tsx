@@ -3,6 +3,7 @@ import Crumbs from './Crumbs';
 import Icon from './Icon';
 import JsonLd from './JsonLd';
 import PostCard from './PostCard';
+import { LpCta, LpLive } from './LpLive';
 import { POSTS_SORTED, TOPICS, topicBySlug, type Topic } from '@/lib/content/blog';
 import { localizeContent } from '@/lib/content/localize';
 import { makeT } from '@/lib/i18n';
@@ -23,6 +24,7 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
   if (current) crumbs.push({ name: current.name, path: `/blog/topic/${current.slug}` });
 
   return (
+    <>
     <div className="wrap page blog">
       <JsonLd data={graph(breadcrumbLd(crumbs), blogLd(posts))} />
       <header className="blog__head">
@@ -56,6 +58,13 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
         <p className="muted">{t('No articles in this topic yet.')}</p>
       )}
 
+      <LpLive
+        title={t('On Hogarli right now')}
+        lead={t('Live counts and a mix of real listings from the Hogarli catalogue.')}
+        more={{ href: '/listings', label: t('See all listings') }}
+        cities
+      />
+
       <section className="blog__more">
         <div>
           <h2>{t('Looking for step-by-step answers?')}</h2>
@@ -69,5 +78,13 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
 
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>
+    <LpCta
+      title={t('From reading to viewing')}
+      text={t('Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.')}
+      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      secondary={{ href: '/market', label: t('Read the market report') }}
+      photo={13}
+    />
+    </>
   );
 }
