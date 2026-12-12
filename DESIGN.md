@@ -791,6 +791,18 @@ UPPERCASE не используем, кроме подписей рейки `.si
   соцсеть `--violet`, ссылка с сайта и Direct `--off`, приглашение `--ink`) и строка 13 `--ink-2`: кампания, сайт-источник, первая
   страница, способ регистрации. Пишет `proxy.ts` в кукі `hg_ft` при первом визите (`lib/firstTouch.ts`), регистрация переносит в
   `user_metadata.signup_source` (миграция 0094). Старые аккаунты — «Unknown».
+- **Agencies → «Edit agency»** (`components/AgencyAdmin.tsx`, миграция 0103): карандаш в строке или клик по названию открывает
+  широкую модалку. Шапка как у «Account details»: логотип 72 (нет — квадрат цвета агентства с инициалами), имя 20/600 с `verified`,
+  email · телефон, пилюли статуса и тарифа, «Open page» `.link-under`. Ниже вкладки-сегмент Profile · Team N · Listings N · Plan,
+  каждая — серые плашки `.dsec`. Profile: Basics (название, About, цвет `BrandPicker`, `.switch` Verified), Logo and cover (`PhotoUploader`),
+  Contacts (email, телефон, WhatsApp, сайт, адрес), Offices — белые карточки `.agadm__office` с `--shadow-soft` (название, город, адрес,
+  телефон, email, сайт; удаление через `ask()`), липкий футер «Cancel» ссылкой и `--primary` «Save agency». Team: таблица в белой
+  карточке `.agadm__card` (аватар 44, имя, email, число объявлений, роль — `select.input--sm`), в строке «eye», в «⋯» — красное
+  «Remove from the team…»; «Add person» по email акаунта — `AdminModal`; передача агентства — роль Owner новому человеку, у агентства
+  всегда остаётся хотя бы один владелец (RPC `admin_agency_member`, `admin_agency_remove_member`). Listings: вкладки All / Live / Hidden,
+  поиск, таблица с `usePaged`, карандаш открывает `ListingForm asAdmin` во второй модалке, «Take down…» в «⋯» через `ask()`.
+  Plan: тариф и статус, три белые KPI-карточки «использовано / лимит» (∞ — без лимита), `.switch` «No limits», «Grant a plan» в `AdminModal`,
+  «End granted plan» `--danger` через `ask()`; цены и докупленные места — в Billing.
 - **Accounts** (`components/AccountsAdmin.tsx`) — аккаунты «под ключ»: таблица приглашений со статусами-пилюлями
   (Not sent `--off`, Sent `--info`, Opened `--warn`, Activated `--on`, Expired `--bad`), создание и правка — в `AdminModal`,
   выбор типа и «новая / уже на сайте» — вкладки `.crm-tabs`. Страница активации `/claim/<token>` — `.auth__card` + `.claim__*`,
@@ -1172,6 +1184,9 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 «No limits» и админы — всегда): во вкладке «API» без такого тарифа вместо «Create a key» — баннер `.plan-over.api-plan` (иконка `code`
 в мягком квадрате, «The API comes with the Business plan» 15/600, строка 13 `--ink-2`, одна `--primary` «See plans»; на ≤560px кнопка
 под текстом на всю ширину). В карточках тарифов (`/for-agents`, `/for-developers`, вкладка Plan) — строка «API for your PMS or CRM».
+
+Сорок второй проход 12.12.2026 — агентства в админке редактируются целиком: окно «Edit agency» с профилем (лого, обложка, контакты,
+офисы, цвет, проверка), командой и передачей владельца, объявлениями и тарифом (раздел 15); новые поля агентства — миграция 0103.
 
 Осталось (переводим при следующей правке этих мест):
 

@@ -406,7 +406,7 @@ export default function AgencyPanel({ meId, onChanged }: { meId: string; onChang
   );
 }
 
-function BrandPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function BrandPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useT();
   return (
     <div className="brand-pick">
