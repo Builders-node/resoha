@@ -24,6 +24,23 @@ export interface Agency {
   createdAt: string;
   featured?: boolean;     // платне просування (міграція 0046)
   featuredRank?: number;
+  // профіль агенції (міграція 0103): логотип, обкладинка, сайт, WhatsApp, головний офіс і всі офіси
+  logo?: string;
+  cover?: string;
+  website?: string;
+  whatsapp?: string;
+  address?: string;
+  offices?: AgencyOffice[];
+}
+
+/** Офіс агенції — рядок у agencies.offices */
+export interface AgencyOffice {
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
 }
 
 /**

@@ -4789,6 +4789,30 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .acc__title{margin:8px 0 -4px;font-size:16px;font-weight:600}
 .acc__dl dd .pill{align-self:center}
 .acc__src{overflow-wrap:anywhere}
+
+/* Адмінка → Agencies → «Edit agency» (AgencyAdmin): шапка як у Account details, вкладки-сегмент,
+   розділи — сірі плашки .dsec, таблиці й офіси — білі картки на них */
+button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-align:left}
+button.adm-obj__name:hover{color:var(--orange)}
+.agadm__logo{width:72px;height:72px;border-radius:var(--radius-lg);flex:none;object-fit:cover;border:1px solid var(--line);font-size:24px}
+span.agadm__logo{border:0}
+.agadm__card{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:4px 16px 8px;margin-top:16px}
+.agadm__card .table tr:last-child td{border-bottom:0}
+.dsec > .crm-tabs + .dash-filters__search{margin-top:12px;flex:none}
+.acc__who .adm-pills .link-under{margin-left:4px;align-self:center}
+.dsec .dash-filters__search .input{background:var(--bg)}
+.dsec .switch-row{margin-top:12px}
+.agadm__offices{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.agadm__office{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:16px}
+.agadm__office-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.agadm__office-head b{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agadm__kpis{grid-template-columns:repeat(3,minmax(0,1fr));background:none;padding:0;margin-top:16px}
+@media (max-width:860px){
+  .agadm__logo{width:56px;height:56px}
+  .agadm__card{padding:0;background:none;box-shadow:none}
+  .agadm__kpis{grid-template-columns:minmax(0,1fr)}
+  .agadm__kpis .acc__kpi{min-height:0}
+}
 .acc__log{list-style:none;margin:0;padding:4px 16px;background:var(--panel);border-radius:var(--radius-lg)}
 .acc__log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
   border-bottom:1px solid var(--line)}
