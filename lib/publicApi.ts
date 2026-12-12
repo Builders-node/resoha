@@ -128,9 +128,13 @@ export async function authenticate(req: Request): Promise<ApiCtx | NextResponse>
 
 /* ---------- оголошення ---------- */
 
+type Ref = { id: string; slug?: string; name: string };
+
 type Existing = ImportedListing & {
   status: ListingStatus; importOff: boolean; planWait: boolean; developmentId: string | null; createdAt: string;
   agentId?: string; agentName?: string;
+  /** 0106: проєкт (ЖК), будинок і квартира */
+  development?: Ref | null; building?: Ref | null; unitNo?: string; floor?: number | null;
 };
 
 /** Оголошення так, як його бачить API */
@@ -147,16 +151,29 @@ export function publicListing(e: Existing) {
     beds: e.beds, baths: Number(e.baths), sqft: e.sqft, lotAcres: Number(e.lotAcres), year: e.year, hoa: Number(e.hoa),
     neighborhood: e.neighborhood, address: e.address, lat: e.lat, lng: e.lng,
     description: e.text, photos: e.photos ?? [], oceanfront: e.oceanfront, tags: e.tags ?? [], sourceUrl: e.sourceUrl,
+    development: e.development ?? null,
+    building: e.building ?? null,
+    unitNo: e.unitNo ?? '',
+    floor: e.floor ?? null,
     agent: e.agentId ? { id: e.agentId, name: e.agentName ?? '' } : undefined,
     createdAt: e.createdAt,
   };
 }
 
-/** Оголошення, які бачить ключ: особистий — свої, ключ команди — усієї команди (0101) */
+/** Один externalId — одне оголошення: перше (база ставить квартиру проєкту перед окремим дублікатом, 0106) */
+function firstPerRef(list: Existing[]) {
+  const seen = new Set<string>();
+  return list.filter((e) => (seen.has(e.externalId) ? false : (seen.add(e.externalId), true)));
+}
+
+/**
+ * Оголошення, які бачить ключ: особистий — свої, ключ команди — усієї команди (0101),
+ * і обидва — квартири проєктів, які ключ може вести (0106).
+ */
 export async function existingListings(ctx: Pick<ApiCtx, 'keyId' | 'agentId'>, refs?: string[]): Promise<Existing[]> {
   const db = supabaseAnon();
   const { data, error } = await db.rpc('api_existing_k', { p_secret: notifySecret(), p_key: ctx.keyId, p_refs: refs ?? null });
-  if (!error) return (data ?? []) as Existing[];
+  if (!error) return firstPerRef((data ?? []) as Existing[]);
   if (error.code !== 'PGRST202' && error.code !== '42883') throw error;
   // до міграції 0101 — лише особисті ключі
   const old = await db.rpc('api_existing', { p_secret: notifySecret(), p_agent: ctx.agentId, p_refs: refs ?? null });
@@ -174,6 +191,42 @@ export async function apiMembers(ctx: Pick<ApiCtx, 'keyId' | 'agentId' | 'agentN
     throw error;
   }
   return (data ?? []) as ApiMember[];
+}
+
+export interface ApiDevelopment {
+  id: string; slug: string; name: string; developer: string; neighborhood: string; published: boolean;
+  owner: { id: string; name: string | null }; units: number;
+  buildings: { id: string; name: string; floors: number | null }[];
+}
+
+/** Проєкти (ЖК), у які ключ може публікувати: свої та своєї команди (0106) */
+export async function apiDevelopments(ctx: Pick<ApiCtx, 'keyId'>): Promise<ApiDevelopment[]> {
+  const { data, error } = await supabaseAnon().rpc('api_developments', { p_secret: notifySecret(), p_key: ctx.keyId });
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') return [];
+    throw error;
+  }
+  return (data ?? []) as ApiDevelopment[];
+}
+
+const norm = (v: unknown) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Проєкт за id, slug або назвою (назва — лише якщо вона однозначна) */
+export function findDevelopment(list: ApiDevelopment[], v: unknown): ApiDevelopment | 'ambiguous' | null {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  const lower = s.toLowerCase();
+  const exact = list.find((d) => d.id === lower || d.slug.toLowerCase() === lower);
+  if (exact) return exact;
+  const byName = list.filter((d) => norm(d.name) === norm(s));
+  if (byName.length > 1) return 'ambiguous';
+  return byName[0] ?? null;
+}
+
+function findBuilding(dev: ApiDevelopment, v: unknown) {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  return dev.buildings.find((b) => b.id === s.toLowerCase()) ?? dev.buildings.find((b) => norm(b.name) === norm(s)) ?? null;
 }
 
 /** Поле рядка імпорту → колонка таблиці listings (як у lib/importSync.ts) */
@@ -230,7 +283,20 @@ export function rowFromBody(raw: unknown, line: number, refFromPath?: string) {
   copy('sourceUrl', 'sourceUrl', 'source_url', 'url');
   const status = pick('status');
   const agent = pick('agent', 'agentId', 'agent_id', 'agentEmail', 'agent_email');
-  return { raw: row, status, published: pick('published'), agent };
+  // 0106: квартира проєкту
+  let development: unknown = pick('development', 'developmentId', 'development_id', 'developmentSlug', 'project', 'projectId', 'project_id');
+  if (development && typeof development === 'object') {
+    const d = development as Record<string, unknown>;
+    development = d.id ?? d.slug ?? d.name;
+  }
+  let building: unknown = pick('building', 'buildingId', 'building_id');
+  if (building && typeof building === 'object') {
+    const d = building as Record<string, unknown>;
+    building = d.id ?? d.name;
+  }
+  const unitNo = pick('unitNo', 'unit_no', 'unit', 'unitNumber');
+  const floor = pick('floor');
+  return { raw: row, status, published: pick('published'), agent, development, building, unitNo, floor };
 }
 
 export type ItemResult = {
@@ -257,6 +323,16 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
   const parsed = items.map((it, i) => rowFromBody(it, i + 1, refFromPath));
   const refs = parsed.map((p) => String(p.raw.externalId ?? '').trim()).filter(Boolean);
   const existing = await existingListings(ctx, refs.length ? [...new Set(refs)] : ['']);
+
+  // проєкт і будинок: id, slug або назва з GET /api/v1/developments
+  const wantsDev = parsed.some((p) => (p.development !== undefined && p.development !== '') || (p.building !== undefined && p.building !== ''));
+  const devs = wantsDev ? await apiDevelopments(ctx) : [];
+  // нова квартира проєкту без району — район проєкту
+  for (const p of parsed) {
+    if (p.raw.neighborhood !== undefined || !p.development || existing.some((e) => e.externalId === String(p.raw.externalId ?? '').trim())) continue;
+    const d = findDevelopment(devs, p.development);
+    if (d && d !== 'ambiguous' && d.neighborhood) p.raw.neighborhood = matchArea(...d.neighborhood.split(',').map((x) => x.trim()), d.neighborhood) ?? d.neighborhood;
+  }
 
   // ріелтор оголошення: id або email людини з команди ключа (GET /api/v1/agents)
   const wantsAgent = parsed.some((p) => p.agent !== undefined && p.agent !== '');
@@ -302,10 +378,56 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
         return;
       }
     }
+    // проєкт / будинок / квартира / поверх
+    const unit: Record<string, unknown> = {};
+    const cur0 = p.kind === 'new' ? undefined : byId.get(p.id);
+    const { development, building, unitNo, floor } = parsed[i];
+    let dev: ApiDevelopment | null = null;
+    if (development !== undefined) {
+      if (development === '' || development === null) {
+        if (cur0?.developmentId) unit.development_id = '';
+      } else {
+        const found = findDevelopment(devs, development);
+        if (found === 'ambiguous') {
+          results.push({ externalId: ref, action: 'error', error: 'Several developments have this name — send its id or slug from GET /api/v1/developments' });
+          return;
+        }
+        if (!found) {
+          results.push({ externalId: ref, action: 'error', error: `Unknown development “${String(development).slice(0, 80)}” — GET /api/v1/developments lists the ones this key can publish into` });
+          return;
+        }
+        dev = found;
+        if (found.id !== cur0?.developmentId) unit.development_id = found.id;
+      }
+    }
+    if (building !== undefined && building !== '' && building !== null) {
+      const inDev = dev ?? devs.find((d) => d.id === cur0?.developmentId) ?? null;
+      const b = inDev ? findBuilding(inDev, building) : null;
+      if (!b) {
+        results.push({ externalId: ref, action: 'error', error: inDev
+          ? `Unknown building “${String(building).slice(0, 80)}” in ${inDev.name}`
+          : 'building needs a development' });
+        return;
+      }
+      if (b.id !== cur0?.building?.id) unit.building_id = b.id;
+    }
+    if (unitNo !== undefined && unitNo !== null && String(unitNo).trim() !== (cur0?.unitNo ?? '')) unit.unit_no = String(unitNo).trim().slice(0, 20);
+    if (floor !== undefined) {
+      const f = floor === null || floor === '' ? null : Math.round(Number(floor));
+      if (f !== null && (!Number.isFinite(f) || f < -5 || f > 200)) {
+        results.push({ externalId: ref, action: 'error', error: 'floor must be a whole number' });
+        return;
+      }
+      if (f !== (cur0?.floor ?? null)) unit.floor = f ?? '';
+    }
+
     if (p.kind === 'new') {
       const input = newListingInput(p.row);
-      newRows.push({ external_id: ref, ...columnsOf(input as Partial<ImportRow>, NEW_FIELDS), ...(status ? { status } : {}),
-        ...(agentId ? { agent_id: agentId } : {}) });
+      const cols = columnsOf(input as Partial<ImportRow>, NEW_FIELDS);
+      // квартира проєкту без координат і району — беремо їх у проєкту (у базі)
+      if (dev && p.row.lat === undefined) { delete cols.lat; delete cols.lng; }
+      newRows.push({ external_id: ref, ...cols, ...(status ? { status } : {}),
+        ...(agentId ? { agent_id: agentId } : {}), ...unit });
       results.push({ externalId: ref, action: 'created' });
       if (published === false) results[results.length - 1].published = false; // знімемо після створення
       return;
@@ -315,6 +437,8 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     const changed = p.kind === 'update' ? [...p.fields] as string[] : [];
     if (status && status !== cur.status) { set.status = status; changed.push('status'); }
     if (agentId && cur.agentId && agentId !== cur.agentId) { set.agent_id = agentId; changed.push('agent'); }
+    const UNIT_NAMES: Record<string, string> = { development_id: 'development', building_id: 'building', unit_no: 'unitNo', floor: 'floor' };
+    for (const [col, v] of Object.entries(unit)) { set[col] = v; changed.push(UNIT_NAMES[col]); }
     if (Object.keys(set).length) updates.push({ id: p.id, ref, set });
     if (published === false && cur.active) { off.push(p.id); changed.push('published'); }
     if (published === true && !cur.active && cur.importOff) { on.push(p.id); changed.push('published'); }
@@ -367,6 +491,7 @@ function cleanDbError(msg: string) {
   if (/agent is not in this team|agent works only/i.test(msg)) return msg;
   if (/no longer manages/i.test(msg)) return 'The person who created this team key no longer manages the team’s listings';
   if (/plan allows/i.test(msg)) return msg.slice(0, 200);
+  if (/development is not one|building is not in|building needs/i.test(msg)) return msg;
   if (/check constraint/i.test(msg)) return 'A value is out of range — check deal, type, status, price and coordinates';
   return msg.slice(0, 200);
 }
