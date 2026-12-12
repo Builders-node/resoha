@@ -59,7 +59,7 @@ export interface ApiCtx {
   path: string;
 }
 
-type Counts = Record<string, number>;
+type Counts = Record<string, number | string[] | Record<string, number>>;
 type ApiError = { ref: string; error: string };
 
 export function apiError(status: number, code: string, message: string, extra?: Record<string, unknown>) {
@@ -469,6 +469,14 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     }
   }
 
+  // пометка «API · ключ» і на тих, що ключ не створював, а оновлює (міграція 0108)
+  const touched = results.filter((r) => r.id && (r.action === 'updated' || r.action === 'unchanged')).map((r) => r.id!);
+  if (touched.length) {
+    try {
+      await supabaseAnon().rpc('api_touch', { p_secret: notifySecret(), p_key: ctx.keyId, p_ids: [...new Set(touched)] });
+    } catch { /* пометка не головне */ }
+  }
+
   // актуальний стан тих, що вдалися
   const okIds = results.filter((r) => r.id && r.action !== 'error').map((r) => r.externalId);
   if (okIds.length) {
@@ -502,6 +510,21 @@ export const countsOf = (results: ItemResult[]) => ({
   unchanged: results.filter((r) => r.action === 'unchanged').length,
   errors: results.filter((r) => r.action === 'error').length,
 });
+
+/** Для журналу ключа: які поля прислали (з кількістю оголошень) і які з них справді змінились */
+export function logCountsOf(results: ItemResult[], items: unknown[]): Counts {
+  const sent: Record<string, number> = {};
+  for (const it of items) {
+    if (!it || typeof it !== 'object' || Array.isArray(it)) continue;
+    for (const k of Object.keys(it).slice(0, 80)) {
+      const key = k.slice(0, 40);
+      sent[key] = (sent[key] ?? 0) + 1;
+    }
+  }
+  const changed: Record<string, number> = {};
+  for (const r of results) for (const f of r.changed ?? []) changed[f] = (changed[f] ?? 0) + 1;
+  return { ...countsOf(results), sent, changed };
+}
 
 export const errorsOf = (results: ItemResult[]) =>
   results.filter((r) => r.action === 'error').map((r) => ({ ref: r.externalId, error: r.error ?? '' }));

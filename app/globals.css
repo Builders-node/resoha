@@ -810,6 +810,32 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   background:var(--orange-soft);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
 .invite__code{font-size:24px;font-weight:900;letter-spacing:.12em;margin:4px 0 6px}
 .team-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sidenav__team{margin-bottom:8px}
+.lf__under{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lf__under .input--sm{width:auto;min-width:180px}
+.tsw--block{display:flex;width:100%;height:44px;padding:0 12px 0 8px}
+.tsw--block .tsw__name{flex:1;text-align:left;max-width:none}
+.profile-head__team{display:none}
+@media (max-width:1080px){
+  .sidenav__team{display:none}
+  .profile-head__team{display:inline-flex;min-width:0;max-width:100%}
+  .profile-head__team .tsw--block{width:auto;height:36px}
+}
+/* Налаштування → Агенція (components/AgencyPanel.tsx) */
+.agency-sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+.agency-sum__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.agency-sum__acts{display:flex;gap:8px;flex-wrap:wrap}
+.agency-sum__about{grid-column:1/-1;margin:12px 0 0}
+.agency-leave{margin-top:24px}
+.agency-leave .agency-leave__btn{color:var(--bad)}
+.role-help{margin-top:16px}
+.role-help summary{cursor:pointer;color:var(--ink-2);font-weight:500}
+.role-help ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+@media (max-width:560px){
+  .agency-sum{grid-template-columns:auto minmax(0,1fr)}
+  .agency-sum__acts{grid-column:1/-1}
+  .agency-sum__acts .btn{flex:1}
+}
 .team-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg)}
 .team-row.is-active{box-shadow:var(--shadow-soft)}
 .team-row:not(.is-active){background:transparent;border:1px solid var(--line)}
@@ -4821,6 +4847,8 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl__id{align-items:center!important}
 .log-dl__id code{font-size:13px;color:var(--ink-2);word-break:break-all}
 .log-dl__id .btn--icon{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;background:var(--bg);border:0}
+.api-req__fields{background:var(--bg);margin-bottom:12px}
+.api-req__fields dd{font-size:13px;word-break:break-word}
 .log-dl__note{margin:12px 0 16px}
 @media (max-width:560px){ .log-dl > div{grid-template-columns:minmax(0,1fr);gap:4px} }
 

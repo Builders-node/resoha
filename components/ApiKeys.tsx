@@ -22,12 +22,23 @@ function useWhen() {
 /** «2 created · 5 updated · 1 skipped» */
 function useCountsLine() {
   const t = useT();
-  return (c: Record<string, number>) => [
+  return (c0: ApiRequestRow['counts']) => {
+    const c = c0 as Record<string, number>;
+    return [
     c.created && t('{n} new', { n: c.created }),
     c.updated && t('{n} updated', { n: c.updated }),
     c.unchanged && t('{n} unchanged', { n: c.unchanged }),
     c.errors && t('{n} skipped', { n: c.errors }),
   ].filter(Boolean).join(' · ');
+  };
+}
+
+/** «title · price · photos (16)» — поле і, якщо не в усіх, скільки оголошень */
+function fieldsLine(m: unknown, total: number) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return '';
+  return Object.entries(m as Record<string, number>)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([k, n]) => (n < total ? `${k} (${n})` : k)).join(' · ');
 }
 
 const origin = () => (typeof window === 'undefined' ? 'https://www.hogarli.com' : window.location.origin);
@@ -350,14 +361,29 @@ function RequestsModal({ apiKey, onClose }: { apiKey: ApiKey; onClose: () => voi
             </tbody>
           </table>
           {pg.pager}
-          {open && open.errors.length > 0 && (
-            <div className="feeds__detail">
-              <ul className="imp-errors small">
-                {open.errors.map((e, i) => <li key={i}>{e.ref && <b>{e.ref}: </b>}{e.error}</li>)}
-              </ul>
-            </div>
-          )}
-          {!open && <p className="tiny muted">{t('Click a request to see what was skipped and why.')}</p>}
+          {open && (() => {
+            const c = open.counts as Record<string, number>;
+            const total = (c.created || 0) + (c.updated || 0) + (c.unchanged || 0) + (c.errors || 0);
+            const sent = fieldsLine(open.counts.sent, total);
+            const changed = fieldsLine(open.counts.changed, total);
+            if (!sent && !open.errors.length) return <p className="tiny muted">{t('No details for this request.')}</p>;
+            return (
+              <div className="feeds__detail">
+                {sent && (
+                  <dl className="log-dl api-req__fields">
+                    <div><dt>{t('Fields sent')}</dt><dd>{sent}</dd></div>
+                    <div><dt>{t('Fields changed')}</dt><dd>{changed || t('Nothing changed')}</dd></div>
+                  </dl>
+                )}
+                {open.errors.length > 0 && (
+                  <ul className="imp-errors small">
+                    {open.errors.map((e, i) => <li key={i}>{e.ref && <b>{e.ref}: </b>}{e.error}</li>)}
+                  </ul>
+                )}
+              </div>
+            );
+          })()}
+          {!open && <p className="tiny muted">{t('Click a request to see which fields were sent and what was skipped.')}</p>}
         </>
       )}
     </AdminModal>

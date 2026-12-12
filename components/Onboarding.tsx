@@ -45,7 +45,7 @@ const ROWS: Record<WelcomeKind, Row[]> = {
     { icon: 'users', title: 'Join an agency', text: 'Have an invite code? List under their brand.', href: '/agent?tab=team' },
   ],
   agency: [
-    { icon: 'users', title: 'Invite your realtors', text: 'Send a code, and their listings go out under your brand.', href: '/agent?tab=team' },
+    { icon: 'users', title: 'Invite your realtors', text: 'Send a code, and their listings go out under your brand.', href: '/agent?tab=people' },
     FIRST, IMPORT, VERIFY,
   ],
   developer: [

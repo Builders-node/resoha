@@ -78,10 +78,10 @@ export default function MenuHub({ session }: { session: Session | null }) {
       )}
       {session && <div className="hub__accounts"><AccountSwitcher /></div>}
 
-      {agent && navGroups({ agency: Boolean(session?.agencyId), total: 0, newLeads, developer }).map((g) => (
+      {agent && navGroups({ agency: Boolean(session?.agencyId), total: 0, newLeads, developers: developer }).map((g) => (
         <section key={g.title} className="hub__group">
           <h2 className="hub__h">{t(g.title)}</h2>
-          {g.title === 'Sales' && <Row href="/agent?tab=new" ico="plus" label={t('Add listing')} />}
+          {g.title === 'Work' && <Row href="/agent?tab=new" ico="plus" label={t('Add listing')} />}
           {g.items.map((it) => (
             <Row key={it.tab} href={`/agent?tab=${it.tab}`} ico={it.icon} label={t(it.label)} count={it.alert ? newLeads : undefined} />
           ))}

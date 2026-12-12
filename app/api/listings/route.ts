@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PAGE_SIZE, adminLog, createListing, getBuilding, getDevelopment, getListing, queryPins, saveLandFacts, searchListings } from '@/lib/db';
+import { PAGE_SIZE, adminLog, createListing, getBuilding, getDevelopment, getListing, myTeams, queryPins, saveLandFacts, searchListings } from '@/lib/db';
 import { canManageDevelopment } from '@/lib/units';
 import { toListingQuery } from '@/lib/filters';
 import { currentUser } from '@/lib/session';
@@ -53,9 +53,16 @@ export async function POST(req: Request) {
     const b = await getBuilding(String(body.buildingId));
     if (!b || b.developmentId !== body.developmentId) return NextResponse.json({ error: 'Building is not in this development' }, { status: 400 });
   }
+  // «Publish under»: можна видати під будь-якою своєю агенцією, а не лише під відкритою в кабінеті.
+  // Чужу агенцію не приймаємо — лишається відкрита; тригер listings_guard (0107) перевіряє членство ще раз.
+  let agencyId = user.agencyId;
+  if (!onBehalf && typeof body.agencyId === 'string' && body.agencyId && body.agencyId !== user.agencyId) {
+    const mine = await myTeams(user);
+    if (mine.some((m) => m.agency.id === body.agencyId)) agencyId = body.agencyId;
+  }
   try {
     let listing = await createListing({
-      ...body, agentId: onBehalf ?? user.id, agencyId: onBehalf ? null : user.agencyId,
+      ...body, agentId: onBehalf ?? user.id, agencyId: onBehalf ? null : agencyId,
     });
     if (listing.type === 'land' && body.land && typeof body.land === 'object') {
       await saveLandFacts(listing.id, body.land);
