@@ -88,6 +88,8 @@ const mapListing = (r: Row): Listing => ({
   // відео й 3D-тур (міграція 0069); до неї колонок немає
   video: r.video ?? '', tour: r.tour ?? '',
   sourceName: r.source_name ?? '', sourceRef: r.source_ref ?? '', sourceUrl: r.source_url ?? '',
+  // до міграції 0104 колонок немає
+  sourceAgent: r.source_agent ?? '', sourceOffice: r.source_office ?? '',
   land: mapLand(r.land_facts),
   // до міграції 0028 колонки немає — тоді просто порожньо
   nearby: cleanNearby(r.nearby),
@@ -380,14 +382,24 @@ export async function queryPins(query: ListingQuery = {}) {
   return (data ?? []).map((r: any) => ({ id: r.id, lat: r.lat, lng: r.lng, price: Number(r.price), deal: r.deal }));
 }
 
-export async function queryListings(query: ListingQuery = {}): Promise<Listing[]> {
+const PAGE_ROWS = 1000;
+
+/** max — скільки найбільше: каталогу вистачає 500, сторінці агенції потрібні всі її об'єкти. */
+export async function queryListings(query: ListingQuery = {}, max = 500): Promise<Listing[]> {
   const q = await withTerms(query);
   let sel = applyFilters((await db()).from('listings').select(listingCols(q)), q);
   sel = applySort(sel, q.sort, !q.includeInactive);
 
-  const { data, error } = await sel.limit(500);
-  if (error) throw error;
-  return (data ?? []).map(mapListing);
+  // PostgREST віддає не більше 1000 рядків за раз — далі гортаємо сторінками
+  const rows: Row[] = [];
+  for (let from = 0; from < max; from += PAGE_ROWS) {
+    const to = Math.min(max, from + PAGE_ROWS) - 1;
+    const { data, error } = await sel.range(from, to);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < to - from + 1) break;
+  }
+  return rows.map(mapListing);
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
