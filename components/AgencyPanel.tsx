@@ -16,6 +16,7 @@ import { SkPanel } from './Skeleton';
 import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import Select from './Select';
+import { goCabinetTab } from '@/lib/cabinetBus';
 
 type Member = Agent & { listings?: number };
 type Team = { agency: Agency; isOwner: boolean; active: boolean };
@@ -243,6 +244,9 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
 
   const myRoleLabel = t(roleLabel(isOwner ? 'owner' : myRole));
   const otherTeams = teams.length - 1;
+  // що станеться при виході — як у RPC leave_agency
+  const exit: 'close' | 'handover' | 'leave' = members.length <= 1 ? 'close'
+    : isOwner && members.filter((m) => m.isOwner).length <= 1 ? 'handover' : 'leave';
 
   /* ---------- Налаштування → Агенція ---------- */
   if (view === 'agency') {
@@ -291,13 +295,32 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
 
         {children}
 
-        <p className="agency-leave small muted">
-          <button type="button" className="link-under agency-leave__btn" onClick={leave}>
-            {t(isOwner && members.filter((m) => m.isOwner).length <= 1 ? 'Close or leave {name}…' : 'Leave {name}…', { name: agency.name })}
-          </button>{' '}
-          {t('You keep your account and listings — the ones in {name} go back to your own name.', { name: agency.name })}
-          {otherTeams > 0 && ` ${t('Other agencies: use the switcher above the menu.')}`}
-        </p>
+        <section className="panel agency-leave" aria-labelledby="agency-leave-title">
+          <div className="agency-leave__head">
+            <span className="agency-leave__ico" aria-hidden><Icon name={exit === 'close' ? 'warning' : 'logout'} size={20} /></span>
+            <div className="agency-leave__text">
+              <h3 id="agency-leave-title">{t(exit === 'close' ? 'Close {name}' : 'Leave {name}', { name: agency.name })}</h3>
+              <p className="small muted">{t(exit === 'close'
+                ? 'You are the only person in the agency, so leaving closes it.'
+                : exit === 'handover'
+                  ? 'You are the only owner. Make someone else an owner on People first, then you can leave.'
+                  : 'The agency stays as it is — only you leave it.')}</p>
+            </div>
+            {exit === 'handover'
+              ? <button type="button" className="btn agency-leave__btn" onClick={() => goCabinetTab('people')}>{t('Go to People')}</button>
+              : <button type="button" className="btn btn--danger agency-leave__btn" onClick={leave}>
+                  {t(exit === 'close' ? 'Close agency…' : 'Leave agency…')}
+                </button>}
+          </div>
+          <ul className="agency-leave__list">
+            <li><Icon name="check" size={16} /> {t('You keep your account and your profile.')}</li>
+            <li><Icon name="check" size={16} /> {t('Your listings in {name} go back to your own name.', { name: agency.name })}</li>
+            {exit === 'close'
+              ? <li><Icon name="info" size={16} /> {t('The agency and its public page are removed.')}</li>
+              : <li><Icon name="info" size={16} /> {t('You lose access to the agency’s leads and settings.')}</li>}
+            {otherTeams > 0 && <li><Icon name="info" size={16} /> {t('Your other agencies are not affected — switch to them above the menu.')}</li>}
+          </ul>
+        </section>
       </>
     );
   }
