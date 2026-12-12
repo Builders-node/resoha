@@ -10,6 +10,8 @@ export const ES_CABINET: Record<string, string> = {
   'Add listing': 'Agregar anuncio',
   'Edit listing': 'Editar anuncio',
   'Switch team': 'Cambiar de equipo',
+  'Manage teams': 'Gestionar equipos',
+  '1 listing': '1 propiedad',
   'Add your phone or WhatsApp so buyers can reach you straight from your listings.': 'Agregue su teléfono o WhatsApp para que los compradores le contacten directamente desde sus anuncios.',
   'Add contacts': 'Agregar contactos',
   'Published': 'Publicados',
