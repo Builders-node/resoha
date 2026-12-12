@@ -309,4 +309,133 @@ export const ES_GUIDES_HONDURAS: Record<string, string> = {
   'What should I do if I was scammed?': '¿Qué hago si me estafaron?',
   'File a complaint with the Ministerio Público and keep every message, receipt and transfer record. In 2025 prosecutors charged a man who sold properties through fake Facebook ads.':
     'Ponga una denuncia en el Ministerio Público y guarde cada mensaje, recibo y comprobante de transferencia. En 2025 la Fiscalía acusó a un hombre que vendía propiedades con anuncios falsos en Facebook.',
+  /* Roatán frente a otros países */
+  'Roatán vs Costa Rica, Panama, Belize and Mexico: where to buy by the sea':
+    'Roatán frente a Costa Rica, Panamá, Belice y México: dónde comprar junto al mar',
+  'Roatán vs Costa Rica, Panama, Belize, Mexico: buying by the sea':
+    'Roatán frente a Costa Rica, Panamá, Belice y México: comprar junto al mar',
+  'Roatán vs other countries':
+    'Roatán frente a otros países',
+  'A side-by-side comparison for Americans and Canadians buying a home by the Caribbean or Pacific: who may own beachfront, closing costs, yearly property tax and the income you need for a retiree visa.':
+    'Una comparación lado a lado para estadounidenses y canadienses que compran casa junto al Caribe o el Pacífico: quién puede ser dueño frente al mar, costos de cierre, impuesto anual y el ingreso que pide la visa de jubilado.',
+  'Roatán has the lowest closing costs and yearly property tax of the five, and a retiree visa from US$1,500 a month, but a foreigner may own only one home on up to 3,000 m² there. Belize lets foreigners own beachfront freehold outright but charges about 8% stamp duty. Costa Rica keeps the first 200 m from the high-tide line out of foreign hands, Mexico requires a bank trust (fideicomiso) within 50 km of the coast, and Panama sits in between with a 2% transfer tax.':
+    'Roatán tiene los costos de cierre y el impuesto anual más bajos de los cinco, y una visa de jubilado desde US$1,500 al mes, pero allí un extranjero solo puede tener una vivienda de hasta 3,000 m². Belice permite al extranjero ser dueño pleno frente al mar, pero cobra cerca del 8% de timbre. Costa Rica deja los primeros 200 m desde la pleamar fuera del alcance del extranjero, México exige un fideicomiso bancario a menos de 50 km de la costa y Panamá queda en medio, con un impuesto de transferencia del 2%.',
+  'Transfer tax: 1.5% in Honduras and Costa Rica, 2% in Panama, 1.5–5.5% (ISAI) in Mexico depending on the state, and 8% stamp duty in Belize above the first BZ$20,000.':
+    'Impuesto de transferencia: 1.5% en Honduras y Costa Rica, 2% en Panamá, 1.5–5.5% (ISAI) en México según el estado y 8% de timbre en Belice sobre lo que pase de los primeros BZ$20,000.',
+  'Yearly property tax: about 0.35% of cadastral value in Honduras, 0.25% in Costa Rica, 0.05–0.3% in Mexico; in Panama a primary home is exempt on the first US$120,000.':
+    'Impuesto anual: cerca del 0.35% del valor catastral en Honduras, 0.25% en Costa Rica, 0.05–0.3% en México; en Panamá la vivienda principal está exenta en los primeros US$120,000.',
+  'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,700 for temporary residence in Mexico.':
+    'Ingreso para la visa de jubilado: US$1,000 al mes en Costa Rica y Panamá, US$1,500 en Honduras, US$2,000 en Belice y cerca de US$4,700 para la residencia temporal en México.',
+  'From December 2026 Air Canada flies nonstop to Roatán from Montreal and Toronto in the winter season.':
+    'Desde diciembre de 2026 Air Canada vuela sin escalas a Roatán desde Montreal y Toronto en temporada de invierno.',
+  'The five countries side by side':
+    'Los cinco países lado a lado',
+  '**Short answer:** No country wins on every line. Roatán is cheapest to buy into and to hold; Belize is the simplest for owning a beachfront lot outright; Costa Rica and Panama have the lowest income bar for retirees.':
+    '**Respuesta corta:** ningún país gana en todo. Roatán es el más barato para comprar y mantener; Belice es el más sencillo para ser dueño pleno de un lote frente al mar; Costa Rica y Panamá piden el ingreso más bajo a los jubilados.',
+  'Panama':
+    'Panamá',
+  'Belize':
+    'Belice',
+  'Mexico (coast)':
+    'México (costa)',
+  'Can a foreigner own beachfront?':
+    '¿Puede un extranjero ser dueño frente al mar?',
+  'Yes, one home up to 3,000 m² in a tourist zone':
+    'Sí, una vivienda de hasta 3,000 m² en zona turística',
+  'Not the first 200 m: 50 m are public, 150 m by concession only':
+    'No en los primeros 200 m: 50 m son públicos y 150 m solo por concesión',
+  'Yes, except the first 22 m of beach':
+    'Sí, salvo los primeros 22 m de playa',
+  'Yes, freehold':
+    'Sí, propiedad plena',
+  'Only through a bank trust (fideicomiso)':
+    'Solo mediante fideicomiso bancario',
+  'Transfer tax':
+    'Impuesto de transferencia',
+  '1.5% + about 0.5% stamp duty':
+    '1.5% + cerca de 0.5% de timbres',
+  '8% stamp duty':
+    '8% de timbre',
+  'Total closing costs':
+    'Costos de cierre totales',
+  'about 5%':
+    'cerca del 5%',
+  'about 3.5–5% with notary':
+    'cerca del 3.5–5% con notario',
+  'about 4%':
+    'cerca del 4%',
+  '8% plus attorney and title insurance':
+    '8% más abogado y seguro de título',
+  'Yearly property tax':
+    'Impuesto anual',
+  'about 0.35%':
+    'cerca del 0.35%',
+  '0 on a primary home up to US$120,000':
+    '0 en vivienda principal hasta US$120,000',
+  'small land tax, set each year':
+    'impuesto territorial bajo, fijado cada año',
+  'Retiree visa, income a month':
+    'Visa de jubilado, ingreso al mes',
+  'US$2,000 (age 40+)':
+    'US$2,000 (desde 40 años)',
+  'about US$4,700':
+    'cerca de US$4,700',
+  'Figures are the published 2026 rates and typical ranges reported by the sources below. Totals depend on price, notary and bank; confirm them with a local attorney before you sign.':
+    'Las cifras son las tasas publicadas para 2026 y los rangos habituales que reportan las fuentes de abajo. Los totales dependen del precio, el notario y el banco; confírmelos con un abogado local antes de firmar.',
+  'Owning by the sea: the rule that matters most':
+    'Ser dueño junto al mar: la regla que más pesa',
+  '**Short answer:** Check the coastal rule first, because it decides what you will actually own.':
+    '**Respuesta corta:** revise primero la regla costera, porque decide qué será realmente suyo.',
+  '**Honduras:** the Constitution reserves coastal and island land for Hondurans by birth, but Decree 90-90 lets a foreigner buy one home on up to 3,000 m² in a declared tourist or urban zone. Read [the 3,000 m² rule](/guides/can-foreigners-buy-property-in-roatan).':
+    '**Honduras:** la Constitución reserva la tierra costera e insular a hondureños por nacimiento, pero el Decreto 90-90 permite al extranjero comprar una vivienda de hasta 3,000 m² en una zona turística o urbana declarada. Lea [la regla de los 3,000 m²](/guides/can-foreigners-buy-property-in-roatan).',
+  '**Costa Rica:** the 200 m Maritime Zone is not freehold. A concession in the inner 150 m is refused to foreigners with less than five years of residence and to foreign-controlled companies.':
+    '**Costa Rica:** la Zona Marítimo Terrestre de 200 m no es propiedad plena. La concesión en los 150 m interiores se niega a extranjeros con menos de cinco años de residencia y a sociedades controladas por extranjeros.',
+  '**Panama:** foreigners may own, except within 10 km of a border; the first 22 m of beach cannot be private.':
+    '**Panamá:** el extranjero puede ser dueño, salvo a menos de 10 km de una frontera; los primeros 22 m de playa no pueden ser privados.',
+  '**Belize:** foreigners hold freehold on the same terms as Belizeans.':
+    '**Belice:** el extranjero tiene propiedad plena en las mismas condiciones que un beliceño.',
+  '**Mexico:** within 50 km of the coast you hold the home through a bank trust, with a set-up cost of roughly US$2,000–3,000 and a yearly trustee fee of about US$500–1,000.':
+    '**México:** a menos de 50 km de la costa la vivienda se tiene mediante fideicomiso bancario, que cuesta unos US$2,000–3,000 al constituirlo y cerca de US$500–1,000 al año.',
+  'What it costs to buy and to keep':
+    'Cuánto cuesta comprar y mantener',
+  '**Short answer:** On a US$300,000 home, closing costs run from about US$11,000–16,000 in Roatán, Costa Rica or Panama to more than US$24,000 in Belize.':
+    '**Respuesta corta:** en una vivienda de US$300,000, los costos de cierre van de unos US$11,000–16,000 en Roatán, Costa Rica o Panamá a más de US$24,000 en Belice.',
+  'Roatán: transfer tax 1.5% (by law the seller’s, often paid by the buyer), registry about 0.15% and notary 1–3%, about 5.2% in total. Our [closing costs guide](/guides/roatan-closing-costs) breaks it down.':
+    'Roatán: impuesto de transferencia del 1.5% (por ley lo paga el vendedor, aunque a menudo lo asume el comprador), registro cerca del 0.15% y notario 1–3%: cerca del 5.2% en total. Nuestra [guía de costos de cierre](/guides/roatan-closing-costs) lo detalla.',
+  'Yearly holding costs are low in all five. In Panama a primary home below US$120,000 pays no property tax; a second home pays 0.6% above US$30,000. Mexico adds the trustee fee on the coast.':
+    'El costo anual de mantener la vivienda es bajo en los cinco. En Panamá la vivienda principal de menos de US$120,000 no paga impuesto; una segunda vivienda paga 0.6% sobre lo que pase de US$30,000. En la costa de México se suma la cuota del fideicomiso.',
+  'For current asking prices in Roatán, see the [Hogarli Price Index](/market/price-index): median price per m², rents and gross rental yields, updated monthly.':
+    'Para los precios actuales en Roatán, vea el [Índice de precios de Hogarli](/market/price-index): precio mediano por m², alquileres y rentabilidad bruta, actualizado cada mes.',
+  'Living there: residency and getting in':
+    'Vivir allí: residencia y cómo llegar',
+  '**Short answer:** A pension of US$1,000–1,500 a month qualifies you in Costa Rica, Panama or Honduras; Belize asks for US$2,000 and Mexico far more.':
+    '**Respuesta corta:** una pensión de US$1,000–1,500 al mes basta en Costa Rica, Panamá u Honduras; Belice pide US$2,000 y México bastante más.',
+  'In Honduras, the pensionado route needs US$1,500 a month from a lifelong pension, and the rentista route US$2,500. Both must arrive through a Honduran bank, and cards are renewed yearly.':
+    'En Honduras, la vía de pensionado pide US$1,500 al mes de una pensión vitalicia, y la de rentista US$2,500. Ambos ingresos deben llegar por un banco hondureño, y el carné se renueva cada año.',
+  'Roatán is reached nonstop from several US hubs, and from December 2026 from Montreal and Toronto with Air Canada in winter. Belize and Cancún are similarly close to the US South.':
+    'A Roatán se llega sin escalas desde varios aeropuertos de EE. UU. y, desde diciembre de 2026, desde Montreal y Toronto con Air Canada en invierno. Belice y Cancún están igual de cerca del sur de EE. UU.',
+  'Who each place suits':
+    'A quién le conviene cada lugar',
+  '**Roatán:** buyers who want reef diving, English spoken on the island, low holding costs and one home rather than land.':
+    '**Roatán:** a quien quiere bucear en el arrecife, inglés en la isla, costos de mantenimiento bajos y una vivienda más que un terreno.',
+  '**Costa Rica:** buyers who want a large expat community and can live a little back from the beach.':
+    '**Costa Rica:** a quien quiere una gran comunidad de extranjeros y puede vivir un poco apartado de la playa.',
+  '**Panama:** retirees who want a low income bar, the US dollar and a big city nearby.':
+    '**Panamá:** a jubilados que buscan un requisito de ingreso bajo, el dólar y una gran ciudad cerca.',
+  '**Belize:** buyers who want beachfront freehold in their own name and accept higher stamp duty.':
+    '**Belice:** a quien quiere ser dueño pleno frente al mar a su nombre y acepta un timbre más alto.',
+  '**Mexico:** buyers who want the most choice and flights, and accept a bank trust on the coast.':
+    '**México:** a quien quiere la mayor oferta y más vuelos, y acepta un fideicomiso en la costa.',
+  'Is Roatán cheaper than Costa Rica?':
+    '¿Es Roatán más barato que Costa Rica?',
+  'To buy into and to hold, usually yes: closing costs are about 5% and the yearly tax about 0.35% of cadastral value. Asking prices vary a lot by area in both, so compare specific homes rather than country averages.':
+    'Para comprar y mantener, por lo general sí: los costos de cierre rondan el 5% y el impuesto anual cerca del 0.35% del valor catastral. Los precios varían mucho según la zona en ambos, así que compare viviendas concretas y no promedios del país.',
+  'Can I own a beachfront lot on Roatán as a foreigner?':
+    '¿Puedo ser dueño de un lote frente al mar en Roatán siendo extranjero?',
+  'You may own one home on up to 3,000 m² in a declared tourist zone. For a larger plot or a second home, ask a Honduran attorney which route applies to you before you sign anything.':
+    'Puede ser dueño de una vivienda de hasta 3,000 m² en una zona turística declarada. Para un lote más grande o una segunda vivienda, pregunte a un abogado hondureño qué vía le corresponde antes de firmar.',
+  'Which country has the easiest retiree visa?':
+    '¿Qué país tiene la visa de jubilado más sencilla?',
+  'Costa Rica and Panama ask for US$1,000 a month from a pension, Honduras for US$1,500 and Belize for US$2,000. Mexico asks for far more on paper.':
+    'Costa Rica y Panamá piden US$1,000 al mes de pensión, Honduras US$1,500 y Belice US$2,000. México pide bastante más en el papel.',
 };

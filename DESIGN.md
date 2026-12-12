@@ -494,7 +494,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   сохраняется скрытым с пилюлей `.pill--warn` «Waiting for plan». На вкладке Plan — баннер `.plan-over`: белая карточка
   на серой плашке (`--shadow-soft`), иконка в мягком квадрате, текст 15/600 + строка 13 `--ink-2`, **красная только
   цифра** `.plan-over__n` («30 of 1»), справа одна `--primary` «Switch to …» на подходящий тариф. Полоска метра
-  понад лимит не краснеет (`.plan-meter__over` — только число). Перед «Добавить» понад лимит и после сохранения,
+  понад лимит не краснеет (`.plan-meter__over` — только число). Метры — KPI-плитки раздела 0.2 (подпись капителями, иконка справа,
+  «668» 30/400, лимит `.unit` «/ 60»; без лимита — строка 13 «No limit on this plan» вместо полоски). Включённые в тариф просування —
+  одна белая карточка `.plan-credits__card` строками через линию: иконка в квадрате 40 `--orange-soft`, название 15/600, «Listing · 7 days each»,
+  пилюля «3 of 3 left» и `--ghost` «Use». Перед «Добавить» понад лимит и после сохранения,
   ушедшего в ожидание, — модалка `usePlanGuard` с тремя строками `.onb__row` (тариф, снять с публикации, «+1» за $19),
   внизу «Cancel» ссылкой и «Save as a draft anyway». Аккаунт «без лимитов» — `.pill--ink` «No limits» вместо баннера.
 - **Период оплаты тарифа — «3 months / 1 year»** (решение Edward 10.12.2026, миграция 0098): помесячно не продаём.
@@ -517,6 +520,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   запоминает код (`PromoCapture`, зелёная плашка `.promo-note` `--ok-bg`), и Plan подставляет его сам. Под кнопкой пробного
   периода — «No card needed for the trial.» 13 `--ink-2`.
 
+- **WhatsApp-уведомления** (миграция 0111, `sendWhatsApp` в `lib/notify`): в «Notifications» (`NotifySettings`) — строка `.notify-row`
+  «WhatsApp» для всех ролей, как Telegram: пояснение 12 `--ink-2`, справа `btn--sm --primary` «Connect» (иконка `chat` 16) — открывает
+  `wa.me` с готовым «START <токен>»; привязано — `--ghost` «Disconnect». Покупателю идут сохранённые поиски и снижения цен, риелтору ещё и заявки.
+  Без ключей `WHATSAPP_*` строки нет. Текст сообщения — короткий текст письма, в конце «Reply STOP…».
 - **Письма** (`lib/notify/emailKit.ts`, шаблоны — `lib/notify/templates.ts`; письма входа и подтверждения — `lib/notify/authEmails.ts`:
   Supabase их не шлёт, а через хук «Send Email» зовёт `/api/auth/email-hook`, и всё уходит через Resend из кода). Почта не знает CSS-переменных — токены переписаны в `C`.
   Фон `--panel`, сверху логотип `public/brand/email-logo.png` 132×37, ниже белая карточка радиус 24 без тени и рамки,
@@ -661,8 +668,10 @@ UPPERCASE не используем, кроме подписей рейки `.si
   кто ведёт страницы застройщиков. Кабинет не переключается сам в «режим застройщика» (Listings не становятся Units, меню не
   перестраивается). Одно слово — один смысл: Agency (не Team), People (люди агенции), Listings, Projects.
 - **Agency** (вкладка `team`) — карточка агенции `.agency-sum` (лого, имя, «роль · N people · телефон · email», «View public page»
-  `--ghost` и «Edit profile» `--primary` → `AdminModal`), под ней проверка `VerificationCard`, внизу — «Leave / Close {name}…»
-  красной ссылкой с `ask()`. Без агенции — «Open your own agency» и «Or join an existing one».
+  `--ghost` и «Edit profile» `--primary` → `AdminModal`), под ней проверка `VerificationCard`, внизу — карточка выхода `.agency-leave`
+  (серая плашка: иконка в квадрате `--bad-bg`, заголовок 16/600 «Leave / Close {name}», строка 13 `--ink-2`, справа `--danger`
+  «Leave agency…» / «Close agency…» через `ask()`; ниже белая карточка с `--shadow-soft` — что останется и что пропадёт). Единственный
+  владелец при других людях не может выйти — вместо красной кнопки серая «Go to People» (передать владение). Без агенции — «Open your own agency» и «Or join an existing one».
 - **People** (вкладка `people`) — таблица людей (`usePaged`, роль — `Select` в строке, в «⋯» — Edit и красное Remove),
   под ней раскрывашка `.role-help` «What each role can do» и таблица «Waiting to join» — только непринятые приглашения
   (принятые уже в таблице людей). Пригласить — одна кнопка `--primary` «Invite» → `AdminModal` с вкладками «By email» (email + роль
@@ -776,6 +785,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   внутри `DevelopmentShell` на вкладке News — ссылка «All news» `.link-under` сверху, дата 13 `--ink-3`, заголовок 24/600, фото 16:9
   радиус 24, текст 16/1.6 с переносами, ниже «More news from {name}» строками `.dteaser-list`. Разметка `NewsArticle`, в sitemap
   каждая новость; устаревший заголовок в адресе — 308 на актуальный. Карточки новостей в списке, на обзоре ЖК и у застройщика ведут сюда.
+- **Developer Track Record** `/developers/track-record` (миграция 0110, `lib/trackRecord.ts`): каждая смена стадии и срока ЖК и дома
+  пишется в `delivery_log` (триггер, править нельзя). Страница — как рейтинги: H1 → лид → «Tracking since…» 13 `--ink-3` → четыре плитки `.stat`
+  (`.track-stats`) → таблица `TrackRecordTable` в рамке `.rank-table` с `usePaged` (Buildings tracked · on time · late · Overdue now — пилюля `--bad` ·
+  Date moved — пилюля `--warn` · On time %; нули `.an-zero`; на телефоне — карточки с `data-label`) → «How we measure» списком. На странице
+  застройщика под шапкой — одна строка `.devp-track` (иконка `clock` `--ink-3`, «Delivery track record:» 600, те же пилюли, ссылка `.link-under`);
+  в шапке `/developers` — `--ghost` «Who delivers on time».
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
 - **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
   (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile
@@ -919,6 +934,11 @@ UPPERCASE не используем, кроме подписей рейки `.si
   файлы — `public/brand/kit/`, архив `public/brand/hogarli-press-kit.zip` (меняя логотип, пересобираем оба). Цены тарифов и пакетов берутся
   из базы (`billing_plans`, `promo_packages`), без неё — цены миграции 0076. На `/for-agents` — Free, Pro и Business
   (переключатель «3 months / 1 year», Free — «$0 forever»), под ними строка `.b2b-note` про лимит и промокод и продвижение объявления `.b2b-promos`. Ссылки — группой «Hogarli for business» (раздел 14).
+- **Индекс цен и Roatán Property Report** `/market/price-index` (`PriceIndexView`): живой индекс и замороженные выпуски
+  `/market/price-index/2026-11` (миграция 0109, cron 1-го числа) — одна вёрстка, у выпуска подпись «Final edition…». В серой секции
+  «For journalists» под CSV — белая карточка `.press-sub` с `--shadow-soft`: заголовок 16/600, строка 13 `--ink-2`, поля email · имя ·
+  издание и `--primary` «Subscribe» в один ряд (на телефоне столбиком). «Earlier editions» — чипы `.chip-btn` со ссылками на выпуски.
+  Письмо выпуска — каркас `emailKit`: выводы списком, цифры городов на серой плашке, одна оранжевая «Open the full index», CSV ссылкой.
 - **Документация API** `/docs/api` — тот же каркас `.lp`, оглавление и секции `.apid-*` (раздел 22, сороковой проход).
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
@@ -1239,6 +1259,13 @@ Nothing unpublished, `pill--bad` Failed + время и «N new · N updated · 
 (Work · Growth · Settings), Team разделён на Agency и People, приглашения — одна модалка «Invite», перемикач агенции — одно место
 над меню, «Publish under» в форме нового объявления (миграция 0107: тригер `listings_guard` принимает любую агенцию человека),
 Visits — календарь первым, Plan — тарифы застройщика только тому, кто ведёт застройщиков, в аналитике «Projects» вместо «Developments».
+
+Сорок шестой проход 12.12.2026 — Roatán Property Report: архив выпусков индекса цен и подписка прессы (раздел 17).
+
+Сорок седьмой проход 12.12.2026 — Developer Track Record: журнал сроков, страница «Which developers deliver on time» и строка на странице застройщика (раздел 14);
+таблицы в гайдах (`Blocks`) получили `data-label`, на телефоне у каждого значения видна колонка.
+
+Сорок восьмой проход 12.12.2026 — уведомления в WhatsApp: строка «WhatsApp» в настройках уведомлений (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

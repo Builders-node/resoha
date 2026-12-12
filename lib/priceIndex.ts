@@ -134,3 +134,54 @@ export function priceIndexCsv(ix: PriceIndex): string[][] {
   }
   return out;
 }
+
+type Tr = (key: string, vars?: Record<string, string | number>) => string;
+
+/** Головні висновки місяця — готові речення для статті й листа пресі */
+export function priceIndexFindings(cities: CityIndex[], t: Tr, usd: (n: number) => string): string[] {
+  const out: string[] = [];
+  const priced = cities.filter((c) => c.perM2);
+  if (priced.length >= 2) {
+    const [hi, lo] = [...priced].sort((a, b) => b.perM2!.value - a.perM2!.value).filter((_, i, a) => i === 0 || i === a.length - 1);
+    out.push(t('A square metre in {hi} costs a median {hiv}, against {lov} in {lo}.', {
+      hi: hi.name, hiv: usd(hi.perM2!.value), lo: lo.name, lov: usd(lo.perM2!.value),
+    }));
+  }
+  for (const c of priced) {
+    if (c.perM2!.change !== null) {
+      out.push(t('In {city}, the median asking price per m² changed {pct}% in a year.', {
+        city: c.name, pct: `${c.perM2!.change > 0 ? '+' : ''}${c.perM2!.change.toFixed(1)}`,
+      }));
+    }
+  }
+  const yields = cities.flatMap((c) => c.beds.filter((b) => b.yieldPct !== null).map((b) => ({ c, b })))
+    .sort((a, b) => b.b.yieldPct! - a.b.yieldPct!);
+  if (yields.length) {
+    const { c, b } = yields[0];
+    out.push(b.beds === 0
+      ? t('The best gross rental yield is in studios in {city}: {pct}% a year before costs.', { city: c.name, pct: b.yieldPct!.toFixed(1) })
+      : t('The best gross rental yield is in {beds}-bedroom homes in {city}: {pct}% a year before costs.', {
+        beds: b.beds === 3 ? '3+' : b.beds, city: c.name, pct: b.yieldPct!.toFixed(1),
+      }));
+  }
+  for (const c of cities) {
+    if (c.areas.length >= 2) {
+      out.push(t('The most expensive area of {city} is {area} at {v} per m².', {
+        city: c.name, area: c.areas[0].name, v: usd(c.areas[0].perM2.value),
+      }));
+    }
+  }
+  return out;
+}
+
+/** «2026-11» ↔ перше число місяця. Випуск за місяць замерзає 1-го числа наступного. */
+export const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+export function parseIndexMonth(s: string): string | null {
+  const m = MONTH_RE.exec(s);
+  return m ? `${m[1]}-${m[2]}-01` : null;
+}
+/** Місяць, за який випускаємо індекс сьогодні: минулий */
+export function lastClosedMonth(now = new Date()): string {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  return d.toISOString().slice(0, 10);
+}

@@ -24,19 +24,36 @@ type Data = BillingOverview & {
 const PAYPAL_AUTOPAY = 'https://www.paypal.com/myaccount/autopay/';
 
 /** Шкала «зайнято з ліміту». Понад ліміт червоне лише число — смуга лишається спокійною. */
-function Meter({ label, used, max }: { label: string; used: number; max: number | null }) {
+function Meter({ label, icon, used, max }: { label: string; icon: string; used: number; max: number | null }) {
   const t = useT();
   const pct = max == null ? 0 : Math.min(100, Math.round((used / Math.max(1, max)) * 100));
   const over = max != null && used > max;
   return (
     <div className="plan-meter">
       <div className="plan-meter__top">
-        <span className="small">{t(label)}</span>
-        <b><span className={over ? 'plan-meter__over' : ''}>{used}</span> / {max == null ? t('Unlimited') : max}</b>
+        <span className="plan-meter__l">{t(label)}</span>
+        <Icon name={icon} size={20} />
       </div>
-      {max != null && <div className="plan-meter__bar"><span style={{ width: `${pct}%` }} /></div>}
+      <b className="plan-meter__n">
+        <span className={over ? 'plan-meter__over' : ''}>{used.toLocaleString('en-US')}</span>
+        {max != null && <span className="unit"> / {max.toLocaleString('en-US')}</span>}
+      </b>
+      {max != null
+        ? <div className="plan-meter__bar"><span style={{ width: `${pct}%` }} /></div>
+        : <span className="plan-meter__sub">{t('No limit on this plan')}</span>}
     </div>
   );
+}
+
+/** «Featured» — назва; рядок нижче: для чого і на скільки днів */
+function creditTitle(c: PlanCredit, t: ReturnType<typeof useT>) {
+  return t(PROMO_PRODUCTS[c.product].label);
+}
+function creditSub(c: PlanCredit, t: ReturnType<typeof useT>) {
+  const kind = t(KIND_LABEL[c.kind]);
+  return PROMO_PRODUCTS[c.product].once
+    ? t('{kind} · one at a time', { kind })
+    : t('{kind} · {n} days each', { kind, n: c.days });
 }
 
 function creditText(c: PlanCredit, t: ReturnType<typeof useT>) {
@@ -243,11 +260,11 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
         )}
 
         <div className="plan-meters">
-          <Meter label="Published listings" used={usage.listings} max={limitOf(data, 'listings')} />
-          <Meter label="Projects" used={usage.developments} max={limitOf(data, 'developments')} />
-          {data.subject.kind === 'agency' && <Meter label="Team members" used={usage.seats} max={limitOf(data, 'seats')} />}
+          <Meter label="Published listings" icon="home" used={usage.listings} max={limitOf(data, 'listings')} />
+          <Meter label="Projects" icon="building" used={usage.developments} max={limitOf(data, 'developments')} />
+          {data.subject.kind === 'agency' && <Meter label="Team members" icon="users" used={usage.seats} max={limitOf(data, 'seats')} />}
         </div>
-        <p className="tiny muted" style={{ marginTop: 8 }}>
+        <p className="plan-note">
           {t('Units inside a project do not count as listings. Over the limit, what is already published stays online; new items wait until you upgrade or unpublish something.')}
           {extra && ` ${t('Limits include extra slots added by Hogarli.')}`}
           {!unlimited && waiting > 0 && ` ${t(waiting === 1 ? '{n} item is waiting for a plan.' : '{n} items are waiting for a plan.', { n: waiting })}`}
@@ -255,15 +272,23 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
 
         {credits.length > 0 && (
           <div className="plan-credits">
-            <b>{t('Included promotions this month')}</b>
+            <div className="plan-credits__head">
+              <h4>{t('Included promotions this month')}</h4>
+              <span className="small muted">{t('Unused ones do not carry over.')}</span>
+            </div>
+            <div className="plan-credits__card">
             {credits.map((c, i) => {
               const left = Math.max(0, c.count - c.used);
               const options = (targets ?? []).filter((x) => x.kind === c.kind && x.active);
               return (
                 <div key={i} className="plan-credit">
                   <div className="plan-credit__row">
-                    <span className="with-ico"><Icon name={PROMO_PRODUCTS[c.product].icon} size={16} /> {creditText(c, t)}</span>
-                    <span className="small muted">{t('{n} left', { n: left })}</span>
+                    <span className="plan-credit__ico" aria-hidden><Icon name={PROMO_PRODUCTS[c.product].icon} size={20} /></span>
+                    <span className="plan-credit__txt">
+                      <b>{creditTitle(c, t)}</b>
+                      <span className="small muted">{creditSub(c, t)}</span>
+                    </span>
+                    <span className={`pill ${left > 0 ? 'pill--on' : 'pill--off'}`}>{t('{n} of {m} left', { n: left, m: c.count })}</span>
                     {canManage && left > 0 && (
                       <button type="button" className="btn btn--sm btn--ghost" onClick={() => openCredit(i)}>
                         {t(creditOpen === i ? 'Close' : 'Use')}
@@ -294,6 +319,7 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
                 </div>
               );
             })}
+            </div>
           </div>
         )}
       </div>

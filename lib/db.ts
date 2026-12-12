@@ -1997,20 +1997,27 @@ export async function newListingsSince(client: DB, query: ListingQuery, since: s
 }
 
 export async function getNotifySettings(userId: string): Promise<NotifySettings | null> {
-  const { data, error } = await (await db()).from('notify_settings')
-    .select('email_leads, email_alerts, telegram_chat_id, telegram_token').eq('user_id', userId).maybeSingle();
+  const client = await db();
+  let { data, error } = await client.from('notify_settings')
+    .select('email_leads, email_alerts, telegram_chat_id, telegram_token, whatsapp_phone, whatsapp_token').eq('user_id', userId).maybeSingle();
+  // до міграції 0111 колонок WhatsApp немає — читаємо без них
+  if (error) ({ data, error } = await client.from('notify_settings')
+    .select('email_leads, email_alerts, telegram_chat_id, telegram_token').eq('user_id', userId).maybeSingle() as never);
   if (error || !data) return null;
+  const r = data as Row;
   return {
-    emailLeads: data.email_leads, emailAlerts: data.email_alerts,
-    telegramLinked: data.telegram_chat_id !== null, telegramToken: data.telegram_token,
+    emailLeads: r.email_leads, emailAlerts: r.email_alerts,
+    telegramLinked: r.telegram_chat_id !== null, telegramToken: r.telegram_token,
+    whatsappLinked: Boolean(r.whatsapp_phone), whatsappToken: r.whatsapp_token ?? '',
   };
 }
 
-export async function updateNotifySettings(userId: string, patch: { emailLeads?: boolean; emailAlerts?: boolean; unlinkTelegram?: boolean }) {
+export async function updateNotifySettings(userId: string, patch: { emailLeads?: boolean; emailAlerts?: boolean; unlinkTelegram?: boolean; unlinkWhatsapp?: boolean }) {
   const row: Row = {};
   if (typeof patch.emailLeads === 'boolean') row.email_leads = patch.emailLeads;
   if (typeof patch.emailAlerts === 'boolean') row.email_alerts = patch.emailAlerts;
   if (patch.unlinkTelegram) row.telegram_chat_id = null;
+  if (patch.unlinkWhatsapp) row.whatsapp_phone = null;
   if (!Object.keys(row).length) return;
   const { error } = await (await db()).from('notify_settings').update(row).eq('user_id', userId);
   if (error) throw error;

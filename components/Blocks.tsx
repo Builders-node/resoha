@@ -20,7 +20,7 @@ export default function Blocks({ body }: { body: Block[] }) {
               <thead><tr>{b.table.head.map((h) => <th key={h}><Rich text={h} /></th>)}</tr></thead>
               <tbody>
                 {b.table.rows.map((r) => (
-                  <tr key={r[0]}>{r.map((c, j) => <td key={j}><Rich text={c} /></td>)}</tr>
+                  <tr key={r[0]}>{r.map((c, j) => <td key={j} data-label={j > 0 ? plain(b.table.head[j]) || undefined : undefined}><Rich text={c} /></td>)}</tr>
                 ))}
               </tbody>
             </table>
@@ -29,4 +29,9 @@ export default function Blocks({ body }: { body: Block[] }) {
       })}
     </>
   );
+}
+
+/** Підпис колонки для картки рядка на телефоні: без **жирного** і [посилань](…). */
+function plain(s = ''): string {
+  return s.replace(/\*\*/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
 }

@@ -268,4 +268,91 @@ export const HONDURAS_GUIDES: Guide[] = [
     sources: [SOURCES.scamSocial, SOURCES.scamFacebook2025, SOURCES.scam2017, SOURCES.ejidoSale, SOURCES.usLand2026, SOURCES.ipFees, SOURCES.ipSure],
     related: ['buying-property-in-honduras-from-the-us', 'how-to-check-land-title-in-roatan', 'buying-property-in-san-pedro-sula'],
   },
+  {
+    slug: 'roatan-vs-costa-rica-panama-belize-mexico',
+    title: 'Roatán vs Costa Rica, Panama, Belize and Mexico: where to buy by the sea',
+    seoTitle: 'Roatán vs Costa Rica, Panama, Belize, Mexico: buying by the sea',
+    short: 'Roatán vs other countries',
+    description: 'A side-by-side comparison for Americans and Canadians buying a home by the Caribbean or Pacific: who may own beachfront, closing costs, yearly property tax and the income you need for a retiree visa.',
+    published: '2026-12-12',
+    updated: '2026-12-12',
+    checked: '2026-12-12',
+    // порівняння країн для тих, хто їде зі США й Канади; цифри — з однієї серії Rio Times 2026 і Global Property Guide
+    answer: 'Roatán has the lowest closing costs and yearly property tax of the five, and a retiree visa from US$1,500 a month, but a foreigner may own only one home on up to 3,000 m² there. Belize lets foreigners own beachfront freehold outright but charges about 8% stamp duty. Costa Rica keeps the first 200 m from the high-tide line out of foreign hands, Mexico requires a bank trust (fideicomiso) within 50 km of the coast, and Panama sits in between with a 2% transfer tax.',
+    keyFacts: [
+      'Transfer tax: 1.5% in Honduras and Costa Rica, 2% in Panama, 1.5–5.5% (ISAI) in Mexico depending on the state, and 8% stamp duty in Belize above the first BZ$20,000.',
+      'Yearly property tax: about 0.35% of cadastral value in Honduras, 0.25% in Costa Rica, 0.05–0.3% in Mexico; in Panama a primary home is exempt on the first US$120,000.',
+      'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,700 for temporary residence in Mexico.',
+      'From December 2026 Air Canada flies nonstop to Roatán from Montreal and Toronto in the winter season.',
+    ],
+    sections: [
+      {
+        h: 'The five countries side by side',
+        body: [
+          '**Short answer:** No country wins on every line. Roatán is cheapest to buy into and to hold; Belize is the simplest for owning a beachfront lot outright; Costa Rica and Panama have the lowest income bar for retirees.',
+          { table: {
+            head: ['', 'Roatán (Honduras)', 'Costa Rica', 'Panama', 'Belize', 'Mexico (coast)'],
+            rows: [
+              ['Can a foreigner own beachfront?', 'Yes, one home up to 3,000 m² in a tourist zone', 'Not the first 200 m: 50 m are public, 150 m by concession only', 'Yes, except the first 22 m of beach', 'Yes, freehold', 'Only through a bank trust (fideicomiso)'],
+              ['Transfer tax', '1.5%', '1.5% + about 0.5% stamp duty', '2%', '8% stamp duty', '1.5–5.5% ISAI'],
+              ['Total closing costs', 'about 5%', 'about 3.5–5% with notary', 'about 4%', '8% plus attorney and title insurance', '5–10%'],
+              ['Yearly property tax', 'about 0.35%', '0.25%', '0 on a primary home up to US$120,000', 'small land tax, set each year', '0.05–0.3%'],
+              ['Retiree visa, income a month', 'US$1,500', 'US$1,000', 'US$1,000', 'US$2,000 (age 40+)', 'about US$4,700'],
+            ],
+          } },
+          { note: 'Figures are the published 2026 rates and typical ranges reported by the sources below. Totals depend on price, notary and bank; confirm them with a local attorney before you sign.' },
+        ],
+      },
+      {
+        h: 'Owning by the sea: the rule that matters most',
+        body: [
+          '**Short answer:** Check the coastal rule first, because it decides what you will actually own.',
+          { list: [
+            '**Honduras:** the Constitution reserves coastal and island land for Hondurans by birth, but Decree 90-90 lets a foreigner buy one home on up to 3,000 m² in a declared tourist or urban zone. Read [the 3,000 m² rule](/guides/can-foreigners-buy-property-in-roatan).',
+            '**Costa Rica:** the 200 m Maritime Zone is not freehold. A concession in the inner 150 m is refused to foreigners with less than five years of residence and to foreign-controlled companies.',
+            '**Panama:** foreigners may own, except within 10 km of a border; the first 22 m of beach cannot be private.',
+            '**Belize:** foreigners hold freehold on the same terms as Belizeans.',
+            '**Mexico:** within 50 km of the coast you hold the home through a bank trust, with a set-up cost of roughly US$2,000–3,000 and a yearly trustee fee of about US$500–1,000.',
+          ] },
+        ],
+      },
+      {
+        h: 'What it costs to buy and to keep',
+        body: [
+          '**Short answer:** On a US$300,000 home, closing costs run from about US$11,000–16,000 in Roatán, Costa Rica or Panama to more than US$24,000 in Belize.',
+          'Roatán: transfer tax 1.5% (by law the seller’s, often paid by the buyer), registry about 0.15% and notary 1–3%, about 5.2% in total. Our [closing costs guide](/guides/roatan-closing-costs) breaks it down.',
+          'Yearly holding costs are low in all five. In Panama a primary home below US$120,000 pays no property tax; a second home pays 0.6% above US$30,000. Mexico adds the trustee fee on the coast.',
+          'For current asking prices in Roatán, see the [Hogarli Price Index](/market/price-index): median price per m², rents and gross rental yields, updated monthly.',
+        ],
+      },
+      {
+        h: 'Living there: residency and getting in',
+        body: [
+          '**Short answer:** A pension of US$1,000–1,500 a month qualifies you in Costa Rica, Panama or Honduras; Belize asks for US$2,000 and Mexico far more.',
+          'In Honduras, the pensionado route needs US$1,500 a month from a lifelong pension, and the rentista route US$2,500. Both must arrive through a Honduran bank, and cards are renewed yearly.',
+          'Roatán is reached nonstop from several US hubs, and from December 2026 from Montreal and Toronto with Air Canada in winter. Belize and Cancún are similarly close to the US South.',
+        ],
+      },
+      {
+        h: 'Who each place suits',
+        body: [
+          { list: [
+            '**Roatán:** buyers who want reef diving, English spoken on the island, low holding costs and one home rather than land.',
+            '**Costa Rica:** buyers who want a large expat community and can live a little back from the beach.',
+            '**Panama:** retirees who want a low income bar, the US dollar and a big city nearby.',
+            '**Belize:** buyers who want beachfront freehold in their own name and accept higher stamp duty.',
+            '**Mexico:** buyers who want the most choice and flights, and accept a bank trust on the coast.',
+          ] },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Is Roatán cheaper than Costa Rica?', a: 'To buy into and to hold, usually yes: closing costs are about 5% and the yearly tax about 0.35% of cadastral value. Asking prices vary a lot by area in both, so compare specific homes rather than country averages.' },
+      { q: 'Can I own a beachfront lot on Roatán as a foreigner?', a: 'You may own one home on up to 3,000 m² in a declared tourist zone. For a larger plot or a second home, ask a Honduran attorney which route applies to you before you sign anything.' },
+      { q: 'Which country has the easiest retiree visa?', a: 'Costa Rica and Panama ask for US$1,000 a month from a pension, Honduras for US$1,500 and Belize for US$2,000. Mexico asks for far more on paper.' },
+    ],
+    sources: [SOURCES.rtHnBuy2026, SOURCES.rtHnRetire2026, SOURCES.rtCrBuy2026, SOURCES.rtCrResidency2026, SOURCES.gpgPanamaBuy,
+      SOURCES.rtVisaThresholds2026, SOURCES.rtBzBuy2026, SOURCES.rtBzRetire2026, SOURCES.rtMxBuy2026, SOURCES.rtMxRetire2026, SOURCES.airCanadaRoatan],
+    related: ['can-foreigners-buy-property-in-roatan', 'roatan-closing-costs', 'buying-property-in-honduras-from-the-us'],
+  },
 ];
