@@ -2,13 +2,13 @@
 import { useState } from 'react';
 import { useT } from './LangProvider';
 
-export default function UnsubscribeButton({ token, what }: { token: string; what: 'leads' | 'alerts' }) {
+export default function UnsubscribeButton({ token, what }: { token: string; what: 'leads' | 'alerts' | 'press' }) {
   const t = useT();
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'bad'>(token ? 'idle' : 'bad');
 
   async function go() {
     setState('busy');
-    const res = await fetch('/api/notify/unsubscribe', {
+    const res = await fetch(what === 'press' ? '/api/press/unsubscribe' : '/api/notify/unsubscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, what }),
     });
     setState(res.ok ? 'done' : 'bad');

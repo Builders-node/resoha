@@ -5748,3 +5748,11 @@ li.gs__row{cursor:default;padding:10px 16px}
   .apid-steps li{padding:16px 16px 16px 60px}
   .apid-steps li::before{left:16px;top:16px}
 }
+
+/* Roatán Property Report: підписка преси на «Індекс Hogarli» (міграція 0107) — біла картка на сірій секції */
+.press-sub{margin-top:20px;background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;display:flex;flex-direction:column;gap:12px}
+.press-sub__head{display:flex;flex-direction:column;gap:4px}
+.press-sub__head b{font-size:16px;font-weight:600}
+.press-sub__fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center}
+.press-sub__ok{margin-top:20px}
+@media (max-width:860px){.press-sub__fields{grid-template-columns:minmax(0,1fr)}.press-sub__fields .input{font-size:16px}}

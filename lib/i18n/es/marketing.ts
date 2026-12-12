@@ -179,4 +179,32 @@ export const ES_MARKETING: Record<string, string> = {
   'nothing under construction': 'sin obras en curso',
   'Top developers of the month': 'Mejores desarrolladores del mes',
   'Top agencies of the month': 'Mejores agencias del mes',
+  /* Roatán Property Report: випуски індексу й розсилка пресі (0107) */
+  'Final edition, calculated from {n} open home and condo listings': 'Edición final, calculada con {n} anuncios abiertos de casas y apartamentos',
+  'Earlier editions': 'Ediciones anteriores',
+  'The final {month} edition of the Hogarli Price Index: median prices per m², rents and rental yields in Honduras. Free to cite.':
+    'La edición final de {month} del Índice Hogarli: precios medianos por m², alquileres y rentabilidad de alquiler en Honduras. Libre para citar.',
+  'Get the index by email': 'Reciba el índice por correo',
+  'One email on the 1st of each month with the key findings and the data. For journalists and analysts.':
+    'Un correo el día 1 de cada mes con los datos clave y la tabla completa. Para periodistas y analistas.',
+  'Work email': 'Correo de trabajo',
+  'Media outlet': 'Medio de comunicación',
+  'You’re on the list. The next edition arrives on the 1st of the month.': 'Ya está suscrito. La próxima edición llega el día 1 del mes.',
+  'Stop the monthly Hogarli Price Index emails for the press?': '¿Dejar de recibir el Índice Hogarli mensual para prensa?',
+  'You get this email because you subscribed to the Hogarli Price Index for the press.':
+    'Recibe este correo porque se suscribió al Índice Hogarli para prensa.',
+  'Hi {name},': 'Hola, {name}:',
+  'Hello,': 'Hola:',
+  'You’re subscribed to the Hogarli Price Index': 'Está suscrito al Índice Hogarli',
+  'On the 1st of each month we’ll send you the final edition of the Hogarli Price Index: median prices per m², rents and rental yields in Roatán, San Pedro Sula and Tegucigalpa, with ready-to-quote findings and a CSV.':
+    'El día 1 de cada mes le enviaremos la edición final del Índice Hogarli: precios medianos por m², alquileres y rentabilidad de alquiler en Roatán, San Pedro Sula y Tegucigalpa, con datos listos para citar y un CSV.',
+  'The data is free to quote. Please credit Hogarli and link to the index page.':
+    'Los datos son libres para citar. Mencione a Hogarli y enlace la página del índice.',
+  'See this month’s index': 'Ver el índice de este mes',
+  'Didn’t subscribe? Ignore this email or unsubscribe below.': '¿No se suscribió? Ignore este correo o cancele la suscripción abajo.',
+  'The {month} edition of the Hogarli Price Index is final. Key findings, ready to quote:':
+    'La edición de {month} del Índice Hogarli es final. Datos clave, listos para citar:',
+  'Open the full index': 'Abrir el índice completo',
+  'These are asking prices from open listings, not closed sales. Reply to this email for custom data for your story.':
+    'Son precios de oferta de anuncios abiertos, no de ventas cerradas. Responda a este correo si necesita datos a medida para su nota.',
 };
