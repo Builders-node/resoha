@@ -366,4 +366,59 @@ export const SOURCES = {
     title: 'Shop for homeowner’s insurance (U.S. resource), checked December 2, 2026',
     url: 'https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/',
   },
+  rtHnBuy2026: {
+    name: 'The Rio Times',
+    title: 'Buying property in Honduras as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/buying-property-honduras-foreigners-2026/',
+  },
+  rtHnRetire2026: {
+    name: 'The Rio Times',
+    title: 'Retiring in Honduras as a foreigner: pensionado and rentista residency (2026)',
+    url: 'https://www.riotimesonline.com/retire-in-honduras-foreigners-2026/',
+  },
+  rtCrBuy2026: {
+    name: 'The Rio Times',
+    title: 'Buying property in Costa Rica as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/buying-property-costa-rica-foreigners-2026/',
+  },
+  rtCrResidency2026: {
+    name: 'The Rio Times',
+    title: 'Residency in Costa Rica for foreigners (2026)',
+    url: 'https://www.riotimesonline.com/residency-costa-rica-foreigners-2026/',
+  },
+  gpgPanamaBuy: {
+    name: 'Global Property Guide',
+    title: 'Property investment in Panama: foreigner’s guide',
+    url: 'https://www.globalpropertyguide.com/latin-america/panama/buying-guide',
+  },
+  rtVisaThresholds2026: {
+    name: 'The Rio Times',
+    title: 'Retiring abroad on a fixed income: visa thresholds (2026)',
+    url: 'https://www.riotimesonline.com/retire-abroad-fixed-income-visa-thresholds-2026/',
+  },
+  rtBzBuy2026: {
+    name: 'The Rio Times',
+    title: 'Buying property in Belize as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/buying-property-belize-foreigners-2026/',
+  },
+  rtBzRetire2026: {
+    name: 'The Rio Times',
+    title: 'Retiring in Belize as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/retire-in-belize-foreigners-2026/',
+  },
+  rtMxBuy2026: {
+    name: 'The Rio Times',
+    title: 'Buying property in Mexico as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/buying-property-mexico-foreigners-2026/',
+  },
+  rtMxRetire2026: {
+    name: 'The Rio Times',
+    title: 'Retiring in Mexico as a foreigner (2026)',
+    url: 'https://www.riotimesonline.com/retire-in-mexico-foreigners-2026/',
+  },
+  airCanadaRoatan: {
+    name: 'Caribbean Journal',
+    title: 'The Caribbean island of Roatán is heating up, with new nonstop flights',
+    url: 'https://www.caribjournal.com/2026/10/13/caribbean-island-of-roatan-is-heating-up/',
+  },
 } satisfies Record<string, Source>;
