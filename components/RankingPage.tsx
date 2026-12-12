@@ -6,7 +6,7 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import RankingTable from '@/components/RankingTable';
 import { periodLabel, rankingPeriod, TOP_N, WEIGHTS } from '@/lib/agentRanking';
-import { makeT, type Lang } from '@/lib/i18n';
+import { intlLocale, makeT, type Lang } from '@/lib/i18n';
 import { getLang, getLp } from '@/lib/i18n/server';
 import {
   AGENCY_RULES, AGENCY_WEIGHTS, DEVELOPER_RULES, DEVELOPER_WEIGHTS, KIND_SLUG, RANK_KINDS,
@@ -108,6 +108,22 @@ export default async function RankingPage({ kind, view }: { kind: RankKind; view
           </Link>
         ))}
       </nav>
+
+      {view.type === 'month' && view.current && data.frozen && (() => {
+        // показуємо завершений місяць — кажемо це прямо, щоб «листопад» у грудні не виглядав помилкою
+        const next = new Date(view.month);
+        next.setUTCMonth(next.getUTCMonth() + 1);
+        const out = new Date(next);
+        out.setUTCMonth(out.getUTCMonth() + 1);
+        const nextIso = next.toISOString();
+        return (
+          <p className="small muted">{t('The ranking for {month} is final. The {next} ranking comes out on {date}.', {
+            month: monthLabel(view.month, lang),
+            next: periodLabel({ from: nextIso, to: nextIso, month: nextIso }, lang),
+            date: out.toLocaleDateString(intlLocale(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+          })}</p>
+        );
+      })()}
 
       {view.type === 'year' && !data.frozen && rows.length > 0 && (
         <p className="small muted">{t('So far: {n} of 12 months. The year closes on January 1.', { n: yearMonths })}</p>
