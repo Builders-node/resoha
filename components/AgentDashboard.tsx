@@ -25,7 +25,7 @@ import { useT } from './LangProvider';
 import TabStrip from './TabStrip';
 import TeamSwitcher, { type TeamOption } from './TeamSwitcher';
 import VisitsCalendar from './VisitsCalendar';
-import { agencyCan, agencyRoleOf, roleLabel } from '@/lib/teamRoles';
+import { agencyCan } from '@/lib/teamRoles';
 import { navGroups } from '@/lib/cabinetNav';
 import { announceCabinet } from '@/lib/cabinetBus';
 import { SkDashboard } from './Skeleton';
@@ -57,6 +57,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   const [developer, setDeveloper] = useState(initialTab === 'developer' || initialTab === 'developments');
   const [editing, setEditing] = useState<Listing | null>(null);
   const [promoPick, setPromoPick] = useState<PromoPick | null>(null);
+  // «New agency…» / «Join with a code…» з перемикача агенції — модалки живуть на сторінці агенції
+  const [adding, setAdding] = useState<'create' | 'join' | null>(null);
   const promote = (p: PromoPick) => { setPromoPick(p); setTab('promote'); };
   // понад ліміт тарифу: вікно з виходами замість помилки (міграція 0080)
   // чек-лист «Get started» уже просить контакти — окрема плашка тоді не потрібна
@@ -147,7 +149,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
     });
     const d = await res.json();
     if (!res.ok) return toast(d.error ?? t('Could not switch'));
-    toast(t('Now working in {name}', { name: teams.find((x) => x.agency.id === agencyId)?.agency.name ?? t('the team') }));
+    toast(t('Now showing {name}', { name: teams.find((x) => x.agency.id === agencyId)?.agency.name ?? '' }));
     setScope(agencyCan(session, 'listings') ? 'agency' : 'own'); load(); router.refresh();
   }
 
@@ -164,6 +166,11 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
     setEditing(null); setPromoPick(null); setTab('new');
   }
   const go = (next: Tab) => { setPromoPick(null); setTab(next); window.scrollTo({ top: 0 }); };
+  const switcher = agency ? (
+    <TeamSwitcher block teams={teams.length ? teams : [{ agency, isOwner: agent.isOwner, active: true }]} current={agency}
+      onSwitch={switchTeam} onManage={() => go('team')}
+      onCreate={() => { go('team'); setAdding('create'); }} onJoin={() => { go('team'); setAdding('join'); }} />
+  ) : null;
   // перші кроки й тур — для ріелтора й агенції; у забудовника свій кабінет зі своїми словами
   const starter = !developer;
 
@@ -172,12 +179,14 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
       {guard.modal}
       {starter && <CabinetTour meId={session.id} auto={tab === 'listings'} />}
       <TabStrip>
+        {/* агенція, чий кабінет зараз відкритий — одне місце на ПК, над меню (на телефоні — у шапці нижче) */}
+        {agency && <div className="sidenav__team">{switcher}</div>}
         {/* головна дія кабінету — окрема кнопка зверху, а не пункт серед вкладок */}
         <a className={`sidenav__add ${tab === 'new' && !editing ? 'is-active' : ''}`} title={t('Add listing')} data-tour="add" onClick={addListing}>
           <Icon name="plus" size={18} />
           <span className="sidenav__add-label">{t('Add listing')}</span>
         </a>
-        {navGroups({ agency: !!agency, total: stats.total, newLeads: stats.newLeads, developer }).map((g) => (
+        {navGroups({ agency: !!agency, total: stats.total, newLeads: stats.newLeads, developers: developer }).map((g) => (
           <div key={g.title} className="sidenav__group" role="group" aria-label={t(g.title)}>
             <span className="sidenav__title">{t(g.title)}</span>
             {g.items.map((it) => (
@@ -199,11 +208,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
               {agent.verified && <Icon name="verified" size={17} className="ico ico--verified" />}
             </h2>
             <div className="muted profile-head__meta">
-              {/* кілька команд — назва стає перемикачем активної (DESIGN.md §14) */}
-              {agency && teams.length > 1 ? (
-                <TeamSwitcher teams={teams} current={agency} onSwitch={switchTeam} onManage={() => go('team')} />
-              ) : <span>{agency ? agency.name : t('Independent agent')}</span>}
-              {agency && agencyRoleOf(role) !== 'agent' && <span className="pill pill--off">{t(roleLabel(agencyRoleOf(role)))}</span>}
+              {/* на телефоні меню — лента вкладок, тож перемикач агенції тут; на ПК він над меню */}
+              {agency ? <span className="profile-head__team">{switcher}</span> : <span>{t('Independent agent')}</span>}
               {agent.phone && <span className="profile-head__phone">{agent.phone}</span>}
             </div>
           </div>
@@ -238,8 +244,9 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
 
         {tab === 'analytics' && <AnalyticsPanel isOwner={canListings} agencyName={agency?.name} />}
 
-        {tab === 'visits' && <ViewingHoursSettings />}
+        {/* календар — то, заради чого відкривають вкладку; години показів налаштовують раз, тож вони нижче */}
         {tab === 'visits' && <VisitsCalendar meId={session.id} />}
+        {tab === 'visits' && <div style={{ marginTop: 16 }}><ViewingHoursSettings /></div>}
 
         {tab === 'developments' && <DevelopmentsPanel onUnitsAdded={load} isAdmin={!!session.isAdmin}
           onPromote={(id) => promote({ kind: 'development', id })} />}
@@ -247,7 +254,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
         {tab === 'listings' && (
           <div className="panel">
             <div className="fgroup__head">
-              <h3>{developer ? t('Units') : scope === 'agency' ? t('{name} listings', { name: agency?.name ?? '' }) : t('My listings')}</h3>
+              <h3>{scope === 'agency' ? t('{name} listings', { name: agency?.name ?? '' }) : t('My listings')}</h3>
             </div>
             {/* «мої / вся агенція» — це вкладки списку, а не фільтр-чипи (DESIGN.md §9) */}
             {canListings && (
@@ -287,6 +294,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
             key={editing?.id ?? 'new'}
             listing={editing}
             agencyName={agency?.name ?? null}
+            agencies={[...teams].sort((a, b) => Number(b.active) - Number(a.active)).map((x) => ({ id: x.agency.id, name: x.agency.name }))}
             onSaved={() => { setEditing(null); setTab('listings'); load(); }}
             onUpdated={editing ? load : undefined}
             onCancel={editing ? () => { setEditing(null); setTab('listings'); } : undefined}
@@ -298,10 +306,12 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
 
         {tab === 'developer' && <DeveloperPanel />}
 
-        {tab === 'team' && <AgencyPanel meId={session.id} onChanged={load} />}
-
-        {tab === 'team' && isOwner && agency && (
-          <VerificationCard kind="agency" subjectId={agency.id} name={agency.name} verified={agency.verified} onChanged={load} />
+        {(tab === 'team' || tab === 'people') && (
+          <AgencyPanel meId={session.id} view={tab === 'people' ? 'people' : 'agency'} adding={adding} onAdding={setAdding} onChanged={load}>
+            {isOwner && agency && (
+              <VerificationCard kind="agency" subjectId={agency.id} name={agency.name} verified={agency.verified} onChanged={load} />
+            )}
+          </AgencyPanel>
         )}
 
       </div>

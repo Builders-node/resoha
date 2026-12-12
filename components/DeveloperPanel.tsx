@@ -132,8 +132,7 @@ export default function DeveloperPanel() {
         <button className="btn" onClick={() => setEditing('new')}>{t('+ Another developer')}</button>
       </div>
       <p className="muted small" style={{ margin: '4px 0 14px' }}>
-        {t('Each developer page lists every project linked to it. Agents pick the developer from the list when they add a project.')}{' '}
-        {t('To give a page to the developer itself, use Hand over and send them the link, or email it right from here: whoever opens it and signs in becomes the owner, together with the projects and units you added for it.')}
+        {t('Company pages of the developers whose projects you sell. To give a page to the developer itself, use Hand over in the ⋯ menu.')}
       </p>
       {items.length > 8 && (
         <div className="co-tools">

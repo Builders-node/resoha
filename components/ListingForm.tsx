@@ -55,10 +55,12 @@ const TYPES: { value: Listing['type']; label: string; icon: string }[] = [
 
 /** Одна форма і для створення, і для редагування — щоб поля не розходились. */
 export default function ListingForm({
-  listing, agencyName, asAdmin, owners, onSaved, onUpdated, onCancel,
+  listing, agencyName, agencies, asAdmin, owners, onSaved, onUpdated, onCancel,
 }: {
   listing?: Listing | null;
   agencyName?: string | null;
+  /** Агенції людини (перша — відкрита в кабінеті): нове оголошення можна видати під будь-якою з них */
+  agencies?: { id: string; name: string }[];
   /** З адмінки форму відкриває не автор — підказка про власну агенцію тут ні до чого */
   asAdmin?: boolean;
   /** Ріелтори, на яких адмін може записати нове оголошення */
@@ -73,6 +75,9 @@ export default function ListingForm({
   const lp = useLp();
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(listing ? OVERVIEW : 0);
+  // під якою агенцією вийде нове оголошення — видно й обирається тут, а не прихованим «активним» режимом кабінету
+  const [under, setUnder] = useState(agencies?.[0]?.id ?? '');
+  const underName = agencies?.find((a) => a.id === under)?.name ?? agencyName;
   // кроки, які ріелтор уже пройшов — у степері вони з галочкою
   const [seen, setSeen] = useState<Set<number>>(() => new Set(listing ? STEPS.map((_, i) => i) : [0]));
   const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
@@ -443,6 +448,7 @@ export default function ListingForm({
         ...collect(form),
         // нове: чернетка або на публікацію; чернетку/відхилене — «Publish» шле на перевірку
         ...(asDraft && !editing ? { review: 'draft' } : {}),
+        ...(!editing && under ? { agencyId: under } : {}),
         ...(intent === 'publish' && editing ? { review: 'pending' } : {}),
       }),
     });
@@ -529,8 +535,16 @@ export default function ListingForm({
             ? editing
               ? <>{t('Editing as an admin — the listing stays with its own realtor and agency.')}</>
               : <>{t('Adding as an admin — the listing is published under the realtor you pick, with their agency and contacts.')}</>
-            : agencyName
-              ? <>{t('Published under')} <b>{agencyName}</b> — {t('the agency name shows on the card and on the map.')}</>
+            : !listing && agencies && agencies.length > 1
+              ? <span className="lf__under">
+                  <span>{t('Publish under')}</span>
+                  <Select className="input input--sm" value={under} onChange={(e) => setUnder(e.target.value)} aria-label={t('Publish under')}>
+                    {agencies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </Select>
+                  <span>— {t('the agency name shows on the card and on the map.')}</span>
+                </span>
+            : underName
+              ? <>{t('Published under')} <b>{underName}</b> — {t('the agency name shows on the card and on the map.')}</>
               : <>{t('Published under your own name. Join or open an agency in the Agency tab to list under a brand.')}</>}
         </p>
       </div>
