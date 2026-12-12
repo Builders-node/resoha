@@ -3280,6 +3280,9 @@ html{scroll-behavior:smooth}
 .lp .page > h1,.lp .blog__head h1,.lp .hero h1,.lp .lp-hero h1{
   font-size:clamp(36px,5.2vw,64px);line-height:1.04;letter-spacing:-.045em;max-width:980px;margin:14px auto 18px;text-align:center}
 .lp .page > h1{margin-top:0}
+/* рядок дати під центрованим H1 — теж по центру; плашка-відповідь на рівні сторінки — на всю ширину, як блоки під нею */
+.lp .page > .prose__meta{text-align:center;margin-bottom:28px}
+.lp .page > .answer{max-width:none}
 .lp .page__lead,.lp .hero__sub,.lp .lp-hero__lead{font-size:18px;line-height:1.55;color:#4d4b51;max-width:680px;margin:0 auto 32px;text-align:center}
 .lp .hero__eyebrow,.lp .lp-hero__eyebrow{display:table;margin:0 auto;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   color:var(--ink);background:rgba(255,255,255,.65);border-radius:999px;padding:6px 14px}
@@ -3378,7 +3381,7 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .lp .prose__cta .btn--orange,.lp .lp-cta .btn--orange{background:#fff;color:var(--ink);border-color:#fff}
 .lp .prose__cta .btn--orange:hover,.lp .lp-cta .btn--orange:hover{background:#fff4ef}
 .lp .prose__cta .btn--ghost,.lp .lp-cta__ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
-.lp .lp-cta{margin:0 auto 64px;max-width:1240px;width:calc(100% - 64px);padding:48px 8px}
+.lp .lp-cta{margin:0 auto 64px;max-width:1176px;width:calc(100% - 64px);padding:48px 8px}
 
 /* FAQ-лендинг */
 .lp .lp-topics{text-align:left}
@@ -4205,10 +4208,79 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 
 /* «Індекс Hogarli» (/market/price-index) */
 .index-facts{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-.index-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
-.index-areas h3{margin-bottom:8px}
-.index-areas__list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
-.index-areas__list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+/* Сторінка індексу — усе в одну вісь: герой по центру, далі секції на всю ширину з заголовком зліва */
+.lp .ix-hero{padding:0 0 32px}
+.ix-hero__status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:-16px auto 24px;font-size:13px;color:var(--ink-2);text-align:center}
+.lp .ix-tabs{margin:0 auto 32px}
+.ix-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:24px 0}
+.ix-kpi{background:var(--panel);border-radius:var(--radius-xl);padding:24px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.ix-kpi__l{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.ix-kpi b{font-size:clamp(30px,3.2vw,44px);font-weight:400;letter-spacing:-.04em;line-height:1.05;margin-top:auto;font-variant-numeric:tabular-nums}
+.ix-kpi .unit{font-size:15px;color:var(--ink-3);letter-spacing:0;margin-left:2px}
+.ix-kpi__d{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);min-height:24px}
+.ix-kpi__n{font-size:13px;color:var(--ink-2)}
+.lp .ix-facts{max-width:none;margin:0}
+.ix-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-xl);padding:8px 16px;overflow-x:auto}
+.ix-card--chart{padding:24px}
+.ix-table td,.ix-table th{text-align:left;white-space:nowrap}
+.ix-table td{font-variant-numeric:tabular-nums}
+.ix-table tr:last-child td{border-bottom:0}
+.lp .ix-table th{font-size:13px;font-weight:500;color:var(--ink-3);text-transform:none;letter-spacing:0}
+.ix-city{font-weight:600;color:var(--ink);text-decoration:none}
+.ix-city:hover{color:var(--orange)}
+.ix-muted{color:var(--ink-2)}
+.ix-none{color:var(--ink-3);font-weight:400}
+.ix-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;font-size:13px;color:var(--ink-2)}
+.ix-note > svg{flex:none;color:var(--ink-3)}
+.ix-numbers,.ix-more{margin-top:16px}
+.ix-numbers > summary,.ix-more > summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
+.ix-numbers__wrap{margin-top:12px;overflow-x:auto}
+.ix-more > .ix-card{margin-top:12px}
+.ix-yield td b{display:block;font-size:16px;font-weight:600}
+.ix-yield__sub{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+.ix-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.ix-area{background:var(--panel);border-radius:var(--radius-xl);padding:24px}
+.lp .ix-area h3{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.ix-area ol{margin:0;padding:0;list-style:none}
+.ix-area li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ix-area li:first-child{border-top:0}
+.ix-area__n{width:24px;height:24px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink-2)}
+.ix-area__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ix-press__grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.ix-press .press-sub{margin-top:0}
+.ix-press .copy-box__text{background:var(--bg)}
+.ix-press__links{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 0;font-size:13px}
+.ix-method__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lp .ix-method__card h3{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:8px 0 0}
+.ix-method__card p{margin:0;font-size:15px;color:var(--ink-2);line-height:1.5}
+/* графік IndexTrendChart */
+.ixc__legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;padding:0;list-style:none;font-size:13px;font-weight:500;color:var(--ink-2)}
+.ixc__legend li{display:flex;align-items:center;gap:8px}
+.ixc__legend i{width:16px;height:2px;border-radius:2px}
+.ixc__plot{position:relative;outline:none;border-radius:var(--radius)}
+.ixc__plot:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.ixc__plot svg{display:block}
+.ixc__grid{stroke:var(--line);stroke-width:1}
+.ixc__tick{fill:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.ixc__cross{stroke:var(--ink-3);stroke-width:1}
+.ixc__tip{position:absolute;top:8px;min-width:180px;background:var(--bg);border-radius:var(--radius);box-shadow:var(--shadow-float);padding:10px 12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;font-size:13px}
+.ixc__tip-m{color:var(--ink-2);font-weight:500}
+.ixc__tip-row{display:grid;grid-template-columns:12px auto minmax(0,1fr);gap:8px;align-items:center}
+.ixc__tip-row i{width:12px;height:2px;border-radius:2px}
+.ixc__tip-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.ixc__tip-row span{color:var(--ink-2)}
+@media (max-width:1080px){.ix-method__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .ix-card{border:0;padding:0;background:none;overflow:visible}
+  .ix-card--chart{border:1px solid var(--line);padding:16px;background:var(--bg)}
+  .ix-table tr{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .ix-table td:first-child{grid-column:1 / -1}
+  .ix-yield td b{font-size:15px}
+  .ix-press__grid,.ix-method__grid{grid-template-columns:minmax(0,1fr)}
+  .ix-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ix-kpi{padding:16px;min-height:150px}
+  .ix-hero__status{margin-top:-8px}
+}
 .copy-box{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .copy-box__text{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical}
 
@@ -5665,8 +5737,9 @@ li.gs__row{cursor:default;padding:10px 16px}
 .lp .lp-note > div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .lp .lp-note b{font-size:15px;font-weight:600}
 .lp .lp-note span:not(.lp-ico){font-size:13px;color:var(--ink-2)}
-.lp .lp-note--0{left:calc(50% - 150px);top:24px}
-.lp .lp-note--1{right:24px;bottom:-20px}
+/* картки-факти лежать усередині своєї плитки: не перетинають щілини між фото, не наїжджають на підписи і на блок нижче */
+.lp .lp-note--0{left:20px;top:20px;max-width:min(300px,calc(50% - 46px))}
+.lp .lp-note--1{right:20px;top:20px;max-width:min(300px,calc(25% - 49px))}
 .lp .lp-photo{position:relative;display:block;overflow:hidden;border-radius:var(--r-xl);background:var(--dark);aspect-ratio:4/3}
 .lp .lp-rail{display:grid;grid-auto-flow:column;grid-auto-columns:300px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;
   padding-bottom:8px;scrollbar-width:none}
