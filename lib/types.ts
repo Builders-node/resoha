@@ -141,6 +141,9 @@ export interface Listing {
   sourceUrl: string;
   /** Агент і офіс на сайті-джерелі (імпорт, міграція 0104): «Listed by …» */
   sourceAgent?: string;
+  /** робочі телефон і email агента джерела (міграція 0105) */
+  sourceAgentPhone?: string;
+  sourceAgentEmail?: string;
   sourceOffice?: string;
   land: LandFacts | null;
   /** Місця поблизости, додані ріелтором вручну */
