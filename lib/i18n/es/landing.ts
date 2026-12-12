@@ -165,6 +165,7 @@ export const ES_LANDING: Record<string, string> = {
   '1.7 million': '1.7 millones',
   'Direct flights to Roatán (RTB):': 'Vuelos directos a Roatán (RTB):',
   'On Hogarli right now': 'En Hogarli ahora mismo',
+  'Live counts of Roatán listings in our own catalogue. They grow as island agencies join.': 'Conteos en vivo de los anuncios de Roatán en nuestro propio catálogo. Crecen a medida que se suman agencias de la isla.',
   'Live counts from our own catalogue. They grow as island agencies join.': 'Conteos en vivo de nuestro propio catálogo. Crecen a medida que se suman agencias de la isla.',
   'Active listings': 'Anuncios activos',
   'For sale': 'En venta',
