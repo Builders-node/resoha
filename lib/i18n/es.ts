@@ -2,6 +2,7 @@ import { ES_SHELL } from './es/shell';
 import { ES_CATALOG } from './es/catalog';
 import { ES_ACCOUNTS } from './es/accounts';
 import { ES_LANDING } from './es/landing';
+import { ES_LANDING_FULL } from './es/landingFull';
 import { ES_ABOUT } from './es/about';
 import { ES_LIFECYCLE } from './es/lifecycle';
 import { ES_BUYER } from './es/buyer';
@@ -62,4 +63,5 @@ export const ES: Record<string, string> = {
   ...ES_DEVELOPER_PAGE,
   ...ES_EVERYSUB,
   ...ES_API_DOCS,
+  ...ES_LANDING_FULL,
 };

@@ -3,6 +3,7 @@ import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Icon from '@/components/Icon';
+import { LpCta, LpLive } from '@/components/LpLive';
 import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
 import JsonLd from '@/components/JsonLd';
@@ -88,6 +89,7 @@ export default async function PressPage() {
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Press', path: PATH }];
 
   return (
+    <>
     <div className="wrap page">
       <JsonLd data={graph(breadcrumbLd(crumbs), {
         '@type': 'WebPage',
@@ -234,7 +236,22 @@ export default async function PressPage() {
           </div>
         </div>
       </section>
+
+      <LpLive
+        title={t('Live numbers you can quote')}
+        lead={t('Counts and median asking prices from the Hogarli catalogue, updated every day. Please cite “Hogarli” with a link.')}
+        more={{ href: '/market/price-index', label: t('Hogarli Price Index') }}
+        cities
+      />
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </div>
+    <LpCta
+      title={t('Need a number or a comment?')}
+      text={t('Write to the Hogarli team for data, photos and interviews about property in Honduras.')}
+      primary={mail ? { href: mail, label: t('Email the press team') } : { href: '/market/price-index', label: t('Hogarli Price Index') }}
+      secondary={{ href: '/market', label: t('Read the market report') }}
+      photo={17}
+    />
+    </>
   );
 }
