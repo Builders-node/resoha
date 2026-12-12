@@ -21,6 +21,7 @@ import Avatar from '@/components/Avatar';
 import { getMoney } from '@/lib/currencyServer';
 import JsonLd from '@/components/JsonLd';
 import { agencyLd, breadcrumbLd, graph } from '@/lib/seo';
+import { listingCity } from '@/lib/listingSeo';
 
 const loadAgency = cache(getAgency);
 
@@ -34,6 +35,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 const PER_PAGE = 24;
+const AGENCY_MAX = 5000;
+/** Скільки агентів показуємо в картці офісу; решта — «and N more». */
+const OFFICE_AGENTS = 5;
 
 export default async function AgencyPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -47,7 +51,8 @@ export default async function AgencyPage({ params, searchParams }: {
 
   const [team, listings, session, lang] = await Promise.all([
     agencyMembers(agency.id),
-    queryListings({ agencyId: agency.id, sort: 'new' }),
+    // усі об'єкти агенції, не перші 500: від них лічильники, вкладки й сторінки
+    queryListings({ agencyId: agency.id, sort: 'new' }, AGENCY_MAX),
     getSession(),
     getLang(),
   ]);
@@ -63,7 +68,7 @@ export default async function AgencyPage({ params, searchParams }: {
   const filtered = countActive(filters) > 0;
   // лише сортування з модалки — теж окремий запит, але «нічого не знайдено» тоді не буває
   const matched = filtered || filters.sort
-    ? await queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agencyId: agency.id, sort: (filters.sort || 'new') as SortKey })
+    ? await queryListings({ ...toListingQuery(new URLSearchParams(toQuery(filters))), agencyId: agency.id, sort: (filters.sort || 'new') as SortKey }, AGENCY_MAX)
     : listings;
   const filterQs = toQuery({ ...EMPTY_FILTERS, ...filters });
   const shown = deal ? matched.filter((l) => l.deal === deal) : matched;
@@ -85,7 +90,28 @@ export default async function AgencyPage({ params, searchParams }: {
 
   const cheapest = listings.filter((l) => l.deal === 'sale').sort((a, b) => a.price - b.price)[0];
   const views = listings.reduce((s, l) => s + l.views, 0);
-  const areas = [...new Set(listings.map((l) => l.neighborhood))];
+  // міста, а не райони: у мережі на всю країну районів сотні, і цифра нічого не каже
+  const areas = [...new Set(listings.map((l) => listingCity(l)).filter(Boolean))];
+  /*
+   * Імпортовані оголошення (міграція 0104) знають свого агента й офіс на сайті-джерелі:
+   * з них — офіси мережі з агентами й лічильниками. Агентів на Hogarli ще нема, тож
+   * це лише імена з кількістю оголошень, без посилань.
+   */
+  const officeMap = new Map<string, { listings: number; agents: Map<string, number>; cities: Map<string, number> }>();
+  for (const l of listings) {
+    if (!l.sourceOffice) continue;
+    const o = officeMap.get(l.sourceOffice) ?? { listings: 0, agents: new Map(), cities: new Map() };
+    o.listings += 1;
+    if (l.sourceAgent) o.agents.set(l.sourceAgent, (o.agents.get(l.sourceAgent) ?? 0) + 1);
+    const city = listingCity(l);
+    if (city) o.cities.set(city, (o.cities.get(city) ?? 0) + 1);
+    officeMap.set(l.sourceOffice, o);
+  }
+  const byCount = <K,>(m: Map<K, number>) => [...m].sort((a, b) => b[1] - a[1]);
+  const offices = [...officeMap].map(([name, o]) => ({
+    name, listings: o.listings, agents: byCount(o.agents), city: byCount(o.cities)[0]?.[0] ?? '',
+  })).sort((a, b) => b.listings - a.listings);
+  const agentNames = new Set([...team.map((m) => m.name), ...listings.map((l) => l.sourceAgent).filter(Boolean)]);
   const about = agency.about || t('Roatán real-estate agency on Hogarli.');
   // крихти як у підвалі сторінки
   const crumbs = [
@@ -120,8 +146,8 @@ export default async function AgencyPage({ params, searchParams }: {
 
       <div className="stats" style={{ marginTop: 24 }}>
         <div className="stat"><span className="muted small">{t('Listings')}</span><b>{listings.length}</b></div>
-        <div className="stat"><span className="muted small">{t('Agents')}</span><b>{team.length}</b></div>
-        <div className="stat"><span className="muted small">{t('Areas covered')}</span><b>{areas.length}</b></div>
+        <div className="stat"><span className="muted small">{t('Agents')}</span><b>{agentNames.size}</b></div>
+        <div className="stat"><span className="muted small">{areas.length === 1 ? t('City') : t('Cities')}</span><b>{areas.length}</b></div>
         <div className="stat">
           <span className="muted small">{cheapest ? t('From') : t('Views')}</span>
           <b>{cheapest ? money.amount(cheapest.price) : fmtNumber(views)}</b>
@@ -146,6 +172,32 @@ export default async function AgencyPage({ params, searchParams }: {
           ))}
         </div>
       </section>
+
+      {offices.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="section__head"><h2>{t('Offices')}</h2></div>
+          <div className="org-offices">
+            {offices.map((o) => (
+              <div key={o.name} className="org-office">
+                <h3>{o.name}</h3>
+                <div className="org-office__meta">
+                  {[o.city, nListings(o.listings, lang), o.agents.length === 1 ? t('1 agent') : t('{n} agents', { n: o.agents.length })].filter(Boolean).join(' · ')}
+                </div>
+                {o.agents.length > 0 && (
+                  <ul className="org-office__agents">
+                    {o.agents.slice(0, OFFICE_AGENTS).map(([name, n]) => (
+                      <li key={name}><span>{name}</span><span className="org-office__n">{n}</span></li>
+                    ))}
+                  </ul>
+                )}
+                {o.agents.length > OFFICE_AGENTS && (
+                  <div className="org-office__more">{t('and {n} more', { n: o.agents.length - OFFICE_AGENTS })}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="section" id="listings" style={{ paddingTop: 0 }}>
         <div className="section__head">
