@@ -892,18 +892,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .org__contacts a{display:inline-flex;align-items:center;gap:6px}
 .org__contacts a:hover{text-decoration:underline}
 .org--person{background:var(--bg-soft);color:var(--ink)}
-/* Офіси мережі на сторінці агенції (імпорт, міграція 0104): сіра плашка, агенти рядками через лінію */
-.org-offices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.org-office{background:var(--panel);border-radius:var(--radius-xl);padding:20px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.org-office h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.org-office__meta{font-size:13px;color:var(--ink-2)}
-.org-office__agents{list-style:none;margin:12px 0 0;padding:0}
-.org-office__agents li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.org-office__agents li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.org-office__n{color:var(--ink-3);font-size:13px;font-variant-numeric:tabular-nums}
-.org-office__more{font-size:13px;color:var(--ink-3);padding-top:8px;border-top:1px solid var(--line)}
-@media (max-width:1080px){.org-offices{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.org-offices{grid-template-columns:minmax(0,1fr)}}
+/* Офіси мережі на сторінці агенції (імпорт, міграція 0104): компактні сірі плитки — назва й одна строка цифр */
+.org-offices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.org-office{background:var(--panel);border-radius:var(--radius-lg);padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.org-office__name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-office__meta{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1080px){.org-offices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.org-offices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .org--person .org__about{opacity:1}
 .org__contacts--light a{color:var(--ink)}
 .person{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--radius);transition:all var(--dur) var(--ease)}
