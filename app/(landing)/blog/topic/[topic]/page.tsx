@@ -14,7 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
   if (!topic) return {};
   const t = await getT();
   return localized(`/blog/topic/${topic.slug}`, {
-    title: `${t(topic.name)}: ${t('Blog')} | ${SITE_NAME}`,
+    // «Buying: Blog» — замало для сніпета; додаємо, про що блог
+    title: `${t(topic.name)}: ${t('Honduras property blog')} | ${SITE_NAME}`,
     // одне речення рубрики коротке для сніпета — додаємо, про що й для кого ці статті
     description: `${t(topic.blurb)} ${t('Articles from the Hogarli blog for buyers and renters in Honduras.')}`,
   });
