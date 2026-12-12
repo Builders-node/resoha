@@ -8,6 +8,7 @@ import { cleanDetails } from './details';
 import { cleanNearby } from './nearby';
 import { cleanPhotoRooms } from './rooms';
 import { BUILDING_STAGES, OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
+import { isAgencyRole, type AgencyRole } from './teamRoles';
 import { cleanSchedule } from './visits';
 import { islandFor } from './regions';
 import type { ImportedListing } from './listingImport';
@@ -198,18 +199,33 @@ export async function agencyMembers(agencyId: string, withContacts = false): Pro
   return (legacy ?? []).map(mapAgent);
 }
 
-export type TeamMembership = { agency: Agency; isOwner: boolean; active: boolean };
+export type TeamMembership = {
+  agency: Agency; isOwner: boolean; active: boolean;
+  /** роль у цій команді (міграція 0055) і скільки в неї живих оголошень — для перемикача команд у кабінеті */
+  role?: AgencyRole; listings?: number;
+};
 
 /** Усі команди людини; активна — та, що в profiles.agency_id. */
 export async function myTeams(user: Agent): Promise<TeamMembership[]> {
-  const { data, error } = await (await db()).from('agency_members')
-    .select(`is_owner, agency:agencies(${AGENCY_PUBLIC_COLS})`).eq('profile_id', user.id).order('joined_at');
+  const client = await db();
+  const pick = (cols: string) => client.from('agency_members').select(cols).eq('profile_id', user.id).order('joined_at');
+  let { data, error } = await pick(`is_owner, role, agency:agencies(${AGENCY_PUBLIC_COLS}, logo)`) as { data: Row[] | null; error: unknown };
+  // до міграцій 0055 / 0103 колонок role і logo немає — беремо без них
+  if (error) ({ data, error } = await pick(`is_owner, agency:agencies(${AGENCY_PUBLIC_COLS})`) as { data: Row[] | null; error: unknown });
   if (error) {
     const agency = await getAgency(user.agencyId);
     return agency ? [{ agency, isOwner: user.isOwner, active: true }] : [];
   }
-  return (data ?? []).filter((m: Row) => m.agency).map((m: Row) => ({
+  const rows = (data ?? []).filter((m: Row) => m.agency);
+  const ids = rows.map((m: Row) => m.agency.id);
+  const { data: board } = ids.length
+    ? await client.from('agency_board').select('id, listings_count').in('id', ids)
+    : { data: [] };
+  const count = new Map((board ?? []).map((b: Row) => [b.id, Number(b.listings_count)]));
+  return rows.map((m: Row) => ({
     agency: mapAgency(m.agency), isOwner: m.is_owner, active: m.agency.id === user.agencyId,
+    role: m.is_owner ? 'owner' : isAgencyRole(m.role) ? m.role : 'agent',
+    listings: count.get(m.agency.id),
   }));
 }
 
