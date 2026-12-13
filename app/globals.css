@@ -5908,3 +5908,18 @@ li.gs__row{cursor:default;padding:10px 16px}
 .devp-track > svg{flex:none;margin-top:2px;color:var(--ink-3)}
 .devp-track b{color:var(--ink);font-weight:600}
 .devp-track .pill{vertical-align:1px}
+
+/* «Hogarli vs …» (/vs, раздел 17 DESIGN.md): таблица сравнения и «кому что» в две колонки */
+.vs-table td{white-space:normal;vertical-align:top;min-width:160px}
+.vs-table td:first-child{min-width:200px}
+.vs-table__us{font-weight:500}
+.vs-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.vs-cell__t{font-size:13px;color:var(--ink-2);font-weight:400}
+.lp .vs-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lp .vs-hub{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vs-note{margin-top:16px}
+@media (max-width:1080px){.lp .vs-hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .vs-table td,.vs-table td:first-child{min-width:0}
+  .lp .vs-pick,.lp .vs-hub{grid-template-columns:minmax(0,1fr)}
+}

@@ -5,6 +5,7 @@ import { GUIDES } from '@/lib/content/guides';
 import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { POSTS, TOPICS } from '@/lib/content/blog';
 import { MARKET_UPDATED } from '@/lib/content/market';
+import { COMPETITORS } from '@/lib/content/compare';
 import { SITE_URL } from '@/lib/site';
 import { DEV_CITIES } from '@/lib/devHub';
 import { fromParams, toQuery } from '@/lib/filters';
@@ -72,6 +73,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/press', { changeFrequency: 'monthly', priority: 0.4 }),
       ...both('/docs/api', { changeFrequency: 'monthly', priority: 0.4 }),
       ...both('/for-owners', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...both('/vs', { changeFrequency: 'monthly', priority: 0.5 }),
+      ...COMPETITORS.flatMap((c) => both(`/vs/${c.slug}`, { lastModified: new Date(c.checked), changeFrequency: 'monthly', priority: 0.5 })),
       ...both('/developments/offers', { changeFrequency: 'daily', priority: 0.6 }),
       // правові сторінки іспанської адреси не мають
       { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },

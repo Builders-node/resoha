@@ -29,6 +29,7 @@ import { ES_BUSINESS } from './es/business';
 import { ES_DEVELOPER_PAGE } from './es/developerPage';
 import { ES_EVERYSUB } from './es/everysub';
 import { ES_API_DOCS } from './es/apiDocs';
+import { ES_COMPARE } from './es/compare';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -64,4 +65,5 @@ export const ES: Record<string, string> = {
   ...ES_EVERYSUB,
   ...ES_API_DOCS,
   ...ES_LANDING_FULL,
+  ...ES_COMPARE,
 };

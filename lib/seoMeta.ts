@@ -62,7 +62,7 @@ const KICKER: Record<string, string> = {
   areas: 'Areas', guides: 'Guides', blog: 'Blog', market: 'Market', faq: 'FAQ', about: 'About',
   'for-agents': 'For agents', 'for-developers': 'For developers', 'for-owners': 'For owners', press: 'For press',
   docs: 'API & integrations', 'land-passport': 'Land passport', 'rental-yield-calculator': 'Guides',
-  agents: 'Rankings', developers: 'Developers', developments: 'New builds',
+  vs: 'Comparison', agents: 'Rankings', developers: 'Developers', developments: 'New builds',
 };
 
 /** Картка 1200×630 з назвою сторінки (app/og.png/route.tsx); « | Hogarli» з назви прибираємо — лого вже на картці. */

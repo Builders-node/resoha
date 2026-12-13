@@ -14,6 +14,7 @@ const PUBLIC: RegExp[] = [
   /^\/(market|faq|land-passport|about|for-agents|for-developers|for-owners|press)$/,
   /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,
+  /^\/vs(\/[a-z0-9-]+)?$/,
 ];
 
 /** Чи має сторінка іспанську адресу (лише шлях, без ?query). */

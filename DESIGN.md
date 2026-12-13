@@ -977,6 +977,11 @@ UPPERCASE не используем, кроме подписей рейки `.si
   падение `--bad`, ноль `--off`, нет данных — «—» `--ink-3`. CSV `/market/price-index/data.csv` — все месяцы подряд.
   Письмо выпуска — каркас `emailKit`: выводы списком, цифры городов на серой плашке, одна оранжевая «Open the full index», CSV ссылкой.
 - **Документация API** `/docs/api` — тот же каркас `.lp`, оглавление и секции `.apid-*` (раздел 22, сороковой проход).
+- **Сравнения «Hogarli vs …»** `/vs` и `/vs/<slug>` (`lib/content/compare.ts`, ES — `lib/i18n/es/compare.ts`): каркас наполненного лендинга —
+  герой `.ix-hero` со строкой «Facts checked on…», ответ `.answer`, таблица `VsTable` (`.ix-card` + `.ix-table.vs-table`, ячейки: «Yes» `.pill--on`,
+  «No» `.pill--off`, «Partly» `.pill--warn`, пояснение 13 `--ink-2` под пилюлей; чего не нашли у конкурента — «Not found» `--ink-3`, а не «No»;
+  на телефоне — карточки с `data-label`), «кому что» двумя `.lp-card` `.vs-pick` со списком `.ab-aud__list`, отличия `LpTips`, `LpLive`, FAQ, «More comparisons»
+  плитками `.biz-topics`, источники с датой проверки и строка про товарный знак. О конкурентах — только проверяемые факты с датой и источником.
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1320,6 +1325,8 @@ Visits — календарь первым, Plan — тарифы застрой
 `/for-owners`, `/guides`, `/areas`, `/rental-yield-calculator`, `/land-passport` переведены с тёмного `.hero--dark` на `.lp-hero.ix-hero`,
 получили живые цифры каталога, шаги, советы, расширенные FAQ с разметкой и фото-призыв; inline-стили на `/land-passport` и `/rental-yield-calculator` убраны,
 заголовок «Other areas and cities» на странице района — `.lp-head2` вместо `fontSize` в `style`. На странице района — плитка «Median asking price» (`.area-stats--4`).
+
+Пятьдесят третий проход 13.12.2026 — страницы сравнений «Hogarli vs …» (`/vs`, раздел 17): Omni MLS, Encuentra24, Facebook Marketplace, JamesEdition; ссылка «Compare property sites» в меню Explore и футере `.lp`.
 
 Осталось (переводим при следующей правке этих мест):
 
