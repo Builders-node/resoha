@@ -44,6 +44,7 @@ export function GET() {
     `- [For developers: plans and promotion](${u('/for-developers')})`,
     `- [Press: contacts and citable data](${u('/press')})`,
     `- [For owners](${u('/for-owners')}): list your own property for free or sell with a local agency`,
+    `- [Property websites in Honduras compared](${u('/vs')}): Hogarli vs Omni MLS, Encuentra24, Facebook Marketplace and JamesEdition, with sources`,
     `- [Developer offers](${u('/developments/offers')}): current discounts and payment plans on new projects`,
     '',
     '## Guides',
