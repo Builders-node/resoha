@@ -997,6 +997,11 @@ UPPERCASE не используем, кроме подписей рейки `.si
   «No» `.pill--off`, «Partly» `.pill--warn`, пояснение 13 `--ink-2` под пилюлей; чего не нашли у конкурента — «Not found» `--ink-3`, а не «No»;
   на телефоне — карточки с `data-label`), «кому что» двумя `.lp-card` `.vs-pick` со списком `.ab-aud__list`, отличия `LpTips`, `LpLive`, FAQ, «More comparisons»
   плитками `.biz-topics`, источники с датой проверки и строка про товарный знак. О конкурентах — только проверяемые факты с датой и источником.
+- **Подборка «лучшие …» и «альтернативы»** `/best/property-websites-in-honduras` и `/alternatives/<slug>` (по образцу Papermark, данные — те же
+  `lib/content/compare.ts` + `bestFor`): герой `.ix-hero` со строкой «Facts checked on…», ответ `.answer`, нумерованный список `SiteList`
+  (`.best-list` — серые `.lp-card.best-item`: номер в квадрате `--orange-soft`, название 24/500, тип 13 `--ink-2`, «Best for:» 16,
+  три факта `.best-item__facts` — подпись 13/500 `--ink-3`, значение 15, на телефоне столбиком; ссылки «Hogarli vs …» `.link-accent`, «Visit …» `.link-under`
+  с `rel="nofollow"`, дата проверки), таблица `VsTable`, FAQ, разметка `ItemList`. Hogarli — первым, на «альтернативах» нет самого сайта из заголовка.
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1347,6 +1352,8 @@ Visits — календарь первым, Plan — тарифы застрой
 
 Пятьдесят пятый проход 14.12.2026 — SEO, этап 1, часть 2: «Popular searches» в футерах, `CatalogLinks` под гайдами, год в заголовке выдачи гайдов и статей
 (`titleWithYear` из `lib/seoMeta.ts`, только если влезает в 65 знаков), ссылки на каталог в коде и текстах — чистыми адресами через `catalogLink`.
+
+Пятьдесят шестой проход 14.12.2026 — SEO, этап 1, часть 3: подборка «The best property websites in Honduras» и страницы «{name} alternatives» (раздел 17).
 
 Осталось (переводим при следующей правке этих мест):
 

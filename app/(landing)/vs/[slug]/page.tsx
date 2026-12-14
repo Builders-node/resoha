@@ -138,6 +138,11 @@ export default async function VsPage({ params }: { params: Promise<{ slug: strin
               <span className="link-accent small">{t('Compare')} <Icon name="arrowRight" size={16} /></span>
             </Link>
           ))}
+          <Link className="biz-topic" href={lp(`/alternatives/${c.slug}`)}>
+            <b>{t('{name} alternatives in Honduras', { name: c.name })}</b>
+            <p className="small muted">{t('Other sites and what each one is best for')}</p>
+            <span className="link-accent small">{t('See the list')} <Icon name="arrowRight" size={16} /></span>
+          </Link>
         </div>
       </section>
 
