@@ -41,6 +41,7 @@ export default async function Footer() {
               <li><Link href={lp('/areas')}>{t('Areas and cities')}</Link></li>
               <li><Link href={lp('/market')}>{t('Market report')}</Link></li>
               <li><Link href={lp('/market/price-index')}>{t('Price index')}</Link></li>
+              <li><Link href={lp('/tools')}>{t('Free tools')}</Link></li>
               <li><Link href={lp('/land-passport')}>{t('Land passport')}</Link></li>
               <li><Link href={lp('/faq')}>{t('FAQ')}</Link></li>
             </ul>

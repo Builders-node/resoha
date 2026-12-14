@@ -1002,6 +1002,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   (`.best-list` — серые `.lp-card.best-item`: номер в квадрате `--orange-soft`, название 24/500, тип 13 `--ink-2`, «Best for:» 16,
   три факта `.best-item__facts` — подпись 13/500 `--ink-3`, значение 15, на телефоне столбиком; ссылки «Hogarli vs …» `.link-accent`, «Visit …» `.link-under`
   с `rel="nofollow"`, дата проверки), таблица `VsTable`, FAQ, разметка `ItemList`. Hogarli — первым, на «альтернативах» нет самого сайта из заголовка.
+- **Бесплатные инструменты** `/tools` (SEO-план по образцу Papermark, этап 2; список — `lib/content/tools.ts`): хаб — герой `.ix-hero`,
+  карточки-ссылки `.lp-card.tool-card` 3 в ряд (2 на ≤1080px, 1 на телефоне: иконка `.lp-ico`, название h2 20/600, строка, «Open» `.link-accent`;
+  hover — кольцо `--ink`), FAQ, `LpCta`. Калькуляторы `/tools/mortgage-calculator` и `/tools/closing-costs-calculator` — `PurchaseCalcTool`:
+  серая плашка `.calc-tool__head` (`--panel` радиус 24) с вкладками-сегментом «Roatán and Bay Islands / Mainland Honduras» и белыми полями
+  цены и HOA, ниже тот же `PurchaseCalculator`, что на странице объявления. Дальше каркас наполненного лендинга: пояснения (`LpTips` / таблица `.ix-card`),
+  `LpSteps`, `LpLive`, FAQ, `LpCta`; разметка `WebApplication`. Ссылка «Free tools» — в меню Explore, футерах и `llms.txt`.
 - **Для владельцев** `/for-owners` — тот же каркас: два пути белыми плашками `.biz-place` (иконка в круге `--orange-soft`),
   подсказки перед публикацией — белые `.biz-topic` со ссылкой `.link-accent`, FAQ.
 
@@ -1354,6 +1360,8 @@ Visits — календарь первым, Plan — тарифы застрой
 (`titleWithYear` из `lib/seoMeta.ts`, только если влезает в 65 знаков), ссылки на каталог в коде и текстах — чистыми адресами через `catalogLink`.
 
 Пятьдесят шестой проход 14.12.2026 — SEO, этап 1, часть 3: подборка «The best property websites in Honduras» и страницы «{name} alternatives» (раздел 17).
+
+Пятьдесят седьмой проход 14.12.2026 — SEO, этап 2: хаб бесплатных инструментов `/tools`, калькуляторы ипотеки и расходов на покупку (раздел 17).
 
 Осталось (переводим при следующей правке этих мест):
 

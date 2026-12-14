@@ -18,6 +18,7 @@ const PUBLIC: RegExp[] = [
   /^\/vs(\/[a-z0-9-]+)?$/,
   /^\/alternatives\/[a-z0-9-]+$/,
   /^\/best\/[a-z0-9-]+$/,
+  /^\/tools(\/[a-z0-9-]+)?$/,
   // чисті адреси каталогу: /for-sale/roatan, /condos-for-rent/roatan/west-bay
   CATALOG_PATH,
 ];
