@@ -17,6 +17,8 @@ import EmptyState from './EmptyState';
 
 const AQUA = '#1baf7a';
 
+const ADM_CACHE = new Map<number, { at: number; data: Data }>();
+
 export default function AdminAnalytics() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Data | null>(null);
@@ -25,8 +27,13 @@ export default function AdminAnalytics() {
 
   useEffect(() => {
     let off = false;
+    // уже відкритий період показуємо з памʼяті (5 хв)
+    const hit = ADM_CACHE.get(days);
+    if (hit && Date.now() - hit.at < 5 * 60000) { Promise.resolve().then(() => { if (!off) { setData(hit.data); setLoaded(days); } }); return () => { off = true; }; }
     fetch(`/api/admin/analytics?days=${days}`).then((r) => r.json()).then((d) => {
-      if (!off) { setData(d.totals ? d : null); setLoaded(days); }
+      const v = d.totals ? d : null;
+      if (v) ADM_CACHE.set(days, { at: Date.now(), data: v });
+      if (!off) { setData(v); setLoaded(days); }
     }).catch(() => { if (!off) setLoaded(days); });
     return () => { off = true; };
   }, [days]);
