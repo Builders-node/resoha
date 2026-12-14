@@ -25,6 +25,8 @@ export async function POST(req: Request, { params }: Ctx) {
   const listing = await getListing(id);
   // квартири ЖК записуються у відділ продажів, не сюди
   if (!listing || !listing.active || listing.developmentId) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
+  // ріелтор вимкнув перегляди для цього оголошення (0112)
+  if (!listing.viewings) return NextResponse.json({ error: 'Viewings are off for this listing. Please send a message instead.' }, { status: 400 });
   const hours = await agentViewingHours(listing.agentId);
   if (!hours.enabled) return NextResponse.json({ error: 'This agent does not take online bookings. Please send a message instead.' }, { status: 400 });
 

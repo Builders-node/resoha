@@ -95,6 +95,8 @@ export default function ListingForm({
   const [type, setType] = useState<Listing['type']>(listing?.type ?? 'condo');
   // угода керована: поле «Pets» і підпис ціни залежать від оренди
   const [deal, setDeal] = useState<Listing['deal']>(listing?.deal ?? 'sale');
+  // запис на перегляд на сторінці обʼєкта (міграція 0112); вимкнено — лише питання агенту
+  const [viewings, setViewings] = useState(listing?.viewings ?? true);
   // Пін за замовчуванням — центр обраного району: широту з довготою ріелтор напамʼять не знає
   const [area, setArea] = useState(listing?.neighborhood ?? t('West Bay'));
   const [pin, setPin] = useState<[number, number]>(
@@ -150,7 +152,7 @@ export default function ListingForm({
   const resetBase = useRef(false);
   const localTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const serverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const stateSig = JSON.stringify([photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin]);
+  const stateSig = JSON.stringify([photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, viewings]);
   const lastSig = useRef(stateSig);
 
   /** Що піде на сервер: поля форми, зібрані в обʼєкти, плюс керовані стани (фото, ЖК, пін…) */
@@ -191,6 +193,7 @@ export default function ListingForm({
       oceanfront: fd.get('oceanfront') === 'on',
       titled: fd.get('titled') === 'on',
       ownerFinancing: fd.get('ownerFinancing') === 'on',
+      viewings,
       tags: String(body.tags ?? '').split(',').map((s) => s.trim()).filter(Boolean),
     };
   }
@@ -201,7 +204,7 @@ export default function ListingForm({
     const sqft = (form.elements.namedItem('sqft') as HTMLInputElement | null)?.value ?? '';
     return {
       v: 1, at: Date.now(), base: listing?.updatedAt ?? '', step, fields: readFields(form),
-      state: { photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, sqft },
+      state: { photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, sqft, viewings },
     };
   }
   const sig = (d: Pick<ListingDraft, 'fields' | 'state'>) => JSON.stringify([d.fields, d.state]);
@@ -327,6 +330,7 @@ export default function ListingForm({
     const st = d.state as {
       photos?: string[]; photoRooms?: PhotoRooms; nearby?: NearbyPlace[]; developmentId?: string; buildingId?: string;
       floorplan?: string[]; type?: Listing['type']; deal?: Listing['deal']; area?: string; city?: string; pin?: [number, number]; sqft?: string;
+      viewings?: boolean;
     };
     if (Array.isArray(st.photos)) setPhotos(st.photos);
     if (st.photoRooms) setPhotoRooms(st.photoRooms);
@@ -336,6 +340,7 @@ export default function ListingForm({
     if (Array.isArray(st.floorplan)) setFloorplan(st.floorplan);
     if (st.type) setType(st.type);
     if (st.deal) setDeal(st.deal);
+    if (typeof st.viewings === 'boolean') setViewings(st.viewings);
     if (st.area) {
       const a = st.area;
       setArea(a);
@@ -515,7 +520,7 @@ export default function ListingForm({
       lines: [str('address'), place, developments.find((d) => d.id === developmentId)?.name ?? ''].filter(Boolean),
       empty: false,
     },
-    details: { lines: size ? [size] : [], empty: !size },
+    details: { lines: [size, !viewings && !developmentId && t('Viewings off')].filter(Boolean) as string[], empty: !size },
     photos: {
       lines: [t('{n} photos', { n: photos.length }), str('video') && t('Video'), str('tour') && t('3D tour')].filter(Boolean),
       empty: photos.length === 0,
@@ -811,6 +816,22 @@ export default function ListingForm({
               <label className="lf__check"><input type="checkbox" name="titled" defaultChecked={v?.titled ?? false} /> Free &amp; clear title</label>
               <label className="lf__check"><input type="checkbox" name="ownerFinancing" defaultChecked={v?.ownerFinancing} /> {t('Owner financing')}</label>
             </div></div>
+
+          {/* квартири ЖК записуються у відділ продажів — там свій графік */}
+          {!developmentId && (
+            <div className="switch-row lf__viewings">
+              <span>
+                <span className="switch-row__label">{t('Viewings')}</span>
+                <span className="small muted lf__viewings-note">
+                  {viewings
+                    ? t('Buyers can pick a time from your viewing hours on the listing page.')
+                    : t('Viewings are off: buyers can only send a question.')}
+                </span>
+              </span>
+              <button type="button" role="switch" aria-checked={viewings} aria-label={t('Viewings')}
+                className={`switch ${viewings ? 'is-on' : ''}`} onClick={() => setViewings((x) => !x)} />
+            </div>
+          )}
 
           {/* Характеристики — таблиця на сторінці обʼєкта; порожнє поле там не показується */}
           <div className={`lf__group ${isLand ? 'is-hidden' : ''}`}>
