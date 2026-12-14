@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { LANG_HEADER, isLocalizedPath, localePath, stripLang } from '@/lib/i18n/paths';
+import { cleanCatalogHref, parseCatalogPath } from '@/lib/catalogPaths';
 import { supabaseAnon } from '@/lib/supabase/anon';
 import { cloneMap } from '@/lib/clones';
 import { FIRST_TOUCH_COOKIE, FIRST_TOUCH_MAX_AGE, captureFirstTouch } from '@/lib/firstTouch';
@@ -15,10 +16,30 @@ const YEAR = 60 * 60 * 24 * 365;
  * її не перенаправляє: інакше одна адреса віддавала б різні сторінки, а canonical і hreflang
  * залежали б від кукі. Хто обрав іспанську, тому components/LangHint пропонує /es-версію.
  */
-function langRoute(req: NextRequest): { redirect?: URL; rewrite?: URL; lang?: 'en' | 'es' } {
+function langRoute(req: NextRequest): { redirect?: URL; permanent?: boolean; rewrite?: URL; lang?: 'en' | 'es' } {
   const { pathname } = req.nextUrl;
   const { lang, path } = stripLang(pathname);
   const read = req.method === 'GET' || req.method === 'HEAD';
+
+  // чиста адреса каталогу → та сама сторінка /listings з параметрами (адреса в браузері не міняється)
+  const catalog = parseCatalogPath(path);
+  if (catalog) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/listings';
+    for (const [k, v] of catalog) url.searchParams.set(k, v);
+    return { rewrite: url, lang: lang === 'es' ? 'es' : 'en' };
+  }
+  // стара адреса з параметрами, яку можна записати чисто, — 308 на чисту, щоб сигнали не ділились
+  if (read && path === '/listings' && req.nextUrl.searchParams.has('deal')) {
+    const clean = cleanCatalogHref(req.nextUrl.searchParams);
+    if (clean) {
+      const url = req.nextUrl.clone();
+      const target = new URL(localePath(lang ?? 'en', clean), url);
+      url.pathname = target.pathname;
+      url.search = target.search;
+      return { redirect: url, permanent: true };
+    }
+  }
 
   if (lang === 'es') {
     const url = req.nextUrl.clone();
@@ -56,8 +77,8 @@ export async function proxy(req: NextRequest) {
   if (clone) return NextResponse.redirect(clone, 308);
   const route = langRoute(req);
   if (route.redirect) {
-    const res = NextResponse.redirect(route.redirect, 307);
-    res.headers.set('Cache-Control', 'private, no-store');
+    const res = NextResponse.redirect(route.redirect, route.permanent ? 308 : 307);
+    if (!route.permanent) res.headers.set('Cache-Control', 'private, no-store');
     return res;
   }
 

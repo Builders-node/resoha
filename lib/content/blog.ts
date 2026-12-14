@@ -72,7 +72,7 @@ export const POSTS: Post[] = [
             '**Santa Lucía and Valle de Ángeles.** Colonial hill towns on the road east, popular for weekend homes and with families who accept a longer drive.',
             '**Comayagüela.** The commercial twin city across the Choluteca River, with lower prices, busy markets and more mixed-use buildings.',
           ] },
-          'See each colonia on the map in the [Tegucigalpa area guide](/areas/tegucigalpa), or browse [houses for sale in Tegucigalpa](/listings?island=Tegucigalpa&type=house).',
+          'See each colonia on the map in the [Tegucigalpa area guide](/areas/tegucigalpa), or browse [houses for sale in Tegucigalpa](/houses-for-sale/tegucigalpa).',
         ],
       },
       {
@@ -89,7 +89,7 @@ export const POSTS: Post[] = [
               ['Typical areas', 'Palmira, Tepeyac, Rubén Darío, Comayagüela', 'Lomas del Guijarro, Lomas del Mayab, Los Próceres', 'El Hatillo, Altos de Las Lomas, the roads to Santa Lucía and Valle de Ángeles'],
             ],
           } },
-          'You can filter [apartments for sale](/listings?island=Tegucigalpa&type=condo) and [land for sale](/listings?island=Tegucigalpa&type=land) in Tegucigalpa the same way. If you buy a lot to build on, budget separately for the engineer, the municipal building permit and the retaining walls a sloping site may need.',
+          'You can filter [apartments for sale](/condos-for-sale/tegucigalpa) and [land for sale](/land-for-sale/tegucigalpa) in Tegucigalpa the same way. If you buy a lot to build on, budget separately for the engineer, the municipal building permit and the retaining walls a sloping site may need.',
         ],
       },
       {
@@ -132,7 +132,7 @@ export const POSTS: Post[] = [
       {
         h: 'Rent first if the city is new to you',
         body: [
-          'If you are moving to Tegucigalpa for work, renting for a few months is the cheapest way to learn which colonias suit you, how the water supply behaves and how long the commute really takes. Browse [houses and apartments for rent in Tegucigalpa](/listings?island=Tegucigalpa&deal=rent) and read [rent first, buy later](/blog/renting-in-honduras-before-you-buy).',
+          'If you are moving to Tegucigalpa for work, renting for a few months is the cheapest way to learn which colonias suit you, how the water supply behaves and how long the commute really takes. Browse [houses and apartments for rent in Tegucigalpa](/for-rent/tegucigalpa) and read [rent first, buy later](/blog/renting-in-honduras-before-you-buy).',
           'Still deciding between cities? Compare the capital with the island and the business capital in [Roatán, San Pedro Sula or Tegucigalpa](/blog/roatan-san-pedro-sula-or-tegucigalpa).',
         ],
       },
@@ -174,7 +174,7 @@ export const POSTS: Post[] = [
               ['House for rent in the north-west', 'About US$1,000 to US$2,000 and up a month', 'La Prensa, Nov 2025'],
             ],
           } },
-          'Land is still sold by the vara cuadrada, which is about 0.7 m². The same 2025 report put land in El Potosí at around US$475 per vara², Colonia Bellavista at about US$550 and El Pedregal at US$600. Treat all of these as starting points: the asking price of a specific house depends on the colonia, the lot, the state of the building and whether it sits inside a guarded residencial. Compare current [houses for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=house) before you make an offer.',
+          'Land is still sold by the vara cuadrada, which is about 0.7 m². The same 2025 report put land in El Potosí at around US$475 per vara², Colonia Bellavista at about US$550 and El Pedregal at US$600. Treat all of these as starting points: the asking price of a specific house depends on the colonia, the lot, the state of the building and whether it sits inside a guarded residencial. Compare current [houses for sale in San Pedro Sula](/houses-for-sale/san-pedro-sula) before you make an offer.',
         ],
       },
       {
@@ -195,9 +195,9 @@ export const POSTS: Post[] = [
         h: 'House, apartment or gated residencial',
         body: [
           'Most families in San Pedro Sula still buy a house, and many look only inside a **residencial**: a gated development with one controlled entrance, guards and sometimes shared green areas. You pay a monthly fee for security and maintenance, but daily life is calmer. A house on an open street costs less but usually needs walls, bars and an alarm.',
-          '**Apartments** are the fastest-growing part of the market. La Prensa reported in 2026 that buyers value private security and building services above most other features, and that developers are moving away from large houses with big yards towards compact units. The most exclusive units in some towers were priced from about US$450,000. Browse [apartments for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=condo).',
-          '**Land** makes sense if you want to build, but it is scarce and expensive inside the city. Check zoning with the municipality, and the flood history, before you buy a lot. See [land for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=land).',
-          { note: 'If you are moving to the city, renting for a few months first is a cheap way to learn the colonias. Rents in the north-west are often quoted in dollars. See [homes for rent in San Pedro Sula](/listings?island=San%20Pedro%20Sula&deal=rent).' },
+          '**Apartments** are the fastest-growing part of the market. La Prensa reported in 2026 that buyers value private security and building services above most other features, and that developers are moving away from large houses with big yards towards compact units. The most exclusive units in some towers were priced from about US$450,000. Browse [apartments for sale in San Pedro Sula](/condos-for-sale/san-pedro-sula).',
+          '**Land** makes sense if you want to build, but it is scarce and expensive inside the city. Check zoning with the municipality, and the flood history, before you buy a lot. See [land for sale in San Pedro Sula](/land-for-sale/san-pedro-sula).',
+          { note: 'If you are moving to the city, renting for a few months first is a cheap way to learn the colonias. Rents in the north-west are often quoted in dollars. See [homes for rent in San Pedro Sula](/for-rent/san-pedro-sula).' },
         ],
       },
       {
@@ -348,7 +348,7 @@ export const POSTS: Post[] = [
             ],
             ordered: true,
           },
-          'Ready to look? Start with [houses in Tegucigalpa](/listings?island=Tegucigalpa&type=house) and [houses in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=house), where most financed purchases happen.',
+          'Ready to look? Start with [houses in Tegucigalpa](/houses-for-sale/tegucigalpa) and [houses in San Pedro Sula](/houses-for-sale/san-pedro-sula), where most financed purchases happen.',
         ],
       },
       {
@@ -397,7 +397,7 @@ export const POSTS: Post[] = [
               ['Beachfront or island land', 'Holiday homes, rentals, foreign buyers', 'Coastal-zone rules, survey and environmental permits'],
             ],
           } },
-          'Browse current offers by area: [all land](/listings?type=land), [oceanfront land](/listings?type=land&oceanfront=1), [Tegucigalpa](/listings?island=Tegucigalpa&type=land), [San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=land) and [Roatán](/listings?island=Roat%C3%A1n&type=land).',
+          'Browse current offers by area: [all land](/land-for-sale), [oceanfront land](/land-for-sale?oceanfront=1), [Tegucigalpa](/land-for-sale/tegucigalpa), [San Pedro Sula](/land-for-sale/san-pedro-sula) and [Roatán](/land-for-sale/roatan).',
         ],
       },
       {
@@ -554,8 +554,8 @@ export const POSTS: Post[] = [
             '**[French Harbour](/areas/french-harbour) and Coxen Hole:** about $400 to $600 a month for an apartment or small house.',
             '**East End:** no source publishes reliable rents. Long-term rentals are fewer and more spread out, so expect to search locally and to need a car.',
           ] },
-          'International Living reports long-term leases from about $500 a month for a condo within walking distance of the beach, and $800 to $1,000 right on the water. Numbeo, based on only a handful of entries (last updated November 2025), shows about $850 for a central one-bedroom and $550 outside the centre. Browse current [long-term rentals on Roatán](/listings?island=Roat%C3%A1n&deal=rent) to see today’s asking rents.',
-          '**If you buy,** budget for three recurring costs. Annual property tax is about 0.25% of the cadastral value, according to The LatInvestor; see the [market report](/market) for other figures. HOA fees in condominiums and gated communities vary widely with what they cover, such as security, a generator, water storage and pool upkeep, so ask for the current fee and last year’s accounts. Hurricane and windstorm insurance is worth pricing before you buy; see [hurricane season and property on the Bay Islands](/blog/hurricane-season-and-property-on-the-bay-islands). Compare [condos for sale on Roatán](/listings?island=Roat%C3%A1n&type=condo), and if you are not Honduran, read [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan).',
+          'International Living reports long-term leases from about $500 a month for a condo within walking distance of the beach, and $800 to $1,000 right on the water. Numbeo, based on only a handful of entries (last updated November 2025), shows about $850 for a central one-bedroom and $550 outside the centre. Browse current [long-term rentals on Roatán](/for-rent/roatan) to see today’s asking rents.',
+          '**If you buy,** budget for three recurring costs. Annual property tax is about 0.25% of the cadastral value, according to The LatInvestor; see the [market report](/market) for other figures. HOA fees in condominiums and gated communities vary widely with what they cover, such as security, a generator, water storage and pool upkeep, so ask for the current fee and last year’s accounts. Hurricane and windstorm insurance is worth pricing before you buy; see [hurricane season and property on the Bay Islands](/blog/hurricane-season-and-property-on-the-bay-islands). Compare [condos for sale on Roatán](/condos-for-sale/roatan), and if you are not Honduran, read [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan).',
         ],
       },
       {
@@ -705,7 +705,7 @@ export const POSTS: Post[] = [
       {
         h: 'Living here',
         body: [
-          'Living in Crawfish Rock means a quieter, newer part of the island with West Bay, West End and French Harbour all within a short drive, at prices well below beachfront West Bay. See the apartments, floor plans and construction progress on the [Duna Tower page](/developments/duna-tower), or browse [long-term rentals](/listings?deal=rent) if you would like to try the area first. Comparing areas? Start with [the best areas to live in Roatán](/guides/best-areas-to-live-in-roatan) and the [West Bay area guide](/areas/west-bay).',
+          'Living in Crawfish Rock means a quieter, newer part of the island with West Bay, West End and French Harbour all within a short drive, at prices well below beachfront West Bay. See the apartments, floor plans and construction progress on the [Duna Tower page](/developments/duna-tower), or browse [long-term rentals](/for-rent) if you would like to try the area first. Comparing areas? Start with [the best areas to live in Roatán](/guides/best-areas-to-live-in-roatan) and the [West Bay area guide](/areas/west-bay).',
         ],
       },
     ],
@@ -814,7 +814,7 @@ export const POSTS: Post[] = [
         h: 'Red flags to watch for',
         body: [
           { list: [
-            'The price is far below similar properties in the same area. Compare with [current listings](/listings?deal=sale) and the [market report](/market).',
+            'The price is far below similar properties in the same area. Compare with [current listings](/for-sale) and the [market report](/market).',
             'The seller or landlord cannot meet you or show the property, and will not do a live video call from inside it.',
             'You are pushed to pay today because “another buyer is interested”.',
             'Payment is requested by wire to a personal account abroad, by money transfer service, gift card or cryptocurrency.',
@@ -933,7 +933,7 @@ export const POSTS: Post[] = [
             '**You want long-term tenants or a base for business on the north coast**: look at San Pedro Sula.',
             '**You work in the capital, or rent to people who do**: look at Tegucigalpa.',
           ] },
-          'Whichever you choose, visit at different times of day, rent first if you are moving, and have your own attorney check the title before paying anything. You can filter [all listings](/listings?deal=sale) by city on the map.',
+          'Whichever you choose, visit at different times of day, rent first if you are moving, and have your own attorney check the title before paying anything. You can filter [all listings](/for-sale) by city on the map.',
         ],
       },
     ],
@@ -1035,7 +1035,7 @@ export const POSTS: Post[] = [
       {
         h: 'Where to look',
         body: [
-          'Start with [long-term rentals on Hogarli](/listings?deal=rent), where you can filter by city, area, bedrooms and price on the map and contact the agent directly by WhatsApp. On Roatán, West End and Sandy Bay have the widest choice of long-term rentals; in the cities, look at the colonias near where you will work. Save a search and you will get an email when something new matches.',
+          'Start with [long-term rentals on Hogarli](/for-rent), where you can filter by city, area, bedrooms and price on the map and contact the agent directly by WhatsApp. On Roatán, West End and Sandy Bay have the widest choice of long-term rentals; in the cities, look at the colonias near where you will work. Save a search and you will get an email when something new matches.',
         ],
       },
       {
@@ -1082,7 +1082,7 @@ export const POSTS: Post[] = [
       {
         h: 'From renting to buying',
         body: [
-          'Keep a list as you go: what you like about the area, what you would change, and which agents answered quickly and honestly. When you are ready, read [how to buy property in Roatán](/guides/how-to-buy-property-in-roatan) and set up a saved search for homes [for sale](/listings?deal=sale) in the areas you now know.',
+          'Keep a list as you go: what you like about the area, what you would change, and which agents answered quickly and honestly. When you are ready, read [how to buy property in Roatán](/guides/how-to-buy-property-in-roatan) and set up a saved search for homes [for sale](/for-sale) in the areas you now know.',
         ],
       },
     ],

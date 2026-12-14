@@ -12,6 +12,7 @@ import { getLang } from '@/lib/i18n/server';
 import { catalogFilters, catalogMetadata, catalogPage, loadCatalogPage, pageLinks } from '@/lib/catalogSeo';
 import JsonLd from '@/components/JsonLd';
 import { catalogLd, graph } from '@/lib/seo';
+import CatalogLinks from '@/components/CatalogLinks';
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -65,6 +66,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
         favIds={favIds}
         authed={!!session}
         roomStats={deal ? roomStats(statRows, deal) : []}
+        related={page === 1 ? <CatalogLinks filters={filters} lang={lang} /> : null}
       />
     </>
   );

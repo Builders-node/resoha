@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { SkInline } from './Skeleton';
+import { cleanCatalogHref } from '@/lib/catalogPaths';
 
 /** Адреса сторінки каталогу: page=1 не пишемо, щоб у першої сторінки була одна адреса. */
 export function catalogHref(qs: string, page: number) {
   const p = new URLSearchParams(qs);
   p.delete('page');
   if (page > 1) p.set('page', String(page));
+  const clean = cleanCatalogHref(p);
+  if (clean) return clean;
   const s = p.toString();
   return `/listings${s ? `?${s}` : ''}`;
 }

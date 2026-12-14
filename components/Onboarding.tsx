@@ -24,10 +24,10 @@ type Row = { icon: IconName; title: string; text: string; href: string };
 type Goal = { v: string; icon: IconName; label: string; href: string };
 
 const GOALS: Goal[] = [
-  { v: 'buy', icon: 'home', label: 'Buy a home', href: '/listings?deal=sale' },
-  { v: 'rent', icon: 'key', label: 'Rent', href: '/listings?deal=rent' },
+  { v: 'buy', icon: 'home', label: 'Buy a home', href: '/for-sale' },
+  { v: 'rent', icon: 'key', label: 'Rent', href: '/for-rent' },
   { v: 'new', icon: 'crane', label: 'New developments', href: '/developments' },
-  { v: 'land', icon: 'land', label: 'Land', href: '/listings?deal=sale&type=land' },
+  { v: 'land', icon: 'land', label: 'Land', href: '/land-for-sale' },
 ];
 
 const VERIFY: Row = { icon: 'verified', title: 'Get verified', text: 'A verified badge makes buyers trust your listings.', href: '/profile' };

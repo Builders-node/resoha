@@ -102,3 +102,12 @@ function fitSnippet(meta: Metadata): Metadata {
   if (typeof out.description === 'string') out.description = metaDescription(out.description);
   return out;
 }
+
+/**
+ * Рік у заголовку видачі, як у Papermark («… (2026)»): видно, що текст свіжий.
+ * Лише якщо року ще немає і разом із « | Hogarli» заголовок влазить у 65 знаків.
+ */
+export function titleWithYear(title: string, iso: string): string {
+  const year = iso.slice(0, 4);
+  return /\b20\d\d\b/.test(title) || title.length + year.length + 3 > 55 ? title : `${title} (${year})`;
+}

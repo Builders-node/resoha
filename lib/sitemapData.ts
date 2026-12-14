@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { supabaseServer } from './supabase/server';
 import { SITE_URL } from './site';
 import { langAlternates } from './i18n/paths';
+import { cleanCatalogHref } from './catalogPaths';
 
 /**
  * Дані для карти сайту. Окремі легкі запити замість queryListings: тут потрібні лише id,
@@ -105,11 +106,43 @@ export async function sitemapDevelopments(): Promise<SitemapDevelopment[]> {
   return out.map((d) => ({ slug: d.slug, createdAt: d.createdAt, photos: d.photos, units: d.units, developerId: d.developerId, island: d.island }));
 }
 
-/** Імена файлів карти: сторінки, ЖК, люди й агенції, оголошення частинами по тисячі. */
+/** Імена файлів карти: сторінки, ЖК, люди й агенції, каталог по містах і районах, оголошення частинами по тисячі. */
 export async function sitemapIds(): Promise<string[]> {
   const listings = await countSitemapListings().catch(() => 0);
   const chunks = Math.max(1, Math.ceil(listings / LISTINGS_PER_SITEMAP));
-  return ['pages', 'developments', 'people', ...Array.from({ length: chunks }, (_, i) => `listings-${i}`)];
+  return ['pages', 'developments', 'people', 'places', ...Array.from({ length: chunks }, (_, i) => `listings-${i}`)];
+}
+
+/**
+ * Чисті адреси каталогу по містах і районах (/condos-for-sale/roatan/west-bay) з кількістю
+ * оголошень. Рахуємо самі з легкої вибірки: угода × (усі типи | тип) × (місто | місто + район).
+ * Тонкі добірки (менше min) у карту не йдуть — на сторінці в них noindex.
+ */
+export async function sitemapCatalogPlaces(min: number): Promise<{ path: string; n: number }[]> {
+  const db = await supabaseServer();
+  const counts = new Map<string, number>();
+  const bump = (qs: URLSearchParams) => {
+    const href = cleanCatalogHref(qs);
+    // лише чисті адреси без залишку в ?query
+    if (href && !href.includes('?')) counts.set(href, (counts.get(href) ?? 0) + 1);
+  };
+  for (let off = 0; ; off += BATCH) {
+    const { data, error } = await publicListings(db.from('listings').select('deal, type, island, neighborhood'))
+      .order('id', { ascending: true }).range(off, off + BATCH - 1);
+    if (error) throw error;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows = (data ?? []) as any[];
+    for (const r of rows) {
+      if ((r.deal !== 'sale' && r.deal !== 'rent') || !r.island) continue;
+      for (const type of ['', r.type ?? '']) {
+        const base = { deal: r.deal, ...(type ? { type } : {}), island: r.island };
+        bump(new URLSearchParams(base));
+        if (r.neighborhood) bump(new URLSearchParams({ ...base, neighborhoods: r.neighborhood }));
+      }
+    }
+    if (rows.length < BATCH) break;
+  }
+  return [...counts].filter(([, n]) => n >= min).map(([path, n]) => ({ path, n })).sort((a, b) => b.n - a.n);
 }
 
 export type SitemapNews = { devSlug: string; id: string; title: string; publishedOn: string; photo: string };

@@ -661,4 +661,9 @@ export const ES_CATALOG: Record<string, string> = {
   // фільтр на сторінці агенції та ріелтора
   'No listings match these filters': 'Ninguna propiedad coincide con estos filtros',
   'Drop a filter or clear them all.': 'Quite un filtro o bórrelos todos.',
+  // --- перелінковка під каталогом (components/CatalogLinks) ---
+  'Areas in {place}': 'Zonas en {place}',
+  'Other cities': 'Otras ciudades',
+  'Related searches': 'Búsquedas relacionadas',
+  'Living in {place}: prices, pros and cons': 'Vivir en {place}: precios, ventajas y desventajas',
 };

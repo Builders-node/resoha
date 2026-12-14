@@ -107,7 +107,7 @@ export default async function RentalYieldPage() {
         title={t('Rentals and investment homes on Roatán')}
         lead={t('Live from the Hogarli catalogue: what homes ask and what rentals cost on the island right now.')}
         filter={{ island: 'Roatán' }}
-        more={{ href: '/listings?deal=sale&tags=Rental%20income', label: t('Listings with rental income') }}
+        more={{ href: '/for-sale?tags=Rental+income', label: t('Listings with rental income') }}
       />
 
       <section className="section prose prose--flush lp-faq">
@@ -119,7 +119,7 @@ export default async function RentalYieldPage() {
     <LpCta
       title={t('Run the numbers on a real home')}
       text={t('Every home and condo for sale on Hogarli has this calculator built in, with the price and HOA already filled in.')}
-      primary={{ href: '/listings?deal=sale&island=Roat%C3%A1n', label: t('Browse Roatán listings') }}
+      primary={{ href: '/for-sale/roatan', label: t('Browse Roatán listings') }}
       secondary={{ href: RENTAL_GUIDE, label: t('Roatán rental income guide') }}
       photo={9}
     />

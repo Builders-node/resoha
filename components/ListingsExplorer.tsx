@@ -1,6 +1,8 @@
 'use client';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { catalogParams } from '@/lib/catalogPaths';
+import { stripLang } from '@/lib/i18n/paths';
 import dynamic from 'next/dynamic';
 import { catalogTitle } from '@/lib/catalogTitle';
 import FilterChips from './FilterChips';
@@ -85,11 +87,13 @@ const readAutoOff = () => {
 };
 
 export default function ListingsExplorer({
-  initialItems, initialPins, initialTotal, initialHasMore, initialFilters, favIds, authed, roomStats = [],
+  initialItems, initialPins, initialTotal, initialHasMore, initialFilters, favIds, authed, roomStats = [], related,
   initialPage = 0, pageSize = 24,
 }: {
   initialItems: Listing[]; initialPins: Pin[]; initialTotal: number; initialHasMore: boolean;
   initialFilters: Filters; favIds: string[]; authed: boolean; roomStats?: RoomStat[];
+  /** перелінковка під списком (CatalogLinks): райони, міста, інші типи — рендерить сервер */
+  related?: ReactNode;
   /** з якої сторінки (0-based) почався список — ?page=N в адресі */
   initialPage?: number; pageSize?: number;
 }) {
@@ -150,7 +154,9 @@ export default function ListingsExplorer({
    * бачить і наш власний replaceState) і на чужу зміну приймаємо те, що для
    * цієї адреси віддав сервер.
    */
-  const sp = useSearchParams();
+  const rawSp = useSearchParams();
+  // на чистій адресі (/condos-for-sale/roatan) угода, тип і місто сидять у шляху, а не в ?query
+  const sp = catalogParams(stripLang(usePathname()).path, rawSp);
   // сторінка теж частина адреси: перехід за посиланням ?page=N — така сама чужа навігація
   const urlQs = `${toQuery(fromParams(Object.fromEntries(sp.entries())))}|${pageIndex(sp.get('page'))}`;
   // остання адреса, яку записали ми самі — щоб не приймати свій же фільтр за навігацію
@@ -515,6 +521,8 @@ export default function ListingsExplorer({
           )}
 
           <RecentlyViewed favIds={favIds} variant="list" />
+          {/* посилання зібрані під серверні фільтри — після зміни фільтрів у браузері вони вже не про те */}
+          {qs === toQuery(initialFilters) && related}
         </div>
 
         <div className="split__map">

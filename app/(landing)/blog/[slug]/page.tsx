@@ -20,7 +20,7 @@ import { makeT } from '@/lib/i18n';
 import { localePath } from '@/lib/i18n/paths';
 import { getLang, getLp } from '@/lib/i18n/server';
 import { blogPostingLd, breadcrumbLd, graph } from '@/lib/seo';
-import { localized } from '@/lib/seoMeta';
+import { localized, titleWithYear } from '@/lib/seoMeta';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = postBySlug((await params).slug);
   if (!p) return {};
   const t = makeT(await getLang());
-  const title = t(p.seoTitle ?? p.title);
+  const title = titleWithYear(t(p.seoTitle ?? p.title), p.updated);
   const description = t(p.description);
   const image = { url: `/blog/${p.slug}/cover.png`, width: 1200, height: 630, alt: p.title };
   return localized(`/blog/${p.slug}`, {
@@ -134,7 +134,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <p>{t('Homes, condos, rentals and land in Roatán, San Pedro Sula and Tegucigalpa, each linked to the agency that holds it.')}</p>
             </div>
             <div className="prose__cta-btns">
-              <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
+              <Link className="btn btn--orange btn--lg" href={lp('/for-sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
               <Link className="btn btn--ghost btn--lg" href={lp('/developments')}>{t('New developments')}</Link>
             </div>
           </section>
