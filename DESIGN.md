@@ -891,6 +891,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
   «Viewings» 15/600 с пояснением 13 `--ink-2` и `.switch` справа (у квартир ЖК строки нет — их записывает отдел продаж).
   Выключено — на странице объявления нет «Pick a viewing time» и быстрого вопроса «Can I see it this week?», кнопка
   в `.mbar` — «Ask a question» с иконкой `chat`, в карточке раздела Details — строка «Viewings off».
+  Массово — кнопка «Viewings» в `.bulk-bar` таблицы объявлений: второй строкой маленький `Select` «Turn viewings off / on» и `--primary` «Apply to N».
 
 ---
 

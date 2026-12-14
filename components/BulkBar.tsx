@@ -7,7 +7,7 @@ import type { Listing } from '@/lib/types';
 import { ask } from './Confirm';
 import Select from './Select';
 
-type Mode = '' | 'price' | 'status';
+type Mode = '' | 'price' | 'status' | 'viewings';
 
 /**
  * Панель масових дій над вибраними оголошеннями: ціна (точна чи ±%), стан продажу,
@@ -23,6 +23,7 @@ export default function BulkBar({ listings, onClear, onDone }: {
   const [priceMode, setPriceMode] = useState<'percent' | 'set'>('percent');
   const [value, setValue] = useState('');
   const [status, setStatus] = useState<string>(UNIT_STATUSES[0][0]);
+  const [viewingsOn, setViewingsOn] = useState('off');
   const [busy, setBusy] = useState(false);
   const n = listings.length;
   const word = n === 1 ? 'listing' : 'listings';
@@ -57,6 +58,8 @@ export default function BulkBar({ listings, onClear, onDone }: {
           onClick={() => setMode(mode === 'price' ? '' : 'price')}>Change price</button>
         <button type="button" className={`btn btn--sm btn--ghost ${mode === 'status' ? 'is-on' : ''}`} disabled={busy}
           onClick={() => setMode(mode === 'status' ? '' : 'status')}>Set status</button>
+        <button type="button" className={`btn btn--sm btn--ghost ${mode === 'viewings' ? 'is-on' : ''}`} disabled={busy}
+          onClick={() => setMode(mode === 'viewings' ? '' : 'viewings')}>Viewings</button>
         <button type="button" className="btn btn--sm btn--ghost" disabled={busy}
           onClick={async () => await ask(`Take down ${n} ${word}? Buyers will stop seeing them; you can publish them again later.`, { ok: 'Take down' })
             && run({ action: 'takedown' }, 'Taken down')}>Take down</button>
@@ -90,6 +93,23 @@ export default function BulkBar({ listings, onClear, onDone }: {
           </Select>
           <button className="btn btn--sm btn--primary" disabled={busy}>Apply to {n}</button>
           <span className="tiny muted">Sold and rented listings leave the general search; development units stay on the development page.</span>
+        </form>
+      )}
+
+      {mode === 'viewings' && (
+        <form className="bulk-bar__row" onSubmit={(e) => {
+          e.preventDefault();
+          const on = viewingsOn === 'on';
+          run({ action: 'viewings', on }, on ? 'Viewings on' : 'Viewings off');
+        }}>
+          <Select className="input input--sm" value={viewingsOn} onChange={(e) => setViewingsOn(e.target.value)} aria-label="Viewings">
+            <option value="off">Turn viewings off</option>
+            <option value="on">Turn viewings on</option>
+          </Select>
+          <button className="btn btn--sm btn--primary" disabled={busy}>Apply to {n}</button>
+          <span className="tiny muted">
+            {viewingsOn === 'off' ? 'Buyers can’t pick a viewing time on these listings, only send a question.' : 'Buyers can pick a time from the agent’s viewing hours.'}
+          </span>
         </form>
       )}
     </div>
