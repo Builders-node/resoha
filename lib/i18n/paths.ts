@@ -16,6 +16,8 @@ const PUBLIC: RegExp[] = [
   /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,
   /^\/vs(\/[a-z0-9-]+)?$/,
+  /^\/alternatives\/[a-z0-9-]+$/,
+  /^\/best\/[a-z0-9-]+$/,
   // чисті адреси каталогу: /for-sale/roatan, /condos-for-rent/roatan/west-bay
   CATALOG_PATH,
 ];

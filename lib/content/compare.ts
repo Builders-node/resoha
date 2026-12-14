@@ -47,11 +47,16 @@ export const HOGARLI: Record<RowKey, Cell> = {
   agentCost: { v: 'text', text: 'Free plan; paid plans for more listings' },
 };
 
+/** «Best for» Hogarli в подборке /best и на страницах /alternatives */
+export const HOGARLI_BEST_FOR = 'Searching the whole Honduran market: homes, land, rentals and new developments';
+
 export type Competitor = {
   slug: string;
   name: string;
   /** короткая подпись под названием на хабе */
   kind: string;
+  /** «Best for …» в подборке /best и на страницах /alternatives — одна строка без глагола */
+  bestFor: string;
   site: string;
   checked: string;
   /** лид под H1, без пересказа H1 */
@@ -74,6 +79,7 @@ export const COMPETITORS: Competitor[] = [
     slug: 'omni-mls',
     name: 'Omni MLS',
     kind: 'Subscription MLS for agents in Latin America',
+    bestFor: 'Agents who want an MLS membership and syndication to US portals',
     site: 'https://omnimls.com',
     checked: '2026-11-22',
     lead: 'Omni MLS is a listing service for agents across Latin America. Hogarli is a property portal built only for Honduras, for buyers, owners, agents and developers.',
@@ -128,6 +134,7 @@ export const COMPETITORS: Competitor[] = [
     slug: 'encuentra24',
     name: 'Encuentra24',
     kind: 'Classifieds for Central America',
+    bestFor: 'The largest number of listings, especially in Tegucigalpa and San Pedro Sula',
     site: 'https://www.encuentra24.com/honduras-es',
     checked: '2026-12-13',
     lead: 'Encuentra24 is a general classifieds site for Central America, with property next to cars, jobs and everything else. Hogarli is a portal only for property in Honduras.',
@@ -181,6 +188,7 @@ export const COMPETITORS: Competitor[] = [
     slug: 'facebook-marketplace',
     name: 'Facebook Marketplace',
     kind: 'Free classifieds and groups inside Facebook',
+    bestFor: 'Free, fast reach to a large local audience',
     site: 'https://www.facebook.com/marketplace/',
     checked: '2026-12-13',
     lead: 'In Honduras a lot of property is still sold through Facebook Marketplace and local groups. Here is how a search on Hogarli differs from a search on Facebook.',
@@ -234,6 +242,7 @@ export const COMPETITORS: Competitor[] = [
     slug: 'jamesedition',
     name: 'JamesEdition',
     kind: 'Global marketplace for luxury homes',
+    bestFor: 'Luxury homes and wealthy buyers abroad',
     site: 'https://www.jamesedition.com',
     checked: '2026-12-13',
     lead: 'JamesEdition shows luxury homes, cars and yachts to buyers worldwide. Hogarli covers the whole Honduran market, from city apartments to beachfront villas.',

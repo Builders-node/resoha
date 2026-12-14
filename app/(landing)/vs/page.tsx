@@ -65,6 +65,11 @@ export default async function VsHub() {
               <span className="link-accent small">{t('Read the comparison')} <Icon name="arrowRight" size={16} /></span>
             </Link>
           ))}
+          <Link className="biz-topic" href={lp('/best/property-websites-in-honduras')}>
+            <b>{t('The best property websites in Honduras')}</b>
+            <p className="small muted">{t('All five sites in one list')}</p>
+            <span className="link-accent small">{t('See the list')} <Icon name="arrowRight" size={16} /></span>
+          </Link>
         </div>
       </section>
 
