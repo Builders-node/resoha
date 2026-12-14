@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { catalogLink } from '@/lib/catalogPaths';
 import CopyBox from '@/components/CopyBox';
 import Icon from '@/components/Icon';
 import IndexTrendChart, { type TrendSeries } from '@/components/IndexTrendChart';
@@ -61,7 +62,7 @@ function CityTable({ cities, t, lp }: { cities: CityIndex[]; t: T; lp: (h: strin
         <tbody>
           {cities.map((c) => (
             <tr key={c.slug}>
-              <td><Link className="ix-city" href={lp(`/listings?deal=sale&island=${encodeURIComponent(c.name)}`)}>{c.name}</Link></td>
+              <td><Link className="ix-city" href={lp(catalogLink({ deal: 'sale', island: c.name }))}>{c.name}</Link></td>
               <td data-label={t('Price per m²')}><b>{c.perM2 ? usd(c.perM2.value) : '—'}</b></td>
               <td data-label={t('vs last month')}><Pct v={monthChange(c)} /></td>
               <td data-label={t('In a year')}><Pct v={yoy(c.perM2)} /></td>

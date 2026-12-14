@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PopularSearches from '@/components/PopularSearches';
 import SocialLinks from '@/components/SocialLinks';
 import Logo from '@/components/Logo';
 import Icon from '@/components/Icon';
@@ -104,6 +105,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link className="btn btn--block lp-foot__ghost" href={lp('/for-agents')}>{t('List your properties')}</Link>
             </div>
           </div>
+          <PopularSearches t={t} lp={lp} />
           <div className="lp-foot__bottom tiny">
             <span>© 2026 {OPERATOR}. {t('A listing platform, not a broker.')}</span>
             <nav className="lp-foot__links">

@@ -23,7 +23,7 @@ export type HomeSeo = {
 const EN: HomeSeo = {
   title: 'Hogarli: Real Estate in Honduras,',
   titleTail: 'Homes, Condos, Land & New Developments',
-  lead: 'Hogarli brings the Honduran property market into one catalogue: [homes and condos for sale](/for-sale), [long-term and holiday rentals](/for-rent), [land and building lots](/listings?type=land), [commercial property](/listings?type=commercial) and [new developments straight from the developer](/developments). Listings from local agencies in Roatán, San Pedro Sula and Tegucigalpa, checked, organised by city and neighbourhood, and updated every day.',
+  lead: 'Hogarli brings the Honduran property market into one catalogue: [homes and condos for sale](/for-sale), [long-term and holiday rentals](/for-rent), [land and building lots](/land-for-sale), [commercial property](/listings?type=commercial) and [new developments straight from the developer](/developments). Listings from local agencies in Roatán, San Pedro Sula and Tegucigalpa, checked, organised by city and neighbourhood, and updated every day.',
   more: 'Read more',
   less: 'Show less',
   body: [
@@ -68,7 +68,7 @@ const EN: HomeSeo = {
     { list: [
       '**[Condos and apartments](/condos-for-sale).** From studios to penthouses, in beachfront buildings, city towers and gated communities. Condos are the easiest way for a foreigner to buy in Honduras.',
       '**[Houses and villas](/houses-for-sale).** Family homes in residenciales, island villas with pools and ocean views, and townhouses.',
-      '**[Land and building lots](/listings?type=land).** Residential lots, ocean-view parcels and larger plots for development, each with a land passport.',
+      '**[Land and building lots](/land-for-sale).** Residential lots, ocean-view parcels and larger plots for development, each with a land passport.',
       '**[Commercial property](/listings?type=commercial).** Shops, offices, warehouses and buildings with an income, mostly in San Pedro Sula and Tegucigalpa.',
       '**[Rentals](/for-rent).** Long-term rentals for people moving to Honduras, and furnished homes for a season.',
     ] },
@@ -111,7 +111,7 @@ const EN: HomeSeo = {
     { h: 'Frequently Asked Questions' },
     { p: 'Answers to common questions about buying, renting and searching for property in Honduras. More in our [FAQ](/faq) and [buying guides](/guides).' },
     { faq: [
-      { q: 'What property can I find on Hogarli?', a: 'Hogarli lists [condos and apartments](/condos-for-sale), [houses and villas](/houses-for-sale), [land](/listings?type=land), [commercial property](/listings?type=commercial), [rentals](/for-rent) and [new developments](/developments) in Roatán, San Pedro Sula and Tegucigalpa.' },
+      { q: 'What property can I find on Hogarli?', a: 'Hogarli lists [condos and apartments](/condos-for-sale), [houses and villas](/houses-for-sale), [land](/land-for-sale), [commercial property](/listings?type=commercial), [rentals](/for-rent) and [new developments](/developments) in Roatán, San Pedro Sula and Tegucigalpa.' },
       { q: 'Can foreigners buy property in Honduras?', a: 'Yes. Foreigners can own property with full title and do not need residency. In coastal areas such as Roatán, an individual can usually own up to 3,000 m² for a residence; larger parcels are bought through a Honduran company. [Read the full guide](/guides/can-foreigners-buy-property-in-roatan).' },
       { q: 'Is Hogarli a real-estate agency?', a: 'No. Hogarli is a listing platform. Each property is published by the agency or developer that holds it, and you contact them directly through the listing.' },
       { q: 'How much are closing costs in Honduras?', a: 'Usually 3–7% of the price: 1.5% transfer tax, 1–3% attorney and notary fees, and registration. [See the breakdown](/guides/roatan-closing-costs).' },
@@ -124,7 +124,7 @@ const EN: HomeSeo = {
 const ES: HomeSeo = {
   title: 'Hogarli: Bienes Raíces en Honduras,',
   titleTail: 'Casas, Apartamentos, Terrenos y Proyectos Nuevos',
-  lead: 'Hogarli reúne el mercado inmobiliario de Honduras en un solo catálogo: [casas y apartamentos en venta](/for-sale), [alquileres a largo plazo y de temporada](/for-rent), [terrenos y lotes](/listings?type=land), [locales comerciales](/listings?type=commercial) y [proyectos nuevos directamente del desarrollador](/developments). Anuncios de agencias locales en Roatán, San Pedro Sula y Tegucigalpa, verificados, ordenados por ciudad y colonia y actualizados cada día.',
+  lead: 'Hogarli reúne el mercado inmobiliario de Honduras en un solo catálogo: [casas y apartamentos en venta](/for-sale), [alquileres a largo plazo y de temporada](/for-rent), [terrenos y lotes](/land-for-sale), [locales comerciales](/listings?type=commercial) y [proyectos nuevos directamente del desarrollador](/developments). Anuncios de agencias locales en Roatán, San Pedro Sula y Tegucigalpa, verificados, ordenados por ciudad y colonia y actualizados cada día.',
   more: 'Leer más',
   less: 'Mostrar menos',
   body: [
@@ -169,7 +169,7 @@ const ES: HomeSeo = {
     { list: [
       '**[Apartamentos y condominios](/condos-for-sale).** Desde estudios hasta penthouses, en edificios frente al mar, torres urbanas y residenciales. Es la forma más sencilla de comprar para un extranjero.',
       '**[Casas y villas](/houses-for-sale).** Casas familiares en residenciales, villas en la isla con piscina y vista al mar, y townhouses.',
-      '**[Terrenos y lotes](/listings?type=land).** Lotes residenciales, terrenos con vista al mar y parcelas grandes para desarrollar, cada uno con su pasaporte del terreno.',
+      '**[Terrenos y lotes](/land-for-sale).** Lotes residenciales, terrenos con vista al mar y parcelas grandes para desarrollar, cada uno con su pasaporte del terreno.',
       '**[Locales comerciales](/listings?type=commercial).** Locales, oficinas, bodegas y edificios con renta, sobre todo en San Pedro Sula y Tegucigalpa.',
       '**[Alquileres](/for-rent).** Alquileres a largo plazo para quienes se mudan a Honduras y casas amuebladas por temporada.',
     ] },
@@ -212,7 +212,7 @@ const ES: HomeSeo = {
     { h: 'Preguntas frecuentes' },
     { p: 'Respuestas a preguntas comunes sobre comprar, alquilar y buscar propiedad en Honduras. Más en nuestras [preguntas frecuentes](/faq) y [guías de compra](/guides).' },
     { faq: [
-      { q: '¿Qué propiedades encuentro en Hogarli?', a: 'Hogarli publica [apartamentos](/condos-for-sale), [casas y villas](/houses-for-sale), [terrenos](/listings?type=land), [locales comerciales](/listings?type=commercial), [alquileres](/for-rent) y [proyectos nuevos](/developments) en Roatán, San Pedro Sula y Tegucigalpa.' },
+      { q: '¿Qué propiedades encuentro en Hogarli?', a: 'Hogarli publica [apartamentos](/condos-for-sale), [casas y villas](/houses-for-sale), [terrenos](/land-for-sale), [locales comerciales](/listings?type=commercial), [alquileres](/for-rent) y [proyectos nuevos](/developments) en Roatán, San Pedro Sula y Tegucigalpa.' },
       { q: '¿Pueden los extranjeros comprar propiedad en Honduras?', a: 'Sí. Los extranjeros pueden tener título pleno y no necesitan residencia. En zonas costeras como Roatán, una persona puede tener hasta 3,000 m² para vivienda; las parcelas más grandes se compran mediante una sociedad hondureña. [Lea la guía completa](/guides/can-foreigners-buy-property-in-roatan).' },
       { q: '¿Hogarli es una agencia inmobiliaria?', a: 'No. Hogarli es una plataforma de anuncios. Cada propiedad la publica la agencia o el desarrollador que la ofrece, y usted los contacta directamente desde el anuncio.' },
       { q: '¿Cuánto cuestan los gastos de cierre en Honduras?', a: 'Normalmente entre el 3 % y el 7 % del precio: 1.5 % de impuesto de tradición, 1–3 % de abogado y notario, y el registro. [Vea el desglose](/guides/roatan-closing-costs).' },

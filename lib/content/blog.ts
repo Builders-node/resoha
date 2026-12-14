@@ -72,7 +72,7 @@ export const POSTS: Post[] = [
             '**Santa Lucía and Valle de Ángeles.** Colonial hill towns on the road east, popular for weekend homes and with families who accept a longer drive.',
             '**Comayagüela.** The commercial twin city across the Choluteca River, with lower prices, busy markets and more mixed-use buildings.',
           ] },
-          'See each colonia on the map in the [Tegucigalpa area guide](/areas/tegucigalpa), or browse [houses for sale in Tegucigalpa](/listings?island=Tegucigalpa&type=house).',
+          'See each colonia on the map in the [Tegucigalpa area guide](/areas/tegucigalpa), or browse [houses for sale in Tegucigalpa](/houses-for-sale/tegucigalpa).',
         ],
       },
       {
@@ -89,7 +89,7 @@ export const POSTS: Post[] = [
               ['Typical areas', 'Palmira, Tepeyac, Rubén Darío, Comayagüela', 'Lomas del Guijarro, Lomas del Mayab, Los Próceres', 'El Hatillo, Altos de Las Lomas, the roads to Santa Lucía and Valle de Ángeles'],
             ],
           } },
-          'You can filter [apartments for sale](/listings?island=Tegucigalpa&type=condo) and [land for sale](/listings?island=Tegucigalpa&type=land) in Tegucigalpa the same way. If you buy a lot to build on, budget separately for the engineer, the municipal building permit and the retaining walls a sloping site may need.',
+          'You can filter [apartments for sale](/condos-for-sale/tegucigalpa) and [land for sale](/land-for-sale/tegucigalpa) in Tegucigalpa the same way. If you buy a lot to build on, budget separately for the engineer, the municipal building permit and the retaining walls a sloping site may need.',
         ],
       },
       {
@@ -174,7 +174,7 @@ export const POSTS: Post[] = [
               ['House for rent in the north-west', 'About US$1,000 to US$2,000 and up a month', 'La Prensa, Nov 2025'],
             ],
           } },
-          'Land is still sold by the vara cuadrada, which is about 0.7 m². The same 2025 report put land in El Potosí at around US$475 per vara², Colonia Bellavista at about US$550 and El Pedregal at US$600. Treat all of these as starting points: the asking price of a specific house depends on the colonia, the lot, the state of the building and whether it sits inside a guarded residencial. Compare current [houses for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=house) before you make an offer.',
+          'Land is still sold by the vara cuadrada, which is about 0.7 m². The same 2025 report put land in El Potosí at around US$475 per vara², Colonia Bellavista at about US$550 and El Pedregal at US$600. Treat all of these as starting points: the asking price of a specific house depends on the colonia, the lot, the state of the building and whether it sits inside a guarded residencial. Compare current [houses for sale in San Pedro Sula](/houses-for-sale/san-pedro-sula) before you make an offer.',
         ],
       },
       {
@@ -195,8 +195,8 @@ export const POSTS: Post[] = [
         h: 'House, apartment or gated residencial',
         body: [
           'Most families in San Pedro Sula still buy a house, and many look only inside a **residencial**: a gated development with one controlled entrance, guards and sometimes shared green areas. You pay a monthly fee for security and maintenance, but daily life is calmer. A house on an open street costs less but usually needs walls, bars and an alarm.',
-          '**Apartments** are the fastest-growing part of the market. La Prensa reported in 2026 that buyers value private security and building services above most other features, and that developers are moving away from large houses with big yards towards compact units. The most exclusive units in some towers were priced from about US$450,000. Browse [apartments for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=condo).',
-          '**Land** makes sense if you want to build, but it is scarce and expensive inside the city. Check zoning with the municipality, and the flood history, before you buy a lot. See [land for sale in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=land).',
+          '**Apartments** are the fastest-growing part of the market. La Prensa reported in 2026 that buyers value private security and building services above most other features, and that developers are moving away from large houses with big yards towards compact units. The most exclusive units in some towers were priced from about US$450,000. Browse [apartments for sale in San Pedro Sula](/condos-for-sale/san-pedro-sula).',
+          '**Land** makes sense if you want to build, but it is scarce and expensive inside the city. Check zoning with the municipality, and the flood history, before you buy a lot. See [land for sale in San Pedro Sula](/land-for-sale/san-pedro-sula).',
           { note: 'If you are moving to the city, renting for a few months first is a cheap way to learn the colonias. Rents in the north-west are often quoted in dollars. See [homes for rent in San Pedro Sula](/for-rent/san-pedro-sula).' },
         ],
       },
@@ -348,7 +348,7 @@ export const POSTS: Post[] = [
             ],
             ordered: true,
           },
-          'Ready to look? Start with [houses in Tegucigalpa](/listings?island=Tegucigalpa&type=house) and [houses in San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=house), where most financed purchases happen.',
+          'Ready to look? Start with [houses in Tegucigalpa](/houses-for-sale/tegucigalpa) and [houses in San Pedro Sula](/houses-for-sale/san-pedro-sula), where most financed purchases happen.',
         ],
       },
       {
@@ -397,7 +397,7 @@ export const POSTS: Post[] = [
               ['Beachfront or island land', 'Holiday homes, rentals, foreign buyers', 'Coastal-zone rules, survey and environmental permits'],
             ],
           } },
-          'Browse current offers by area: [all land](/listings?type=land), [oceanfront land](/listings?type=land&oceanfront=1), [Tegucigalpa](/listings?island=Tegucigalpa&type=land), [San Pedro Sula](/listings?island=San%20Pedro%20Sula&type=land) and [Roatán](/listings?island=Roat%C3%A1n&type=land).',
+          'Browse current offers by area: [all land](/land-for-sale), [oceanfront land](/land-for-sale?oceanfront=1), [Tegucigalpa](/land-for-sale/tegucigalpa), [San Pedro Sula](/land-for-sale/san-pedro-sula) and [Roatán](/land-for-sale/roatan).',
         ],
       },
       {
@@ -555,7 +555,7 @@ export const POSTS: Post[] = [
             '**East End:** no source publishes reliable rents. Long-term rentals are fewer and more spread out, so expect to search locally and to need a car.',
           ] },
           'International Living reports long-term leases from about $500 a month for a condo within walking distance of the beach, and $800 to $1,000 right on the water. Numbeo, based on only a handful of entries (last updated November 2025), shows about $850 for a central one-bedroom and $550 outside the centre. Browse current [long-term rentals on Roatán](/for-rent/roatan) to see today’s asking rents.',
-          '**If you buy,** budget for three recurring costs. Annual property tax is about 0.25% of the cadastral value, according to The LatInvestor; see the [market report](/market) for other figures. HOA fees in condominiums and gated communities vary widely with what they cover, such as security, a generator, water storage and pool upkeep, so ask for the current fee and last year’s accounts. Hurricane and windstorm insurance is worth pricing before you buy; see [hurricane season and property on the Bay Islands](/blog/hurricane-season-and-property-on-the-bay-islands). Compare [condos for sale on Roatán](/listings?island=Roat%C3%A1n&type=condo), and if you are not Honduran, read [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan).',
+          '**If you buy,** budget for three recurring costs. Annual property tax is about 0.25% of the cadastral value, according to The LatInvestor; see the [market report](/market) for other figures. HOA fees in condominiums and gated communities vary widely with what they cover, such as security, a generator, water storage and pool upkeep, so ask for the current fee and last year’s accounts. Hurricane and windstorm insurance is worth pricing before you buy; see [hurricane season and property on the Bay Islands](/blog/hurricane-season-and-property-on-the-bay-islands). Compare [condos for sale on Roatán](/condos-for-sale/roatan), and if you are not Honduran, read [can foreigners buy property in Roatán](/guides/can-foreigners-buy-property-in-roatan).',
         ],
       },
       {

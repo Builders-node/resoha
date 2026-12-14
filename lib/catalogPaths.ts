@@ -127,3 +127,9 @@ export function catalogParams(pathname: string, sp: URLSearchParams | { entries(
   if (fromPath) for (const [k, v] of fromPath) out.set(k, v);
   return out;
 }
+
+/** Посилання на каталог: чиста адреса, коли вона є, інакше /listings?… (для коду, що збирає посилання з частин). */
+export function catalogLink(q: Record<string, string | undefined>): string {
+  const sp = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
+  return cleanCatalogHref(sp) ?? `/listings?${sp.toString()}`;
+}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { catalogLink } from '@/lib/catalogPaths';
 import Icon from '@/components/Icon';
 import OptImg from '@/components/OptImg';
 import { LpRail } from '@/components/LpPhotos';
@@ -71,7 +72,7 @@ export async function LpLive({ title, lead, filter = {}, more, mode = 'homes', c
       {top.length > 1 && (
         <div className="chip-row">
           {top.map(([city, list]) => (
-            <Link key={city} className="chip-btn" href={lp(`/listings?island=${encodeURIComponent(city)}${mode === 'land' ? '&deal=sale&type=land' : ''}`)}>{city} · {fmtNumber(list.length)}</Link>
+            <Link key={city} className="chip-btn" href={lp(mode === 'land' ? catalogLink({ deal: 'sale', type: 'land', island: city }) : `/listings?island=${encodeURIComponent(city)}`)}>{city} · {fmtNumber(list.length)}</Link>
           ))}
         </div>
       )}

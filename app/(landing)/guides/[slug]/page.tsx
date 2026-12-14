@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { localized } from '@/lib/seoMeta';
+import { catalogLink } from '@/lib/catalogPaths';
+import { localized, titleWithYear } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
@@ -12,6 +13,8 @@ import Faq from '@/components/Faq';
 import Figure from '@/components/Figure';
 import Icon from '@/components/Icon';
 import { LpLive } from '@/components/LpLive';
+import CatalogLinks from '@/components/CatalogLinks';
+import { fromParams } from '@/lib/filters';
 import JsonLd from '@/components/JsonLd';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
@@ -37,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!g) return {};
   // заголовок і опис — мовою адреси: переклад лежить у словнику поруч із текстом гайду
   const t = await getT();
-  const title = t(g.seoTitle ?? g.title);
+  const title = titleWithYear(t(g.seoTitle ?? g.title), g.checked ?? g.updated);
   const description = t(g.description);
   return localized(`/guides/${g.slug}`, {
     title: `${title} | ${SITE_NAME}`,
@@ -153,7 +156,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <p className="muted">{t('Homes, condos and land from local agencies, each linked to the agency that holds it.')}</p>
             </div>
             <div className="prose__cta-btns">
-              <Link className="btn btn--orange btn--lg" href={lp(`/listings?deal=sale&island=${encodeURIComponent(g.region ?? 'Roatán')}`)}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
+              <Link className="btn btn--orange btn--lg" href={lp(catalogLink({ deal: 'sale', island: g.region ?? 'Roatán' }))}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
               <Link className="btn btn--ghost btn--lg" href={lp('/land-for-sale')}>{t('Land with a passport')}</Link>
             </div>
           </section>
@@ -180,6 +183,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         filter={{ island: g.region ?? 'Roatán' }}
         more={{ href: `/listings?island=${encodeURIComponent(g.region ?? 'Roatán')}`, label: t('See all listings') }}
       />
+
+      <CatalogLinks filters={fromParams(new URLSearchParams({ deal: 'sale', island: g.region ?? 'Roatán' }))} lang={lang} />
 
       <Crumbs items={crumbs.map((c) => ({ ...c, name: t(c.name) }))} />
     </article>

@@ -804,6 +804,9 @@ UPPERCASE не используем, кроме подписей рейки `.si
   застройщика под шапкой — одна строка `.devp-track` (иконка `clock` `--ink-3`, «Delivery track record:» 600, те же пилюли, ссылка `.link-under`);
   в шапке `/developers` — `--ghost` «Who delivers on time».
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
+- **«Popular searches»** `PopularSearches` (`.pop-search`) — в обоих футерах (`.footer` и `.lp-foot`) над нижней строкой, через линию `--line`:
+  четыре группы в ряд (2 на ≤860px, 1 на ≤560px) — «Homes for sale by city», «Rentals by city», «Roatán by area», «Roatán by type»; подпись 12 UPPERCASE `--ink-3`,
+  ссылки строкой с переносом, только чистые адреса каталога (`catalogLink`). Под гайдом — тот же блок `CatalogLinks`, что под каталогом (по городу гайда).
 - **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
   (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile
   (`/menu`) — группа рядов `.hub-row` после Explore, за ней группа «Help» (FAQ и поддержка). Ссылки не дублируем в других колонках.
@@ -1340,6 +1343,9 @@ Visits — календарь первым, Plan — тарифы застрой
 Пятьдесят третий проход 13.12.2026 — страницы сравнений «Hogarli vs …» (`/vs`, раздел 17): Omni MLS, Encuentra24, Facebook Marketplace, JamesEdition; ссылка «Compare property sites» в меню Explore и футере `.lp`.
 
 Пятьдесят четвёртый проход 14.12.2026 — SEO по образцу Papermark, этап 1: чистые адреса каталога по городам и районам и перелинковка `.cat-links` под списком (раздел 14).
+
+Пятьдесят пятый проход 14.12.2026 — SEO, этап 1, часть 2: «Popular searches» в футерах, `CatalogLinks` под гайдами, год в заголовке выдачи гайдов и статей
+(`titleWithYear` из `lib/seoMeta.ts`, только если влезает в 65 знаков), ссылки на каталог в коде и текстах — чистыми адресами через `catalogLink`.
 
 Осталось (переводим при следующей правке этих мест):
 

@@ -1,4 +1,5 @@
 import { REGIONS } from '@/lib/regions';
+import { catalogLink } from '@/lib/catalogPaths';
 import { AREAS } from '@/lib/content/areas';
 import { HELP_SECTIONS } from '@/lib/content/help';
 import { GUIDES } from '@/lib/content/guides';
@@ -25,8 +26,9 @@ export function GET() {
     '',
     '## Key pages',
     `- [Property for sale in Honduras](${u('/for-sale')}): homes, condos and land in Roatán, San Pedro Sula and Tegucigalpa, on a map`,
-    ...REGIONS.map((r) => `- [Property for sale in ${r.name}](${u(`/listings?deal=sale&island=${encodeURIComponent(r.name)}`)})`),
+    ...REGIONS.map((r) => `- [Property for sale in ${r.name}](${u(catalogLink({ deal: 'sale', island: r.name }))})`),
     `- [Long-term rentals](${u('/for-rent')})`,
+    ...REGIONS.filter((r) => Object.keys(r.areas).length > 1).map((r) => `- [Rentals in ${r.name}](${u(catalogLink({ deal: 'rent', island: r.name }))})`),
     `- [Land and lots](${u('/land-for-sale')}): filter by "Ready to build"`,
     `- [Land passport](${u('/land-passport')}): what is checked on every lot and how readiness is scored`,
     `- [Roatán market report](${u('/market')}): key figures with sources`,

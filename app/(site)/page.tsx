@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { cleanCatalogHref } from '@/lib/catalogPaths';
+import { cleanCatalogHref, catalogLink } from '@/lib/catalogPaths';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
@@ -67,7 +67,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const asked = Array.isArray(sp.city) ? sp.city[0] : sp.city;
   const city = regionBySlug(asked ?? (await cookies()).get(CITY_COOKIE)?.value ?? '');
   const inCity = (neighborhood: string, island?: string) => !city || islandFor(neighborhood, island) === city.name;
-  const cityQ = city ? `&island=${encodeURIComponent(city.name)}` : '';
   // раніше ці шість запитів ішли один за одним — сторінка чекала на суму всіх затримок
   const [session, all, board, allDevs, allBuildings, lang, allStatRows] = await Promise.all([
     getSession(),
@@ -144,7 +143,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             {t('Homes, condos, rentals and land from local agencies in one place. Every listing links back to the agency that holds it, and every lot carries a land passport: title, road, power and water, confirmed or not.')}
           </p>
           <div className="promo__btns">
-            <Link className="btn btn--orange btn--lg" href={lp(`/listings?deal=sale${cityQ}`)}>{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--orange btn--lg" href={lp(catalogLink({ deal: 'sale', island: city?.name }))}>{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
             <Link className="btn btn--lg promo__ghost" href={lp('/land-passport')}>{t('How the land passport works')}</Link>
           </div>
         </aside>
@@ -157,7 +156,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Featured listings')}</h2>
-            <Link className="btn btn--primary" href={lp(`/listings?deal=sale${cityQ}`)}>{t('See all {n}', { n: nListings(all.filter((l) => l.deal === 'sale').length, lang) })} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--primary" href={lp(catalogLink({ deal: 'sale', island: city?.name }))}>{t('See all {n}', { n: nListings(all.filter((l) => l.deal === 'sale').length, lang) })} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4 grid--rail">
             {featured.map((l, i) => (

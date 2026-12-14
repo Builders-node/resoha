@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { catalogLink } from '@/lib/catalogPaths';
 import Icon from './Icon';
 import ListingCard from './ListingCard';
 import { DEAL_LABELS, TYPE_LABELS, fmtPrice } from '@/lib/format';
@@ -18,8 +19,8 @@ export default function ListingGone({ gone, similar, favIds, t, lang }: {
 }) {
   const lp = (href: string) => localePath(lang, href);
   const area = areaForNeighborhood(gone.neighborhood);
-  const areaHref = area ? `/areas/${area.slug}` : `/listings?deal=${gone.deal}&neighborhoods=${encodeURIComponent(gone.neighborhood)}`;
-  const searchHref = `/listings?deal=${gone.deal}&type=${gone.type}&neighborhoods=${encodeURIComponent(gone.neighborhood)}`;
+  const areaHref = area ? `/areas/${area.slug}` : catalogLink({ deal: gone.deal, neighborhoods: gone.neighborhood });
+  const searchHref = catalogLink({ deal: gone.deal, type: gone.type, neighborhoods: gone.neighborhood });
   return (
     <div className="wrap">
       <section className="gone page-top">
@@ -56,7 +57,7 @@ export default function ListingGone({ gone, similar, favIds, t, lang }: {
 
       <div className="crumbs crumbs--foot small muted">
         <Link href={lp('/')}>{t('Home')}</Link> ·{' '}
-        <Link href={lp(`/listings?deal=${gone.deal}`)}>{t(DEAL_LABELS[gone.deal])}</Link> ·{' '}
+        <Link href={lp(catalogLink({ deal: gone.deal }))}>{t(DEAL_LABELS[gone.deal])}</Link> ·{' '}
         <Link href={areaHref}>{gone.neighborhood}</Link>
       </div>
     </div>

@@ -138,8 +138,8 @@ export const ES_CONTENT: Record<string, string> = {
     "Una lista de verificación estándar en cada anuncio de terreno: título, acceso por carretera, electricidad, agua, levantamiento topográfico, permiso de construcción de ZOLITUR, zona y pendiente. Cada punto se marca como confirmado o no, con la fecha y la persona que lo verificó. Puede descargarlo en PDF y enviárselo a su abogado.",
   "More on the [land passport page](/land-passport).":
     "Más información en la [página del pasaporte del terreno](/land-passport).",
-  "All four core facts are confirmed: registered free-and-clear title, road access, electricity at or near the lot, and water. Two or three of them give “Needs work”; fewer give “Raw land”. [See ready-to-build land](/listings?type=land&ready=1).":
-    "Los cuatro datos básicos están confirmados: título inscrito y libre de gravámenes, acceso por carretera, electricidad en el lote o cerca y agua. Con dos o tres de ellos el estado es «Requiere trabajo»; con menos, «Terreno en bruto». [Ver terrenos listos para construir](/listings?type=land&ready=1).",
+  "All four core facts are confirmed: registered free-and-clear title, road access, electricity at or near the lot, and water. Two or three of them give “Needs work”; fewer give “Raw land”. [See ready-to-build land](/land-for-sale?ready=1).":
+    "Los cuatro datos básicos están confirmados: título inscrito y libre de gravámenes, acceso por carretera, electricidad en el lote o cerca y agua. Con dos o tres de ellos el estado es «Requiere trabajo»; con menos, «Terreno en bruto». [Ver terrenos listos para construir](/land-for-sale?ready=1).",
   "No. It shows what has been confirmed about a lot and when, so you can compare land quickly. Your own attorney still checks the title before you pay anything.":
     "No. Muestra lo que se ha confirmado sobre un lote y cuándo, para que pueda comparar terrenos rápidamente. Su propio abogado sigue revisando el título antes de que usted pague nada.",
   "What is ZOLITUR?":

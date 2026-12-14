@@ -3,6 +3,7 @@ import Logo from './Logo';
 import LangSwitch from './LangSwitch';
 import CurrencySwitch from './CurrencySwitch';
 import SocialLinks from './SocialLinks';
+import PopularSearches from './PopularSearches';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP, OPERATOR } from '@/lib/site';
 import { getT, getLp } from '@/lib/i18n/server';
 
@@ -68,6 +69,7 @@ export default async function Footer() {
           </div>
         </div>
       </div>
+      <div className="wrap"><PopularSearches t={t} lp={lp} /></div>
       <div className="wrap footer__bottom">
         <div className="tiny muted">
           © 2026 {OPERATOR}. {t('Hogarli is a listing platform, not a broker — listing details are as published by the agency holding each property.')}
