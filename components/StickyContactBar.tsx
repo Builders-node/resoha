@@ -9,8 +9,10 @@ import { WhatsAppMark } from './AgentContact';
  * Ті самі дії, що й у картці агента (AgentContact), — вона ж і передає обробники.
  * На широкому екрані схована: там картка агента й так липне збоку.
  */
-export default function StickyContactBar({ waHref, telHref, visitHref, onWhatsApp, onCall, onBook }: {
+export default function StickyContactBar({ waHref, telHref, visitHref, viewings = true, onWhatsApp, onCall, onBook }: {
   waHref: string; telHref: string; visitHref?: string;
+  /** false — перегляди вимкнено для оголошення: головна кнопка веде до форми питання */
+  viewings?: boolean;
   onWhatsApp: () => void; onCall: () => void; onBook: () => void;
 }) {
   const t = useT();
@@ -32,7 +34,7 @@ export default function StickyContactBar({ waHref, telHref, visitHref, onWhatsAp
         </Link>
       ) : (
         <button type="button" className="mbar__btn mbar__btn--main" onClick={onBook}>
-          <Icon name="calendar" size={20} /> <span>{t('Book a viewing')}</span>
+          <Icon name={viewings ? 'calendar' : 'chat'} size={20} /> <span>{t(viewings ? 'Book a viewing' : 'Ask a question')}</span>
         </button>
       )}
     </div>

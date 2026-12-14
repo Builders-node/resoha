@@ -210,6 +210,12 @@ export const ES_CATALOG: Record<string, string> = {
   'Held by': 'Anuncio de',
   'Original listing': 'Anuncio original',
   'Request a viewing': 'Solicitar una visita',
+  'Ask a question': 'Hacer una pregunta',
+  'Your question': 'Su pregunta',
+  'Viewings': 'Visitas',
+  'Viewings off': 'Visitas desactivadas',
+  'Buyers can pick a time from your viewing hours on the listing page.': 'En la página del anuncio, los compradores pueden elegir una hora dentro de su horario de visitas.',
+  'Viewings are off: buyers can only send a question.': 'Visitas desactivadas: los compradores solo pueden enviar una pregunta.',
   'Report listing': 'Reportar anuncio',
   'Sent. The agent sees your enquiry in their dashboard and will reply — most respond same day.':
     'Enviado. El agente verá su consulta en su panel y le responderá; la mayoría contesta el mismo día.',

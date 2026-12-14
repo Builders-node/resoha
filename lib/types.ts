@@ -116,6 +116,8 @@ export interface Listing {
   oceanfront: boolean;
   titled: boolean;
   ownerFinancing: boolean;
+  /** Покупець може записатися на перегляд (міграція 0112); false — лише питання агенту */
+  viewings: boolean;
   lat: number;
   lng: number;
   agentId: string;          // автор — user.id

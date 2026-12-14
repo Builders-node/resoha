@@ -91,9 +91,12 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
   const place = [listing.address, listing.neighborhood].filter(Boolean).join(', ');
 
   // готові питання під угоду: покупця й орендаря цікавить різне
-  const quick = listing.deal === 'rent'
+  // ріелтор може вимкнути перегляди для оголошення (0112): тоді без вибору часу й питання «показати цього тижня»
+  const viewings = forBuilding || listing.viewings !== false;
+  const quick = (listing.deal === 'rent'
     ? ['Is it still available?', 'When can I move in?', 'What deposit is required?', 'Can I see it this week?']
-    : ['Is it still available?', 'Can I see it this week?', 'Is the price negotiable?', 'Can you send more photos?'];
+    : ['Is it still available?', 'Can I see it this week?', 'Is the price negotiable?', 'Can you send more photos?'])
+    .filter((q) => viewings || q !== 'Can I see it this week?');
 
   // «схожі» для листів: та сама угода, тип і район, ціна ±25%
   const similarQuery = new URLSearchParams({
@@ -329,7 +332,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
         )}
         {!formOpen && (
           <button className="cc__link" onClick={() => setFormOpen(true)} aria-expanded={formOpen}>
-            <Icon name="calendar" size={20} /> <span>{t('Request a viewing')}</span>
+            <Icon name={viewings ? 'calendar' : 'chat'} size={20} /> <span>{t(viewings ? 'Request a viewing' : 'Ask a question')}</span>
           </button>
         )}
         <ReportListing listingId={listing.id} email={me?.email} />
@@ -364,7 +367,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                 ))}
               </div>
               {/* вторинка: вільні слоти ріелтора; квартири ЖК записуються у відділ продажів */}
-              {!forBuilding && !listing.developmentId && (
+              {!forBuilding && !listing.developmentId && viewings && (
                 <ViewingSlots agentId={agent.id} value={viewAt} onChange={(iso, label) => { setViewAt(iso); setViewLabel(label); }} />
               )}
               {viewAt && (
@@ -372,7 +375,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                   <input type="checkbox" checked={byVideo} onChange={(e) => setByVideo(e.target.checked)} /> {t('Show it to me on a video call (I am abroad)')}
                 </label>
               )}
-              <textarea ref={msgRef} className="input" name="message" rows={3} placeholder={t(viewAt ? 'Anything the agent should know (optional)' : 'Your question, or when you would like to see it')} maxLength={2000}
+              <textarea ref={msgRef} className="input" name="message" rows={3} placeholder={t(viewAt ? 'Anything the agent should know (optional)' : viewings ? 'Your question, or when you would like to see it' : 'Your question')} maxLength={2000}
                 defaultValue={topic ? `${t('Interested in {what}.', { what: topic })} ` : undefined} />
               <input className="input" name="name" placeholder={t('Your name')} defaultValue={me?.name ?? ''} required maxLength={120} autoComplete="name" />
               <input className="input" name="phone" type="tel" placeholder={t('Phone / WhatsApp')} defaultValue={me?.phone ?? ''} required maxLength={40} autoComplete="tel" />
@@ -411,7 +414,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
       {extra}
 
       {sticky && (
-        <StickyContactBar waHref={waHref} telHref={phone ? `tel:+${digits(phone)}` : ''} visitHref={visitHref}
+        <StickyContactBar waHref={waHref} telHref={phone ? `tel:+${digits(phone)}` : ''} visitHref={visitHref} viewings={viewings}
           onWhatsApp={() => { track('whatsapp'); noteWhatsApp(); }}
           onCall={() => track('phone')}
           onBook={() => {
