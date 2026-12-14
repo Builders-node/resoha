@@ -5940,3 +5940,15 @@ li.gs__row{cursor:default;padding:10px 16px}
 .lp-foot .pop-search a:hover{color:#fff}
 @media (max-width:860px){.pop-search{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.pop-search{grid-template-columns:minmax(0,1fr)}}
+/* Подборка /best и страницы /alternatives (раздел 17): нумерованные серые карточки площадок */
+.lp .best-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lp .best-item{display:grid;gap:12px}
+.lp .best-item__head{display:flex;gap:16px;align-items:center}
+.lp .best-item__head h2{font-size:24px;margin:0}
+.lp .best-item__head p{margin:4px 0 0}
+.lp .best-item__for{margin:0;font-size:16px}
+.lp .best-item__facts{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lp .best-item__facts dt{font-size:13px;font-weight:500;color:var(--ink-3);margin-bottom:4px}
+.lp .best-item__facts dd{margin:0;font-size:15px}
+.lp .best-item__links{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+@media (max-width:860px){.lp .best-item__facts{grid-template-columns:minmax(0,1fr)}.lp .best-item__head h2{font-size:20px}}

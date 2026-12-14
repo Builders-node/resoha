@@ -75,6 +75,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/for-owners', { changeFrequency: 'monthly', priority: 0.5 }),
       ...both('/vs', { changeFrequency: 'monthly', priority: 0.5 }),
       ...COMPETITORS.flatMap((c) => both(`/vs/${c.slug}`, { lastModified: new Date(c.checked), changeFrequency: 'monthly', priority: 0.5 })),
+      ...COMPETITORS.flatMap((c) => both(`/alternatives/${c.slug}`, { lastModified: new Date(c.checked), changeFrequency: 'monthly', priority: 0.5 })),
+      ...both('/best/property-websites-in-honduras', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/developments/offers', { changeFrequency: 'daily', priority: 0.6 }),
       // правові сторінки іспанської адреси не мають
       { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
