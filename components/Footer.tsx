@@ -3,6 +3,7 @@ import Logo from './Logo';
 import LangSwitch from './LangSwitch';
 import CurrencySwitch from './CurrencySwitch';
 import SocialLinks from './SocialLinks';
+import PopularSearches from './PopularSearches';
 import { CONTACT_EMAIL, CONTACT_WHATSAPP, OPERATOR } from '@/lib/site';
 import { getT, getLp } from '@/lib/i18n/server';
 
@@ -26,10 +27,10 @@ export default async function Footer() {
           <div>
             <h4>{t('Property')}</h4>
             <ul>
-              <li><Link href={lp('/listings?deal=sale')}>{t('Homes & condos for sale')}</Link></li>
-              <li><Link href={lp('/listings?deal=rent')}>{t('Long-term rentals')}</Link></li>
-              <li><Link href={lp('/listings?deal=sale&type=land')}>{t('Land & lots')}</Link></li>
-              <li><Link href={lp('/listings?deal=sale&oceanfront=1')}>{t('Oceanfront')}</Link></li>
+              <li><Link href={lp('/for-sale')}>{t('Homes & condos for sale')}</Link></li>
+              <li><Link href={lp('/for-rent')}>{t('Long-term rentals')}</Link></li>
+              <li><Link href={lp('/land-for-sale')}>{t('Land & lots')}</Link></li>
+              <li><Link href={lp('/for-sale?oceanfront=1')}>{t('Oceanfront')}</Link></li>
             </ul>
           </div>
           <div>
@@ -68,6 +69,7 @@ export default async function Footer() {
           </div>
         </div>
       </div>
+      <div className="wrap"><PopularSearches t={t} lp={lp} /></div>
       <div className="wrap footer__bottom">
         <div className="tiny muted">
           © 2026 {OPERATOR}. {t('Hogarli is a listing platform, not a broker — listing details are as published by the agency holding each property.')}

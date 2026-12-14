@@ -50,7 +50,7 @@ export default async function VsHub() {
         <h1>{t('Property websites in Honduras compared')}</h1>
         <p className="lp-hero__lead">{t('Where to search, and where to list, a home, condo or lot in Honduras. Facts from each site’s public pages, with the date we checked them.')}</p>
         <div className="hero__cta">
-          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/for-sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}</Link>
           <Link className="btn btn--ghost btn--lg" href={lp('/for-owners')}>{t('List my property for free')}</Link>
         </div>
       </header>
@@ -85,7 +85,7 @@ export default async function VsHub() {
     <LpCta
       title={t('Search the whole Honduran market')}
       text={t('Homes, condos, land, rentals and new developments, in English and Spanish, free for buyers and owners.')}
-      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      primary={{ href: '/for-sale', label: t('Browse listings') }}
       secondary={{ href: '/market', label: t('Read the market report') }}
       photo={2}
     />

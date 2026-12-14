@@ -62,7 +62,7 @@ export default function CompareTable() {
           <div className="empty">
             <div className="empty__ico"><Icon name="compare" size={40} /></div>
             <p>{t('Nothing to compare yet.')}</p>
-            <Link className="btn btn--primary" href={lp('/listings?deal=sale')}>{t('Browse the listings')}</Link>
+            <Link className="btn btn--primary" href={lp('/for-sale')}>{t('Browse the listings')}</Link>
           </div>
         ) : loading && items.length === 0 ? (
           <SkCards n={Math.min(Math.max(ids.length, 1), 4)} />

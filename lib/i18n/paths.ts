@@ -1,4 +1,5 @@
 import type { Lang } from './index';
+import { CATALOG_PATH } from '../catalogPaths';
 
 /**
  * Іспанські адреси для пошуковиків: /es/... — ті самі сторінки з примусовою мовою es.
@@ -15,6 +16,8 @@ const PUBLIC: RegExp[] = [
   /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,
   /^\/vs(\/[a-z0-9-]+)?$/,
+  // чисті адреси каталогу: /for-sale/roatan, /condos-for-rent/roatan/west-bay
+  CATALOG_PATH,
 ];
 
 /** Чи має сторінка іспанську адресу (лише шлях, без ?query). */

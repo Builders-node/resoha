@@ -66,4 +66,10 @@ export const ES_SHELL: Record<string, string> = {
   'Share': 'Compartir',
   'My account': 'Mi cuenta',
   'Dashboard': 'Panel',
+  // «Popular searches» у футері
+  'Popular searches': 'Búsquedas populares',
+  'Homes for sale by city': 'En venta por ciudad',
+  'Rentals by city': 'En alquiler por ciudad',
+  'Roatán by area': 'Roatán por zona',
+  'Roatán by type': 'Roatán por tipo',
 };

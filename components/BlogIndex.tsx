@@ -81,7 +81,7 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
     <LpCta
       title={t('From reading to viewing')}
       text={t('Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.')}
-      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      primary={{ href: '/for-sale', label: t('Browse listings') }}
       secondary={{ href: '/market', label: t('Read the market report') }}
       photo={13}
     />

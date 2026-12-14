@@ -65,7 +65,7 @@ export default async function AreasPage() {
         <h1>{t('Areas of Roatán, San Pedro Sula and Tegucigalpa: where to buy')}</h1>
         <p className="lp-hero__lead">{t('Typical prices, who each area suits, what to check before buying and what is listed there now, for {n} areas across Honduras.', { n: AREAS.length })}</p>
         <div className="hero__cta">
-          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Search on the map')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/for-sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Search on the map')}</Link>
           <Link className="btn btn--ghost btn--lg" href={lp('/guides/best-areas-to-live-in-roatan')}>{t('Best areas to live in Roatán')}</Link>
         </div>
       </header>
@@ -163,7 +163,7 @@ export default async function AreasPage() {
     <LpCta
       title={t('Found your area?')}
       text={t('See every home, condo and lot listed there on the map, and write to the agent directly.')}
-      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      primary={{ href: '/for-sale', label: t('Browse listings') }}
       secondary={{ href: '/market', label: t('Read the market report') }}
       photo={7}
     />

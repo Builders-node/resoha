@@ -77,8 +77,8 @@ export default async function LandPassportPage() {
           {t('Buying land on Roatán means asking the same eight questions about every lot. The land passport puts the answers in one place, marks what is confirmed and what is not, and shows who checked it and when.')}
         </p>
         <div className="hero__cta">
-          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale&type=land&ready=1')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Ready-to-build land')}</Link>
-          <Link className="btn btn--ghost btn--lg" href={lp('/listings?deal=sale&type=land')}>{t('All land & lots')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/land-for-sale?ready=1')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Ready-to-build land')}</Link>
+          <Link className="btn btn--ghost btn--lg" href={lp('/land-for-sale')}>{t('All land & lots')}</Link>
         </div>
       </header>
 
@@ -154,7 +154,7 @@ export default async function LandPassportPage() {
         title={t('Land for sale on Hogarli now')}
         lead={t('Lots and fincas from every region, one per project, with their asking prices.')}
         filter={{ deal: 'sale', type: 'land' }}
-        more={{ href: '/listings?deal=sale&type=land', label: t('All land & lots') }}
+        more={{ href: '/land-for-sale', label: t('All land & lots') }}
         cities
       />
 
@@ -170,7 +170,7 @@ export default async function LandPassportPage() {
     <LpCta
       title={t('Find a lot you can build on')}
       text={t('Filter land by “Ready to build” and see title, road, power and water before you fly.')}
-      primary={{ href: '/listings?deal=sale&type=land&ready=1', label: t('Ready-to-build land') }}
+      primary={{ href: '/land-for-sale?ready=1', label: t('Ready-to-build land') }}
       secondary={{ href: '/guides/how-to-check-land-title-in-roatan', label: t('How to check a land title') }}
       photo={11}
     />

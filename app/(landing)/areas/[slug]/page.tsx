@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { catalogLink } from '@/lib/catalogPaths';
 import { TITLE_LIMIT, localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -172,7 +173,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         ) : (
           <div className="panel empty">
             <p>{t('No listings in {area} yet. We are adding agencies every week.', { area: name })}</p>
-            <Link className="btn btn--primary" href={lp(`/listings?deal=sale&island=${encodeURIComponent(region)}`)}>{t('Browse all of {region}', { region })}</Link>
+            <Link className="btn btn--primary" href={lp(catalogLink({ deal: 'sale', island: region }))}>{t('Browse all of {region}', { region })}</Link>
           </div>
         )}
       </section>

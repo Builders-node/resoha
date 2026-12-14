@@ -9,14 +9,14 @@ import { CITY_COOKIE, REGIONS } from '@/lib/regions';
 import Select from './Select';
 
 const SALE_TILES = [
-  { label: 'Condos', href: '/listings?deal=sale&type=condo', icon: 'building' },
-  { label: 'Houses & villas', href: '/listings?deal=sale&type=house', icon: 'home' },
-  { label: 'Land', href: '/listings?deal=sale&type=land', icon: 'land' },
-  { label: 'Commercial', href: '/listings?deal=sale&type=commercial', icon: 'briefcase' },
+  { label: 'Condos', href: '/condos-for-sale', icon: 'building' },
+  { label: 'Houses & villas', href: '/houses-for-sale', icon: 'home' },
+  { label: 'Land', href: '/land-for-sale', icon: 'land' },
+  { label: 'Commercial', href: '/commercial-for-sale', icon: 'briefcase' },
 ];
 const RENT_TILES = [
-  { label: 'Condos', href: '/listings?deal=rent&type=condo', icon: 'building' },
-  { label: 'Houses', href: '/listings?deal=rent&type=house', icon: 'key' },
+  { label: 'Condos', href: '/condos-for-rent', icon: 'building' },
+  { label: 'Houses', href: '/houses-for-rent', icon: 'key' },
 ];
 
 /**

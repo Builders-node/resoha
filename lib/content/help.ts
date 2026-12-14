@@ -177,7 +177,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         id: 'ready-to-build',
         q: 'What does “Ready to build” mean?',
         a: [
-          'All four core facts are confirmed: registered free-and-clear title, road access, electricity at or near the lot, and water. Two or three of them give “Needs work”; fewer give “Raw land”. [See ready-to-build land](/listings?type=land&ready=1).',
+          'All four core facts are confirmed: registered free-and-clear title, road access, electricity at or near the lot, and water. Two or three of them give “Needs work”; fewer give “Raw land”. [See ready-to-build land](/land-for-sale?ready=1).',
         ],
       },
       {

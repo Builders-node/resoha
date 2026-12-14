@@ -721,6 +721,13 @@ UPPERCASE не используем, кроме подписей рейки `.si
   «район» с именем города (город без районов) не дублируем, выбранный район виден всегда, «Clear» справа от подписи.
   Дальше `h1.list-title` 24/700, `.list-meta`: счётчик слева, сортировка и подписка справа.
   Узкая колонка (`@container list` ≤600px): «Filters» и подписка — только иконкой.
+- **Чистые адреса каталога** (`lib/catalogPaths.ts`, по образцу Papermark и LUN): `/for-sale`, `/condos-for-rent/roatan`,
+  `/land-for-sale/roatan/west-bay` вместо `/listings?deal=…&island=…`. Первый сегмент — сделка × тип (`for-sale`, `houses-for-sale`,
+  `condos-for-sale`, `land-for-sale`, `commercial-for-sale` и то же `-for-rent`), дальше slug города из `REGIONS` и slug района.
+  Остальные фильтры — в `?query` на той же адресе. `proxy.ts` переписывает чистую адресу на `/listings`, а старую `/listings?deal=…` — 308 на чистую.
+  Ссылки на каталог в коде пишем чистыми (`catalogUrl`, `cleanCatalogHref`). Карта сайта — файл `places` (добирки от 5 объявлений).
+  Под списком на первой странице — перелинковка `CatalogLinks` (`.cat-links`): над полосой `--line` группы «Areas in {city}», «Other cities»,
+  «More in {place}» — заголовок 18/600 и ряд `.chip-btn` 13px со счётчиком `.chip-btn__n`; только добирки от 5 объявлений; ссылка на гайд района `.link-under`.
 - **Объявления на странице агентства и риелтора** (`/agency/<id>`, `/agents/<id>`): над сеткой одна строка `.agency-bar` /
   `.agent-list__bar` — вкладки-сегмент «All / For sale / For rent» слева и справа кнопка «Filters» `.fbtn.fbtn--sm` (44px, на телефоне —
   только иконка со счётчиком). Она открывает ту же модалку `FiltersModal`, что и каталог, но цены, районы и счётчик «Show N listings»
@@ -797,6 +804,9 @@ UPPERCASE не используем, кроме подписей рейки `.si
   застройщика под шапкой — одна строка `.devp-track` (иконка `clock` `--ink-3`, «Delivery track record:» 600, те же пилюли, ссылка `.link-under`);
   в шапке `/developers` — `--ghost` «Who delivers on time».
 - **Футер** `.footer`: `--bg-soft`, 12px, заголовки колонок UPPERCASE `--ink-3`.
+- **«Popular searches»** `PopularSearches` (`.pop-search`) — в обоих футерах (`.footer` и `.lp-foot`) над нижней строкой, через линию `--line`:
+  четыре группы в ряд (2 на ≤860px, 1 на ≤560px) — «Homes for sale by city», «Rentals by city», «Roatán by area», «Roatán by type»; подпись 12 UPPERCASE `--ink-3`,
+  ссылки строкой с переносом, только чистые адреса каталога (`catalogLink`). Под гайдом — тот же блок `CatalogLinks`, что под каталогом (по городу гайда).
 - **«Hogarli for business»** — одна группа ссылок, как «Інше» у LUN: For agents, For developers, For owners, For press
   (+ «Support on WhatsApp», если задан номер). В `.footer` — колонка вместо «Accounts», в `.lp-foot` — своя колонка, в Profile
   (`/menu`) — группа рядов `.hub-row` после Explore, за ней группа «Help» (FAQ и поддержка). Ссылки не дублируем в других колонках.
@@ -1332,6 +1342,11 @@ Visits — календарь первым, Plan — тарифы застрой
 заголовок «Other areas and cities» на странице района — `.lp-head2` вместо `fontSize` в `style`. На странице района — плитка «Median asking price» (`.area-stats--4`).
 
 Пятьдесят третий проход 13.12.2026 — страницы сравнений «Hogarli vs …» (`/vs`, раздел 17): Omni MLS, Encuentra24, Facebook Marketplace, JamesEdition; ссылка «Compare property sites» в меню Explore и футере `.lp`.
+
+Пятьдесят четвёртый проход 14.12.2026 — SEO по образцу Papermark, этап 1: чистые адреса каталога по городам и районам и перелинковка `.cat-links` под списком (раздел 14).
+
+Пятьдесят пятый проход 14.12.2026 — SEO, этап 1, часть 2: «Popular searches» в футерах, `CatalogLinks` под гайдами, год в заголовке выдачи гайдов и статей
+(`titleWithYear` из `lib/seoMeta.ts`, только если влезает в 65 знаков), ссылки на каталог в коде и текстах — чистыми адресами через `catalogLink`.
 
 Осталось (переводим при следующей правке этих мест):
 
