@@ -85,6 +85,8 @@ export const mapListing = (r: Row): Listing => ({
   oldPrice: Number(r.old_price ?? 0), hoa: Number(r.hoa),
   beds: r.beds, baths: Number(r.baths), sqft: r.sqft, lotAcres: Number(r.lot_acres), year: r.year,
   oceanfront: r.oceanfront, titled: r.titled, ownerFinancing: r.owner_financing,
+  // запис на перегляд можна вимкнути для оголошення (міграція 0112); до неї колонки немає — увімкнено
+  viewings: r.viewings !== false,
   lat: r.lat, lng: r.lng, agentId: r.agent_id, agencyId: r.agency_id,
   featured: r.featured, featuredRank: r.featured_rank ?? 0, active: r.active, planWait: !!r.plan_wait, views: r.views,
   createdAt: r.created_at, tags: r.tags ?? [], photos: r.photos ?? [], text: r.body ?? '',
@@ -471,9 +473,9 @@ export async function getListing(id: string): Promise<Listing | null> {
  * До міграцій 0036, 0048 і 0049 колонок details, photo_rooms, review і expires_at немає:
  * PostgREST відповідає PGRST204 — тоді зберігаємо без них.
  */
-const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'review', 'expires_at', 'body_es', 'video', 'tour'];
+const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'review', 'expires_at', 'body_es', 'video', 'tour', 'viewings'];
 const missingDetails = (e: { code?: string; message?: string } | null) =>
-  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|review|expires_at|body_es|video|tour/.test(e.message ?? ''));
+  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|review|expires_at|body_es|video|tour|viewings/.test(e.message ?? ''));
 const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete row[c]; };
 /**
  * До міграцій 0059 і 0069 немає лише body_es чи video/tour — тоді прибираємо тільки ту колонку,
@@ -481,7 +483,7 @@ const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete ro
  */
 const onlyBodyEsMissing = (e: { code?: string; message?: string } | null, row: Row) => {
   if (!missingDetails(e)) return false;
-  const col = ['body_es', 'video', 'tour'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
+  const col = ['body_es', 'video', 'tour', 'viewings'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
   return Boolean(col && delete row[col]);
 };
 
@@ -505,6 +507,8 @@ export async function createListing(input: Partial<Listing> & { agentId: string;
     oceanfront: Boolean(input.oceanfront),
     titled: input.titled ?? true,
     owner_financing: Boolean(input.ownerFinancing),
+    // за замовчуванням у базі true; пишемо лише вимкнене, щоб до міграції 0112 вставка не падала
+    ...(input.viewings === false ? { viewings: false } : {}),
     lat: Number(input.lat) || 16.3,
     lng: Number(input.lng) || -86.59,
     agent_id: input.agentId,
@@ -570,7 +574,7 @@ const LISTING_COLUMNS: Record<string, string> = {
   deal: 'deal', type: 'type', title: 'title', island: 'island', neighborhood: 'neighborhood',
   address: 'address', price: 'price', hoa: 'hoa', beds: 'beds', baths: 'baths', sqft: 'sqft',
   lotAcres: 'lot_acres', year: 'year', oceanfront: 'oceanfront', titled: 'titled',
-  ownerFinancing: 'owner_financing', lat: 'lat', lng: 'lng', tags: 'tags', photos: 'photos',
+  ownerFinancing: 'owner_financing', viewings: 'viewings', lat: 'lat', lng: 'lng', tags: 'tags', photos: 'photos',
   text: 'body', textEs: 'body_es', active: 'active',
   sourceName: 'source_name', sourceRef: 'source_ref', sourceUrl: 'source_url',
   nearby: 'nearby', details: 'details', photoRooms: 'photo_rooms',
@@ -580,7 +584,7 @@ const LISTING_COLUMNS: Record<string, string> = {
   review: 'review', expiresAt: 'expires_at',
 };
 const NUMERIC = new Set(['price', 'hoa', 'beds', 'baths', 'sqft', 'lotAcres', 'year', 'lat', 'lng']);
-const BOOLEAN = new Set(['oceanfront', 'titled', 'ownerFinancing', 'active']);
+const BOOLEAN = new Set(['oceanfront', 'titled', 'ownerFinancing', 'viewings', 'active']);
 
 export async function updateListing(id: string, patch: Partial<Listing>) {
   const row: Row = {};
@@ -1875,12 +1879,23 @@ export async function facets(q: { deal?: Deal; type?: string; agentId?: string; 
 /* ---------- analytics ---------- */
 /** PostgREST віддає не більше 1000 рядків за раз — дочитуємо сторінками. */
 async function readAll(build: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>, cap = 50000) {
-  const out: Row[] = [];
-  for (let from = 0; from < cap; from += 1000) {
-    const { data, error } = await build(from, from + 999);
-    if (error || !data) break;
-    out.push(...data);
-    if (data.length < 1000) break;
+  // перша сторінка — щоб знати, чи є далі; решту тягнемо паралельно по 6 штук,
+  // а не одну за одною (10 сторінок подій = 10 послідовних запитів — це й гальмувало аналітику)
+  const first = await build(0, 999);
+  if (first.error || !first.data) return [];
+  const out: Row[] = [...first.data];
+  if (first.data.length < 1000) return out;
+  const BATCH = 6;
+  for (let from = 1000; from < cap; from += 1000 * BATCH) {
+    const starts = Array.from({ length: BATCH }, (_, i) => from + i * 1000).filter((a) => a < cap);
+    const pages = await Promise.all(starts.map((a) => build(a, a + 999)));
+    let done = false;
+    for (const { data, error } of pages) {
+      if (error || !data) { done = true; break; }
+      out.push(...data);
+      if (data.length < 1000) { done = true; break; }
+    }
+    if (done) break;
   }
   return out;
 }
@@ -1903,14 +1918,14 @@ export async function analyticsRaw(agentId: string, agencyId: string | null, sco
       : queryListings({ agentId, includeInactive: true }),
     readAll((a, b) => byScope(client.from('listing_events')
       .select('listing_id, development_id, agent_id, kind, source, device, visitor, created_at'))
-      .gte('created_at', since).order('created_at').range(a, b)),
+      .gte('created_at', since).order('created_at').order('id').range(a, b)),
     readAll((a, b) => byScope(client.from('leads')
       .select('id, listing_id, agent_id, status, channel, created_at, handled_at'))
-      .gte('created_at', since).order('created_at').range(a, b), 10000)
+      .gte('created_at', since).order('created_at').order('id').range(a, b), 10000)
       // до міграції 0043 колонки handled_at немає — без неї, ніж без заявок
       .then((rows) => rows.length ? rows : readAll((a, b) => byScope(client.from('leads')
         .select('id, listing_id, agent_id, status, channel, created_at'))
-        .gte('created_at', since).order('created_at').range(a, b), 10000)),
+        .gte('created_at', since).order('created_at').order('id').range(a, b), 10000)),
     byScope(client.from('developments').select('id, name, slug, agent_id')).then((r: { data: Row[] | null }) => (r.data ?? []) as Row[]),
     scope === 'agency' && agencyId ? agencyMembers(agencyId) : Promise.resolve([] as Agent[]),
     readAll((a, b) => client.from('listings').select('price, sqft, type, deal, neighborhood')
@@ -1930,17 +1945,17 @@ export async function adminAnalyticsRaw(days: number) {
     queryListings({ includeInactive: true }, ALL_LISTINGS),
     readAll((a, b) => client.from('listing_events')
       .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, created_at')
-      .gte('created_at', since).order('created_at').range(a, b)),
+      .gte('created_at', since).order('created_at').order('id').range(a, b)),
     readAll((a, b) => client.from('leads')
       .select('id, listing_id, agent_id, agency_id, status, channel, created_at, handled_at')
-      .gte('created_at', since).order('created_at').range(a, b), 20000),
+      .gte('created_at', since).order('created_at').order('id').range(a, b), 20000),
     client.from('developments').select('id, name, slug, agent_id, agency_id').then((r: { data: Row[] | null }) => r.data ?? []),
     readAll((a, b) => client.from('profiles')
       .select('id, role, name, avatar, agency_id, verified, active, created_at').order('created_at').range(a, b), 20000),
     client.from('agencies').select('id, name, verified, created_at').then((r: { data: Row[] | null }) => r.data ?? []),
     readAll((a, b) => client.from('search_events')
       .select('deal, type, areas, price_min, price_max, beds, q, results, device, visitor, created_at')
-      .gte('created_at', since).order('created_at').range(a, b)),
+      .gte('created_at', since).order('created_at').order('id').range(a, b)),
     readAll((a, b) => client.from('listings').select('price, sqft, type, deal, neighborhood')
       .eq('active', true).gt('sqft', 0).gt('price', 0).range(a, b), 5000),
   ]);

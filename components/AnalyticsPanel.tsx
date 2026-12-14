@@ -17,6 +17,10 @@ import Select from './Select';
 
 type Data = Analytics & { scope: 'own' | 'agency' };
 
+/** Уже завантажені зрізи аналітики (період × охоплення × агенція): назад на 30 днів — без нового запиту. */
+const AN_TTL = 5 * 60000;
+const AN_CACHE = new Map<string, { at: number; data: Data }>();
+
 export const C = { views: '#2a78d6', visitors: '#4a3aa7', leads: '#eb6834', good: '#0ca30c', bad: '#d03b3b' };
 // послідовна шкала одного тону (світліше = менше) — для теплової карти й воронки
 export const BLUE = ['#eef4fd', '#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#184f95', '#0d366b'];
@@ -518,11 +522,17 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
   useEffect(() => {
     let off = false;
     const key = `${days}|${scope}`;
+    const ck = `${key}|${agencyName ?? ''}`;
+    // уже відкритий зріз показуємо одразу з памʼяті (5 хв), а не вантажимо ще раз
+    const hit = AN_CACHE.get(ck);
+    if (hit && Date.now() - hit.at < AN_TTL) { Promise.resolve().then(() => { if (!off) { setData(hit.data); setLoaded(key); } }); return () => { off = true; }; }
     fetch(`/api/analytics?days=${days}&scope=${scope}`).then((r) => r.json()).then((d) => {
-      if (!off) { setData(d.totals ? d : null); setLoaded(key); }
+      const v = d.totals ? d : null;
+      if (v) AN_CACHE.set(ck, { at: Date.now(), data: v });
+      if (!off) { setData(v); setLoaded(key); }
     }).catch(() => { if (!off) setLoaded(key); });
     return () => { off = true; };
-  }, [days, scope]);
+  }, [days, scope, agencyName]);
 
   const memberName = useMemo(() => {
     const m = new Map((data?.agents ?? []).map((a) => [a.id, a.name]));

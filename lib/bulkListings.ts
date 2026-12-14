@@ -3,7 +3,7 @@ import { UNIT_STATUSES, type UnitStatus } from './units';
 import type { Listing } from './types';
 
 /**
- * Масові дії з кабінету: ціна, стан продажу, зняти з показу, видалити.
+ * Масові дії з кабінету: ціна, стан продажу, перегляди, зняти з показу, видалити.
  * Кожне оголошення йде тим самим шляхом, що й поодинці (updateListing / deleteListing),
  * тож права, модерація й історія цін працюють як завжди — RLS просто не пустить до чужого.
  */
@@ -11,6 +11,7 @@ export type BulkAction =
   | { action: 'price'; mode: 'set'; value: number }
   | { action: 'price'; mode: 'percent'; value: number }
   | { action: 'status'; status: UnitStatus }
+  | { action: 'viewings'; on: boolean }
   | { action: 'takedown' }
   | { action: 'delete' };
 
@@ -33,6 +34,9 @@ export function parseBulk(body: Record<string, unknown>): { ids: string[]; op: B
     case 'status':
       if (!UNIT_STATUSES.some(([k]) => k === body.status)) return 'Unknown status';
       return { ids, op: { action: 'status', status: body.status as UnitStatus } };
+    case 'viewings':
+      if (typeof body.on !== 'boolean') return 'Choose on or off';
+      return { ids, op: { action: 'viewings', on: body.on } };
     case 'takedown':
       return { ids, op: { action: 'takedown' } };
     case 'delete':
@@ -56,6 +60,8 @@ async function one(id: string, op: BulkAction): Promise<boolean> {
       patch = { price: bump(cur.price, op.value) };
     }
   } else if (op.action === 'status') patch = { status: op.status };
+  // запис на перегляд (міграція 0112)
+  else if (op.action === 'viewings') patch = { viewings: op.on };
   // «зняти» = той самий перемикач, що й «Unpublish» у таблиці: строк і модерація не чіпаються
   else patch = { active: false };
   return Boolean(await updateListing(id, patch));

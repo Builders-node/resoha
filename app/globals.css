@@ -2601,6 +2601,8 @@ html{scroll-behavior:smooth}
 .lf__opt.is-on svg{color:var(--orange)}
 
 .lf__checks{display:flex;flex-wrap:wrap;gap:10px}
+.lf__viewings{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lf__viewings-note{display:block;margin-top:2px}
 .lf__check{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;
   font-size:13px;font-weight:600;cursor:pointer;transition:all var(--dur) var(--ease)}
 .lf__check:hover{border-color:var(--ink-3)}
