@@ -83,7 +83,7 @@ export default async function FaqLanding() {
           <ol>
             {sections.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>)}
           </ol>
-          <Link className="btn btn--primary btn--block btn--sm" href={lp('/listings?deal=sale')}>{t('Browse listings')}</Link>
+          <Link className="btn btn--primary btn--block btn--sm" href={lp('/for-sale')}>{t('Browse listings')}</Link>
         </aside>
 
         <div className="lp-content">
@@ -135,7 +135,7 @@ export default async function FaqLanding() {
             <p>{t('Ask an island agent directly, or browse what is for sale right now.')}</p>
           </div>
           <div className="lp-cta__btns">
-            <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--orange btn--lg" href={lp('/for-sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
             <Link className="btn btn--lg lp-cta__ghost" href={lp('/agents')}>{t('Find an agent')}</Link>
             {CONTACT_EMAIL && <a className="btn btn--lg lp-cta__ghost" href={`mailto:${CONTACT_EMAIL}`}>{t('Write to us')}</a>}
           </div>

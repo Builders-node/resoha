@@ -114,7 +114,7 @@ export default async function AgencyPage({ params, searchParams }: {
   // крихти як у підвалі сторінки
   const crumbs = [
     { name: t('Home'), path: '/' },
-    { name: t('Agencies'), path: '/listings?deal=sale' },
+    { name: t('Agencies'), path: '/for-sale' },
     { name: agency.name, path: `/agency/${agency.id}` },
   ];
 
@@ -244,7 +244,7 @@ export default async function AgencyPage({ params, searchParams }: {
       </section>
 
       <div className="crumbs crumbs--foot small muted">
-        <Link href={lp('/')}>{t('Home')}</Link> · <Link href={lp('/listings?deal=sale')}>{t('Agencies')}</Link> · {agency.name}
+        <Link href={lp('/')}>{t('Home')}</Link> · <Link href={lp('/for-sale')}>{t('Agencies')}</Link> · {agency.name}
       </div>
     </div>
   );

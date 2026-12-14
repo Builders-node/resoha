@@ -75,7 +75,7 @@ export default async function VsPage({ params }: { params: Promise<{ slug: strin
         <p className="lp-hero__lead">{t(c.lead)}</p>
         <p className="ix-hero__status"><Icon name="calendar" size={16} />{t('Facts checked on {date}', { date: checked })} · {t('Sources at the end of the page')}</p>
         <div className="hero__cta">
-          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/for-sale')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}</Link>
           <Link className="btn btn--ghost btn--lg" href={lp('/vs')}>{t('All comparisons')}</Link>
         </div>
       </header>
@@ -154,7 +154,7 @@ export default async function VsPage({ params }: { params: Promise<{ slug: strin
     <LpCta
       title={t('Search the whole Honduran market')}
       text={t('Homes, condos, land, rentals and new developments, in English and Spanish, free for buyers and owners.')}
-      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      primary={{ href: '/for-sale', label: t('Browse listings') }}
       secondary={{ href: '/for-owners', label: t('List my property for free') }}
       photo={4}
     />

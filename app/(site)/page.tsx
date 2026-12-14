@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cleanCatalogHref } from '@/lib/catalogPaths';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
@@ -34,7 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Картка району завжди веде в каталог з цим районом — однаково для всіх районів і мов. */
 function areaHref(name: string) {
-  return `/listings?neighborhoods=${encodeURIComponent(name)}`;
+  // чиста адреса району (/for-sale/roatan/west-bay), якщо район відомий; інакше — фільтр каталогу
+  return cleanCatalogHref(new URLSearchParams({ deal: 'sale', neighborhoods: name })) ?? `/listings?neighborhoods=${encodeURIComponent(name)}`;
 }
 
 /** Кімнати, що показують сам район, а не інтерʼєр: їх беремо на обкладинку першими. */
@@ -198,7 +200,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="wrap">
           <div className="section__head">
             <h2>{t('Just listed')}</h2>
-            <Link className="btn btn--primary" href={lp('/listings?deal=sale&sort=new')}>{t('All new listings')} <Icon name="arrowRight" size={18} /></Link>
+            <Link className="btn btn--primary" href={lp('/for-sale?sort=new')}>{t('All new listings')} <Icon name="arrowRight" size={18} /></Link>
           </div>
           <div className="grid grid--4 grid--rail">
             {fresh.map((l) => (

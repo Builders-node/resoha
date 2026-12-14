@@ -5925,3 +5925,8 @@ li.gs__row{cursor:default;padding:10px 16px}
   .vs-table td,.vs-table td:first-child{min-width:0}
   .lp .vs-pick,.lp .vs-hub{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ===== Перелінковка під каталогом (CatalogLinks): сусідні добірки чистими адресами ===== */
+.cat-links{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:20px}
+.cat-links h2{font-size:18px;font-weight:600;margin:0 0 12px}
+.cat-links .chip-btn{display:inline-flex;align-items:center;padding:8px 14px;font-size:13px;text-decoration:none}

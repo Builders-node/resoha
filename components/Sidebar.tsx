@@ -13,6 +13,7 @@ import CurrencySwitch from './CurrencySwitch';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { stripLang } from '@/lib/i18n/paths';
+import { catalogParams, parseCatalogPath } from '@/lib/catalogPaths';
 
 /** Нижня панель кабінету на телефоні: те, з чим ріелтор працює щодня. Решта — у хабі «Profile» (/menu). */
 type Match = (path: string, deal: string, type: string) => boolean;
@@ -21,10 +22,10 @@ const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; mobOnly
   // «home» вже зайнятий продажем, тож головна їде під островом — і в ряду іконок її ні з чим не сплутати.
   // mobOnly: у рейці на ПК на головну веде логотип, пункт «Home» дублював його; на телефоні логотипа немає
   { href: '/', ico: 'island', cap: 'Home', mobOnly: true, match: (p) => p === '/' },
-  { href: '/listings?deal=sale', ico: 'home', cap: 'Buy', match: (p, deal, type) => p === '/listings' && deal === 'sale' && type !== 'land' },
-  { href: '/listings?deal=rent', ico: 'key', cap: 'Rent', match: (p, deal) => p === '/listings' && deal === 'rent' },
+  { href: '/for-sale', ico: 'home', cap: 'Buy', match: (p, deal, type) => p === '/listings' && deal === 'sale' && type !== 'land' },
+  { href: '/for-rent', ico: 'key', cap: 'Rent', match: (p, deal) => p === '/listings' && deal === 'rent' },
   // deskOnly — пункт лишається у вертикальній рейці, а на телефоні — рядком у хабі «Profile» (/menu)
-  { href: '/listings?type=land', ico: 'land', cap: 'Land', deskOnly: true, match: (p, _deal, type) => p === '/listings' && type === 'land' },
+  { href: '/land-for-sale', ico: 'land', cap: 'Land', deskOnly: true, match: (p, _deal, type) => p === '/listings' && type === 'land' },
   { href: '/developments', ico: 'building', cap: 'New builds', deskOnly: true, match: (p) => p.startsWith('/developments') },
   // /saved показує збережене гостем у браузері, а залогіненого веде у вкладку кабінету
   { href: '/saved', ico: 'heart', cap: 'Saved', match: (p) => p === '/account' || p === '/saved' },
@@ -34,11 +35,13 @@ const NAV: { href: string; ico: string; cap: string; deskOnly?: boolean; mobOnly
 export default function Sidebar({ session }: { session: Session | null }) {
   const router = useRouter();
   // на /es/... активний пункт рахуємо за шляхом без префікса мови
-  const pathname = stripLang(usePathname()).path;
+  const rawPath = stripLang(usePathname()).path;
+  // чиста адреса каталогу (/for-sale/roatan) — той самий каталог /listings
+  const pathname = parseCatalogPath(rawPath) ? '/listings' : rawPath;
   const lp = useLp();
   const [menu, setMenu] = useState(false);   // меню «More» на десктопі: налаштування, акаунти, вихід
   const t = useT();
-  const params = useSearchParams();
+  const params = catalogParams(rawPath, useSearchParams());
   const deal = params.get('deal') ?? '';
   const type = params.get('type') ?? '';
   const isAgent = session?.role === 'agent';

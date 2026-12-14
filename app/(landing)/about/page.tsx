@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const AUDIENCES = [
   {
-    icon: 'search', photo: 'listing', title: 'Buyers and renters', href: '/listings?deal=sale', link: 'Browse listings',
+    icon: 'search', photo: 'listing', title: 'Buyers and renters', href: '/for-sale', link: 'Browse listings',
     text: 'Homes, condos, rentals and land across Honduras on one map, with the facts to check before you pay a deposit.',
     points: ['Free, no sign-up needed to search', 'Contact the agent directly', 'Saved searches and price alerts'],
   },
@@ -100,7 +100,7 @@ export default async function AboutPage() {
             {t('Hogarli is the property platform for Honduras. Buyers find homes, rentals and land; realtors, agencies and developers sell them. Every listing links back to the people who hold it.')}
           </p>
           <div className="hero__cta">
-            <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale')}>
+            <Link className="btn btn--primary btn--lg" href={lp('/for-sale')}>
               <span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}
             </Link>
             <Link className="btn btn--ghost btn--lg" href={lp('/for-agents')}>{t('List your properties')}</Link>
@@ -174,7 +174,7 @@ export default async function AboutPage() {
           <section className="section">
             <div className="section__head lp-head2 lp-head2--row">
               <h2><span className="lp-hl">{t('Live on Hogarli')}</span> {t('right now')}</h2>
-              <Link className="btn btn--ghost" href={lp('/listings?deal=sale')}>{t('See all listings')}</Link>
+              <Link className="btn btn--ghost" href={lp('/for-sale')}>{t('See all listings')}</Link>
             </div>
             <LpRail photos={rail} lp={lp} />
           </section>
@@ -245,7 +245,7 @@ export default async function AboutPage() {
             <p>{t('Search every listing for free, or bring your own listings to buyers already looking.')}</p>
           </div>
           <div className="lp-cta__btns">
-            <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale')}>
+            <Link className="btn btn--orange btn--lg" href={lp('/for-sale')}>
               <span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}
             </Link>
             <Link className="btn btn--lg lp-cta__ghost" href={lp('/for-agents')}>{t('For agents')}</Link>

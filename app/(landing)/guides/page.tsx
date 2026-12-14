@@ -149,7 +149,7 @@ export default async function GuidesPage() {
       <LpLive
         title={t('Put the guides to work')}
         lead={t('What is listed on Hogarli right now, live from our catalogue.')}
-        more={{ href: '/listings?deal=sale', label: t('See all listings') }}
+        more={{ href: '/for-sale', label: t('See all listings') }}
         cities
       />
 
@@ -162,7 +162,7 @@ export default async function GuidesPage() {
     <LpCta
       title={t('Ready to look at real homes?')}
       text={t('Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.')}
-      primary={{ href: '/listings?deal=sale', label: t('Browse listings') }}
+      primary={{ href: '/for-sale', label: t('Browse listings') }}
       secondary={{ href: '/market', label: t('Read the market report') }}
       photo={5}
     />

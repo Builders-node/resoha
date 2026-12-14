@@ -92,8 +92,8 @@ export default function MenuHub({ session }: { session: Session | null }) {
         <h2 className="hub__h">{t('Explore')}</h2>
         {!agent && session && <Row href="/account" ico="user" label={t('My account')} />}
         <Row href="/saved" ico="heart" label={t('Saved listings')} />
-        <Row href={lp('/listings?deal=sale')} ico="home" label={t('Buy')} />
-        <Row href={lp('/listings?deal=rent')} ico="key" label={t('Rent')} />
+        <Row href={lp('/for-sale')} ico="home" label={t('Buy')} />
+        <Row href={lp('/for-rent')} ico="key" label={t('Rent')} />
         <Row href={lp('/developments')} ico="building" label={t('New developments')} />
         <Row href={lp('/listings?type=land')} ico="land" label={t('Land & lots')} />
         <Row href={lp('/agents')} ico="users" label={t('Agents & agencies')} />

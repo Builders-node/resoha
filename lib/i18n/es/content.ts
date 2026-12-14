@@ -484,8 +484,8 @@ export const ES_CONTENT: Record<string, string> = {
     "La isla cambia mucho de oeste a este. West Bay y West End son los centros turísticos y de expatriados; Sandy Bay es residencial; Coxen Hole y French Harbour son las ciudades de trabajo; el East End es donde está el terreno. Compárelas en nuestra [guía de las zonas de Roatán](/guides/best-areas-to-live-in-roatan) o explore las [páginas de zonas](/areas).",
   "3. Shortlist listings and agents":
     "3. Preseleccione anuncios y agentes",
-  "Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Hogarli](/listings?deal=sale), every listing links back to the island agency that holds it, so you can see where the details came from.":
-    "Como no hay MLS, la misma propiedad puede aparecer con precios distintos en sitios distintos, y las casas vendidas a menudo siguen en línea. En [Hogarli](/listings?deal=sale), cada anuncio enlaza con la agencia de la isla que lo tiene, para que vea de dónde salen los datos.",
+  "Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Hogarli](/for-sale), every listing links back to the island agency that holds it, so you can see where the details came from.":
+    "Como no hay MLS, la misma propiedad puede aparecer con precios distintos en sitios distintos, y las casas vendidas a menudo siguen en línea. En [Hogarli](/for-sale), cada anuncio enlaza con la agencia de la isla que lo tiene, para que vea de dónde salen los datos.",
   "Ask any agent how long they have worked on the island, which agency they belong to and for references from past buyers. Read reviews on their [Hogarli profile](/agents).":
     "Pregunte a cualquier agente cuánto tiempo lleva trabajando en la isla, a qué agencia pertenece y pida referencias de compradores anteriores. Lea las reseñas en su [perfil de Hogarli](/agents).",
   "4. Offer and purchase agreement":
@@ -720,8 +720,8 @@ export const ES_CONTENT: Record<string, string> = {
     "Antes de comprar para alquilar",
   "Ask the seller or agent for real booking history, not projections. Check whether the building or community allows short-term rentals, and what share of revenue its rental programme takes. Remember that you will pay the island’s [closing costs](/guides/roatan-closing-costs) and a 10% capital gains tax when you sell.":
     "Pida al vendedor o al agente el historial real de reservas, no proyecciones. Compruebe si el edificio o la comunidad permite alquileres de corta estancia y qué parte de los ingresos se queda su programa de alquiler. Recuerde que pagará los [gastos de cierre](/guides/roatan-closing-costs) de la isla y un 10 % de impuesto sobre la ganancia de capital cuando venda.",
-  'Run your own numbers in the [rental yield calculator](/rental-yield-calculator); every condo and house for sale on Hogarli has one with its price and HOA filled in. Browse listings tagged [Rental income](/listings?deal=sale&tags=Rental%20income).':
-    'Haga sus propios cálculos con la [calculadora de rentabilidad](/rental-yield-calculator); cada condominio y casa en venta en Hogarli tiene una con su precio y HOA ya cargados. Vea los anuncios con la etiqueta [Ingresos por alquiler](/listings?deal=sale&tags=Rental%20income).',
+  'Run your own numbers in the [rental yield calculator](/rental-yield-calculator); every condo and house for sale on Hogarli has one with its price and HOA filled in. Browse listings tagged [Rental income](/for-sale?tags=Rental+income).':
+    'Haga sus propios cálculos con la [calculadora de rentabilidad](/rental-yield-calculator); cada condominio y casa en venta en Hogarli tiene una con su precio y HOA ya cargados. Vea los anuncios con la etiqueta [Ingresos por alquiler](/for-sale?tags=Rental+income).',
   "Figures are third-party estimates for the whole island and change month to month. They are not a forecast for any particular property.":
     "Las cifras son estimaciones de terceros para toda la isla y cambian de un mes a otro. No son una previsión para ninguna propiedad en particular.",
   "Is Airbnb profitable in Roatán?":
@@ -950,8 +950,8 @@ export const ES_CONTENT: Record<string, string> = {
     "Conozca los procedimientos ante tormentas y la ruta a un centro médico.",
   "Compare areas in person before making a long-term property commitment.":
     "Compare zonas en persona antes de comprometerse a largo plazo.",
-  "Compare [properties for sale](/listings?deal=sale) or [rentals](/listings?deal=rent) while deciding which area suits you.":
-    "Compare [propiedades en venta](/listings?deal=sale) o [en renta](/listings?deal=rent) mientras elige su zona.",
+  "Compare [properties for sale](/for-sale) or [rentals](/for-rent) while deciding which area suits you.":
+    "Compare [propiedades en venta](/for-sale) o [en renta](/for-rent) mientras elige su zona.",
   "Questions buyers ask":
     "Preguntas frecuentes",
   "What is the safest area to live in Roatán?":
@@ -1027,8 +1027,8 @@ export const ES_CONTENT: Record<string, string> = {
     "Fuentes: [página de West End](/areas/west-end) y [página de West Bay](/areas/west-bay). Son tres ejemplos seleccionados, no una muestra representativa del mercado. Confirme con el agente la disponibilidad, duración del contrato, depósito y servicios incluidos.",
   "Compare like with like. A studio and a two-bedroom home answer different needs. Before comparing the amounts, check whether each offer includes furniture, water, internet, parking or any community charges. Record anything paid separately rather than assuming the rent covers it.":
     "Compare viviendas equivalentes. Un estudio y una vivienda de dos habitaciones resuelven necesidades distintas. Antes de comparar los montos, revise si incluyen muebles, agua, internet, estacionamiento o cuotas de la comunidad. Anote por separado lo que le corresponde pagar.",
-  "Use the [rental listings](/listings?deal=rent) to build your shortlist, checking the location of each home. The listing search also includes other parts of Honduras.":
-    "Puede comenzar por las [propiedades en renta](/listings?deal=rent), comprobando la ubicación de cada una. El buscador también incluye propiedades en otras partes de Honduras.",
+  "Use the [rental listings](/for-rent) to build your shortlist, checking the location of each home. The listing search also includes other parts of Honduras.":
+    "Puede comenzar por las [propiedades en renta](/for-rent), comprobando la ubicación de cada una. El buscador también incluye propiedades en otras partes de Honduras.",
   "A monthly budget for living in Roatán":
     "Presupuesto mensual para vivir en Roatán",
   "Use one currency throughout your worksheet. Where a bill is in lempiras and your rent is quoted in US dollars, record the conversion rate and any payment charge actually available to you.":
@@ -1294,8 +1294,8 @@ export const ES_CONTENT: Record<string, string> = {
     "¿Por cuál empezar?",
   "Start with **West End** if your main question is whether village life fits your daily routine. Start with **West Bay** if you want to compare beach-area homes and condo-building services. In either case, choose the particular home only after checking its access, terms and ongoing costs.":
     "Comience por **West End** si quiere comprobar si la vida de pueblo encaja con su rutina. Comience por **West Bay** si busca comparar viviendas cerca de la playa y servicios de edificios de condominios. En ambos casos, revise acceso, condiciones y gastos de la propiedad concreta.",
-  "If neither fits, widen the search using the [island-wide area guide](/guides/best-areas-to-live-in-roatan). Browse [homes for sale](/listings?deal=sale) or [rentals](/listings?deal=rent), checking each property's location; the general search also includes mainland Honduras.":
-    "Si ninguna encaja, amplíe la búsqueda con la [guía de zonas de la isla](/guides/best-areas-to-live-in-roatan). Consulte [propiedades en venta](/listings?deal=sale) o [en renta](/listings?deal=rent), verificando cada ubicación: el buscador general también incluye tierra firme.",
+  "If neither fits, widen the search using the [island-wide area guide](/guides/best-areas-to-live-in-roatan). Browse [homes for sale](/for-sale) or [rentals](/for-rent), checking each property's location; the general search also includes mainland Honduras.":
+    "Si ninguna encaja, amplíe la búsqueda con la [guía de zonas de la isla](/guides/best-areas-to-live-in-roatan). Consulte [propiedades en venta](/for-sale) o [en renta](/for-rent), verificando cada ubicación: el buscador general también incluye tierra firme.",
   "Start with the area character, then compare individual properties. A home marketed under an area name may be outside the part you intend to walk around.":
     "Primero compare el entorno y después las propiedades. Un anuncio agrupado bajo el nombre de una zona puede quedar fuera del sector por donde usted quiere caminar.",
   "West End vs West Bay: Where to Live":
@@ -1466,8 +1466,8 @@ export const ES_CONTENT: Record<string, string> = {
     "Anuncios de Facebook sin empresa, sin dirección y con fotos que aparecen en otros sitios.",
   "A contract with no description of the property's registry number or boundaries.":
     "Un contrato sin el número de registro ni los linderos de la propiedad.",
-  "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/listings?deal=sale) on Hogarli and contact the developer or agent directly from the listing.":
-    "Encontrará más señales de alerta en [cómo detectar estafas inmobiliarias en Honduras](/blog/how-to-spot-property-scams-in-honduras). Cuando esté listo, vea [proyectos nuevos](/developments) y [casas en venta](/listings?deal=sale) en Hogarli y contacte al desarrollador o agente directamente desde el anuncio.",
+  "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/for-sale) on Hogarli and contact the developer or agent directly from the listing.":
+    "Encontrará más señales de alerta en [cómo detectar estafas inmobiliarias en Honduras](/blog/how-to-spot-property-scams-in-honduras). Cuando esté listo, vea [proyectos nuevos](/developments) y [casas en venta](/for-sale) en Hogarli y contacte al desarrollador o agente directamente desde el anuncio.",
   "6. Avoid the common traps":
     "6. Evite las trampas comunes",
   "Can I buy a house in Honduras without travelling there?":

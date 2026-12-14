@@ -37,14 +37,14 @@ export default function GuestSaved() {
           <div className="panel empty">
             <div className="empty__ico"><Icon name="heart" size={40} /></div>
             <p>{t('Nothing saved yet. Tap the heart on any listing to keep it here.')}</p>
-            <Link className="btn btn--primary" href={lp('/listings?deal=sale')}>{t('Browse the listings')}</Link>
+            <Link className="btn btn--primary" href={lp('/for-sale')}>{t('Browse the listings')}</Link>
           </div>
         ) : loading && items.length === 0 ? (
           <SkCards n={Math.min(Math.max(ids.length, 1), 4)} />
         ) : items.length === 0 ? (
           <div className="panel empty">
             <p>{t('These listings are no longer on the market.')}</p>
-            <Link className="btn btn--primary" href={lp('/listings?deal=sale')}>{t('Browse the listings')}</Link>
+            <Link className="btn btn--primary" href={lp('/for-sale')}>{t('Browse the listings')}</Link>
           </div>
         ) : (
           <div className="grid grid--4">

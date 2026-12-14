@@ -6,6 +6,7 @@ import { makeT, type Lang } from './i18n';
 import { localePath } from './i18n/paths';
 import { fmtNumber } from './format';
 import { catalogPlace, catalogTitle } from './catalogTitle';
+import { cleanCatalogHref } from './catalogPaths';
 
 export { catalogTitle };
 import { OG_LOCALE, localized } from './seoMeta';
@@ -55,6 +56,9 @@ function coreOf(f: Filters): Filters {
 export function catalogUrl(f: Filters, page = 1) {
   const p = new URLSearchParams(toQuery(f));
   if (page > 1) p.set('page', String(page));
+  // чиста адреса (/condos-for-sale/roatan/west-bay), якщо комбінацію можна так записати
+  const clean = cleanCatalogHref(p);
+  if (clean) return clean;
   const s = p.toString();
   return `/listings${s ? `?${s}` : ''}`;
 }

@@ -9,10 +9,10 @@ import { COMPETITORS } from '@/lib/content/compare';
 import { SITE_URL } from '@/lib/site';
 import { DEV_CITIES } from '@/lib/devHub';
 import { fromParams, toQuery } from '@/lib/filters';
-import { catalogUrl, loadCatalogPage } from '@/lib/catalogSeo';
+import { THIN_LISTINGS, catalogUrl, loadCatalogPage } from '@/lib/catalogSeo';
 import { cloneMap } from '@/lib/clones';
 import { supabaseAnon } from '@/lib/supabase/anon';
-import { both, sitemapDevelopments, sitemapIds, sitemapListings, sitemapNews } from '@/lib/sitemapData';
+import { both, sitemapCatalogPlaces, sitemapDevelopments, sitemapIds, sitemapListings, sitemapNews } from '@/lib/sitemapData';
 import { newsPath } from '@/lib/newsUrl';
 import { indexHistory } from '@/lib/priceIndexArchive';
 
@@ -27,8 +27,8 @@ export async function generateSitemaps() {
 
 /**
  * Каталог з фільтрами в карті сайту — лише розділ і розділ × тип (продаж/оренда × кондо/будинок/земля).
- * Міста, райони, спальні й «біля моря» лишаються індексованими сторінками, якщо не тонкі,
- * але в карту не йдуть: їх знаходять за посиланнями з оголошень і сторінок районів.
+ * Міста й райони чистими адресами — окремим файлом «places». Спальні й «біля моря» лишаються
+ * індексованими сторінками, якщо не тонкі, але в карту не йдуть: їх знаходять за посиланнями.
  */
 const CATALOG = [
   'deal=sale', 'deal=rent',
@@ -106,6 +106,12 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...developers.filter((d) => withProjects.has(d.id))
         .flatMap((d) => both(`/developers/${d.slug}`, { changeFrequency: 'weekly', priority: 0.6 })),
     ];
+  }
+
+  if (key === 'places') {
+    // каталог по містах і районах чистими адресами: /for-sale/roatan, /condos-for-rent/roatan/west-bay
+    const places = await sitemapCatalogPlaces(THIN_LISTINGS).catch(() => []);
+    return places.flatMap((p) => both(p.path, { changeFrequency: 'daily', priority: p.path.split('/').length > 3 ? 0.7 : 0.8 }));
   }
 
   if (key === 'people') {

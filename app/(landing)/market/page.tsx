@@ -120,7 +120,7 @@ export default async function MarketPage() {
         <p className="lp-hero__lead">{t('How many homes are for sale, what they sell for, how long it takes and what buying costs, with a source for every number.')}</p>
         <p className="ix-hero__status"><Icon name="calendar" size={16} />{t('Figures checked')} <time dateTime={MARKET_UPDATED}>{fmtDate(MARKET_UPDATED, lang)}</time> · {t('Hogarli catalogue counts update live')}</p>
         <div className="hero__cta">
-          <Link className="btn btn--primary btn--lg" href={lp('/listings?deal=sale&island=Roat%C3%A1n')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('See homes for sale')}</Link>
+          <Link className="btn btn--primary btn--lg" href={lp('/for-sale/roatan')}><span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('See homes for sale')}</Link>
           <Link className="btn btn--ghost btn--lg" href={lp('/market/price-index')}>{t('Hogarli Price Index')}</Link>
         </div>
       </header>
@@ -210,7 +210,7 @@ export default async function MarketPage() {
         <section className="section">
           <div className="section__head lp-head2 lp-head2--row">
             <h2>{t('Homes for sale in Roatán')} <span className="lp-hl">{t('right now')}</span></h2>
-            <Link className="btn btn--ghost" href={lp('/listings?deal=sale&island=Roat%C3%A1n')}>{t('See all listings')}</Link>
+            <Link className="btn btn--ghost" href={lp('/for-sale/roatan')}>{t('See all listings')}</Link>
           </div>
           <LpRail photos={forSale} lp={lp} />
         </section>
@@ -263,7 +263,7 @@ export default async function MarketPage() {
           <p>{t('Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.')}</p>
         </div>
         <div className="lp-cta__btns">
-          <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale&island=Roat%C3%A1n')}>
+          <Link className="btn btn--orange btn--lg" href={lp('/for-sale/roatan')}>
             <span className="lp-ar"><Icon name="arrowRight" size={16} /></span>{t('Browse listings')}
           </Link>
           <Link className="btn btn--lg lp-cta__ghost" href={lp('/market/price-index')}>{t('Hogarli Price Index')}</Link>

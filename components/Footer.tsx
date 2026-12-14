@@ -26,10 +26,10 @@ export default async function Footer() {
           <div>
             <h4>{t('Property')}</h4>
             <ul>
-              <li><Link href={lp('/listings?deal=sale')}>{t('Homes & condos for sale')}</Link></li>
-              <li><Link href={lp('/listings?deal=rent')}>{t('Long-term rentals')}</Link></li>
-              <li><Link href={lp('/listings?deal=sale&type=land')}>{t('Land & lots')}</Link></li>
-              <li><Link href={lp('/listings?deal=sale&oceanfront=1')}>{t('Oceanfront')}</Link></li>
+              <li><Link href={lp('/for-sale')}>{t('Homes & condos for sale')}</Link></li>
+              <li><Link href={lp('/for-rent')}>{t('Long-term rentals')}</Link></li>
+              <li><Link href={lp('/land-for-sale')}>{t('Land & lots')}</Link></li>
+              <li><Link href={lp('/for-sale?oceanfront=1')}>{t('Oceanfront')}</Link></li>
             </ul>
           </div>
           <div>

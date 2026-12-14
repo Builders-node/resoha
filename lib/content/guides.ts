@@ -155,7 +155,7 @@ const ROATAN_GUIDES: Guide[] = [
       {
         h: '3. Shortlist listings and agents',
         body: [
-          'Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Hogarli](/listings?deal=sale), every listing links back to the island agency that holds it, so you can see where the details came from.',
+          'Because there is no MLS, the same property can appear at different prices on different sites, and sold homes often stay online. On [Hogarli](/for-sale), every listing links back to the island agency that holds it, so you can see where the details came from.',
           'Ask any agent how long they have worked on the island, which agency they belong to and for references from past buyers. Read reviews on their [Hogarli profile](/agents).',
         ],
       },
@@ -381,7 +381,7 @@ const ROATAN_GUIDES: Guide[] = [
         h: 'Before you buy for rental',
         body: [
           'Ask the seller or agent for real booking history, not projections. Check whether the building or community allows short-term rentals, and what share of revenue its rental programme takes. Remember that you will pay the island’s [closing costs](/guides/roatan-closing-costs) and a 10% capital gains tax when you sell.',
-          'Run your own numbers in the [rental yield calculator](/rental-yield-calculator); every condo and house for sale on Hogarli has one with its price and HOA filled in. Browse listings tagged [Rental income](/listings?deal=sale&tags=Rental%20income).',
+          'Run your own numbers in the [rental yield calculator](/rental-yield-calculator); every condo and house for sale on Hogarli has one with its price and HOA filled in. Browse listings tagged [Rental income](/for-sale?tags=Rental+income).',
         ],
       },
       { h: 'Important', body: [{ note: 'Figures are third-party estimates for the whole island and change month to month. They are not a forecast for any particular property.' }] },
@@ -581,7 +581,7 @@ const ROATAN_GUIDES: Guide[] = [
               "Learn the building’s storm procedures and the route to medical care.",
               "Compare areas in person before making a long-term property commitment.",
             ] },
-          "Compare [properties for sale](/listings?deal=sale) or [rentals](/listings?deal=rent) while deciding which area suits you.",
+          "Compare [properties for sale](/for-sale) or [rentals](/for-rent) while deciding which area suits you.",
         ],
       },
     ],
@@ -640,7 +640,7 @@ const ROATAN_GUIDES: Guide[] = [
           },
           "Sources: [West End area page](/areas/west-end) and [West Bay area page](/areas/west-bay). This is a selection of three advertised homes, not a representative survey. Confirm availability, lease length, deposit and included services with the listing agent.",
           "Compare like with like. A studio and a two-bedroom home answer different needs. Before comparing the amounts, check whether each offer includes furniture, water, internet, parking or any community charges. Record anything paid separately rather than assuming the rent covers it.",
-          "Use the [rental listings](/listings?deal=rent) to build your shortlist, checking the location of each home. The listing search also includes other parts of Honduras.",
+          "Use the [rental listings](/for-rent) to build your shortlist, checking the location of each home. The listing search also includes other parts of Honduras.",
         ],
       },
       {
@@ -857,7 +857,7 @@ const ROATAN_GUIDES: Guide[] = [
         h: "Which should you shortlist?",
         body: [
           "Start with **West End** if your main question is whether village life fits your daily routine. Start with **West Bay** if you want to compare beach-area homes and condo-building services. In either case, choose the particular home only after checking its access, terms and ongoing costs.",
-          "If neither fits, widen the search using the [island-wide area guide](/guides/best-areas-to-live-in-roatan). Browse [homes for sale](/listings?deal=sale) or [rentals](/listings?deal=rent), checking each property's location; the general search also includes mainland Honduras.",
+          "If neither fits, widen the search using the [island-wide area guide](/guides/best-areas-to-live-in-roatan). Browse [homes for sale](/for-sale) or [rentals](/for-rent), checking each property's location; the general search also includes mainland Honduras.",
         ],
       },
     ],
@@ -1144,7 +1144,7 @@ const ROATAN_GUIDES: Guide[] = [
             "Facebook listings with no company, no address and photos that also appear elsewhere.",
             "A contract with no description of the property's registry number or boundaries.",
           ] },
-          "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/listings?deal=sale) on Hogarli and contact the developer or agent directly from the listing.",
+          "More warning signs are in [how to spot property scams in Honduras](/blog/how-to-spot-property-scams-in-honduras). When you are ready, browse [new developments](/developments) and [homes for sale](/for-sale) on Hogarli and contact the developer or agent directly from the listing.",
         ],
       },
       { h: 'Important', body: [{ note: DISCLAIMER }] },

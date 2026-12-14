@@ -134,7 +134,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <p>{t('Homes, condos, rentals and land in Roatán, San Pedro Sula and Tegucigalpa, each linked to the agency that holds it.')}</p>
             </div>
             <div className="prose__cta-btns">
-              <Link className="btn btn--orange btn--lg" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
+              <Link className="btn btn--orange btn--lg" href={lp('/for-sale')}>{t('Browse listings')} <Icon name="arrowRight" size={18} /></Link>
               <Link className="btn btn--ghost btn--lg" href={lp('/developments')}>{t('New developments')}</Link>
             </div>
           </section>

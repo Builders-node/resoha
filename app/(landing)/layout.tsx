@@ -46,7 +46,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
             ))}
             <Link href={lp('/about')}>{t('About')}</Link>
           </nav>
-          <Link className="btn btn--primary lp-head__btn" href={lp('/listings?deal=sale')} aria-label={t('Browse listings')}>
+          <Link className="btn btn--primary lp-head__btn" href={lp('/for-sale')} aria-label={t('Browse listings')}>
             <span className="lp-head__cta">{t('Browse listings')}</span> <Icon name="arrowRight" size={16} />
           </Link>
           <LandingMenu items={nav.map(([href, name]) => ({ href: lp(href), name: t(name) }))} label={t('Menu')} closeLabel={t('Close menu')} />
@@ -90,9 +90,9 @@ export default async function LandingLayout({ children }: { children: React.Reac
             </nav>
             <nav className="lp-foot__col small" aria-label={t('Property')}>
               <b>{t('Property')}</b>
-              <Link href={lp('/listings?deal=sale')}>{t('Homes & condos for sale')}</Link>
-              <Link href={lp('/listings?deal=rent')}>{t('Long-term rentals')}</Link>
-              <Link href={lp('/listings?deal=sale&type=land')}>{t('Land & lots')}</Link>
+              <Link href={lp('/for-sale')}>{t('Homes & condos for sale')}</Link>
+              <Link href={lp('/for-rent')}>{t('Long-term rentals')}</Link>
+              <Link href={lp('/land-for-sale')}>{t('Land & lots')}</Link>
               <Link href={lp('/developments')}>{t('New developments')}</Link>
               <Link href={lp('/land-passport')}>{t('Land passport')}</Link>
             </nav>
@@ -100,7 +100,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               {/* не заголовок: картка повторюється в футері кожної сторінки і не повинна ламати структуру h1–h2 */}
               <p className="lp-foot__title">{t('Find your place in Honduras')}</p>
               <p className="small">{t('Search homes, condos, rentals and land on one map and contact the agent directly. Free for buyers.')}</p>
-              <Link className="btn btn--block lp-foot__btn" href={lp('/listings?deal=sale')}>{t('Browse listings')} <Icon name="arrowRight" size={16} /></Link>
+              <Link className="btn btn--block lp-foot__btn" href={lp('/for-sale')}>{t('Browse listings')} <Icon name="arrowRight" size={16} /></Link>
               <Link className="btn btn--block lp-foot__ghost" href={lp('/for-agents')}>{t('List your properties')}</Link>
             </div>
           </div>
