@@ -5808,7 +5808,8 @@ li.gs__row{cursor:default;padding:10px 16px}
 .lp .lp-steps{list-style:none;padding:0;margin:0}
 .lp .lp-steps__n{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .lp .mkt-live .chip-row{margin-top:20px}
-.lp .lp-faq{max-width:880px}
+.lp .lp-faq{max-width:880px;margin-left:auto;margin-right:auto}
+.lp .lp-faq > h2:first-child{text-align:center}
 @media (max-width:860px){
   .lp .lp-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:260px repeat(2,150px);gap:8px}
   .lp .lp-mosaic__tile:first-child{grid-column:span 2;grid-row:span 1}

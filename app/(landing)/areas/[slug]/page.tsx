@@ -178,7 +178,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         )}
       </section>
 
-      <section className="prose prose--flush">
+      <section className="prose prose--flush lp-faq">
         <h2>{t('{area}: frequently asked questions', { area: name })}</h2>
         <Faq items={a.faq} open={a.faq.length} />
         {a.priceSource && (
