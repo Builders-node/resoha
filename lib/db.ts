@@ -202,7 +202,7 @@ export async function agencyMembers(agencyId: string, withContacts = false): Pro
   return (legacy ?? []).map(mapAgent);
 }
 
-export type AgentAgency = { id: string; name: string; isOwner: boolean; listings: number };
+export type AgentAgency = { id: string; name: string; isOwner: boolean; listings: number; logo?: string | null; brand?: string | null };
 
 /**
  * Усі агенції ріелторів для публічних сторінок: людина може бути в кількох командах (agency_members).
@@ -219,8 +219,12 @@ export async function agentAgencies(
   if (!ids.length) return out;
   const per = new Map<string, number>();
   listings.forEach((l) => { if (l.agencyId) per.set(`${l.agentId}:${l.agencyId}`, (per.get(`${l.agentId}:${l.agencyId}`) ?? 0) + 1); });
-  const { data, error } = await (await db()).from('agency_members')
-    .select('profile_id, is_owner, joined_at, agency:agencies(id, name)').in('profile_id', ids).order('joined_at');
+  const client = await db();
+  const pick = (cols: string) => client.from('agency_members')
+    .select(`profile_id, is_owner, joined_at, agency:agencies(${cols})`).in('profile_id', ids).order('joined_at');
+  // лого й колір — для плиток агенцій на профілі; без колонки logo — лише назва
+  let { data, error } = await pick('id, name, brand, logo') as { data: Row[] | null; error: unknown };
+  if (error) ({ data, error } = await pick('id, name') as { data: Row[] | null; error: unknown });
   const rows: Row[] = error ? [] : (data ?? []);
   const byAgent = new Map<string, Row[]>();
   rows.filter((r) => r.agency).forEach((r) => byAgent.set(r.profile_id, [...(byAgent.get(r.profile_id) ?? []), r]));
@@ -229,13 +233,14 @@ export async function agentAgencies(
     // до міграції 0040 (або без членства) — лише агенція з профілю
     const list: (AgentAgency & { active: boolean; order: number })[] = own.length
       ? own.map((r, i) => ({ id: r.agency.id, name: r.agency.name, isOwner: !!r.is_owner,
+          logo: r.agency.logo ?? null, brand: r.agency.brand ?? null,
           listings: per.get(`${a.id}:${r.agency.id}`) ?? 0, active: r.agency.id === a.agencyId, order: i }))
       : a.agencyId && a.agency
         ? [{ id: a.agencyId, name: a.agency, isOwner: a.isOwner, listings: per.get(`${a.id}:${a.agencyId}`) ?? 0, active: true, order: 0 }]
         : [];
     list.sort((x, y) => y.listings - x.listings || Number(y.isOwner) - Number(x.isOwner)
       || Number(y.active) - Number(x.active) || x.order - y.order);
-    out.set(a.id, list.map(({ id, name, isOwner, listings: n }) => ({ id, name, isOwner, listings: n })));
+    out.set(a.id, list.map(({ id, name, isOwner, listings: n, logo, brand }) => ({ id, name, isOwner, listings: n, logo, brand })));
   }
   return out;
 }
