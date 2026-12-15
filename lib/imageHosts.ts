@@ -11,6 +11,7 @@ export const IMAGE_HOSTS = [
   'roatanexecutiverealty.com',
   'darienvillage.com',
   'images.remax-ccamls.com', // RE/MAX Honduras (імпорт з remax-honduras.com)
+  'media-production.lp-cdn.com', // The Agency Roatan (імпорт з tomasfigueroa.com, Luxury Presence)
   // фото ЖК з офіційних сайтів забудовників
   'grupoinno.hn',
   'casasroble.com',
