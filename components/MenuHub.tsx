@@ -117,6 +117,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
         <h2 className="hub__h">{t('Help')}</h2>
         {agent && <Row href="/agent?tour=1" ico="compass" label={t('Dashboard tour')} />}
         <Row href={lp('/faq')} ico="info" label={t('Help and FAQ')} />
+        <Row href={lp('/status')} ico="bolt" label={t('System status')} />
         {CONTACT_WHATSAPP && (
           <a className="hub-row" href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">
             <Icon name="lifebuoy" size={20} />

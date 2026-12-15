@@ -20,6 +20,7 @@ import FeaturedAdmin, { StarButton } from './FeaturedAdmin';
 import ModerationAdmin from './ModerationAdmin';
 import VerificationAdmin from './VerificationAdmin';
 import PromoAdmin from './PromoAdmin';
+import StatusAdmin from './StatusAdmin';
 import MapPlacesAdmin from './MapPlacesAdmin';
 import BillingAdmin from './BillingAdmin';
 import AccountsAdmin from './AccountsAdmin';
@@ -33,7 +34,7 @@ import EmptyState from './EmptyState';
 import PersonDetails from './PersonDetails';
 import AgencyAdmin from './AgencyAdmin';
 
-export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'log';
+export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'users' | 'reviews' | 'places' | 'settings' | 'status' | 'log';
 type Quality = Record<QualityKey, number>;
 type Owner = { id: string; name: string; agency: string };
 type Overview = {
@@ -72,6 +73,7 @@ const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }
   { title: 'System', items: [
     { v: 'analytics', label: 'Analytics', ico: 'chart' },
     { v: 'settings', label: 'Settings', ico: 'sliders' },
+    { v: 'status', label: 'Status', ico: 'bolt' },
     { v: 'log', label: 'Log', ico: 'list' },
   ] },
 ];
@@ -422,6 +424,8 @@ export default function AdminPanel({ session }: { session: Session }) {
         {tab === 'accounts' && <AccountsAdmin creating={creatingAccount} onCreating={setCreatingAccount} />}
 
         {tab === 'places' && <MapPlacesAdmin />}
+
+        {tab === 'status' && <StatusAdmin />}
 
         {tab === 'settings' && (
           <>

@@ -113,6 +113,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/about')}>{t('About')}</Link>
               <Link href="/privacy">{t('Privacy')}</Link>
               <Link href="/terms">{t('Terms')}</Link>
+              <Link href={lp('/status')}>{t('Status')}</Link>
               {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}
             </nav>
             <span className="prefs lp-foot__lang"><LangSwitch /><CurrencySwitch /></span>
