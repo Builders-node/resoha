@@ -275,7 +275,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
           )}
 
           {src?.url && (
-            <a className="cc__btn cc__btn--site" href={src.url} target="_blank" rel="noreferrer nofollow"
+            <a className="cc__btn cc__btn--site cc__btn--src" href={src.url} target="_blank" rel="noreferrer nofollow"
               onClick={() => gaLead('agency_link', gaTarget)}>
               <Icon name="phone" size={22} /> <span className="cc__lbl">{t('Contacts on {site}', { site: src.site })}</span>
             </a>
