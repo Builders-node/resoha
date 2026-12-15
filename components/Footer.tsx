@@ -62,6 +62,7 @@ export default async function Footer() {
             <ul>
               <li><Link href={lp('/about')}>{t('About Hogarli')}</Link></li>
               <li><Link href={lp('/faq')}>{t('Help and FAQ')}</Link></li>
+              <li><Link href={lp('/status')}>{t('System status')}</Link></li>
               {CONTACT_WHATSAPP && <li><a href={`https://wa.me/${CONTACT_WHATSAPP}`} target="_blank" rel="noreferrer">{t('Support on WhatsApp')}</a></li>}
               <li><Link href="/privacy">{t('Privacy policy')}</Link></li>
               <li><Link href="/terms">{t('Terms of use')}</Link></li>

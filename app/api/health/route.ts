@@ -5,7 +5,40 @@ import { currentUser } from '@/lib/session';
  * Перевірка конфігурації середовища. Значень не віддає — лише імена змінних
  * і чи вони видимі рантайму, щоб ловити помилки в назвах і в scope на Vercel.
  */
-export async function GET() {
+/**
+ * ?check=db|auth|storage — живая проверка для страницы статуса (/status, миграция 0114): 200 — работает, 503 — нет.
+ * Только «да/нет» и время, без деталей конфигурации.
+ */
+async function probe(check: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
+  if (!url || !key) return false;
+  const signal = AbortSignal.timeout(8000);
+  try {
+    if (check === 'db') {
+      const r = await fetch(`${url}/rest/v1/status_services?select=key&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal, cache: 'no-store' });
+      return r.ok;
+    }
+    if (check === 'auth') {
+      const r = await fetch(`${url}/auth/v1/health`, { headers: { apikey: key }, signal, cache: 'no-store' });
+      return r.ok;
+    }
+    if (check === 'storage') {
+      // бакета нет — сервис отвечает 400/404; падение хранилища — 5xx или нет ответа
+      const r = await fetch(`${url}/storage/v1/object/public/__status__/ping`, { headers: { apikey: key }, signal, cache: 'no-store' });
+      return r.status < 500;
+    }
+  } catch { return false; }
+  return false;
+}
+
+export async function GET(req: Request) {
+  const check = new URL(req.url).searchParams.get('check');
+  if (check) {
+    const t0 = Date.now();
+    const ok = await probe(check);
+    return NextResponse.json({ ok, ms: Date.now() - t0 }, { status: ok ? 200 : 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   // Деталі конфігурації — тільки адміну: стороннім достатньо знати, що сервіс живий
   const viewer = await currentUser().catch(() => null);
   if (!viewer?.isAdmin) {
