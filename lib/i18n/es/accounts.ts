@@ -167,6 +167,10 @@ export const ES_ACCOUNTS: Record<string, string> = {
   'No phone on file — use the enquiry form on a listing':
     'No hay teléfono registrado: use el formulario de consulta de una propiedad',
   'Speaks {langs}': 'Habla {langs}',
+  '+{n} agency': '+{n} agencia',
+  '+{n} agencies': '+{n} agencias',
+  'Works with {n} agencies': 'Trabaja con {n} agencias',
+  'Show all {n} agencies': 'Ver las {n} agencias',
   'Listings': 'Propiedades',
   'Years of experience': 'Años de experiencia',
   'Rating': 'Calificación',

@@ -7,7 +7,7 @@ import Icon from '@/components/Icon';
 import AgentReviews from '@/components/AgentReviews';
 import AgentListings from '@/components/AgentListings';
 import { TelegramMark, ViberMark, WhatsAppMark } from '@/components/AgentContact';
-import { agentAgencies, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
+import { agentAgencies, type AgentAgency, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
 import { nListings, replyLabel, telegramHref } from '@/lib/format';
 import { getSession } from '@/lib/session';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -19,7 +19,11 @@ import { agentLd, graph } from '@/lib/seo';
 import { periodLabel } from '@/lib/agentRanking';
 import { agentAward } from '@/lib/rankings';
 import { countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
-import type { SortKey } from '@/lib/types';
+import type { Agency, SortKey } from '@/lib/types';
+import { TeamLogo } from '@/components/TeamSwitcher';
+
+/** Скільки агенцій видно одразу; решта — під «Show all N agencies». */
+const ORGS_SHOWN = 6;
 
 const loadAgent = cache(getAgent);
 
@@ -93,6 +97,18 @@ export default async function AgentPage({ params, searchParams }: {
     since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
   ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
 
+  // плитка агенції: лого (або ініціали її кольором), назва, «роль · N listings»
+  const AgencyTile = ({ g }: { g: AgentAgency }) => (
+    <Link className="agent-org" href={lp(`/agency/${g.id}`)}>
+      <TeamLogo agency={{ name: g.name, logo: g.logo ?? undefined, brand: g.brand ?? undefined } as Agency} />
+      <span className="agent-org__txt">
+        <span className="agent-org__name" title={g.name}>{g.name}</span>
+        <span className="agent-org__meta">{t(g.isOwner ? 'Owner' : 'Agent')} · {nListings(g.listings, lang)}</span>
+      </span>
+      <Icon name="chevron" size={16} className="agent-org__chev" />
+    </Link>
+  );
+
   return (
     <div className="wrap">
       <JsonLd data={graph(agentLd(agent, agency, areas))} />
@@ -109,14 +125,20 @@ export default async function AgentPage({ params, searchParams }: {
               <span className="agent-hero__kicker">{t((agency ? agency.isOwner : agent.isOwner) ? 'Owner' : 'Agent')}</span>
             </div>
             <div className="agent-hero__meta">
-              {agencies.length > 0
-                ? agencies.map((g) => (
-                  <Link key={g.id} className="agent-hero__agency" href={lp(`/agency/${g.id}`)}>
-                    <Icon name="building" size={16} />{g.name}
-                    {/* кілька агенцій — скільки оголошень він веде в кожній */}
-                    {agencies.length > 1 && <small>{nListings(g.listings, lang)}</small>}
-                  </Link>
-                ))
+              {agency
+                ? (
+                  <span className="agent-hero__agencies">
+                    <Link className="agent-hero__agency" href={lp(`/agency/${agency.id}`)}>
+                      <Icon name="building" size={16} />{agency.name}
+                    </Link>
+                    {/* решта агенцій — плитками нижче, а не довгим рядком (DESIGN.md §14) */}
+                    {agencies.length > 1 && (
+                      <a className="agent-hero__more" href="#agencies">
+                        {t(agencies.length === 2 ? '+{n} agency' : '+{n} agencies', { n: agencies.length - 1 })}
+                      </a>
+                    )}
+                  </span>
+                )
                 : <span><Icon name="user" size={16} />{t('Independent agent')}</span>}
               {agent.languages.length > 0 && (
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
@@ -136,6 +158,22 @@ export default async function AgentPage({ params, searchParams }: {
               ))}
             </dl>
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
+            {agencies.length > 1 && (
+              <section id="agencies" className="agent-orgs" aria-labelledby="agent-orgs-t">
+                <h2 id="agent-orgs-t" className="agent-orgs__t">{t('Works with {n} agencies', { n: agencies.length })}</h2>
+                <div className="agent-orgs__grid">
+                  {agencies.slice(0, ORGS_SHOWN).map((g) => <AgencyTile key={g.id} g={g} />)}
+                </div>
+                {agencies.length > ORGS_SHOWN && (
+                  <details className="agent-orgs__rest">
+                    <summary className="link-under">{t('Show all {n} agencies', { n: agencies.length })}</summary>
+                    <div className="agent-orgs__grid">
+                      {agencies.slice(ORGS_SHOWN).map((g) => <AgencyTile key={g.id} g={g} />)}
+                    </div>
+                  </details>
+                )}
+              </section>
+            )}
           </div>
           <aside className="agent-hero__contact">
             <span className="agent-hero__contact-k">{t('Contact {name}', { name: agent.name.split(' ')[0] })}</span>

@@ -4859,6 +4859,32 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .agent-hero .agent-hero__facts,.agent-hero .agent-hero__about,.agent-hero__contact{margin-top:10px}
 }
 
+/* ---- Агенції ріелтора на профілі: основна в рядку + «+N», усі — білими плитками (15.12.2026) ---- */
+.agent-hero__agencies{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.agent-hero__more{flex:none;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink-2);font-size:13px;font-weight:500}
+.agent-hero__more:hover{color:var(--ink)}
+.agent-orgs{margin-top:24px;scroll-margin-top:calc(var(--app-bar,0px) + 16px)}
+.agent-orgs__t{margin:0 0 10px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink-2)}
+.agent-orgs__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.agent-org{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;background:var(--bg);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-soft);color:var(--ink);transition:box-shadow var(--dur) var(--ease)}
+.agent-org:hover{box-shadow:var(--shadow-soft),inset 0 0 0 1px var(--ink)}
+.agent-org__txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.agent-org__name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-org__meta{font-size:13px;color:var(--ink-2)}
+.agent-org__chev{flex:none;color:var(--ink-3)}
+.agent-orgs__rest{margin-top:8px}
+.agent-orgs__rest>summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2);list-style:none}
+.agent-orgs__rest>summary::-webkit-details-marker{display:none}
+.agent-orgs__rest[open]>summary{display:none}
+@media (max-width:1080px){.agent-orgs__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .agent-orgs{grid-column:1 / -1;margin-top:10px}
+  .agent-hero__more{display:none}
+  .agent-orgs__grid{grid-template-columns:minmax(0,1fr)}
+  .agent-org{min-height:56px}
+}
+
 /* ---- Код запрошення: біла картка на сірій плашці, спокійний шрифт (03.12.2026) ---- */
 .invite{margin:0;padding:16px 20px;background:var(--bg);border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);align-items:center}
 .invite__txt{display:grid;gap:4px;min-width:0}
