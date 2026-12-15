@@ -247,7 +247,7 @@ export default async function ForDevelopersPage() {
         </div>
       </section>
 
-      <section className="prose prose--flush">
+      <section className="prose prose--flush lp-faq">
         <h2>{t('Questions from developers')}</h2>
         <Faq items={FAQ} open={2} />
       </section>
