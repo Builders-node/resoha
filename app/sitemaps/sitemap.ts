@@ -54,6 +54,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/market', { lastModified: new Date(MARKET_UPDATED), changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/rental-yield-calculator', { changeFrequency: 'monthly', priority: 0.6 }),
       ...both('/tools', { changeFrequency: 'monthly', priority: 0.6 }),
+      ...both('/status', { changeFrequency: 'daily', priority: 0.3 }),
       ...TOOLS.filter((x) => x.own).flatMap((x) => both(x.href, { changeFrequency: 'monthly', priority: 0.6 })),
       ...both('/market/price-index', { changeFrequency: 'weekly', priority: 0.8 }),
       ...(await indexHistory()).filter((h) => h.kind !== 'live').flatMap((h) => both(`/market/price-index/${h.month.slice(0, 7)}`, { lastModified: new Date(h.month), changeFrequency: 'yearly', priority: 0.5 })),
