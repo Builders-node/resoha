@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { TOOLS } from '@/lib/content/tools';
 import { agencyBoard, listAgents, listDevelopers } from '@/lib/db';
 import { AREAS } from '@/lib/content/areas';
 import { GUIDES } from '@/lib/content/guides';
@@ -52,6 +53,8 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...both('/land-passport', { changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/market', { lastModified: new Date(MARKET_UPDATED), changeFrequency: 'monthly', priority: 0.8 }),
       ...both('/rental-yield-calculator', { changeFrequency: 'monthly', priority: 0.6 }),
+      ...both('/tools', { changeFrequency: 'monthly', priority: 0.6 }),
+      ...TOOLS.filter((x) => x.own).flatMap((x) => both(x.href, { changeFrequency: 'monthly', priority: 0.6 })),
       ...both('/market/price-index', { changeFrequency: 'weekly', priority: 0.8 }),
       ...(await indexHistory()).filter((h) => h.kind !== 'live').flatMap((h) => both(`/market/price-index/${h.month.slice(0, 7)}`, { lastModified: new Date(h.month), changeFrequency: 'yearly', priority: 0.5 })),
       ...both('/agents/top', { changeFrequency: 'monthly', priority: 0.5 }),

@@ -20,7 +20,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
   // шапка компактная, как у референса: два выпадающих меню и «About»; в бургере — все ссылки списком
   const explore: [string, string][] = [
     ['/guides', 'Guides'], ['/blog', 'Blog'], ['/areas', 'Areas'], ['/market', 'Market'],
-    ['/land-passport', 'Land passport'], ['/faq', 'FAQ'], ['/vs', 'Compare property sites'],
+    ['/tools', 'Free tools'], ['/land-passport', 'Land passport'], ['/faq', 'FAQ'], ['/vs', 'Compare property sites'],
   ];
   const business: [string, string][] = [
     ['/for-agents', 'For agents'], ['/for-developers', 'For developers'], ['/for-owners', 'For owners'], ['/press', 'For press'],
@@ -75,6 +75,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <Link href={lp('/blog')}>{t('Blog')}</Link>
               <Link href={lp('/areas')}>{t('Areas and cities')}</Link>
               <Link href={lp('/market')}>{t('Market report')}</Link>
+              <Link href={lp('/tools')}>{t('Free tools')}</Link>
               <Link href={lp('/rental-yield-calculator')}>{t('Rental yield calculator')}</Link>
               <Link href={lp('/market/price-index')}>{t('Price index')}</Link>
               <Link href={lp('/faq')}>{t('FAQ')}</Link>

@@ -3,6 +3,7 @@ import { catalogLink } from '@/lib/catalogPaths';
 import { AREAS } from '@/lib/content/areas';
 import { HELP_SECTIONS } from '@/lib/content/help';
 import { GUIDES } from '@/lib/content/guides';
+import { TOOLS } from '@/lib/content/tools';
 import { POSTS_SORTED } from '@/lib/content/blog';
 import { MARKET_FACTS, MARKET_UPDATED } from '@/lib/content/market';
 import { plain } from '@/components/Rich';
@@ -48,6 +49,8 @@ export function GET() {
     `- [For owners](${u('/for-owners')}): list your own property for free or sell with a local agency`,
     `- [Property websites in Honduras compared](${u('/vs')}): Hogarli vs Omni MLS, Encuentra24, Facebook Marketplace and JamesEdition, with sources`,
     `- [The best property websites in Honduras](${u('/best/property-websites-in-honduras')}): what each site is best for, with facts and dates`,
+    `- [Free property tools](${u('/tools')}): calculators and checks for buying in Honduras`,
+    ...TOOLS.filter((x) => x.own).map((x) => `- [${x.title}](${u(x.href)}): ${x.text}`),
     `- [Developer offers](${u('/developments/offers')}): current discounts and payment plans on new projects`,
     '',
     '## Guides',
