@@ -52,7 +52,11 @@ export type AgentStat = {
 export type AreaStat = { neighborhood: string; mine: number; market: number; myCount: number; marketCount: number };
 
 /** text — готовий англійський рядок; tpl + vars — те саме як ключ перекладу */
-export type Insight = { tone: 'good' | 'warn' | 'info'; text: string; tpl?: string; vars?: Record<string, string | number> };
+export type Insight = {
+  tone: 'good' | 'warn' | 'info'; text: string; tpl?: string; vars?: Record<string, string | number>;
+  /** вкладка адмінської аналітики, де ця підказка розібрана */
+  tab?: 'traffic' | 'demand' | 'leads' | 'partners';
+};
 
 export type Analytics = {
   days: number; from: string; to: string; tracked: boolean;

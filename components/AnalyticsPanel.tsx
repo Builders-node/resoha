@@ -21,7 +21,7 @@ type Data = Analytics & { scope: 'own' | 'agency' };
 const AN_TTL = 5 * 60000;
 const AN_CACHE = new Map<string, { at: number; data: Data }>();
 
-export const C = { views: '#2a78d6', visitors: '#4a3aa7', leads: '#eb6834', good: '#0ca30c', bad: '#d03b3b' };
+export const C = { views: '#2a78d6', visitors: '#4a3aa7', leads: '#eb6834', search: '#1baf7a', good: '#0ca30c', bad: '#d03b3b' };
 // послідовна шкала одного тону (світліше = менше) — для теплової карти й воронки
 export const BLUE = ['#eef4fd', '#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#256abf', '#184f95', '#0d366b'];
 

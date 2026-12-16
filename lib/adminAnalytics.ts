@@ -160,19 +160,19 @@ export function buildAdminAnalytics(input: {
   // --- підказки для адміна (агентські з buildAnalytics тут не пасують: «you answer leads…»)
   const insights: Analytics['insights'] = [];
   const hot = areas.filter((a) => a.ratio !== null && a.searches >= 5).sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))[0];
-  if (hot) insights.push({ tone: 'info', text: `${hot.label} is the hottest area: ${hot.searches} searches for ${hot.supply} active listings. Worth asking agencies for more stock there.` });
+  if (hot) insights.push({ tone: 'info', tab: 'demand', text: `${hot.label} is the hottest area: ${hot.searches} searches for ${hot.supply} active listings. Worth asking agencies for more stock there.` });
   const empty = areas.find((a) => a.supply === 0 && a.searches >= 3);
-  if (empty) insights.push({ tone: 'warn', text: `Buyers searched ${empty.label} ${empty.searches} times, but there is nothing listed there.` });
+  if (empty) insights.push({ tone: 'warn', tab: 'demand', text: `Buyers searched ${empty.label} ${empty.searches} times, but there is nothing listed there.` });
   if (cur.length >= 10 && cur.filter((s) => s.results === 0).length / cur.length >= 0.15) {
-    insights.push({ tone: 'warn', text: `${Math.round((cur.filter((s) => s.results === 0).length / cur.length) * 100)}% of searches find nothing. See “Searches with no results” below.` });
+    insights.push({ tone: 'warn', tab: 'demand', text: `${Math.round((cur.filter((s) => s.results === 0).length / cur.length) * 100)}% of searches find nothing.` });
   }
-  if (overdue > 0) insights.push({ tone: 'warn', text: `${overdue} lead${overdue > 1 ? 's have' : ' has'} waited over 24 hours without a reply.` });
+  if (overdue > 0) insights.push({ tone: 'warn', tab: 'leads', text: `${overdue} lead${overdue > 1 ? 's have' : ' has'} waited over 24 hours without a reply.` });
   const silent = agencyStats.filter((a) => a.id && a.listings > 0 && a.views === 0);
-  if (silent.length && curEvents.length > 50) insights.push({ tone: 'info', text: `${silent.length} agenc${silent.length > 1 ? 'ies have' : 'y has'} listings with no views in this period.` });
+  if (silent.length && curEvents.length > 50) insights.push({ tone: 'info', tab: 'partners', text: `${silent.length} agenc${silent.length > 1 ? 'ies have' : 'y has'} listings with no views in this period.` });
   const dv = base.prev.views > 0 ? Math.round(((base.totals.views - base.prev.views) / base.prev.views) * 100) : null;
-  if (dv !== null && Math.abs(dv) >= 15) insights.push({ tone: dv > 0 ? 'good' : 'warn', text: `Platform views are ${dv > 0 ? 'up' : 'down'} ${Math.abs(dv)}% on the previous ${days} days.` });
+  if (dv !== null && Math.abs(dv) >= 15) insights.push({ tone: dv > 0 ? 'good' : 'warn', tab: 'traffic', text: `Platform views are ${dv > 0 ? 'up' : 'down'} ${Math.abs(dv)}% on the previous ${days} days.` });
   const top = base.sources[0];
-  if (top && base.totals.views >= 20) insights.push({ tone: 'info', text: `Most visits come from ${top.label.toLowerCase()} (${Math.round((top.value / base.totals.views) * 100)}%).` });
+  if (top && base.totals.views >= 20) insights.push({ tone: 'info', tab: 'traffic', text: `Most visits come from ${top.label.toLowerCase()} (${Math.round((top.value / base.totals.views) * 100)}%).` });
 
   return {
     ...base,
