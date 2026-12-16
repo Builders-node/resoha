@@ -66,6 +66,13 @@ export type LimitKey = keyof Usage;
 export type BillingOverride = { unlimited: boolean; listings: number; developments: number; seats: number };
 export const NO_OVERRIDE: BillingOverride = { unlimited: false, listings: 0, developments: 0, seats: 0 };
 
+/**
+ * «Unlimited publishing» — лише оголошення без ліміту; проєкти й команда лишаються за тарифом.
+ * Без нової колонки: це extra_listings = 10000 (максимум, який дозволяє база, міграція 0080).
+ */
+export const UNLIMITED_LISTINGS = 10000;
+export const unlimitedListings = (o: BillingOverride) => o.unlimited || o.listings >= UNLIMITED_LISTINGS;
+
 export type BillingOverview = {
   subject: { kind: SubjectKind; id: string; name: string };
   plan: Plan; subscription: Subscription | null; usage: Usage;
@@ -86,6 +93,7 @@ const MAX_KEY: Record<LimitKey, 'maxListings' | 'maxDevelopments' | 'maxSeats'> 
 /** Скільки можна з урахуванням винятку; null — без ліміту. */
 export function limitOf(o: Pick<BillingOverview, 'plan' | 'override'>, what: LimitKey): number | null {
   if (o.override.unlimited) return null;
+  if (what === 'listings' && unlimitedListings(o.override)) return null;
   const max = o.plan[MAX_KEY[what]];
   return max == null ? null : max + (o.override[what] || 0);
 }

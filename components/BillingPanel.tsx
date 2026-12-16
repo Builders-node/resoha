@@ -6,7 +6,7 @@ import { useT } from './LangProvider';
 import { fmtDate } from '@/lib/format';
 import { fmtMoney, KIND_LABEL, PROMO_PRODUCTS, type PromoTarget } from '@/lib/promoShared';
 import {
-  NO_OVERRIDE, PERIOD_LABEL, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, perMonth, periodCents, planTotalCents, yearSavingPct,
+  NO_OVERRIDE, PERIOD_LABEL, PROJECT_DISCOUNT_FROM, PROJECT_DISCOUNT_PCT, STATUS_LABEL, limitLabel, limitOf, unlimitedListings, perMonth, periodCents, planTotalCents, yearSavingPct,
   type BillingInterval, type BillingOverview, type Invoice, type Plan, type PlanAudience, type PlanCredit, planHasApi,
 } from '@/lib/billingShared';
 import { SkInline, SkPanel } from './Skeleton';
@@ -182,7 +182,8 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
   const projects = Math.max(1, usage.developments);
   const isFree = plan.audience === 'free';
   const unlimited = data.override.unlimited;
-  const extra = !unlimited && (data.override.listings + data.override.developments + data.override.seats) > 0;
+  const publishing = !unlimited && unlimitedListings(data.override);
+  const extra = !unlimited && ((publishing ? 0 : data.override.listings) + data.override.developments + data.override.seats) > 0;
   const waiting = data.waiting.listings + data.waiting.developments;
   const card = data.payments === 'stripe' || data.payments === 'stripe-test';
   const paypalSub = paidSub?.provider === 'paypal';
@@ -256,7 +257,10 @@ export default function BillingPanel({ developer }: { developer?: boolean }) {
         {unlimited ? (
           <p className="small plan-nolimit"><span className="pill pill--ink">{t('No limits')}</span> {t('Set by Hogarli for this account: add projects, listings and people without a plan limit.')}</p>
         ) : (
-          <PlanOverBanner info={{ ...data, plans: data.plans }} audience={audience} onUpgrade={upgradeTo} />
+          <>
+            {publishing && <p className="small plan-nolimit"><span className="pill pill--ink">{t('Unlimited publishing')}</span> {t('Set by Hogarli for this account: publish any number of listings, no paid plan needed.')}</p>}
+            <PlanOverBanner info={{ ...data, plans: data.plans }} audience={audience} onUpgrade={upgradeTo} />
+          </>
         )}
 
         <div className="plan-meters">
