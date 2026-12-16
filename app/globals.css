@@ -4692,6 +4692,25 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .an-ins--good .an-ins__ico{background:var(--ok-bg);color:var(--ok)}
 .an-ins--warn .an-ins__ico{background:var(--bad-bg);color:var(--bad)}
 .an-ins--info .an-ins__ico{background:var(--bg-soft);color:var(--ink-2)}
+/* адмінська аналітика: вкладки-питання (DESIGN.md §15) */
+.an{grid-template-columns:minmax(0,1fr)}
+.an-top--adm{margin-bottom:0}
+.an-top--adm .crm-tabs{margin:0;min-width:0;max-width:100%}
+.an-top--adm > *{min-width:0}
+.an-top__right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.an-note{margin:0}
+.an-kpis--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.an-kpis--5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.an-kpi-btn{display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:var(--radius-xl);text-decoration:none}
+.an-kpi-btn > .an-kpi{flex:1;transition:box-shadow var(--dur) var(--ease)}
+.an-kpi-btn:hover > .an-kpi{box-shadow:inset 0 0 0 1px var(--ink)}
+.an-kpi-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.an-ins__t{flex:1;min-width:0}
+.an-ins__go{flex-shrink:0;font-size:13px}
+.an-seg-body{margin-top:16px}
+.an-verified{margin-left:4px;vertical-align:-2px}
+@media (max-width:1200px){ .an-kpis--5{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:860px){ .an-kpis--4,.an-kpis--5{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* просування: на сторінці — картка з кнопкою, покупка — модалка по кроках (DESIGN.md §10, §13) */
 .promo-cta{display:flex;gap:12px;align-items:center}
 .promo-buy .promo__head{margin-bottom:16px}
