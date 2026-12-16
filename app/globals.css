@@ -4250,7 +4250,9 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 .index-facts{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 /* Сторінка індексу — усе в одну вісь: герой по центру, далі секції на всю ширину з заголовком зліва */
 .lp .ix-hero{padding:0 0 32px}
-.ix-hero__status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:-16px auto 24px;font-size:13px;color:var(--ink-2);text-align:center}
+.ix-hero__status{margin:-16px auto 24px;font-size:13px;color:var(--ink-2);text-align:center}
+/* иконка стоит в строке текста, а не отдельной строкой над ним, когда текст переносится */
+.ix-hero__status > svg,.ix-note > svg{display:inline-block;vertical-align:-3px;margin-right:6px}
 .lp .ix-tabs{margin:0 auto 32px}
 .ix-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:24px 0}
 .ix-kpi{background:var(--panel);border-radius:var(--radius-xl);padding:24px;display:flex;flex-direction:column;gap:8px;min-height:180px}
@@ -4270,8 +4272,8 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 .ix-city:hover{color:var(--orange)}
 .ix-muted{color:var(--ink-2)}
 .ix-none{color:var(--ink-3);font-weight:400}
-.ix-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 0;font-size:13px;color:var(--ink-2)}
-.ix-note > svg{flex:none;color:var(--ink-3)}
+.ix-note{margin:16px 0 0;font-size:13px;color:var(--ink-2)}
+.ix-note > svg{color:var(--ink-3)}
 .ix-numbers,.ix-more{margin-top:16px}
 .ix-numbers > summary,.ix-more > summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
 .ix-numbers__wrap{margin-top:12px;overflow-x:auto}
@@ -4320,6 +4322,18 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
   .ix-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ix-kpi{padding:16px;min-height:150px}
   .ix-hero__status{margin-top:-8px}
+  .lp .ix .section{padding:36px 0}
+}
+@media (max-width:560px){
+  /* 2×2 плитки цен на телефоне: цифра 24, пилюля изменения над подписью, а не рядом в три строки */
+  .ix-kpis{gap:8px;margin:16px 0}
+  .ix-kpi{min-height:0;gap:6px}
+  .ix-kpi b{font-size:24px;margin-top:4px}
+  .ix-kpi .unit{font-size:13px}
+  .ix-kpi__d{flex-direction:column;align-items:flex-start;gap:4px}
+  .lp .ix-facts{padding:20px 16px}
+  .lp .ix-facts .index-facts{font-size:16px;line-height:1.5;padding-left:18px;gap:8px}
+  .lp .ix .section{padding:32px 0}
 }
 .copy-box{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .copy-box__text{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical}
@@ -5787,6 +5801,9 @@ li.gs__row{cursor:default;padding:10px 16px}
 .lp .lp-mosaic__pin{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);display:inline-flex;align-items:center;gap:4px;
   background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:500;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp .lp-mosaic__pin > svg{flex:none}
+.lp .lp-mosaic__place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp .lp-mosaic__place--short{display:none}
 .lp .lp-note{position:absolute;display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:12px 16px 12px 12px;
   box-shadow:var(--shadow-float);max-width:300px;pointer-events:none}
 .lp .lp-note > div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -5835,6 +5852,9 @@ li.gs__row{cursor:default;padding:10px 16px}
   .lp .lp-mosaic--3 .lp-mosaic__tile:not(:first-child){grid-column:span 1}
   .lp .lp-mosaic{grid-template-rows:260px 150px}
   .lp .lp-note--1{display:none}
+  /* маленькие плитки: только район («St. John's Bay»), полная строка не влезает */
+  .lp .lp-mosaic__tile:not(:first-child) .lp-mosaic__place--full{display:none}
+  .lp .lp-mosaic__tile:not(:first-child) .lp-mosaic__place--short{display:block}
   .lp .lp-note--0{left:12px;right:12px;top:12px;max-width:none}
   .lp .lp-rail{grid-auto-columns:72%;margin-right:-16px;padding-right:16px}
   .lp .lp-head2--row{flex-wrap:wrap}

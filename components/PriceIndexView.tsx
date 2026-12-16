@@ -125,7 +125,7 @@ export default async function PriceIndexView({ ix, history, lang, photos }: {
         <span className="hero__eyebrow">{t('Hogarli Price Index')}</span>
         <h1>{t('Property prices in Honduras, {month}', { month })}</h1>
         <p className="lp-hero__lead">{t('Median asking prices per m², rents and rental yields in every city on Hogarli, month by month. Free to quote with a link.')}</p>
-        <p className="ix-hero__status"><Icon name={ix.kind === 'live' ? 'refresh' : 'calendar'} size={16} />{status} · {t('Prices in US dollars')}</p>
+        <p className="ix-hero__status"><Icon name={ix.kind === 'live' ? 'refresh' : 'calendar'} size={16} /><span>{status} · {t('Prices in US dollars')}</span></p>
         <div className="hero__cta">
           <a className="btn btn--primary btn--lg" href={`${PATH}/data.csv`}><span className="lp-ar"><Icon name="download" size={16} /></span>{t('Download the data')}</a>
           <a className="btn btn--ghost btn--lg" href="#press">{t('Get it by email')}</a>
