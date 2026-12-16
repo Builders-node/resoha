@@ -240,13 +240,13 @@ export class Booklet {
     });
   }
 
-  async response(filename: string, note: string) {
+  async response(filename: string, note: string, { download = false } = {}) {
     this.finish(note);
     const bytes = await this.pdf.save();
     return new NextResponse(Buffer.from(bytes), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${filename.replace(/[^\w.-]/g, '-')}"`,
+        'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="${filename.replace(/[^\w.-]/g, '-')}"`,
         'Cache-Control': 'private, max-age=0',
       },
     });

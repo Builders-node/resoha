@@ -73,7 +73,13 @@ export default function AdminAnalytics() {
         <div>
           <p className="muted small">All agencies and agents · last {data.days} days, compared with the {data.days} days before</p>
         </div>
-        <div className="an-filters">{filters}</div>
+        <div className="an-filters">
+          {filters}
+          <a className="btn btn--sm btn--ghost" href={`/api/admin/analytics/report?days=${data.days}`} download
+            title="Traffic, countries, sources and demand for this period. No names, contacts or lead details.">
+            <Icon name="download" size={16} /> Download PDF
+          </a>
+        </div>
       </div>
 
       {data.insights.length > 0 && (
@@ -184,12 +190,18 @@ export default function AdminAnalytics() {
           )}
         </div>
         <div className="panel">
-          <h4>When buyers look</h4>
-          <p className="muted tiny an-cap">
-            {data.peak ? `Peak: ${WEEKDAYS[data.peak.day]}s around ${hourLabel(data.peak.hour)}` : 'Views by weekday and hour'}
-          </p>
-          <Heatmap grid={data.heatmap} />
+          <h4>Countries</h4>
+          <p className="muted tiny an-cap">Unique visitors by country, from the visitor’s connection</p>
+          <BarList items={data.countries ?? []} color={C.visitors} empty="Countries are recorded from December 16, 2026. They appear here with the next visits." />
         </div>
+      </div>
+
+      <div className="panel">
+        <h4>When buyers look</h4>
+        <p className="muted tiny an-cap">
+          {data.peak ? `Peak: ${WEEKDAYS[data.peak.day]}s around ${hourLabel(data.peak.hour)}` : 'Views by weekday and hour'}
+        </p>
+        <Heatmap grid={data.heatmap} />
       </div>
 
       <div className="panel">

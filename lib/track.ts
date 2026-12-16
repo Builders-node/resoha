@@ -53,6 +53,12 @@ export function visitorOf(h: Headers): string {
   return createHash('sha256').update(`${ip}|${h.get('user-agent') ?? ''}|${day}`).digest('hex').slice(0, 32);
 }
 
+/** Країна запиту: Vercel ставить x-vercel-ip-country (ISO-код, «HN»). Лише код — без IP і міста. */
+export function countryOf(h: Headers): string | null {
+  const c = (h.get('x-vercel-ip-country') ?? '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(c) && c !== 'XX' ? c : null;
+}
+
 type Target = { listingId?: string | null; developmentId?: string | null };
 
 /**
@@ -74,9 +80,15 @@ export async function trackAfterResponse(target: Target, kind: EventKind, opts: 
     p_source: kind === 'view' || kind === 'dev_view' ? sourceOf(h.get('referer'), h.get('host'), opts.utm) : 'internal',
     p_device: deviceOf(ua),
     p_visitor: visitorOf(h),
+    p_country: countryOf(h),
   };
   after(async () => {
-    const { error } = await serverRpc(client, 'track_event', row);
+    let { error } = await serverRpc(client, 'track_event', row);
+    // база ще без міграції 0115 (немає p_country) — пишемо без країни
+    if (error && row.p_country) {
+      const { p_country: _c, ...old } = row; void _c;
+      ({ error } = await serverRpc(client, 'track_event', old));
+    }
     if (!error) return;
     // база ще без міграції 0043 — хоча б старий лічильник переглядів не має зупинитись
     if (kind === 'view' && row.p_listing) await serverRpc(client, 'bump_views', { p_listing: row.p_listing });
