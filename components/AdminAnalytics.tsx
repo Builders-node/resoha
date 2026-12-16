@@ -138,7 +138,7 @@ function Overview({ data, go }: { data: Data; go: (v: View) => void }) {
           hint="Leads ÷ unique visitors" />)}
         {tile('demand', <Kpi label="Live listings" value={fmtNumber(supply.active)} cur={supply.newListings} prev={supply.newListingsPrev}
           spark={data.growth.map((g) => g.listings)} color={C.views}
-          hint={`${fmtNumber(supply.newListings)} new in this period · the change is for new listings`} />)}
+          hint={`${fmtNumber(supply.newListings)} added by agents and ${fmtNumber(supply.imported ?? 0)} imported in this period · the change is for listings added by agents`} />)}
       </div>
 
       <div className="panel an-insights">
@@ -149,7 +149,7 @@ function Overview({ data, go }: { data: Data; go: (v: View) => void }) {
               <li key={i.text} className={`an-ins an-ins--${i.tone}`}>
                 <span className="an-ins__ico"><Icon name={i.tone === 'good' ? 'trendUp' : i.tone === 'warn' ? 'warning' : 'info'} size={18} /></span>
                 <span className="an-ins__t">{i.text}</span>
-                {i.tab && <button type="button" className="link-under an-ins__go" onClick={() => go(i.tab!)}>Open</button>}
+                {i.tab && <button type="button" className="link-under an-ins__go" onClick={() => go(i.tab === 'listings' || i.tab === 'team' ? 'partners' : i.tab!)}>Open</button>}
               </li>
             ))}
           </ul>
@@ -216,6 +216,8 @@ function Traffic({ data }: { data: Data }) {
         </div>
       </div>
 
+      <Bots data={data} />
+
       <div className="panel">
         <h4>When buyers look</h4>
         <p className="muted tiny an-cap">
@@ -224,6 +226,71 @@ function Traffic({ data }: { data: Data }) {
         <Heatmap grid={data.heatmap} />
       </div>
     </>
+  );
+}
+
+/* ---------- Боти: хто відкриває сторінки, але не є людиною ---------- */
+
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+function Bots({ data }: { data: Data }) {
+  const b = data.bots;
+  const startsInPeriod = b?.since && new Date(b.since).getTime() > new Date(data.from).getTime();
+  return (
+    <div className="panel">
+      <div className="an-head">
+        <h4>Bots</h4>
+        {b?.tracking && <span className="muted tiny">{b.botShare}% of page opens</span>}
+      </div>
+      <p className="muted tiny an-cap">
+        Search engines, link previews and scrapers. A visit counts only when a real browser runs the page; everything else is listed here and left out of visitors and views.
+      </p>
+      {!b?.tracking ? (
+        <EmptyState icon={<Icon name="robot" size={32} />} title="Bot tracking starts with the next visits"
+          text="Until now every page open was counted, so bots are mixed into earlier visitors and views." />
+      ) : (
+        <>
+          {startsInPeriod && (
+            <p className="an-bots__note small">
+              <Icon name="info" size={16} />
+              Bots are counted from {fmtDay(b.since!)}. Before that, visitors and views include them.
+            </p>
+          )}
+          <div className="an-kpis an-kpis--3">
+            <Kpi label="Bot page opens" value={fmtNumber(b.pages)} cur={0} prev={0} hint={`${fmtNumber(b.pagesPrev)} in the previous ${data.days} days`} />
+            <Kpi label="People page opens" value={fmtNumber(b.humanPages)} cur={0} prev={0} hint="The browser ran the page" />
+            <Kpi label="Bot share" value={`${b.botShare}%`} cur={0} prev={0} />
+          </div>
+          <div className="an-grid2">
+            <div>
+              <h4 className="an-bots__h">Who they are</h4>
+              {b.rows.length ? (
+                <Paged list={b.rows}>{(rows) => (
+                  <div className="an-scroll">
+                    <table className="table an-table">
+                      <thead><tr><th>Bot</th><th>Page opens</th><th>Addresses</th></tr></thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.key}>
+                            <td><b>{r.label}</b></td>
+                            <td data-label="Page opens">{fmtNumber(r.pages)}</td>
+                            <td data-label="Addresses">{fmtNumber(r.visitors)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}</Paged>
+              ) : <EmptyState icon={<Icon name="robot" size={32} />} title="No bots in this period" text="Every page open came from a real browser." />}
+            </div>
+            <div>
+              <h4 className="an-bots__h">Where bots come from</h4>
+              <BarList items={b.countries} color={C.visitors} empty="No bot visits yet." />
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -248,7 +315,7 @@ function Demand({ data }: { data: Data }) {
         <Kpi label="People searching" value={fmtNumber(demand.visitors)} cur={0} prev={0} />
         <Kpi label="Found nothing" value={`${zeroPct}%`} cur={0} prev={0} hint={`${demand.zeroResults} searches with zero results`} />
         <Kpi label="New listings" value={fmtNumber(supply.newListings)} cur={supply.newListings} prev={supply.newListingsPrev}
-          hint={`${fmtNumber(supply.active)} live of ${fmtNumber(supply.listings)}`} />
+          hint={`Added by agents. ${fmtNumber(supply.imported ?? 0)} more imported from sites and feeds · ${fmtNumber(supply.active)} live of ${fmtNumber(supply.listings)}`} />
       </div>
 
       <div className="panel">
@@ -336,6 +403,7 @@ function Demand({ data }: { data: Data }) {
         </div>
         <div className="panel">
           <h4 className="small">New listings per day</h4>
+          <p className="muted tiny an-cap">Added by agents; imports are not counted</p>
           <DayBars points={growth.map((g) => ({ date: g.date, value: g.listings }))} color={C.views} label="Listings" />
         </div>
       </div>

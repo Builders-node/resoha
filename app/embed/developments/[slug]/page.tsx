@@ -4,7 +4,8 @@ import LangProvider from '@/components/LangProvider';
 import { developmentContext, loadDevelopment } from '@/lib/developmentPage';
 import { isLang, makeT } from '@/lib/i18n';
 import { getLang } from '@/lib/i18n/server';
-import { trackAfterResponse } from '@/lib/track';
+import ViewBeacon from '@/components/ViewBeacon';
+import { trackRenderAfterResponse } from '@/lib/track';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { fmtPrice } from '@/lib/format';
 import { salesLabel } from '@/lib/units';
@@ -29,7 +30,7 @@ export default async function EmbedDevelopmentPage({ params, searchParams }: {
   const { dev, units, buildings, from, leadUnit } = ctx;
   const lang = isLang(sp.lang) ? sp.lang : await getLang();
   const t = makeT(lang);
-  await trackAfterResponse({ developmentId: dev.id }, 'dev_view', { utm: 'widget' });
+  await trackRenderAfterResponse('development');
 
   const names = new Map(buildings.map((b) => [b.id, b.name]));
   const list: EmbedUnit[] = units.map((u) => ({
@@ -45,6 +46,7 @@ export default async function EmbedDevelopmentPage({ params, searchParams }: {
 
   return (
     <LangProvider lang={lang}>
+      <ViewBeacon developmentId={dev.id} utm="widget" />
       <div className="embed__head">
         <div>
           <h1 className="embed__title">{dev.name}</h1>

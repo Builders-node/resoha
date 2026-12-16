@@ -4729,8 +4729,12 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .an-ins__go{flex-shrink:0;font-size:13px}
 .an-seg-body{margin-top:16px}
 .an-verified{margin-left:4px;vertical-align:-2px}
+.an-kpis--3{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 20px}
+.an-bots__h{font-size:15px;font-weight:600;margin:0 0 10px}
+.an-bots__note{display:flex;gap:6px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn)}
+.an-bots__note svg{flex-shrink:0;margin-top:2px}
 @media (max-width:1200px){ .an-kpis--5{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-width:860px){ .an-kpis--4,.an-kpis--5{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){ .an-kpis--4,.an-kpis--5{grid-template-columns:repeat(2,minmax(0,1fr))} .an-kpis--3{grid-template-columns:minmax(0,1fr)} }
 /* просування: на сторінці — картка з кнопкою, покупка — модалка по кроках (DESIGN.md §10, §13) */
 .promo-cta{display:flex;gap:12px;align-items:center}
 .promo-buy .promo__head{margin-bottom:16px}

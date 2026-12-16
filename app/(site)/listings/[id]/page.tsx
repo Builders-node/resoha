@@ -22,7 +22,8 @@ import RentalYieldCalculator from '@/components/RentalYieldCalculator';
 import EverySubCard from '@/components/EverySubCard';
 import DevelopmentMedia from '@/components/DevelopmentMedia';
 import { RecordView } from '@/components/RecentlyViewed';
-import { trackAfterResponse } from '@/lib/track';
+import ViewBeacon from '@/components/ViewBeacon';
+import { trackRenderAfterResponse } from '@/lib/track';
 import { trackPromo } from '@/lib/promo';
 import { getAgency, getAgent, getDevelopment, getFavorites, getListing, getPriceHistory, getSiteSettings, listBuildings, listMapPlaces, listDocuments, listUnitDocuments, queryListings } from '@/lib/db';
 import { FeatureGrid, PhotoStrip, developmentFeatures, type Feature } from '@/components/DevelopmentFeatures';
@@ -125,8 +126,9 @@ export default async function PropertyPage({ params, searchParams }: {
     }
   }
 
-  // перегляд для аналітики (і лічильника views) — запис, і він не має тримати рендер: виконуємо після відповіді
-  await trackAfterResponse({ listingId: id }, 'view', { utm: (await searchParams).utm_source });
+  // перегляд для аналітики (і лічильника views) шле браузер — ViewBeacon: боти без JS не рахуються
+  const utm = (await searchParams).utm_source ?? null;
+  await trackRenderAfterResponse('listing');
   await trackPromo('listing', [listing], 'click');
 
   // усе інше не залежить одне від одного, тож ходимо в базу паралельно
@@ -218,6 +220,7 @@ export default async function PropertyPage({ params, searchParams }: {
   return (
     <div className="wrap">
       <RecordView id={listing.id} />
+      <ViewBeacon listingId={listing.id} utm={utm} />
       <JsonLd data={graph(listingLd(listing, {
         agent, agency,
         description: lang === 'es' && listing.textEs?.trim() ? listing.textEs : listing.text,
