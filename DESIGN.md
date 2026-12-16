@@ -893,6 +893,19 @@ UPPERCASE не используем, кроме подписей рейки `.si
   одним блоком с вкладками Type / Budget / Bedrooms / Buy or rent, текстовые поиски, пустые поиски, сток по типам, графики по дням.
   Leads — 5 плиток (Waiting now ведёт в Enquiries), заявки по дням, каналы, «Who keeps buyers waiting» (Agencies / Agents, ждущие первыми).
   Partners — рост аккаунтов и одна таблица с вкладками Agencies · Agents · Projects · Listings. Цвет поиска — `C.search` в палитре графиков.
+- **Claims — забрать импортированные объявления** (миграция 0116, `ListingClaimsAdmin`, `ClaimListings`, `ClaimInvite`):
+  импортированная агенция без живого владельца (`agencies.claimable`) показывает на своей странице под шапкой плашку `.claim-bar`
+  (`--panel` радиус 16: иконка `key` в квадрате `--orange-soft`, «Is this your agency?» 15/600 + строка 13 `--ink-2`, одна `btn--primary btn--sm`
+  «Claim listings»; на ≤560px кнопка на всю ширину), а в карточке связи импортированного объявления под именем агента источника —
+  ссылка `.link-under` «Is this your listing? Claim it». Обе открывают `AdminModal`: email с объявлений строками `.onb__row` (маскированные
+  «i•••@hotmail.com», «имя · N listings · the whole agency»), затем поле кода 6 цифр (`.lclaim__code` 24px, `one-time-code`), «Send a new code»
+  ссылкой слева и `--primary` «Confirm» справа, итог — зелёный круг `--ok-bg` с галочкой, «N listings are now in your account» 18/600 и
+  `--primary` «Open my dashboard». Не вошёл — сначала «Sign in» ссылкой и «Create an account». Подтверждён общий email агенции или
+  единственный email источника — человек получает всю агенцию; иначе (сеть вроде RE/MAX) — входит агентом и забирает только свои объявления.
+  Admin → Claims: вкладки Not sent · Waiting · Claimed, таблица контактов (лого агенции, email, «имя · агенция · whole agency», Listings,
+  статус-пилюля Not sent `--off`, Sent `--info`, Opened `--warn`, Expired `--bad`, Claimed `--on`), в строке «Send the email» (`inbox`)
+  и «Copy the link», выбор чекбоксами и `.bulk-bar` со `Select` языка письма и `--primary` «Email N» через `ask()`. Страница по ссылке
+  из письма `/claim-listings/<token>` — `.auth__card` + `.claim__*`, одна оранжевая кнопка, войти можно с любым email.
 - **Analytics → страны и PDF** (миграция 0115): у каждого просмотра записывается только код страны из `x-vercel-ip-country`
   (без IP и города). Панель «Countries» — `BarList` уникальных посетителей рядом с «Where visitors come from» (топ-12, «Other countries»,
   «Unknown» в конце; пока стран нет — строка-пояснение), «When buyers look» — на всю ширину под ними; то же в кабинете агентства.
@@ -1408,6 +1421,8 @@ Visits — календарь первым, Plan — тарифы застрой
 
 Шестьдесят четвёртый проход 16.12.2026 — аналитика админки разбита на вкладки-вопросы (раздел 15): было ~22 блока одной лентой
 и 12 плиток, «заявки без ответа» в четырёх местах; период — сегмент вместо чипов, хекс `#1baf7a` → `C.search`, у подсказок — иконки вместо пустых квадратов.
+
+Шестьдесят пятый проход 16.12.2026 — риелтор забирает импортированные объявления: плашка на странице агенции, ссылка в карточке связи, код на email и рассылка из Admin → Claims (раздел 15).
 
 Осталось (переводим при следующей правке этих мест):
 

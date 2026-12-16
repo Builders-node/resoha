@@ -18,6 +18,7 @@ import GuestSearchAlert from './GuestSearchAlert';
 import Turnstile, { captchaToken } from './Turnstile';
 import ViewingSlots from './ViewingSlots';
 import AddToCalendar from './AddToCalendar';
+import ClaimListings from './ClaimListings';
 
 const digits = (v: string) => v.replace(/[^\d]/g, '');
 
@@ -260,6 +261,8 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
               <div>
                 <span className="cc__name">{src.name}</span>
                 {src.office && <span className="cc__org cc__org--plain">{src.office}</span>}
+                {/* импорт (0116): агент источника может забрать объявление себе */}
+                {listing.agencyId && <ClaimListings agencyId={listing.agencyId} variant="link" />}
               </div>
             </div>
           ) : (

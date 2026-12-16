@@ -22,6 +22,8 @@ import { getMoney } from '@/lib/currencyServer';
 import JsonLd from '@/components/JsonLd';
 import { agencyLd, breadcrumbLd, graph } from '@/lib/seo';
 import { listingCity } from '@/lib/listingSeo';
+import ClaimListings from '@/components/ClaimListings';
+import { claimInfo } from '@/lib/listingClaims';
 
 const loadAgency = cache(getAgency);
 
@@ -46,12 +48,14 @@ export default async function AgencyPage({ params, searchParams }: {
   const agency = await loadAgency(id);
   if (!agency) notFound();
 
-  const [team, listings, session, lang] = await Promise.all([
+  const [team, listings, session, lang, claim] = await Promise.all([
     agencyMembers(agency.id),
     // усі об'єкти агенції, не перші 500: від них лічильники, вкладки й сторінки
     queryListings({ agencyId: agency.id, sort: 'new' }, ALL_LISTINGS),
     getSession(),
     getLang(),
+    // импортированная агенция без живого владельца (0116): плашка «Is this your agency?»
+    claimInfo(agency.id),
   ]);
   const t = makeT(lang);
   const teamListings = new Map<string, number>();
@@ -141,6 +145,8 @@ export default async function AgencyPage({ params, searchParams }: {
           </div>
         </div>
       </header>
+
+      {claim && <ClaimListings agencyId={agency.id} info={claim} variant="bar" />}
 
       <div className="stats" style={{ marginTop: 24 }}>
         <div className="stat"><span className="muted small">{t('Listings')}</span><b>{listings.length}</b></div>
