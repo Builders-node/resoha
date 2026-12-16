@@ -18,6 +18,13 @@ export type ClaimInfo = {
   contacts: ClaimContact[];
 };
 
+/** Подсказка в кабинете (миграция 0117): контакт с почтой или телефоном аккаунта. */
+export type ClaimSuggestion = ClaimContact & {
+  agencyId: string; agency: string; brand: string;
+  /** email — та же почта, что у аккаунта (забрать можно сразу); phone — совпал телефон, код уйдёт на email */
+  match: 'email' | 'phone';
+};
+
 export type ClaimDone = { agencyId: string; agency?: string; listings: number; whole: boolean; already?: boolean };
 
 export type ClaimInviteOpen = {

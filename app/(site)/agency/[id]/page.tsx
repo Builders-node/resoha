@@ -146,7 +146,7 @@ export default async function AgencyPage({ params, searchParams }: {
         </div>
       </header>
 
-      {claim && <ClaimListings agencyId={agency.id} info={claim} variant="bar" />}
+      {claim && <ClaimListings agencyId={agency.id} info={claim} />}
 
       <div className="stats" style={{ marginTop: 24 }}>
         <div className="stat"><span className="muted small">{t('Listings')}</span><b>{listings.length}</b></div>

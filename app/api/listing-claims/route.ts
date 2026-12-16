@@ -3,14 +3,20 @@ import { kickNotifications } from '@/lib/notify';
 import { currentUser } from '@/lib/session';
 import { clip, withinLimit } from '@/lib/guard';
 import { getLang } from '@/lib/i18n/server';
-import { claimAccept, claimInfo, claimStart, claimVerify } from '@/lib/listingClaims';
+import { claimAccept, claimInfo, claimStart, claimSuggest, claimVerify } from '@/lib/listingClaims';
 
 /**
  * Риелтор забирает импортированные объявления (миграция 0116).
- * GET ?agency=<id> — кому можно забрать (email маскированы); POST — код, проверка кода, ссылка из письма.
+ * GET ?agency=<id> — кому можно забрать (email маскированы); GET ?suggest=1 — объявления с почтой или
+ * телефоном вошедшего человека (миграция 0117); POST — код, проверка кода, ссылка из письма.
  */
 export async function GET(req: Request) {
-  const agency = new URL(req.url).searchParams.get('agency') ?? '';
+  const q = new URL(req.url).searchParams;
+  if (q.get('suggest')) {
+    if (!(await currentUser())) return NextResponse.json({ suggestions: [] });
+    return NextResponse.json({ suggestions: await claimSuggest() });
+  }
+  const agency = q.get('agency') ?? '';
   if (!/^[0-9a-f-]{36}$/i.test(agency)) return NextResponse.json({ info: null });
   return NextResponse.json({ info: await claimInfo(agency) });
 }

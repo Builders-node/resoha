@@ -1,6 +1,6 @@
 import { supabaseServer } from './supabase/server';
 import { missingSchema } from './visitBookings';
-import type { AdminClaimRow, ClaimDone, ClaimInfo, ClaimInviteOpen } from './listingClaimsShared';
+import type { AdminClaimRow, ClaimDone, ClaimInfo, ClaimInviteOpen, ClaimSuggestion } from './listingClaimsShared';
 
 /**
  * Забрать импортированные объявления (миграция 0116): код на email агента источника или ссылка
@@ -19,6 +19,17 @@ export async function claimInfo(agencyId: string): Promise<ClaimInfo | null> {
   }
   const d = data as ClaimInfo | null;
   return d && d.contacts.length ? d : null;
+}
+
+/** Импортированные объявления с почтой или телефоном вошедшего человека (миграция 0117). */
+export async function claimSuggest(): Promise<ClaimSuggestion[]> {
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc('listing_claim_suggest');
+  if (error) {
+    if (!missingSchema(error)) console.error('listing_claim_suggest failed:', error.message);
+    return [];
+  }
+  return (data as ClaimSuggestion[] | null) ?? [];
 }
 
 export async function claimStart(agencyId: string, ref: string, lang: string):

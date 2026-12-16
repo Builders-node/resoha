@@ -262,7 +262,6 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                 <span className="cc__name">{src.name}</span>
                 {src.office && <span className="cc__org cc__org--plain">{src.office}</span>}
                 {/* импорт (0116): агент источника может забрать объявление себе */}
-                {listing.agencyId && <ClaimListings agencyId={listing.agencyId} variant="link" />}
               </div>
             </div>
           ) : (

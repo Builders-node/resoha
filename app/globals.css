@@ -828,7 +828,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .claim-bar__txt span{font-size:13px;color:var(--ink-2)}
 .claim-bar .btn{flex:none}
 @media (max-width:560px){.claim-bar{flex-wrap:wrap;padding:16px}.claim-bar .btn{width:100%;justify-content:center}}
-.claim-link{display:block;margin-top:4px;color:var(--ink-2);text-align:left}
+.claim-bar--dash{margin:0 0 20px}
 .lclaim__lead{color:var(--ink-2);margin:0 0 16px}
 .lclaim .onb__rows{margin-bottom:8px}
 .lclaim__row{background:none;border:0;font:inherit;text-align:left;cursor:pointer;width:calc(100% + 16px)}

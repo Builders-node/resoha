@@ -48,7 +48,6 @@ export const ES_CLAIM: Record<string, string> = {
   'Claim them to edit them and get enquiries directly. It’s free.': 'Recíbalas para editarlas y recibir las consultas directamente. Es gratis.',
   'Code from the email': 'Código del correo',
   'Is this your agency?': '¿Es su agencia?',
-  'Is this your listing? Claim it': '¿Es su propiedad? Recíbala',
   'Listings claimed': 'Propiedades recibidas',
   'Moving the listings…': 'Pasando las propiedades…',
   'New code sent': 'Enviamos un código nuevo',
@@ -80,4 +79,9 @@ export const ES_CLAIM: Record<string, string> = {
   'This link was replaced by a newer one': 'Este enlace fue reemplazado por uno más reciente',
   'These listings are already in your account': 'Estas propiedades ya están en su cuenta',
   'Claim your listings': 'Reciba sus propiedades',
+  'We found {things} that may be yours': 'Encontramos {things} que pueden ser suyas',
+  'They were imported with your email. Claim them and manage them from this dashboard.': 'Se importaron con su correo. Recíbalas y adminístrelas desde este panel.',
+  'They were imported with your phone number. Confirm the email on them and manage them from this dashboard.': 'Se importaron con su número de teléfono. Confirme el correo que aparece en ellas y adminístrelas desde este panel.',
+  'Review': 'Revisar',
+  'These imported listings carry your email or phone. If the email is the one you signed in with, they move right away; otherwise we send a code to that email.': 'Estas propiedades importadas tienen su correo o teléfono. Si el correo es con el que inició sesión, pasan de inmediato; si no, enviamos un código a ese correo.',
 };
