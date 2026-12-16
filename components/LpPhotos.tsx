@@ -22,7 +22,7 @@ export function LpMosaic({ photos, notes, lp, eager = true }: {
       {shown.map((p, i) => (
         <Link key={p.src} className="lp-mosaic__tile" href={lp(p.href)} aria-label={p.title}>
           <OptImg src={p.src} alt={p.title} sizes={i === 0 ? '(max-width:860px) 100vw, 640px' : '(max-width:860px) 50vw, 320px'} eager={eager && i === 0} />
-          {p.place && <span className="lp-mosaic__pin"><Icon name="pin" size={16} />{p.place}</span>}
+          {p.place && <span className="lp-mosaic__pin"><Icon name="pin" size={16} /><PinText place={p.place} /></span>}
         </Link>
       ))}
       {notes?.slice(0, 2).map((n, i) => (
@@ -56,7 +56,15 @@ export function LpPhoto({ photo, lp, className = '' }: { photo?: LpPhoto; lp: (h
   return (
     <Link className={`lp-photo ${className}`.trim()} href={lp(photo.href)} aria-label={photo.title}>
       <OptImg src={photo.src} alt={photo.title} sizes="(max-width:860px) 100vw, 600px" />
-      {photo.place && <span className="lp-mosaic__pin"><Icon name="pin" size={16} />{photo.place}</span>}
+      {photo.place && <span className="lp-mosaic__pin"><Icon name="pin" size={16} /><PinText place={photo.place} /></span>}
     </Link>
   );
+}
+
+/** Подпись района на фото: полная строка; на телефоне в маленькой плитке — только первая часть («St. John's Bay»). */
+function PinText({ place }: { place: string }) {
+  const short = place.split(',')[0].trim();
+  return short === place
+    ? <span className="lp-mosaic__place">{place}</span>
+    : <><span className="lp-mosaic__place lp-mosaic__place--full">{place}</span><span className="lp-mosaic__place lp-mosaic__place--short">{short}</span></>;
 }
