@@ -12,6 +12,12 @@ export const IMAGE_HOSTS = [
   'darienvillage.com',
   'images.remax-ccamls.com', // RE/MAX Honduras (імпорт з remax-honduras.com)
   'media-production.lp-cdn.com', // The Agency Roatan (імпорт з tomasfigueroa.com, Luxury Presence)
+  // імпорт агенцій 16.12.2026
+  'roatanbigrealestate.com', // Roatan Big Real Estate
+  'www.novacasahn.com', // Nova Casa Bienes Raíces
+  'www.inverprophn.com', // Inverprop Bienes Raíces
+  'goldcityhnd.com', // Gold City Real Estate
+  'static.tokkobroker.com', // Innova і CS Bienes Raíces (сайти на Tokko Broker)
   // фото ЖК з офіційних сайтів забудовників
   'grupoinno.hn',
   'casasroble.com',
