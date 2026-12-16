@@ -205,6 +205,10 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
     }
     case 'account_invite':
       return accountInvite(p);
+    case 'listing_claim_code':
+      return listingClaimCode(p);
+    case 'listing_claim_invite':
+      return listingClaimInvite(p);
     case 'price_drop': {
       const c = p as unknown as Card;
       const was = Number(p.oldPrice) || 0;
@@ -602,6 +606,78 @@ function accountInvite(p: Payload): Message {
       + `<p style="${SMALL}">${esc(expiry)}</p>`
       + `<p style="${SMALL};margin:0">${esc(ignore)}</p>`, esc(foot),
       { title: es ? `Bienvenido a ${SITE_NAME}` : `Welcome to ${SITE_NAME}`, preheader: body, lang: es ? 'es' : 'en' }),
+    text: plain([subject, '', hello, body, '', `${cta}: ${url}`, '', expiry, ignore]),
+    telegram: '',
+  };
+}
+
+/** Код подтверждения: кто-то хочет забрать импортированные объявления этого email (миграция 0116). */
+function listingClaimCode(p: Payload): Message {
+  const es = p.lang === 'es';
+  const code = String(p.code ?? '');
+  const agency = String(p.agency ?? '').trim();
+  const n = Number(p.listings) || 0;
+  const who = String(p.requester ?? '').trim() || String(p.requesterEmail ?? '').trim();
+  const subject = es ? `${code} es su código de ${SITE_NAME}` : `${code} is your ${SITE_NAME} code`;
+  const body = es
+    ? `${who ? `${who} pidió` : 'Alguien pidió'} pasar a su cuenta de ${SITE_NAME} ${n === 1 ? 'la propiedad' : `${n} propiedades`} de ${agency}, publicadas con este correo. Para confirmar que el correo es suyo, use este código:`
+    : `${who ? `${who} asked` : 'Someone asked'} to move ${n === 1 ? 'the listing' : `${n} listings`} of ${agency}, published with this email, to their ${SITE_NAME} account. To confirm this email is theirs, use this code:`;
+  const expiry = es ? 'El código funciona 15 minutos.' : 'The code works for 15 minutes.';
+  const ignore = es
+    ? 'Si no fue usted, ignore este correo: sin el código no pasa nada y sus propiedades se quedan como están.'
+    : 'If it wasn’t you, ignore this email: without the code nothing happens and your listings stay as they are.';
+  const foot = es ? `Recibe este correo porque esta dirección figura en propiedades de ${agency} en ${SITE_NAME}.`
+    : `You get this because this address is on listings of ${agency} on ${SITE_NAME}.`;
+  return {
+    subject,
+    html: layout(`<p style="${P}">${esc(body)}</p>`
+      + panel(`<div style="font-size:30px;font-weight:600;letter-spacing:.2em;color:${C.ink};text-align:center">${esc(code)}</div>`)
+      + `<p style="${SMALL}">${esc(expiry)}</p><p style="${SMALL};margin:0">${esc(ignore)}</p>`, esc(foot),
+      { title: es ? 'Confirme su correo' : 'Confirm your email', preheader: subject, lang: es ? 'es' : 'en' }),
+    text: plain([subject, '', body, '', code, '', expiry, ignore]),
+    telegram: '',
+  };
+}
+
+/** Письмо от Hogarli: «ваши объявления уже на сайте — заберите их бесплатно» (миграция 0116). */
+function listingClaimInvite(p: Payload): Message {
+  const es = p.lang === 'es';
+  const url = `${SITE_URL}/claim-listings/${p.token}`;
+  const agency = String(p.agency ?? '').trim();
+  const first = String(p.name ?? '').trim().split(/\s+/)[0];
+  const n = Number(p.listings) || 0;
+  const whole = Boolean(p.whole);
+  const things = es ? (n === 1 ? '1 propiedad' : `${n} propiedades`) : (n === 1 ? '1 listing' : `${n} listings`);
+  const until = p.expiresAt
+    ? new Date(String(p.expiresAt)).toLocaleDateString(es ? 'es-HN' : 'en-US', { day: 'numeric', month: 'long' })
+    : '';
+  const subject = es ? `Sus ${things} de ${agency} ya están en ${SITE_NAME}` : `Your ${things} from ${agency} are already on ${SITE_NAME}`;
+  const hello = es ? `Hola${first && !whole ? ` ${first}` : ''}:` : `Hi${first && !whole ? ` ${first}` : ''},`;
+  const body = es
+    ? `${SITE_NAME} es el portal inmobiliario de Honduras. Ya mostramos ${things} de ${agency} a compradores. Pase${whole ? ' la agencia y' : ''} sus propiedades a su propia cuenta, gratis: así las edita usted y recibe las consultas directamente.`
+    : `${SITE_NAME} is the property portal for Honduras. We already show ${things} of ${agency} to buyers. Move${whole ? ' the agency and' : ''} your listings to your own account, free: then you edit them yourself and get the enquiries directly.`;
+  const how = es ? 'Lo que obtiene:' : 'What you get:';
+  const items = es
+    ? ['Sus propiedades ya publicadas, sin cargar nada', 'Consultas de compradores por correo y WhatsApp', 'Estadísticas de vistas y contactos']
+    : ['Your listings already live, nothing to upload', 'Buyer enquiries by email and WhatsApp', 'Views and contacts for every listing'];
+  const list = items.map((x) => `<tr><td style="width:24px;vertical-align:top;color:${C.orange};font-weight:700;padding:4px 0">✓</td>`
+    + `<td style="padding:4px 0;color:${C.ink}">${esc(x)}</td></tr>`).join('');
+  const cta = es ? 'Recibir mis propiedades' : 'Claim my listings';
+  const expiry = es
+    ? `Entre o cree una cuenta con cualquier correo: el enlace ya confirma que este buzón es suyo. Funciona una vez${until ? `, hasta el ${until}` : ''}.`
+    : `Sign in or create an account with any email: the link itself confirms this inbox is yours. It works once${until ? `, until ${until}` : ''}.`;
+  const ignore = es ? 'Si no le interesa, ignore este correo.' : 'If you’re not interested, ignore this email.';
+  const foot = es ? `Recibe este correo porque esta dirección figura como contacto de propiedades de ${agency}.`
+    : `You get this because this address is the contact on listings of ${agency}.`;
+  return {
+    subject,
+    html: layout(`<p style="${P}">${esc(hello)}</p><p style="${P}">${esc(body)}</p>`
+      + panel(`<div style="font-size:13px;color:${C.ink2};margin:0 0 4px">${esc(how)}</div><table role="presentation" style="${TABLE};margin:0">${list}</table>`)
+      + `<p style="margin:24px 0">${button(url, cta, 'orange')}</p>`
+      + linkFallback(url, es)
+      + `<p style="${SMALL}">${esc(expiry)}</p>`
+      + `<p style="${SMALL};margin:0">${esc(ignore)}</p>`, esc(foot),
+      { title: es ? `${agency} en ${SITE_NAME}` : `${agency} on ${SITE_NAME}`, preheader: body, lang: es ? 'es' : 'en' }),
     text: plain([subject, '', hello, body, '', `${cta}: ${url}`, '', expiry, ignore]),
     telegram: '',
   };
