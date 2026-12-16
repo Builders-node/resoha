@@ -678,12 +678,18 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
           )}
         </div>
         <div className="panel">
-          <h4>{t('When buyers look')}</h4>
-          <p className="muted tiny an-cap">
-            {data.peak ? t('Peak: {day} around {hour}', { day: t(WEEKDAYS[data.peak.day]), hour: hourLabel(data.peak.hour) }) : t('Views by weekday and hour')}
-          </p>
-          <Heatmap grid={data.heatmap} />
+          <h4>{t('Countries')}</h4>
+          <p className="muted tiny an-cap">{t('Unique visitors by country, from the visitor’s connection')}</p>
+          <BarList items={data.countries ?? []} color={C.visitors} empty="Countries are recorded from December 16, 2026. They appear here with the next visits." />
         </div>
+      </div>
+
+      <div className="panel">
+        <h4>{t('When buyers look')}</h4>
+        <p className="muted tiny an-cap">
+          {data.peak ? t('Peak: {day} around {hour}', { day: t(WEEKDAYS[data.peak.day]), hour: hourLabel(data.peak.hour) }) : t('Views by weekday and hour')}
+        </p>
+        <Heatmap grid={data.heatmap} />
       </div>
 
       {data.agents.length > 0 && data.scope === 'agency' && (
