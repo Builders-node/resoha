@@ -33,6 +33,7 @@ import { ask } from './Confirm';
 import EmptyState from './EmptyState';
 import CabinetTour from './CabinetTour';
 import GettingStarted from './GettingStarted';
+import { ClaimSuggest } from './ClaimListings';
 import { usePlanGuard } from './PlanLimit';
 
 type Stats = { total: number; active: number; views: number; leads: number; newLeads: number };
@@ -214,6 +215,9 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
             </div>
           </div>
         </div>
+
+        {/* импортированные объявления с почтой или телефоном этого аккаунта (миграция 0117) */}
+        {tab !== 'new' && <ClaimSuggest />}
 
         {starter && tab !== 'new' && (
           <GettingStarted meId={session.id} avatar={!!agent.avatar} contacts={!!(agent.phone || agent.whatsapp)}
