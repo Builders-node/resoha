@@ -520,6 +520,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   запоминает код (`PromoCapture`, зелёная плашка `.promo-note` `--ok-bg`), и Plan подставляет его сам. Под кнопкой пробного
   периода — «No card needed for the trial.» 13 `--ink-2`.
 
+- **Unlimited publishing** (без миграции: это `billing_overrides.extra_listings = 10000`, `UNLIMITED_LISTINGS` / `unlimitedListings()` в `lib/billingShared.ts`):
+  админ даёт агентству или независимому риелтору безлимит на опубликованные объявления без платного тарифа; проекты и команда остаются по тарифу.
+  Где включить — три места: People → «Account details», строка «Publishing» в `.log-dl` со `.switch` справа (для человека в агентстве — на всю агентство);
+  Agencies → «Edit agency» → Plan — `.switch-row` «Unlimited publishing» над «No limits»; Billing → «Unlimited publishing and extra slots» — модалка
+  с вкладками-сегментом «Unlimited publishing / No limits / Extra slots», в таблице — `.pill--ink` «Unlimited publishing». Всё через `ask()`.
+  В кабинете на вкладке Plan — `.pill--ink` «Unlimited publishing» со строкой пояснения, метр объявлений без лимита.
 - **WhatsApp-уведомления** (миграция 0111, `sendWhatsApp` в `lib/notify`): в «Notifications» (`NotifySettings`) — строка `.notify-row`
   «WhatsApp» для всех ролей, как Telegram: пояснение 12 `--ink-2`, справа `btn--sm --primary` «Connect» (иконка `chat` 16) — открывает
   `wa.me` с готовым «START <токен>»; привязано — `--ghost` «Disconnect». Покупателю идут сохранённые поиски и снижения цен, риелтору ещё и заявки.
@@ -1389,6 +1395,8 @@ Visits — календарь первым, Plan — тарифы застрой
 Шестьдесят первый проход 16.12.2026 — индекс цен на телефоне (≤560px): KPI-плитки 2×2 с цифрой 24 и пилюлей изменения над подписью (было — подпись в три строки рядом с пилюлей), «Key findings» 16px с полями 20/16, секции 32px; иконка статуса под H1 и в `.ix-note` стоит в строке текста, а не отдельной строкой; в маленьких плитках мозаики `LpMosaic` подпись — только район («St. John's Bay»), полная строка — в большой плитке и на ПК.
 
 Шестьдесят второй проход 16.12.2026 — страны посетителей и PDF-отчёт в аналитике админки (раздел 15).
+
+Шестьдесят третий проход 16.12.2026 — «Unlimited publishing» из админки одним переключателем (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

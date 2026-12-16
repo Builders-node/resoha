@@ -1,5 +1,5 @@
 import { supabaseServer } from './supabase/server';
-import { mapPlan, mapSubscription } from './billingShared';
+import { mapPlan, mapSubscription, NO_OVERRIDE, type BillingOverride } from './billingShared';
 import type { AdminLogEntry } from './types';
 import type { FirstTouch } from './firstTouch';
 
@@ -26,7 +26,9 @@ export type PersonStats = {
   promotions: { active: number; total: number; spentCents: number };
   verification: { status: string; at: string } | null;
   developers: { id: string; name: string; slug: string }[];
-  plan: { name: string; status: string; until: string | null; manual: boolean; subject: 'agency' | 'agent' } | null;
+  plan: { name: string; status: string; until: string | null; manual: boolean; subject: 'agency' | 'agent';
+    /** чий тариф (агенція або сам ріелтор) і виняток адміна — для перемикача «Unlimited publishing» */
+    subjectId: string; override: BillingOverride } | null;
   /** null — міграція 0093 ще не застосована */
   private: { lastSignInAt: string | null; emailConfirmedAt: string | null; providers: string[];
     favorites: number; savedSearches: number;
@@ -118,7 +120,11 @@ export async function adminPersonStats(id: string): Promise<PersonStats> {
     developers: ((devs.data ?? []) as Row[]).map((d) => ({ id: d.id, name: d.name, slug: d.slug })),
     plan: b?.plan ? {
       name: mapPlan(b.plan).name, status: sub?.status ?? 'free', until: sub?.periodEnd ?? null,
-      manual: !!sub?.manual, subject: subject.kind,
+      manual: !!sub?.manual, subject: subject.kind, subjectId: subject.id,
+      override: b.override ? {
+        unlimited: !!b.override.unlimited, listings: Number(b.override.listings) || 0,
+        developments: Number(b.override.developments) || 0, seats: Number(b.override.seats) || 0,
+      } : NO_OVERRIDE,
     } : null,
     private: p ? {
       lastSignInAt: p.last_sign_in_at ?? null, emailConfirmedAt: p.email_confirmed_at ?? null,
