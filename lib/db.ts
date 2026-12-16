@@ -1950,7 +1950,7 @@ export async function analyticsRaw(agentId: string, agencyId: string | null, sco
 export async function adminAnalyticsRaw(days: number) {
   const client = await db();
   const since = new Date(Date.now() - 2 * days * 86400000).toISOString();
-  const [listings, events, leads, devs, people, agencies, searches, market] = await Promise.all([
+  const [listings, events, leads, devs, people, agencies, searches, market, renders] = await Promise.all([
     queryListings({ includeInactive: true }, ALL_LISTINGS),
     readAll((a, b) => client.from('listing_events')
       .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, country, created_at')
@@ -1971,8 +1971,11 @@ export async function adminAnalyticsRaw(days: number) {
       .gte('created_at', since).order('created_at').order('id').range(a, b)),
     readAll((a, b) => client.from('listings').select('price, sqft, type, deal, neighborhood')
       .eq('active', true).gt('sqft', 0).gt('price', 0).range(a, b), 5000),
+    // рендери сторінок для обліку ботів (0118); до міграції таблиці немає — порожньо
+    readAll((a, b) => client.from('page_renders').select('bot, visitor, country, created_at')
+      .gte('created_at', since).order('created_at').order('id').range(a, b)).catch(() => [] as Row[]),
   ]);
-  return { listings, events, leads, devs, people, agencies, searches, market };
+  return { listings, events, leads, devs, people, agencies, searches, market, renders };
 }
 
 /* ---------- статистика цін (lib/priceStats.ts) ---------- */

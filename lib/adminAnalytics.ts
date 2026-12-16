@@ -1,4 +1,4 @@
-import { buildAnalytics, type Analytics, type AgentStat } from './analytics';
+import { buildAnalytics, countryName, type Analytics, type AgentStat } from './analytics';
 import type { Agent, Listing } from './types';
 
 /**
@@ -29,6 +29,20 @@ export type AgencyStat = {
   responseHours: number | null; handledShare: number; openLeads: number;
 };
 
+export type BotRow = { key: string; label: string; pages: number; visitors: number };
+export type BotStats = {
+  /** false — облік рендерів ще не працює (до міграції 0118 або без даних) */
+  tracking: boolean;
+  /** з якого часу є дані рендерів */
+  since: string | null;
+  pages: number; pagesPrev: number;
+  /** сторінок, які відкрили люди (є перегляд із браузера) */
+  humanPages: number;
+  botShare: number;
+  rows: BotRow[];
+  countries: { key: string; label: string; value: number }[];
+};
+
 export type DemandRow = { key: string; label: string; searches: number; supply: number; ratio: number | null };
 
 export type AdminAnalytics = Analytics & {
@@ -39,9 +53,13 @@ export type AdminAnalytics = Analytics & {
   };
   supply: {
     listings: number; active: number; newListings: number; newListingsPrev: number;
+    /** нові з імпорту (сайт-джерело, фід): масовий імпорт — не ріст, рахуємо окремо */
+    imported: number;
     byType: { key: string; label: string; value: number }[];
   };
   leadHealth: { total: number; open: number; within24h: number; overdue: number };
+  /** Боти: сервер бачить кожен рендер сторінки, а людина — це лише той, чий браузер виконав JS і надіслав перегляд. */
+  bots: BotStats;
   agencies: AgencyStat[];
   demand: {
     searches: number; searchesPrev: number; zeroResults: number; visitors: number;
@@ -77,7 +95,7 @@ function count<T>(xs: T[], key: (x: T) => string | string[] | null | undefined) 
 
 export function buildAdminAnalytics(input: {
   days: number; listings: Listing[]; events: Row[]; leads: Row[]; devs: Row[];
-  people: Row[]; agencies: Row[]; searches: Row[]; market: Row[]; now?: number;
+  people: Row[]; agencies: Row[]; searches: Row[]; market: Row[]; renders?: Row[]; now?: number;
 }): AdminAnalytics {
   const { days, listings, events, leads, devs, people, agencies, searches } = input;
   const now = input.now ?? Date.now();
@@ -100,7 +118,10 @@ export function buildAdminAnalytics(input: {
     if (i !== undefined && new Date(iso).getTime() >= fromMs) growth[i][k] += 1;
   };
   people.forEach((p) => { bump(p.created_at, 'signups'); if (p.role === 'agent') bump(p.created_at, 'agents'); });
-  listings.forEach((l) => bump(l.createdAt, 'listings'));
+  // «нові оголошення» — ті, що додали люди; імпорт (є source_url) інакше дає +86000% за один день
+  const isImported = (l: Listing) => !!l.sourceUrl;
+  const own = listings.filter((l) => !isImported(l));
+  own.forEach((l) => bump(l.createdAt, 'listings'));
   searches.forEach((s) => bump(s.created_at, 'searches'));
 
   const created = (iso: string) => ({ created_at: iso });
@@ -174,9 +195,15 @@ export function buildAdminAnalytics(input: {
   const top = base.sources[0];
   if (top && base.totals.views >= 20) insights.push({ tone: 'info', tab: 'traffic', text: `Most visits come from ${top.label.toLowerCase()} (${Math.round((top.value / base.totals.views) * 100)}%).` });
 
+  const bots = botStats(input.renders ?? [], events, inCur, inPrev);
+  if (bots.tracking && bots.pages >= 50 && bots.botShare >= 30) {
+    insights.unshift({ tone: 'warn', tab: 'traffic', text: `${bots.botShare}% of page opens were bots — they are left out of visitors and views.` });
+  }
+
   return {
     ...base,
     insights,
+    bots,
     growth,
     people: {
       total: people.length,
@@ -191,8 +218,9 @@ export function buildAdminAnalytics(input: {
     supply: {
       listings: listings.length,
       active: listings.filter((l) => l.active).length,
-      newListings: listings.filter((l) => inCur(created(l.createdAt))).length,
-      newListingsPrev: listings.filter((l) => inPrev(created(l.createdAt))).length,
+      newListings: own.filter((l) => inCur(created(l.createdAt))).length,
+      newListingsPrev: own.filter((l) => inPrev(created(l.createdAt))).length,
+      imported: listings.filter((l) => isImported(l) && inCur(created(l.createdAt))).length,
       byType: toItems(count(listings.filter((l) => l.active), (l) => l.type), (k) => TYPE_LABEL[k] ?? k),
     },
     leadHealth: { total: curLeads.length, open: leads.filter((l) => l.status === 'new').length, within24h, overdue },
@@ -211,6 +239,46 @@ export function buildAdminAnalytics(input: {
       queries,
       zeroCombos,
     },
+  };
+}
+
+const NO_JS = 'No JavaScript';
+
+/**
+ * Рендер без бота в user agent, після якого браузер того ж відвідувача (той самий хеш дня)
+ * не надіслав перегляд, — це скрейпер, що прикидається браузером (сам HTML без JS).
+ */
+function botStats(renders: Row[], events: Row[], inCur: (r: Row) => boolean, inPrev: (r: Row) => boolean): BotStats {
+  const seen = new Set(events.filter((e) => e.kind === 'view' || e.kind === 'dev_view').map((e) => e.visitor));
+  const label = (r: Row) => (r.bot ? String(r.bot) : seen.has(r.visitor) ? '' : NO_JS);
+  const cur = renders.filter(inCur);
+  const by = new Map<string, { pages: number; visitors: Set<string> }>();
+  const countries = new Map<string, number>();
+  let human = 0;
+  cur.forEach((r) => {
+    const k = label(r);
+    if (!k) { human += 1; return; }
+    const b = by.get(k) ?? { pages: 0, visitors: new Set<string>() };
+    b.pages += 1; b.visitors.add(r.visitor);
+    by.set(k, b);
+    const c = r.country || '—';
+    countries.set(c, (countries.get(c) ?? 0) + 1);
+  });
+  const pages = cur.length - human;
+  const rows = [...by.entries()]
+    .map(([k, v]) => ({ key: k, label: k === NO_JS ? 'Browser without JavaScript (likely scrapers)' : k, pages: v.pages, visitors: v.visitors.size }))
+    .sort((a, b) => b.pages - a.pages);
+  const first = renders.length ? renders[0].created_at as string : null;
+  return {
+    tracking: renders.length > 0,
+    since: first,
+    pages,
+    pagesPrev: renders.filter(inPrev).filter((r) => !!label(r)).length,
+    humanPages: human,
+    botShare: Math.round(pct(pages, cur.length)),
+    rows,
+    countries: [...countries.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12)
+      .map(([k, v]) => ({ key: k, label: k === '—' ? 'Unknown' : countryName(k), value: v })),
   };
 }
 

@@ -12,7 +12,8 @@ import Gallery from '@/components/Gallery';
 import Icon from '@/components/Icon';
 import { FeatureGrid, developmentFeatures } from '@/components/DevelopmentFeatures';
 import { ProgressPhotos } from '@/components/DevelopmentProgress';
-import { trackAfterResponse } from '@/lib/track';
+import ViewBeacon from '@/components/ViewBeacon';
+import { trackRenderAfterResponse } from '@/lib/track';
 import { trackPromo } from '@/lib/promo';
 import { developmentContext, developmentMetadata } from '@/lib/developmentPage';
 import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
@@ -67,7 +68,9 @@ export default async function DevelopmentPage({ params, searchParams }: {
   const t = makeT(lang);
   // колір бренду показуємо лише поки сторінка забудовника VIP (0090)
   const brandColor = company?.brandColor && (await developerVip(company.id)) ? company.brandColor : undefined;
-  await trackAfterResponse({ developmentId: dev.id }, 'dev_view', { utm: (await searchParams).utm_source });
+  // перегляд для аналітики шле браузер — ViewBeacon: боти без JS не рахуються
+  const utm = (await searchParams).utm_source ?? null;
+  await trackRenderAfterResponse('development');
   await trackPromo('development', [{ id: dev.id, featured: dev.featured, promo: dev.promoFlags }], 'click');
 
   const beds = units.map((u) => u.beds);
@@ -94,6 +97,7 @@ export default async function DevelopmentPage({ params, searchParams }: {
   return (
     <DevelopmentShell ctx={ctx} active="overview" top={(
       <div className="gallery-wrap page-top">
+        <ViewBeacon developmentId={dev.id} utm={utm} />
         <Gallery photos={dev.photos} title={dev.name} />
       </div>
     )}>
