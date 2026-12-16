@@ -61,6 +61,8 @@ export type Analytics = {
   funnel: { key: string; label: string; value: number }[];
   sources: { key: string; label: string; value: number }[];
   devices: { mobile: number; desktop: number };
+  /** Унікальні відвідувачі за країною (x-vercel-ip-country, міграція 0115); «Unknown» — до міграції або без заголовка */
+  countries: { key: string; label: string; value: number }[];
   channels: { key: string; label: string; value: number }[];
   /** [день тижня 0=Пн][година] → перегляди */
   heatmap: number[][];
@@ -81,6 +83,40 @@ const CHANNEL_LABELS: Record<string, string> = {
   whatsapp: 'WhatsApp', phone: 'Phone shown', form: 'Viewing request', visit: 'Office visit booked', viber: 'Viber',
   telegram: 'Telegram', share: 'Link copied', favorite: 'Saved',
 };
+
+let regionNames: Intl.DisplayNames | null = null;
+/** «HN» → «Honduras». Невідомий код лишаємо кодом. */
+export function countryName(code: string) {
+  if (!code || code === 'unknown') return 'Unknown';
+  try {
+    regionNames ??= new Intl.DisplayNames(['en'], { type: 'region' });
+    return regionNames.of(code) ?? code;
+  } catch { return code; }
+}
+
+/**
+ * Країни: унікальні відвідувачі (а не перегляди — один гість, що відкрив 30 оголошень, не робить країну «великою»).
+ * Перші 12, решта — «Other countries»; без країни — «Unknown» в кінці.
+ */
+export function countriesOf(viewEvents: Row[], top = 12) {
+  const by = new Map<string, Set<string>>();
+  viewEvents.forEach((e) => {
+    const k = typeof e.country === 'string' && /^[A-Z]{2}$/.test(e.country) ? e.country : 'unknown';
+    const set = by.get(k) ?? new Set<string>();
+    set.add(e.visitor);
+    by.set(k, set);
+  });
+  const known = [...by.entries()].filter(([k]) => k !== 'unknown')
+    .map(([key, v]) => ({ key, label: countryName(key), value: v.size }))
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  const out = known.slice(0, top);
+  const rest = known.slice(top).reduce((s, c) => s + c.value, 0);
+  if (rest) out.push({ key: 'other', label: 'Other countries', value: rest });
+  const unknown = by.get('unknown')?.size ?? 0;
+  // поки жодної країни ще не записано — список порожній, а не одна смуга «Unknown» на 100%
+  if (unknown && known.length) out.push({ key: 'unknown', label: 'Unknown', value: unknown });
+  return out;
+}
 
 const median = (xs: number[]) => {
   if (!xs.length) return 0;
@@ -144,6 +180,7 @@ export function buildAnalytics(input: {
   viewEvents.forEach((e) => { srcCount[e.source] = (srcCount[e.source] ?? 0) + 1; });
   const sources = Object.entries(srcCount).sort((a, b) => b[1] - a[1])
     .map(([key, value]) => ({ key, label: SOURCE_LABELS[key] ?? key, value }));
+  const countries = countriesOf(viewEvents);
   const devices = {
     mobile: viewEvents.filter((e) => e.device === 'mobile').length,
     desktop: viewEvents.filter((e) => e.device !== 'mobile').length,
@@ -313,7 +350,7 @@ export function buildAnalytics(input: {
 
   return {
     days, from: new Date(fromMs).toISOString(), to: new Date(now).toISOString(), tracked,
-    totals, prev, series, funnel, sources, devices, channels, heatmap, peak,
+    totals, prev, series, funnel, sources, devices, countries, channels, heatmap, peak,
     responseHours, handledShare, openLeads,
     listings: listingStats, developments, agents, areas, insights,
   };

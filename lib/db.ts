@@ -1922,8 +1922,12 @@ export async function analyticsRaw(agentId: string, agencyId: string | null, sco
       ? queryListings({ agencyId, includeInactive: true })
       : queryListings({ agentId, includeInactive: true }),
     readAll((a, b) => byScope(client.from('listing_events')
-      .select('listing_id, development_id, agent_id, kind, source, device, visitor, created_at'))
-      .gte('created_at', since).order('created_at').order('id').range(a, b)),
+      .select('listing_id, development_id, agent_id, kind, source, device, visitor, country, created_at'))
+      .gte('created_at', since).order('created_at').order('id').range(a, b))
+      // до міграції 0115 колонки country немає — без країн, ніж без подій
+      .then((rows) => rows.length ? rows : readAll((a, b) => byScope(client.from('listing_events')
+        .select('listing_id, development_id, agent_id, kind, source, device, visitor, created_at'))
+        .gte('created_at', since).order('created_at').order('id').range(a, b))),
     readAll((a, b) => byScope(client.from('leads')
       .select('id, listing_id, agent_id, status, channel, created_at, handled_at'))
       .gte('created_at', since).order('created_at').order('id').range(a, b), 10000)
@@ -1949,8 +1953,12 @@ export async function adminAnalyticsRaw(days: number) {
   const [listings, events, leads, devs, people, agencies, searches, market] = await Promise.all([
     queryListings({ includeInactive: true }, ALL_LISTINGS),
     readAll((a, b) => client.from('listing_events')
-      .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, created_at')
-      .gte('created_at', since).order('created_at').order('id').range(a, b)),
+      .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, country, created_at')
+      .gte('created_at', since).order('created_at').order('id').range(a, b))
+      // до міграції 0115 колонки country немає — без країн, ніж без подій
+      .then((rows) => rows.length ? rows : readAll((a, b) => client.from('listing_events')
+        .select('listing_id, development_id, agent_id, agency_id, kind, source, device, visitor, created_at')
+        .gte('created_at', since).order('created_at').order('id').range(a, b))),
     readAll((a, b) => client.from('leads')
       .select('id, listing_id, agent_id, agency_id, status, channel, created_at, handled_at')
       .gte('created_at', since).order('created_at').order('id').range(a, b), 20000),
