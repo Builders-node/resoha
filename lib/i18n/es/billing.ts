@@ -123,6 +123,9 @@ export const ES_BILLING: Record<string, string> = {
   'No limits': 'Sin límites',
   'Set by Hogarli for this account: add projects, listings and people without a plan limit.':
     'Hogarli lo activó para esta cuenta: añada proyectos, anuncios y personas sin límite de plan.',
+  'Unlimited publishing': 'Publicación ilimitada',
+  'Set by Hogarli for this account: publish any number of listings, no paid plan needed.':
+    'Hogarli lo activó para esta cuenta: publique anuncios sin límite, sin necesidad de un plan de pago.',
   'Limits include extra slots added by Hogarli.': 'Los límites incluyen espacios extra añadidos por Hogarli.',
   'Waiting for plan': 'Espera un plan',
   'Over the plan limit — see plans': 'Por encima del límite: ver planes',

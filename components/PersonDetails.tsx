@@ -9,6 +9,8 @@ import { toast } from './Toaster';
 import { fmtDate, fmtNumber, fmtUsd } from '@/lib/format';
 import { agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import type { PersonStats } from '@/lib/adminPerson';
+import { UNLIMITED_LISTINGS, unlimitedListings } from '@/lib/billingShared';
+import { ask } from './Confirm';
 import { sourceLabel, type FirstTouch } from '@/lib/firstTouch';
 import type { Agent } from '@/lib/types';
 
@@ -23,12 +25,37 @@ export default function PersonDetails({ user: u, onClose, onEdit }: {
   const [s, setS] = useState<PersonStats | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const [rev, setRev] = useState(0);
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
     let live = true;
     fetch(`/api/admin?section=person&id=${u.id}`).then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => { if (live) setS(d.stats); }).catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [u.id]);
+  }, [u.id, rev]);
+
+  /** «Unlimited publishing»: оголошення без ліміту, без платного тарифу. Для людини в агенції — на всю агенцію. */
+  async function togglePublishing() {
+    const p = s?.plan;
+    if (!p) return;
+    const o = p.override;
+    const on = !unlimitedListings(o);
+    const who = p.subject === 'agency' ? `${u.agency || 'their agency'} (the whole agency)` : u.name;
+    if (!await ask(on ? `Give ${who} unlimited publishing? Projects and team members stay on the plan.`
+      : `Put ${who} back on the plan’s listing limit? Published listings stay; new ones over the limit wait.`,
+    { ok: on ? 'Unlimited publishing' : 'Back to the limit' })) return;
+    setBusy(true);
+    const body = on || o.developments || o.seats
+      ? { action: 'override', kind: p.subject, id: p.subjectId, unlimited: false, listings: on ? UNLIMITED_LISTINGS : 0,
+        developments: o.developments, seats: o.seats, note: `From People · ${u.name}` }
+      : { action: 'clearOverride', kind: p.subject, id: p.subjectId };
+    const r = await fetch('/api/admin/billing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    toast(r.ok ? (on ? 'Unlimited publishing on' : 'Listing limit is back') : j.error ?? 'Something went wrong');
+    if (r.ok) setRev((n) => n + 1);
+  }
 
   const realtor = u.role === 'agent';
   const copy = (v: string) => navigator.clipboard?.writeText(v).then(() => toast('Copied'), () => {});
@@ -63,7 +90,7 @@ export default function PersonDetails({ user: u, onClose, onEdit }: {
   const providers = s?.private?.providers.map((p) => (p === 'email' ? 'Email and password' : p[0].toUpperCase() + p.slice(1))).join(', ');
 
   return (
-    <AdminModal wide title="Account details" sub={<>Read-only. Changes go through <b>Edit profile</b> or the row menu.</>} onClose={onClose}>
+    <AdminModal wide title="Account details" sub={<>Changes go through <b>Edit profile</b> or the row menu; publishing limits switch right here.</>} onClose={onClose}>
       <div className="acc">
         <div className="acc__head">
           <Avatar src={u.avatar} name={u.name} className="ava--72" />
@@ -132,6 +159,20 @@ export default function PersonDetails({ user: u, onClose, onEdit }: {
                     {s.plan.until && <span className="small muted">until {fmtDate(s.plan.until)}</span>}
                     {s.plan.subject === 'agency' && <span className="small muted">through the agency</span>}</>
                   : <span className="muted">Not available</span>}</dd>
+              </div>
+              <div>
+                <dt>Publishing</dt>
+                <dd>{!s ? <SkInline width={140} /> : !s.plan ? <span className="muted">Not available</span> : <>
+                  {s.plan.override.unlimited ? 'No limits'
+                    : unlimitedListings(s.plan.override) ? 'Unlimited' : 'Plan limit'}
+                  <span className="small muted">{s.plan.override.unlimited ? 'set in Billing'
+                    : s.plan.subject === 'agency' ? 'for the whole agency' : 'no paid plan needed'}</span>
+                  {!s.plan.override.unlimited && (
+                    <button type="button" role="switch" aria-checked={unlimitedListings(s.plan.override)} aria-label="Unlimited publishing"
+                      title="Unlimited publishing" disabled={busy}
+                      className={`switch${unlimitedListings(s.plan.override) ? ' is-on' : ''}`} onClick={togglePublishing} />
+                  )}
+                </>}</dd>
               </div>
               <div>
                 <dt>Verification</dt>

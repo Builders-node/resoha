@@ -6,7 +6,7 @@ import {
   type Plan, type SubjectKind,
 } from '@/lib/billing';
 import { isPromoProduct, PROMO_KINDS, PROMO_PRODUCTS } from '@/lib/promoShared';
-import { normalizePromo, PROMO_CODE_RE, type PromoCode } from '@/lib/billingShared';
+import { normalizePromo, PROMO_CODE_RE, UNLIMITED_LISTINGS, unlimitedListings, type PromoCode } from '@/lib/billingShared';
 import { stripeEnabled, stripeTestMode } from '@/lib/stripe';
 
 /** Вкладка Billing в адмінці: тарифи, підписки, ручні тарифи, перемикач лімітів. */
@@ -95,13 +95,14 @@ export async function POST(req: Request) {
         await adminLog(actor, { action: 'plan.override_clear', targetKind, targetId: body.id });
         return NextResponse.json({ ok: true });
       }
-      const extra = (v: unknown) => Math.min(1000, Math.max(0, Math.round(Number(v)) || 0));
-      const o = { unlimited: !!body.unlimited, listings: extra(body.listings), developments: extra(body.developments), seats: extra(body.seats) };
+      const extra = (v: unknown, max = 1000) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0));
+      // оголошення — до UNLIMITED_LISTINGS: це «Unlimited publishing»
+      const o = { unlimited: !!body.unlimited, listings: extra(body.listings, UNLIMITED_LISTINGS), developments: extra(body.developments), seats: extra(body.seats) };
       const note = String(body.note ?? '').slice(0, 300);
       await setOverride(body.kind, body.id, o, note);
       await adminLog(actor, {
         action: 'plan.override', targetKind, targetId: body.id, reason: note,
-        targetName: o.unlimited ? 'no limits' : `+${o.listings} listings, +${o.developments} projects, +${o.seats} seats`,
+        targetName: o.unlimited ? 'no limits' : unlimitedListings(o) ? `unlimited publishing, +${o.developments} projects, +${o.seats} seats` : `+${o.listings} listings, +${o.developments} projects, +${o.seats} seats`,
       });
       return NextResponse.json({ ok: true });
     }

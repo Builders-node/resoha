@@ -16,7 +16,7 @@ import { toast } from './Toaster';
 import { usePaged } from './usePaged';
 import { DEAL_LABELS, fmtDate, fmtNumber, fmtPrice } from '@/lib/format';
 import { AGENCY_ROLES, roleLabel, type AgencyRole } from '@/lib/teamRoles';
-import { limitOf, STATUS_LABEL, type LimitKey, type Plan } from '@/lib/billingShared';
+import { limitOf, STATUS_LABEL, UNLIMITED_LISTINGS, unlimitedListings, type LimitKey, type Plan } from '@/lib/billingShared';
 import type { AdminAgency } from '@/lib/adminAgency';
 import type { AgencyOffice, Listing } from '@/lib/types';
 import Select from './Select';
@@ -414,6 +414,18 @@ function PlanTab({ data, onChanged }: { data: AdminAgency; onChanged: () => void
   ];
   const post = (body: unknown, ok: string) => call('/api/admin/billing', 'POST', body, ok);
 
+  /** Лише публікація без ліміту; проєкти й команда — за тарифом, докуплені місця лишаються. */
+  async function togglePublishing() {
+    const o = b!.override;
+    const on = !unlimitedListings(o);
+    if (!await ask(on ? `Give ${a.name} unlimited publishing? Projects and team members stay on the plan.` : `Put ${a.name}’s listings back on the plan limit? Published listings stay; new ones over the limit wait.`, { ok: on ? 'Unlimited publishing' : 'Back to the limit' })) return;
+    const ok = on || o.developments || o.seats
+      ? await post({ action: 'override', kind: 'agency', id: a.id, unlimited: false, listings: on ? UNLIMITED_LISTINGS : 0,
+        developments: o.developments, seats: o.seats, note: 'From the agency editor' }, on ? 'Unlimited publishing on' : 'Listing limit is back')
+      : await post({ action: 'clearOverride', kind: 'agency', id: a.id }, 'Listing limit is back');
+    if (ok) onChanged();
+  }
+
   async function toggleUnlimited() {
     const on = !b!.override.unlimited;
     if (!await ask(on ? `Remove all plan limits for ${a.name}?` : `Put ${a.name} back on its plan limits? Published items stay; new ones over the limit wait.`, { ok: on ? 'No limits' : 'Back to limits' })) return;
@@ -453,6 +465,12 @@ function PlanTab({ data, onChanged }: { data: AdminAgency; onChanged: () => void
               </div>
             );
           })}
+        </div>
+        <div className="switch-row">
+          <span className="switch-row__label">Unlimited publishing<span className="small muted"> — any number of published listings, no paid plan needed; projects and team stay on the plan</span></span>
+          <button type="button" role="switch" aria-checked={unlimitedListings(b.override)} aria-label="Unlimited publishing"
+            disabled={b.override.unlimited} title={b.override.unlimited ? 'Already included in No limits' : undefined}
+            className={`switch${unlimitedListings(b.override) ? ' is-on' : ''}`} onClick={togglePublishing} />
         </div>
         <div className="switch-row">
           <span className="switch-row__label">No limits<span className="small muted"> — any number of listings, projects and team members, whatever the plan</span></span>

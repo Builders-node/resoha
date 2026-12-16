@@ -113,6 +113,7 @@ code{background:var(--chip);padding:2px 6px;border-radius:6px;font-size:13px}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:all var(--dur) var(--ease)}
 .switch.is-on{background:var(--ink)}
 .switch.is-on::after{transform:translateX(19px)}
+.switch:disabled{opacity:.55;cursor:default}
 
 /* ===== Форми ===== */
 .field{display:flex;flex-direction:column;gap:6px}
@@ -2893,6 +2894,7 @@ html{scroll-behavior:smooth}
    лічильник — сірий текст поруч; не вміщаються — доріжка гортається вбік */
 .crm-tabs{display:flex;width:max-content;max-width:100%;align-items:center;gap:2px;flex-wrap:nowrap;margin:0 0 20px;padding:4px;
   background:var(--chip);border-radius:var(--radius);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.field > .crm-tabs{margin:0}
 .crm-tabs::-webkit-scrollbar{display:none}
 .crm-tabs__sep{flex:none;width:1px;height:18px;background:var(--switch-off);margin:0 6px;align-self:center}
 .crm-tab{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:10px;background:none;
@@ -5006,6 +5008,7 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .log-dl > div:last-child{border-bottom:0}
 .log-dl dt{font-size:13px;font-weight:500;color:var(--ink-2)}
 .log-dl dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.acc__dl dd > .switch{margin-left:auto;align-self:center}
 .log-dl__text{white-space:pre-wrap;word-break:break-word}
 .log-dl__id{align-items:center!important}
 .log-dl__id code{font-size:13px;color:var(--ink-2);word-break:break-all}
