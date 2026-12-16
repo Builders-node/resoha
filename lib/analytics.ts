@@ -55,7 +55,7 @@ export type AreaStat = { neighborhood: string; mine: number; market: number; myC
 export type Insight = {
   tone: 'good' | 'warn' | 'info'; text: string; tpl?: string; vars?: Record<string, string | number>;
   /** вкладка адмінської аналітики, де ця підказка розібрана */
-  tab?: 'traffic' | 'demand' | 'leads' | 'partners';
+  tab?: 'traffic' | 'demand' | 'leads' | 'partners' | 'listings' | 'team';
 };
 
 export type Analytics = {
@@ -330,10 +330,13 @@ export function buildAnalytics(input: {
   const delta = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
   const dv = delta(totals.views, prev.views);
   const fill = (tpl: string, vars: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  // tab — куди веде «Open» у кабінеті (Traffic / Leads / Listings)
+  let tab: Insight['tab'] = 'traffic';
   const add = (tone: Insight['tone'], tpl: string, vars: Record<string, string | number> = {}) =>
-    insights.push({ tone, text: fill(tpl, vars), tpl, vars });
+    insights.push({ tone, text: fill(tpl, vars), tpl, vars, tab });
   if (dv !== null && dv >= 15) add('good', 'Views are up {n}% on the previous {days} days.', { n: dv, days });
   if (dv !== null && dv <= -15) add('warn', 'Views are down {n}% on the previous {days} days. Fresh photos or a price update usually bring buyers back.', { n: -dv, days });
+  tab = 'listings';
   const noLeads = listingStats.filter((l) => l.flags.includes('no_leads'));
   if (noLeads.length) {
     add('warn', noLeads.length > 1
@@ -344,8 +347,10 @@ export function buildAnalytics(input: {
   if (over.length) add('warn', over.length > 1 ? '{n} listings are priced 20%+ above the area median per ft².' : '{n} listing is priced 20%+ above the area median per ft².', { n: over.length });
   const thin = listingStats.filter((l) => l.active && l.flags.includes('few_photos')).length;
   if (thin) add('info', thin > 1 ? '{n} active listings have fewer than 5 photos. Photos are the first thing buyers judge a listing by.' : '{n} active listing has fewer than 5 photos. Photos are the first thing buyers judge a listing by.', { n: thin });
+  tab = 'leads';
   if (openLeads > 0) add('warn', openLeads > 1 ? '{n} leads are still waiting for a reply.' : '{n} lead is still waiting for a reply.', { n: openLeads });
   if (responseHours !== null && responseHours <= 2) add('good', 'You answer leads in {time} on median. Fast replies win viewings.', { time: fmtHours(responseHours) });
+  tab = 'traffic';
   if (totals.views >= 20 && devices.mobile / Math.max(1, totals.views) >= 0.6) {
     add('info', '{n}% of buyers browse on a phone. Make sure WhatsApp is set in your profile.', { n: Math.round((devices.mobile / totals.views) * 100) });
   }

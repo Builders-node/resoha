@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Icon from './Icon';
 import { fmtNumber, fmtPriceShort, fmtUsd, photoUrl } from '@/lib/format';
 import { WEEKDAYS, fmtHours, hourLabel, type Analytics, type ListingStat } from '@/lib/analytics';
@@ -506,18 +506,47 @@ export function AreaCompare({ areas }: { areas: Data['areas'] }) {
   );
 }
 
-/* ---------- сама вкладка ---------- */
+/* ---------- сама вкладка: вкладки-питання, як в адмінці (DESIGN.md §12, §15) ---------- */
+
+type View = 'overview' | 'traffic' | 'leads' | 'listings' | 'team';
+
+function Seg<T extends string | number>({ items, value, onChange, label }: {
+  items: { v: T; label: string; n?: number }[]; value: T; onChange: (v: T) => void; label: string;
+}) {
+  return (
+    <div className="crm-tabs" role="tablist" aria-label={label}>
+      {items.map((i) => (
+        <button key={String(i.v)} type="button" role="tab" aria-selected={value === i.v}
+          className={`crm-tab ${value === i.v ? 'is-on' : ''}`} onClick={() => onChange(i.v)}>
+          {i.label}{i.n !== undefined && <span className="crm-tab__n">{fmtNumber(i.n)}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boolean; agencyName?: string }) {
   const t = useT();
   const [days, setDays] = useState(30);
   const [scope, setScope] = useState<'own' | 'agency'>(isOwner ? 'agency' : 'own');
+  const [view, setViewState] = useState<View>('overview');
   const [data, setData] = useState<Data | null>(null);
   // який зріз уже завантажено: поки він не збігається з обраним — показуємо, що вантажимо
   const [loaded, setLoaded] = useState('');
   const want = `${days}|${scope}`;
   const loading = loaded !== want;
-  const [showTable, setShowTable] = useState(false);
+
+  // вкладка живе в адресі (?tab=analytics&view=leads)
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('view') as View | null;
+    if (v && ['traffic', 'leads', 'listings', 'team'].includes(v)) Promise.resolve().then(() => setViewState(v));
+  }, []);
+  const setView = (v: View) => {
+    setViewState(v);
+    const u = new URL(window.location.href);
+    if (v === 'overview') u.searchParams.delete('view'); else u.searchParams.set('view', v);
+    window.history.replaceState(null, '', u);
+  };
 
   useEffect(() => {
     let off = false;
@@ -539,83 +568,127 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
     return (id: string) => m.get(id) ?? '—';
   }, [data]);
 
-  const filters = (
-    <div className="an-filters">
-      <div className="crm-tabs" role="tablist" aria-label={t('Period')}>
-        {[7, 30, 90].map((d) => (
-          <button key={d} type="button" role="tab" aria-selected={days === d} className={`crm-tab ${days === d ? 'is-on' : ''}`} onClick={() => setDays(d)}>{t('{n} days', { n: d })}</button>
-        ))}
+  const team = !!data && data.scope === 'agency' && data.agents.length > 0;
+  const views: { v: View; label: string; n?: number }[] = [
+    { v: 'overview', label: t('Overview') },
+    { v: 'traffic', label: t('Traffic') },
+    { v: 'leads', label: t('Leads') },
+    { v: 'listings', label: t('Listings'), n: data?.listings.length },
+    ...(team ? [{ v: 'team' as const, label: t('Team'), n: data!.agents.length }] : []),
+  ];
+  const cur: View = view === 'team' && !team ? 'overview' : view;
+
+  const top = (
+    <div className="an-top an-top--adm">
+      <Seg label={t('Analytics')} value={cur} onChange={setView} items={views} />
+      <div className="an-top__right">
+        <Seg label={t('Period')} value={days} onChange={setDays} items={[7, 30, 90].map((d) => ({ v: d, label: t('{n} days', { n: d }) }))} />
+        {isOwner && (
+          <Seg label={t('Whose listings')} value={scope} onChange={setScope}
+            items={[{ v: 'own' as const, label: t('Mine') }, { v: 'agency' as const, label: agencyName ?? t('Whole agency') }]} />
+        )}
       </div>
-      {isOwner && (
-        <div className="crm-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={scope === 'own'} className={`crm-tab ${scope === 'own' ? 'is-on' : ''}`} onClick={() => setScope('own')}>{t('Mine')}</button>
-          <button type="button" role="tab" aria-selected={scope === 'agency'} className={`crm-tab ${scope === 'agency' ? 'is-on' : ''}`} onClick={() => setScope('agency')}>{agencyName ?? t('Whole agency')}</button>
-        </div>
-      )}
     </div>
   );
 
   if (!data) {
     return (
-      <div className="panel an">
-        {filters}
+      <div className="an">
+        {top}
         {loading ? <AnalyticsSkeleton /> : <EmptyState icon={<Icon name="chart" size={32} />} title={t('Could not load analytics')} text={t('Try again in a minute.')} />}
       </div>
     );
   }
 
-  const { totals, prev, series } = data;
-  const spark = (k: 'views' | 'visitors' | 'contacts' | 'leads') => series.map((d) => d[k]);
-  const devTotal = data.devices.mobile + data.devices.desktop;
-  const mobilePct = devTotal ? Math.round((data.devices.mobile / devTotal) * 100) : 0;
-
   return (
     <div className={`an ${loading ? 'is-loading' : ''}`}>
-      <div className="an-top">
-        <div>
-          <h3>{t('Analytics')}</h3>
-          <p className="muted small">
-            {data.scope === 'agency' ? t('{name}, all agents', { name: agencyName ?? t('Agency') }) : t('Your listings')} · {t('last {n} days, compared with the {n} days before', { n: data.days })}
-          </p>
-        </div>
-        {filters}
-      </div>
+      {top}
+      <p className="muted small an-note">
+        {data.scope === 'agency' ? t('{name}, all agents', { name: agencyName ?? t('Agency') }) : t('Your listings')} · {t('last {n} days, compared with the {n} days before', { n: data.days })}
+      </p>
 
       {!data.tracked && (
-        <div className="note-ok an-note">
+        <div className="note-ok">
           <Icon name="sparkle" size={18} />
           <span>{t('Detailed tracking (visitors, sources, contact clicks) starts now, so charts fill up over the next days. Total views and leads below already include history.')}</span>
         </div>
       )}
 
-      <div className="an-kpis">
-        <Kpi label={t('Views')} value={fmtNumber(totals.views)} cur={totals.views} prev={prev.views} spark={spark('views')} color={C.views} />
-        <Kpi label={t('Unique visitors')} value={fmtNumber(totals.visitors)} cur={totals.visitors} prev={prev.visitors} spark={spark('visitors')} color={C.visitors} />
-        <Kpi label={t('Opened contacts')} value={fmtNumber(totals.contacts)} cur={totals.contacts} prev={prev.contacts} spark={spark('contacts')} color={C.leads}
-          hint={t('Unique buyers who revealed the phone, tapped a messenger or opened the viewing form')} />
-        <Kpi label={t('Leads')} value={fmtNumber(totals.leads)} cur={totals.leads} prev={prev.leads} spark={spark('leads')} color={C.leads} />
-        <Kpi label={t('Conversion')} value={`${totals.conversion}%`} cur={totals.conversion} prev={prev.conversion} suffix="pp" hint={t('Leads ÷ unique visitors')} />
-        <Kpi label={t('Reply time')} value={data.responseHours === null ? '—' : fmtHours(data.responseHours)} cur={0} prev={0}
-          hint={t('Median time from a lead arriving to “Mark handled”')} />
+      {cur === 'overview' && <CabOverview data={data} go={setView} />}
+      {cur === 'traffic' && <CabTraffic data={data} />}
+      {cur === 'leads' && <CabLeads data={data} />}
+      {cur === 'listings' && <CabListings data={data} memberName={memberName} />}
+      {cur === 'team' && <CabTeam data={data} />}
+    </div>
+  );
+}
+
+/* Overview: 4 головні цифри з переходом, підказки, воронка */
+function CabOverview({ data, go }: { data: Data; go: (v: View) => void }) {
+  const t = useT();
+  const { totals, prev, series } = data;
+  const spark = (k: 'visitors' | 'leads') => series.map((d) => d[k]);
+  const tile = (v: View, node: ReactNode) => (
+    <button type="button" className="an-kpi-btn" onClick={() => go(v)}>{node}</button>
+  );
+  return (
+    <>
+      <div className="an-kpis an-kpis--4">
+        {tile('traffic', <Kpi label={t('Visitors')} value={fmtNumber(totals.visitors)} cur={totals.visitors} prev={prev.visitors}
+          spark={spark('visitors')} color={C.visitors} hint={t('Unique visitors. Open Traffic for sources, countries and devices')} />)}
+        {tile('leads', <Kpi label={t('Leads')} value={fmtNumber(totals.leads)} cur={totals.leads} prev={prev.leads}
+          spark={spark('leads')} color={C.leads} hint={t('Enquiries from buyers. Open Leads for channels and reply times')} />)}
+        {tile('leads', <Kpi label={t('Conversion')} value={`${totals.conversion}%`} cur={totals.conversion} prev={prev.conversion} suffix="pp"
+          hint={t('Leads ÷ unique visitors')} />)}
+        {tile('leads', <Kpi label={t('Reply time')} value={data.responseHours === null ? '—' : fmtHours(data.responseHours)} cur={0} prev={0}
+          hint={t('Median time from a lead arriving to “Mark handled”')} />)}
       </div>
 
-      {data.insights.length > 0 && (
-        <div className="panel an-insights">
-          <h4><Icon name="sparkle" size={18} /> {t('What to do next')}</h4>
+      <div className="panel an-insights">
+        <h4><Icon name="sparkle" size={18} /> {t('What to do next')}</h4>
+        {data.insights.length ? (
           <ul>
             {data.insights.map((i) => (
               <li key={i.text} className={`an-ins an-ins--${i.tone}`}>
                 <span className="an-ins__ico"><Icon name={i.tone === 'good' ? 'trendUp' : i.tone === 'warn' ? 'warning' : 'info'} size={18} /></span>
-                <span>{i.tpl ? t(i.tpl, { ...i.vars, ...(i.vars?.day ? { day: t(String(i.vars.day)) } : {}) }) : i.text}</span>
+                <span className="an-ins__t">{i.tpl ? t(i.tpl, { ...i.vars, ...(i.vars?.day ? { day: t(String(i.vars.day)) } : {}) }) : i.text}</span>
+                {i.tab && i.tab !== 'demand' && i.tab !== 'partners' && (
+                  <button type="button" className="link-under an-ins__go" onClick={() => go(i.tab as View)}>{t('Open')}</button>
+                )}
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        ) : <p className="muted small">{t('Nothing stands out in this period.')}</p>}
+      </div>
+
+      <div className="panel">
+        <h4>{t('Funnel')}</h4>
+        <p className="muted tiny an-cap">{t('From seeing a listing to sending an enquiry')}</p>
+        <Funnel steps={data.funnel} />
+      </div>
+    </>
+  );
+}
+
+/* Traffic: скільки людей, звідки і коли */
+function CabTraffic({ data }: { data: Data }) {
+  const t = useT();
+  const [showTable, setShowTable] = useState(false);
+  const { totals, prev, series } = data;
+  const devTotal = data.devices.mobile + data.devices.desktop;
+  const mobilePct = devTotal ? Math.round((data.devices.mobile / devTotal) * 100) : 0;
+  return (
+    <>
+      <div className="an-kpis an-kpis--4">
+        <Kpi label={t('Unique visitors')} value={fmtNumber(totals.visitors)} cur={totals.visitors} prev={prev.visitors} />
+        <Kpi label={t('Views')} value={fmtNumber(totals.views)} cur={totals.views} prev={prev.views} hint={t('Listing pages plus development pages')} />
+        <Kpi label={t('Views per visitor')} value={totals.visitors ? (totals.views / totals.visitors).toFixed(1) : '—'} cur={0} prev={0} />
+        <Kpi label={t('On a phone')} value={devTotal ? `${mobilePct}%` : '—'} cur={0} prev={0} hint={t('Share of views from phones')} />
+      </div>
 
       <div className="panel">
         <div className="an-head">
-          <h4>{t('Traffic')}</h4>
+          <h4>{t('Visitors and views')}</h4>
           <div className="an-legend tiny">
             <span><i style={{ background: C.views }} />{t('Views')}</span>
             <span><i style={{ background: C.visitors }} />{t('Unique visitors')}</span>
@@ -623,46 +696,25 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
           </div>
         </div>
         {showTable ? (
-          <Paged list={[...series].reverse()}>{(days) => (
-          <div className="an-scroll">
-            <table className="table an-table">
-              <thead><tr><th>{t('Day')}</th><th>{t('Views')}</th><th>{t('Visitors')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th></tr></thead>
-              <tbody>
-                {days.map((d) => (
-                  <tr key={d.date}><td>{shortDay(d.date)}</td><td data-label={t('Views')}>{d.views}</td><td data-label={t('Visitors')}>{d.visitors}</td><td data-label={t('Contacts')}>{d.contacts}</td><td data-label={t('Leads')}>{d.leads}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          )}</Paged>
-        ) : (
-          <>
-            <TrendChart series={series} />
-            <div className="an-head" style={{ marginTop: 20 }}>
-              <h4 className="small">{t('Leads per day')}</h4>
+          <Paged list={[...series].reverse()}>{(rows) => (
+            <div className="an-scroll">
+              <table className="table an-table">
+                <thead><tr><th>{t('Day')}</th><th>{t('Views')}</th><th>{t('Visitors')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th></tr></thead>
+                <tbody>
+                  {rows.map((d) => (
+                    <tr key={d.date}><td>{shortDay(d.date)}</td><td data-label={t('Views')}>{d.views}</td><td data-label={t('Visitors')}>{d.visitors}</td><td data-label={t('Contacts')}>{d.contacts}</td><td data-label={t('Leads')}>{d.leads}</td></tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <LeadBars series={series} />
-          </>
-        )}
-      </div>
-
-      <div className="an-grid2">
-        <div className="panel">
-          <h4>{t('Funnel')}</h4>
-          <p className="muted tiny an-cap">{t('From seeing a listing to sending an enquiry')}</p>
-          <Funnel steps={data.funnel} />
-        </div>
-        <div className="panel">
-          <h4>{t('How buyers reach you')}</h4>
-          <p className="muted tiny an-cap">{t('Contact actions and leads by channel')}</p>
-          <BarList items={data.channels} color={C.leads} empty="No contacts yet in this period." />
-        </div>
+          )}</Paged>
+        ) : <TrendChart series={series} />}
       </div>
 
       <div className="an-grid2">
         <div className="panel">
           <h4>{t('Where visitors come from')}</h4>
-          <p className="muted tiny an-cap">{t('Share links with')} <code>?utm_source=facebook</code> to see your own campaigns here</p>
+          <p className="muted tiny an-cap">{t('Share links with')} <code>?utm_source=facebook</code> {t('to see your own campaigns here')}</p>
           <BarList items={data.sources} color={C.views} empty="No tracked visits yet." />
           {devTotal > 0 && (
             <div className="an-device">
@@ -671,8 +723,8 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
                 <span style={{ width: `${100 - mobilePct}%`, background: C.visitors }} />
               </div>
               <div className="an-legend tiny">
-                <span><i style={{ background: C.views }} />Phone {mobilePct}%</span>
-                <span><i style={{ background: C.visitors }} />Computer {100 - mobilePct}%</span>
+                <span><i style={{ background: C.views }} />{t('Phone')} {mobilePct}%</span>
+                <span><i style={{ background: C.visitors }} />{t('Computer')} {100 - mobilePct}%</span>
               </div>
             </div>
           )}
@@ -691,53 +743,57 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
         </p>
         <Heatmap grid={data.heatmap} />
       </div>
+    </>
+  );
+}
 
-      {data.agents.length > 0 && data.scope === 'agency' && (
+/* Leads: контакти, заявки, як швидко відповідаємо */
+function CabLeads({ data }: { data: Data }) {
+  const t = useT();
+  const { totals, prev, series } = data;
+  return (
+    <>
+      <div className="an-kpis an-kpis--4">
+        <Kpi label={t('Opened contacts')} value={fmtNumber(totals.contacts)} cur={totals.contacts} prev={prev.contacts}
+          hint={t('Unique buyers who revealed the phone, tapped a messenger or opened the viewing form')} />
+        <Kpi label={t('Leads')} value={fmtNumber(totals.leads)} cur={totals.leads} prev={prev.leads} />
+        <Kpi label={t('Waiting now')} value={fmtNumber(data.openLeads)} cur={0} prev={0} hint={t('Leads not marked handled yet')} />
+        <Kpi label={t('Reply time')} value={data.responseHours === null ? '—' : fmtHours(data.responseHours)} cur={0} prev={0}
+          hint={t('Median time from a lead arriving to “Mark handled”')} />
+      </div>
+
+      <div className="panel">
+        <h4>{t('Leads per day')}</h4>
+        <LeadBars series={series} />
+      </div>
+
+      <div className="an-grid2">
         <div className="panel">
-          <h4>{t('Team leaderboard')}</h4>
-          <p className="muted tiny an-cap">{t('Ranked by leads, then views')}</p>
-          <Paged list={data.agents}>{(agents, off) => (
-          <div className="an-scroll">
-            <table className="table an-table">
-              <thead>
-                <tr><th>#</th><th>{t('Agent')}</th><th>{t('Listings')}</th><th>{t('Views')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th><th>{t('Conv.')}</th><th>{t('Reply time')}</th><th>{t('Handled')}</th></tr>
-              </thead>
-              <tbody>
-                {agents.map((a, j) => {
-                  const i = off + j;
-                  const top = Math.max(1, data.agents[0].leads);
-                  return (
-                    <tr key={a.id}>
-                      <td className="an-td-rank">{i + 1}</td>
-                      <td><Link href={`/agents/${a.id}`}><b>{a.name}</b></Link></td>
-                      <td data-label={t('Listings')}>{a.active}<span className="muted tiny"> / {a.listings}</span></td>
-                      <td data-label={t('Views')}>{fmtNumber(a.views)}</td>
-                      <td data-label={t('Contacts')}>{fmtNumber(a.contacts)}</td>
-                      <td data-label={t('Leads')}>
-                        <div className="an-inline">
-                          <b>{a.leads}</b>
-                          <span className="an-inline__bar"><span style={{ width: `${(a.leads / top) * 100}%`, background: C.leads }} /></span>
-                        </div>
-                      </td>
-                      <td data-label={t('Conv.')}>{a.conversion}%</td>
-                      <td data-label={t('Reply time')}>{a.responseHours === null ? '—' : fmtHours(a.responseHours)}</td>
-                      <td data-label={t('Handled')}>{a.leads ? `${a.handledShare}%` : '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          )}</Paged>
+          <h4>{t('How buyers reach you')}</h4>
+          <p className="muted tiny an-cap">{t('Contact actions and leads by channel')}</p>
+          <BarList items={data.channels} color={C.leads} empty="No contacts yet in this period." />
         </div>
-      )}
+        <div className="panel">
+          <h4>{t('Funnel')}</h4>
+          <p className="muted tiny an-cap">{t('From seeing a listing to sending an enquiry')}</p>
+          <Funnel steps={data.funnel} />
+        </div>
+      </div>
+    </>
+  );
+}
 
+/* Listings: оголошення, проєкти, ціни проти ринку */
+function CabListings({ data, memberName }: { data: Data; memberName: (id: string) => string }) {
+  const t = useT();
+  return (
+    <>
       <div className="panel">
         <h4>{t('Listing performance')}</h4>
         <p className="muted tiny an-cap">{t('Click a column to sort. Price is compared with the median $/ft² of the same property type in the same area.')}</p>
         {data.listings.length ? (
           <ListingTable rows={data.listings} agentName={data.scope === 'agency' ? memberName : undefined} />
-        ) : <p className="muted small">{t('No listings yet.')}</p>}
+        ) : <EmptyState icon={<Icon name="home" size={32} />} title={t('No listings yet')} text={t('Add a listing and its views and leads appear here.')} />}
       </div>
 
       {data.developments.length > 0 && (
@@ -755,6 +811,47 @@ export default function AnalyticsPanel({ isOwner, agencyName }: { isOwner: boole
           <AreaCompare areas={data.areas} />
         </div>
       )}
+    </>
+  );
+}
+
+/* Team: хто з агентів дає результат */
+function CabTeam({ data }: { data: Data }) {
+  const t = useT();
+  const top = Math.max(1, data.agents[0]?.leads ?? 1);
+  return (
+    <div className="panel">
+      <h4>{t('Team leaderboard')}</h4>
+      <p className="muted tiny an-cap">{t('Ranked by leads, then views')}</p>
+      <Paged list={data.agents}>{(agents, off) => (
+        <div className="an-scroll">
+          <table className="table an-table">
+            <thead>
+              <tr><th>#</th><th>{t('Agent')}</th><th>{t('Listings')}</th><th>{t('Views')}</th><th>{t('Contacts')}</th><th>{t('Leads')}</th><th>{t('Conv.')}</th><th>{t('Reply time')}</th><th>{t('Handled')}</th></tr>
+            </thead>
+            <tbody>
+              {agents.map((a, j) => (
+                <tr key={a.id}>
+                  <td className="an-td-rank">{off + j + 1}</td>
+                  <td><Link href={`/agents/${a.id}`}><b>{a.name}</b></Link></td>
+                  <td data-label={t('Listings')}>{a.active}<span className="muted tiny"> / {a.listings}</span></td>
+                  <td data-label={t('Views')}>{fmtNumber(a.views)}</td>
+                  <td data-label={t('Contacts')}>{fmtNumber(a.contacts)}</td>
+                  <td data-label={t('Leads')}>
+                    <div className="an-inline">
+                      <b>{a.leads}</b>
+                      <span className="an-inline__bar"><span style={{ width: `${(a.leads / top) * 100}%`, background: C.leads }} /></span>
+                    </div>
+                  </td>
+                  <td data-label={t('Conv.')}>{a.conversion}%</td>
+                  <td data-label={t('Reply time')}>{a.responseHours === null ? '—' : fmtHours(a.responseHours)}</td>
+                  <td data-label={t('Handled')}>{a.leads ? `${a.handledShare}%` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}</Paged>
     </div>
   );
 }

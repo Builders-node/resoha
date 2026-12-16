@@ -13,11 +13,11 @@ import { isAnalyticsHost } from './analyticsHost';
 export type EventKind = 'view' | 'dev_view' | 'phone' | 'whatsapp' | 'viber' | 'telegram' | 'share' | 'favorite' | 'form_open';
 export type Source = 'direct' | 'internal' | 'search' | 'social' | 'messenger' | 'other';
 
-/** Події, які дозволено надсилати з браузера через /api/track */
-export const CLIENT_KINDS: EventKind[] = ['phone', 'whatsapp', 'viber', 'telegram', 'share', 'form_open'];
+/** Події, які дозволено надсилати з браузера через /api/track. Перегляди теж ідуть звідси (ViewBeacon): ботів без JS не рахуємо. */
+export const CLIENT_KINDS: EventKind[] = ['view', 'dev_view', 'phone', 'whatsapp', 'viber', 'telegram', 'share', 'form_open'];
 
 // прев'ю посилань у месенджерах і пошукові боти — не люди
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|viber|skype|lighthouse|headless|curl|wget|python|axios|node-fetch|vercel/i;
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-external|whatsapp|telegram|viber|skype|lighthouse|headless|phantom|puppeteer|playwright|selenium|curl|wget|python|axios|node-fetch|go-http|okhttp|java\/|libwww|scrapy|httpclient|ahrefs|semrush|dataforseo|bytespider|petalbot|ia_archiver|google-|vercel/i;
 
 /** Прев'ю-деплої й localhost пишуть у ту саму базу — їхні перегляди й пошуки статистику кабінету не засмічують. */
 const fromProdHost = (h: Headers) => isAnalyticsHost(h.get('x-forwarded-host') ?? h.get('host'));
@@ -59,13 +59,64 @@ export function countryOf(h: Headers): string | null {
   return /^[A-Z]{2}$/.test(c) && c !== 'XX' ? c : null;
 }
 
+/** Відомі боти за User-Agent — назва для адмінки. Порядок важливий: перше збігання. */
+const BOT_NAMES: [RegExp, string][] = [
+  [/googlebot|google-inspectiontool|google-extended|adsbot-google|mediapartners-google|googleother/i, 'Google'],
+  [/bingbot|bingpreview|msnbot/i, 'Bing'],
+  [/gptbot|chatgpt-user|oai-searchbot/i, 'OpenAI'],
+  [/claudebot|claude-web|anthropic/i, 'Anthropic'],
+  [/perplexity/i, 'Perplexity'],
+  [/bytespider|tiktok/i, 'ByteDance'],
+  [/meta-external|facebookexternalhit|facebookbot/i, 'Meta'],
+  [/applebot/i, 'Apple'],
+  [/amazonbot/i, 'Amazon'],
+  [/yandex/i, 'Yandex'],
+  [/baiduspider/i, 'Baidu'],
+  [/duckduck/i, 'DuckDuckGo'],
+  [/petalbot/i, 'Huawei'],
+  [/ahrefs/i, 'Ahrefs'],
+  [/semrush/i, 'Semrush'],
+  [/mj12bot|majestic/i, 'Majestic'],
+  [/dotbot|moz\.com/i, 'Moz'],
+  [/dataforseo/i, 'DataForSEO'],
+  [/ccbot|commoncrawl/i, 'Common Crawl'],
+  [/whatsapp|telegram|viber|skype|slack|discord|twitterbot|linkedinbot|pinterest/i, 'Link previews'],
+  [/headless|phantom|puppeteer|playwright|selenium/i, 'Headless browser'],
+  [/curl|wget|python|axios|node-fetch|go-http|okhttp|java\/|libwww|scrapy|httpclient/i, 'Scripts'],
+];
+
+/** Назва бота або '' для схожого на браузер. Без User-Agent — теж бот. */
+export function botName(ua: string): string {
+  if (!ua) return 'No user agent';
+  for (const [re, name] of BOT_NAMES) if (re.test(ua)) return name;
+  return BOT.test(ua) ? 'Other bots' : '';
+}
+
+/**
+ * Рендер сторінки обʼєкта чи ЖК — для обліку ботів (міграція 0118). Людський перегляд потім надішле браузер
+ * (ViewBeacon); рендер без нього — бот без JavaScript. Відомих ботів пишемо одразу з назвою.
+ */
+export async function trackRenderAfterResponse(kind: 'listing' | 'development') {
+  const h = await headers();
+  if (!fromProdHost(h)) return;
+  if (h.get('next-router-prefetch') || h.get('purpose') === 'prefetch') return;
+  const ua = h.get('user-agent') ?? '';
+  const client = await supabaseServer();
+  const row = { p_kind: kind, p_bot: botName(ua), p_visitor: visitorOf(h), p_device: deviceOf(ua), p_country: countryOf(h) };
+  after(async () => {
+    const { error } = await serverRpc(client, 'track_render', row);
+    // до міграції 0118 таблиці немає — сторінка від цього не страждає
+    if (error && !/track_render|PGRST202/.test(`${error.code} ${error.message}`)) console.error('track_render failed:', error.message);
+  });
+}
+
 type Target = { listingId?: string | null; developmentId?: string | null };
 
 /**
  * Записати подію поза критичним шляхом рендера. Клієнт і заголовки беремо ДО after():
  * усередині колбека cookies()/headers() заборонені (див. bumpViewsAfterResponse).
  */
-export async function trackAfterResponse(target: Target, kind: EventKind, opts: { utm?: string | null; h?: Headers } = {}) {
+export async function trackAfterResponse(target: Target, kind: EventKind, opts: { utm?: string | null; h?: Headers; referer?: string | null } = {}) {
   const h = opts.h ?? await headers();
   const ua = h.get('user-agent') ?? '';
   if (!ua || BOT.test(ua) || !fromProdHost(h)) return;
@@ -77,7 +128,7 @@ export async function trackAfterResponse(target: Target, kind: EventKind, opts: 
     p_listing: target.listingId ?? null,
     p_development: target.developmentId ?? null,
     p_kind: kind,
-    p_source: kind === 'view' || kind === 'dev_view' ? sourceOf(h.get('referer'), h.get('host'), opts.utm) : 'internal',
+    p_source: kind === 'view' || kind === 'dev_view' ? sourceOf(opts.referer !== undefined ? opts.referer : h.get('referer'), h.get('host'), opts.utm) : 'internal',
     p_device: deviceOf(ua),
     p_visitor: visitorOf(h),
     p_country: countryOf(h),
