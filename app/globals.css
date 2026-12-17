@@ -820,6 +820,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .claim__note{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:var(--radius);padding:12px 14px;font-size:13px}
 .claim__switch{margin-top:14px;text-align:center}
 .claim__fine{margin-top:20px;text-align:center}
+/* «Connect Hogarli» з іншої системи (/connect, міграція 0119) */
+.connect__rows{margin:0 0 20px}
+.connect__tabs{width:100%;margin-bottom:12px}
+.connect__tabs .crm-tab{flex:1;justify-content:center}
+.connect .plan-over{margin-top:0}
 /* Забрать импортированные объявления (0116): плашка на странице агенции, ссылка в карточке связи, модалка с кодом */
 .claim-bar{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px 20px;background:var(--panel);border-radius:var(--radius-lg)}
 .claim-bar__ico{width:40px;height:40px;border-radius:10px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;flex:none}
