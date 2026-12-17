@@ -27,7 +27,7 @@ const devHost = (u: URL) => process.env.NODE_ENV !== 'production' && u.protocol 
 /** Hestio Stay живе на *.hestio.net; свої домени компаній — через CONNECT_ALLOWED_ORIGINS */
 const hestio = (u: URL) =>
   devHost(u) || (u.protocol === 'https:' && !u.username && !u.password && !u.port &&
-    (/(^|\.)hestio\.net$/i.test(u.hostname) || /(^|\.)hestio\.app$/i.test(u.hostname) || extraOrigins().includes(u.origin)));
+    (/(^|\.)hestio\.net$/i.test(u.hostname) || extraOrigins().includes(u.origin)));
 
 export const CONNECT_APPS: Record<string, ConnectApp> = {
   'hestio-stay': { id: 'hestio-stay', name: 'Hestio Stay', allows: hestio },
