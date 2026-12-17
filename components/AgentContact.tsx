@@ -19,8 +19,9 @@ import Turnstile, { captchaToken } from './Turnstile';
 import ViewingSlots from './ViewingSlots';
 import AddToCalendar from './AddToCalendar';
 import ClaimListings from './ClaimListings';
+import { formatPhone, intlDigits, telLink, waLink } from '@/lib/phone';
+import PhoneInput from './PhoneInput';
 
-const digits = (v: string) => v.replace(/[^\d]/g, '');
 
 /* Фірмові знаки месенджерів — залиті, на відміну від лінійних іконок Icon. */
 export const WhatsAppMark = () => (
@@ -124,9 +125,8 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
   const msg = t('Hi {name}, I\'m interested in "{what}" ', { name: (src?.name ?? agent.name).split(' ')[0], what: topic ?? listing.title })
     + `${topic ? '' : `(${fmtPrice(listing.price, listing.deal, lang)}) `}— ${listingUrl}`;
   // WhatsApp — основний канал на цьому ринку; без окремого номера пробуємо звичайний телефон
-  const wa = src ? digits(phone) : digits(agent.whatsapp || agent.phone);
-  const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : '';
-  const viberHref = !src && agent.viber && digits(agent.viber) ? `viber://chat?number=%2B${digits(agent.viber)}` : '';
+  const waHref = waLink(src ? phone : (intlDigits(agent.whatsapp) ? agent.whatsapp : agent.phone), msg);
+  const viberHref = !src && agent.viber && intlDigits(agent.viber) ? `viber://chat?number=%2B${intlDigits(agent.viber)}` : '';
   const tgHref = !src && agent.telegram ? telegramHref(agent.telegram) : '';
   const messengers = [
     waHref && { key: 'wa', href: waHref, label: 'WhatsApp', mark: <WhatsAppMark /> },
@@ -293,8 +293,8 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
           )}
 
           {phone && (shown ? (
-            <a className="cc__btn cc__btn--phone" href={`tel:+${digits(phone)}`}>
-              <Icon name="phone" size={22} /> <span className="cc__lbl">{phone}</span>
+            <a className="cc__btn cc__btn--phone" href={telLink(phone)}>
+              <Icon name="phone" size={22} /> <span className="cc__lbl">{formatPhone(phone)}</span>
             </a>
           ) : (
             <button className="cc__btn cc__btn--phone" onClick={() => { setShown(true); track('phone'); }}>
@@ -380,7 +380,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
               <textarea ref={msgRef} className="input" name="message" rows={3} placeholder={t(viewAt ? 'Anything the agent should know (optional)' : viewings ? 'Your question, or when you would like to see it' : 'Your question')} maxLength={2000}
                 defaultValue={topic ? `${t('Interested in {what}.', { what: topic })} ` : undefined} />
               <input className="input" name="name" placeholder={t('Your name')} defaultValue={me?.name ?? ''} required maxLength={120} autoComplete="name" />
-              <input className="input" name="phone" type="tel" placeholder={t('Phone / WhatsApp')} defaultValue={me?.phone ?? ''} required maxLength={40} autoComplete="tel" />
+              <PhoneInput name="phone" placeholder={t('Phone / WhatsApp')} aria-label={t('Phone / WhatsApp')} defaultValue={me?.phone ?? ''} required />
               {/* на запис з часом пошта обовʼязкова: туди йде підтвердження й посилання «змінити чи скасувати» */}
               <input className="input" name="email" type="email" placeholder={viewAt ? 'Email *' : t('Email (optional)')} defaultValue={me?.email ?? ''}
                 maxLength={200} autoComplete="email" required={Boolean(viewAt)} />
@@ -416,7 +416,7 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
       {extra}
 
       {sticky && (
-        <StickyContactBar waHref={waHref} telHref={phone ? `tel:+${digits(phone)}` : ''} visitHref={visitHref} viewings={viewings}
+        <StickyContactBar waHref={waHref} telHref={telLink(phone)} visitHref={visitHref} viewings={viewings}
           onWhatsApp={() => { track('whatsapp'); noteWhatsApp(); }}
           onCall={() => track('phone')}
           onBook={() => {

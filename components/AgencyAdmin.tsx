@@ -20,6 +20,7 @@ import { limitOf, STATUS_LABEL, UNLIMITED_LISTINGS, unlimitedListings, type Limi
 import type { AdminAgency } from '@/lib/adminAgency';
 import type { AgencyOffice, Listing } from '@/lib/types';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 type Tab = 'profile' | 'team' | 'listings' | 'plan';
 const EMPTY_OFFICE: AgencyOffice = { name: '', city: '', address: '', phone: '', email: '', website: '' };
@@ -157,9 +158,9 @@ function ProfileTab({ data, onSaved, onClose }: { data: AdminAgency; onSaved: ()
         <div className="dsec__head"><div><h4>Contacts</h4><p className="small muted">The main office. Buyers see these on the agency page.</p></div></div>
         <div className="form-grid">
           <div className="field"><label>Email</label><input className="input" type="email" maxLength={160} value={f.email} onChange={set('email')} /></div>
-          <div className="field"><label>Phone</label><input className="input" type="tel" maxLength={40} value={f.phone} onChange={set('phone')} placeholder="+504 …" /></div>
+          <div className="field"><label>Phone</label><PhoneInput value={f.phone} onChange={(v) => setF({ ...f, phone: v })} /></div>
           {data.profileReady && <>
-            <div className="field"><label>WhatsApp</label><input className="input" type="tel" maxLength={40} value={f.whatsapp} onChange={set('whatsapp')} placeholder="+504 …" /></div>
+            <div className="field"><label>WhatsApp</label><PhoneInput value={f.whatsapp} onChange={(v) => setF({ ...f, whatsapp: v })} /></div>
             <div className="field"><label>Website</label><input className="input" maxLength={300} value={f.website} onChange={set('website')} placeholder="agency.com" /></div>
             <div className="field full"><label>Address</label><input className="input" maxLength={300} value={f.address} onChange={set('address')} placeholder="Street, town, island" /></div>
           </>}
@@ -191,7 +192,7 @@ function ProfileTab({ data, onSaved, onClose }: { data: AdminAgency; onSaved: ()
                     <div className="field"><label>Name</label><input className="input" maxLength={120} value={o.name} onChange={(e) => setOffice(i, 'name', e.target.value)} placeholder="Roatán office" /></div>
                     <div className="field"><label>City</label><input className="input" maxLength={80} value={o.city} onChange={(e) => setOffice(i, 'city', e.target.value)} /></div>
                     <div className="field full"><label>Address</label><input className="input" maxLength={300} value={o.address} onChange={(e) => setOffice(i, 'address', e.target.value)} /></div>
-                    <div className="field"><label>Phone</label><input className="input" type="tel" maxLength={40} value={o.phone} onChange={(e) => setOffice(i, 'phone', e.target.value)} /></div>
+                    <div className="field"><label>Phone</label><PhoneInput value={o.phone} onChange={(v) => setOffice(i, 'phone', v)} /></div>
                     <div className="field"><label>Email</label><input className="input" type="email" maxLength={160} value={o.email} onChange={(e) => setOffice(i, 'email', e.target.value)} /></div>
                     <div className="field full"><label>Website</label><input className="input" maxLength={300} value={o.website} onChange={(e) => setOffice(i, 'website', e.target.value)} /></div>
                   </div>

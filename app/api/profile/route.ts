@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { mapAgent } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import { supabaseServer } from '@/lib/supabase/server';
+import { normalizePhone } from '@/lib/phone';
 
 /** Редагування власного профілю. Роль і агенція тут не змінюються. */
 export async function PATCH(req: Request) {
@@ -11,9 +12,9 @@ export async function PATCH(req: Request) {
   const b = await req.json().catch(() => ({}));
   const patch: Record<string, unknown> = {};
   if (typeof b.name === 'string' && b.name.trim()) patch.name = b.name.trim();
-  if (typeof b.phone === 'string') patch.phone = b.phone;
-  if (typeof b.whatsapp === 'string') patch.whatsapp = b.whatsapp;
-  if (typeof b.viber === 'string') patch.viber = b.viber.trim().slice(0, 40);
+  if (typeof b.phone === 'string') patch.phone = normalizePhone(b.phone).slice(0, 40);
+  if (typeof b.whatsapp === 'string') patch.whatsapp = normalizePhone(b.whatsapp).slice(0, 40);
+  if (typeof b.viber === 'string') patch.viber = normalizePhone(b.viber).slice(0, 40);
   if (typeof b.telegram === 'string') patch.telegram = b.telegram.trim().replace(/^https?:\/\/t\.me\//i, '').slice(0, 64);
   if (typeof b.about === 'string') patch.about = b.about;
   if (b.experience !== undefined) patch.experience = Number(b.experience) || 0;

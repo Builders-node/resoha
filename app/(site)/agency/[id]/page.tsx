@@ -24,6 +24,7 @@ import { agencyLd, breadcrumbLd, graph } from '@/lib/seo';
 import { listingCity } from '@/lib/listingSeo';
 import ClaimListings from '@/components/ClaimListings';
 import { claimInfo } from '@/lib/listingClaims';
+import { formatPhone, telLink, waLink } from '@/lib/phone';
 
 const loadAgency = cache(getAgency);
 
@@ -135,10 +136,10 @@ export default async function AgencyPage({ params, searchParams }: {
           </h1>
           <p className="org__about">{about}</p>
           <div className="org__contacts">
-            {agency.phone && <a href={`tel:${agency.phone.replace(/[^+\d]/g, '')}`}><Icon name="phone" size={16} /> {agency.phone}</a>}
+            {agency.phone && <a href={telLink(agency.phone)}><Icon name="phone" size={16} /> {formatPhone(agency.phone)}</a>}
             {agency.email && <a href={`mailto:${agency.email}`}><Icon name="inbox" size={16} /> {agency.email}</a>}
-            {agency.phone && (
-              <a href={`https://wa.me/${agency.phone.replace(/[^\d]/g, '')}`} target="_blank" rel="noreferrer">
+            {waLink(agency.whatsapp || agency.phone) && (
+              <a href={waLink(agency.whatsapp || agency.phone)} target="_blank" rel="noreferrer">
                 <Icon name="chat" size={16} /> WhatsApp
               </a>
             )}

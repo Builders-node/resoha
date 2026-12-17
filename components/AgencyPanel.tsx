@@ -17,6 +17,7 @@ import { usePaged } from './usePaged';
 import { ask } from './Confirm';
 import Select from './Select';
 import { goCabinetTab } from '@/lib/cabinetBus';
+import PhoneInput from './PhoneInput';
 
 type Member = Agent & { listings?: number };
 type Team = { agency: Agency; isOwner: boolean; active: boolean };
@@ -187,7 +188,7 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
     <form className="form-grid" onSubmit={openAgency}>
       <div className="field full"><label>{t('Agency name')}</label>
         <input className="input" name="name" required placeholder={t('Palm Ridge Realty')} /></div>
-      <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" placeholder="+504 …" /></div>
+      <div className="field"><label>{t('Phone')}</label><PhoneInput name="phone" /></div>
       <div className="field"><label>{t('Email')}</label><input className="input" name="email" type="email" placeholder="office@…" /></div>
       <div className="field full"><label>{t('About')}</label>
         <textarea className="input" name="about" placeholder={t('Which areas you cover and what you are known for')} /></div>
@@ -279,7 +280,7 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
             <form className="form-grid" onSubmit={async (e) => { await saveAgency(e); setOpen(false); }}>
               <div className="field full"><label>{t('Agency name')}</label>
                 <input className="input" name="name" defaultValue={agency.name} required /></div>
-              <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={agency.phone} /></div>
+              <div className="field"><label>{t('Phone')}</label><PhoneInput name="phone" defaultValue={agency.phone} /></div>
               <div className="field"><label>{t('Email')}</label><input className="input" name="email" defaultValue={agency.email} /></div>
               <div className="field full"><label>{t('About')}</label>
                 <textarea className="input" name="about" defaultValue={agency.about} /></div>
@@ -429,8 +430,8 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
               <div className="field"><label>{t('Name')}</label><input className="input" name="name" defaultValue={m.name} /></div>
               <div className="field"><label>{t('Years of experience')}</label>
                 <input className="input" name="experience" type="number" inputMode="numeric" defaultValue={m.experience} /></div>
-              <div className="field"><label>{t('Phone')}</label><input className="input" name="phone" defaultValue={m.phone} /></div>
-              <div className="field"><label>{t('WhatsApp')}</label><input className="input" name="whatsapp" defaultValue={m.whatsapp} /></div>
+              <div className="field"><label>{t('Phone')}</label><PhoneInput name="phone" defaultValue={m.phone} /></div>
+              <div className="field"><label>{t('WhatsApp')}</label><PhoneInput name="whatsapp" defaultValue={m.whatsapp} /></div>
               <div className="field full"><label>{t('About')}</label><textarea className="input" name="about" defaultValue={m.about} /></div>
               <div className="field full switch-inline">
                 <label><input type="checkbox" name="active" defaultChecked={m.active} /> {t('Account active')}</label>

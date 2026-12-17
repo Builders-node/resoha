@@ -8,8 +8,8 @@ import Avatar from './Avatar';
 import { useT } from './LangProvider';
 import { scheduleLines, type WeekSchedule } from '@/lib/visits';
 import { gaLead } from '@/lib/gtag';
+import { formatPhone, intlDigits, telLink, waLink } from '@/lib/phone';
 
-const digits = (v: string) => v.replace(/[^\d]/g, '');
 
 /**
  * «Контакти відділу продажів», як у LUN: адреса, графік по днях і три дії — записатись
@@ -39,8 +39,7 @@ export default function SalesOffice({ name, address, schedule, note, phone, what
   const t = useT();
   const [shown, setShown] = useState(false);
   const lines = scheduleLines(schedule);
-  const wa = digits(whatsapp || phone);
-  const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t('Hi, I have a question about {what}', { what: name }))}` : '';
+  const waHref = waLink(intlDigits(whatsapp) ? whatsapp : phone, t('Hi, I have a question about {what}', { what: name }));
 
   function track(kind: 'phone' | 'whatsapp') {
     gaLead(kind, { listingId, developmentId, agentId });
@@ -91,7 +90,7 @@ export default function SalesOffice({ name, address, schedule, note, phone, what
             </Link>
           )}
           {phone && (shown ? (
-            <a className="cc__btn sales__btn" href={`tel:+${digits(phone)}`}><Icon name="phone" size={20} /> <span className="cc__lbl">{phone}</span></a>
+            <a className="cc__btn sales__btn" href={telLink(phone)}><Icon name="phone" size={20} /> <span className="cc__lbl">{formatPhone(phone)}</span></a>
           ) : (
             <button className="cc__btn sales__btn" onClick={() => { setShown(true); track('phone'); }}>
               <Icon name="phone" size={20} /> <span className="cc__lbl">{t('Show phone')}</span>

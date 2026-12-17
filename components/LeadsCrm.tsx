@@ -15,6 +15,7 @@ import { SkRows } from './Skeleton';
 import { usePaged } from './usePaged';
 import EmptyState from './EmptyState';
 import Select from './Select';
+import { formatPhone, telLink } from '@/lib/phone';
 
 const DAY = 24 * 60 * 60 * 1000;
 const CHANNELS: [Lead['channel'], string][] = [['form', 'Form'], ['whatsapp', 'WhatsApp'], ['visit', 'Visit or viewing']];
@@ -251,7 +252,7 @@ function LeadRow({ lead: l, meId, meName, agentName, canAssign, members, expande
               {l.source === 'widget' && <span className="pill pill--off">{t('Website widget')}</span>}
             </div>
             <div className="crm-row__contact tiny muted">
-              {l.phone && <a href={`tel:${l.phone.replace(/[^+\d]/g, '')}`}>{l.phone}</a>}
+              {l.phone && <a href={telLink(l.phone)}>{formatPhone(l.phone)}</a>}
               {l.phone && l.email && ' · '}
               {l.email && <a href={`mailto:${l.email}`}>{l.email}</a>}
             </div>
@@ -282,7 +283,7 @@ function LeadRow({ lead: l, meId, meName, agentName, canAssign, members, expande
           {l.phone && (
             <>
               <QuickReply lead={l} agentName={agentName(l.agentId) === t('Me') ? meName : agentName(l.agentId)} />
-              <a className="btn btn--sm btn--ghost btn--icon" title={t('Call')} aria-label={t('Call')} href={`tel:${l.phone.replace(/[^+\d]/g, '')}`}>
+              <a className="btn btn--sm btn--ghost btn--icon" title={t('Call')} aria-label={t('Call')} href={telLink(l.phone)}>
                 <Icon name="phone" size={16} />
               </a>
             </>

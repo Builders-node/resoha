@@ -21,6 +21,7 @@ import { agentAward } from '@/lib/rankings';
 import { countActive, fromParams, toListingQuery, toQuery } from '@/lib/filters';
 import type { SortKey } from '@/lib/types';
 import AgentAgencies from '@/components/AgentAgencies';
+import { formatPhone, intlDigits, telLink, waLink } from '@/lib/phone';
 
 const loadAgent = cache(getAgent);
 
@@ -73,7 +74,6 @@ export default async function AgentPage({ params, searchParams }: {
   const areas = [...new Set(listings.map((l) => l.neighborhood).filter(Boolean))];
   const forSale = listings.filter((l) => l.deal === 'sale').length;
   const since = agent.createdAt ? new Date(agent.createdAt).getFullYear() : 0;
-  const digits = (v: string) => v.replace(/[^\d]/g, '');
   const tg = agent.telegram ? telegramHref(agent.telegram) : '';
   // Лише те, що відомо: порожні «—» замість років чи рейтингу виглядали як поламана сторінка.
   const facts = [
@@ -140,15 +140,15 @@ export default async function AgentPage({ params, searchParams }: {
             <div className="agent-hero__actions">
               {/* Порожній телефон давав живу кнопку WhatsApp, що вела на wa.me без номера. */}
               {agent.phone && (
-                <a className="btn btn--primary" href={`tel:+${digits(agent.phone)}`}><Icon name="phone" size={18} /> {agent.phone}</a>
+                <a className="btn btn--primary" href={telLink(agent.phone)}><Icon name="phone" size={18} /> {formatPhone(agent.phone)}</a>
               )}
-              {agent.whatsapp && digits(agent.whatsapp) && (
-                <a className="btn btn--wa" href={`https://wa.me/${digits(agent.whatsapp)}`} target="_blank" rel="noreferrer">
+              {waLink(agent.whatsapp) && (
+                <a className="btn btn--wa" href={waLink(agent.whatsapp)} target="_blank" rel="noreferrer">
                   <WhatsAppMark /> WhatsApp
                 </a>
               )}
-              {agent.viber && digits(agent.viber) && (
-                <a className="btn btn--ghost" href={`viber://chat?number=%2B${digits(agent.viber)}`}><ViberMark /> Viber</a>
+              {agent.viber && intlDigits(agent.viber) && (
+                <a className="btn btn--ghost" href={`viber://chat?number=%2B${intlDigits(agent.viber)}`}><ViberMark /> Viber</a>
               )}
               {tg && <a className="btn btn--ghost" href={tg} target="_blank" rel="noreferrer"><TelegramMark /> Telegram</a>}
               {!agent.phone && !agent.whatsapp && !agent.viber && !tg && (

@@ -10,6 +10,7 @@ import { gaEvent } from '@/lib/gtag';
 import { isWelcomeKind, markWelcomeDone, takePending, welcomeDone, WELCOME_EVENT, type WelcomeKind } from '@/lib/onboarding';
 import { WELCOME_CLOSED } from '@/lib/cabinetTour';
 import type { Session } from '@/lib/types';
+import PhoneInput from './PhoneInput';
 
 /**
  * Онбординг після реєстрації — модалка на два кроки, як «Connect your tools» у Krea:
@@ -186,8 +187,7 @@ export default function Onboarding() {
                 <input id="onb-name" className="input" value={name} onChange={(e) => setName(e.target.value)}
                   autoComplete="name" placeholder="María López" /></div>
               <div className="field"><label htmlFor="onb-wa">WhatsApp</label>
-                <input id="onb-wa" className="input" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
-                  autoComplete="tel" placeholder="+504 9999 0000" /></div>
+                <PhoneInput id="onb-wa" value={whatsapp} onChange={setWhatsapp} /></div>
             </div>
           </>}
 

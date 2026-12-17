@@ -10,6 +10,7 @@ import {
 } from '@/lib/visits';
 import { SkRows } from './Skeleton';
 import { ask } from './Confirm';
+import { formatPhone, telLink } from '@/lib/phone';
 
 const STATUS_PILL: Record<VisitStatus, string> = {
   booked: 'pill--info', attended: 'pill--on', no_show: 'pill--warn', cancelled: 'pill--off',
@@ -162,7 +163,7 @@ export default function VisitsCalendar({ meId }: { meId: string }) {
                     </div>
                     <div className="vteam__who">
                       <b>{v.name}</b>
-                      {v.phone && <a href={`tel:${v.phone.replace(/[^+\d]/g, '')}`} className="small"> {v.phone}</a>}
+                      {v.phone && <a href={telLink(v.phone)} className="small"> {formatPhone(v.phone)}</a>}
                     </div>
                     <div className="tiny muted">
                       {v.developmentSlug
