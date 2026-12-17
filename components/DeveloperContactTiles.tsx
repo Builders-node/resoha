@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Icon from './Icon';
 import { useT } from './LangProvider';
 import type { DeveloperSocials, SocialKey } from '@/lib/types';
+import { formatPhone, telLink } from '@/lib/phone';
 
 const SOCIAL_NAMES: Record<SocialKey, string> = {
   facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn', telegram: 'Telegram',
@@ -27,7 +28,6 @@ export default function DeveloperContactTiles({ website, phone, email, socials, 
   const t = useT();
   const [shown, setShown] = useState(false);
   const site = website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-  const tel = phone.replace(/[^+\d]/g, '');
   const socialList = (Object.entries(socials) as [SocialKey, string][]).filter(([, url]) => url);
   if (!site && !phone && !email && !socialList.length) return null;
 
@@ -41,8 +41,8 @@ export default function DeveloperContactTiles({ website, phone, email, socials, 
       )}
       {phone && (
         <li>{shown ? (
-          <a className="devp-tile" href={`tel:${tel}`}>
-            <span><span className="devp-tile__l">{t('Phone number')}</span><b>{phone}</b></span>
+          <a className="devp-tile" href={telLink(phone)}>
+            <span><span className="devp-tile__l">{t('Phone number')}</span><b>{formatPhone(phone)}</b></span>
             <span className="devp-tile__ico"><Icon name="phone" size={18} /></span>
           </a>
         ) : (

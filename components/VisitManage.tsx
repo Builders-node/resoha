@@ -13,6 +13,7 @@ import { ask } from './Confirm';
 import {
   BOOK_DAYS, SALES_TZ, addDays, fmtVisit, freeSlotsFor, officeDayOf, officeTimeToDate, officeToday, slotKey, slotPart,
 } from '@/lib/visits';
+import { formatPhone, telLink } from '@/lib/phone';
 
 const PARTS = ['Morning', 'Afternoon', 'Evening'] as const;
 
@@ -108,7 +109,7 @@ export default function VisitManage({ token, initial }: { token: string; initial
         {address && <p><Icon name="pin" size={20} /> {address}</p>}
         {visit.agent?.name && (
           <p><Icon name="user" size={20} /> {visit.agent.name}
-            {visit.agent.phone && <> · <a href={`tel:${visit.agent.phone.replace(/[^+\d]/g, '')}`}>{visit.agent.phone}</a></>}
+            {visit.agent.phone && <> · <a href={telLink(visit.agent.phone)}>{formatPhone(visit.agent.phone)}</a></>}
           </p>
         )}
         {visit.status === 'cancelled' && (

@@ -33,6 +33,7 @@ import { ES_COMPARE } from './es/compare';
 import { ES_TOOLS } from './es/tools';
 import { ES_STATUS } from './es/status';
 import { ES_CONNECT } from './es/connect';
+import { ES_PHONE } from './es/phone';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -72,4 +73,5 @@ export const ES: Record<string, string> = {
   ...ES_TOOLS,
   ...ES_STATUS,
   ...ES_CONNECT,
+  ...ES_PHONE,
 };

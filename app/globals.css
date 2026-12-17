@@ -133,6 +133,15 @@ code{background:var(--chip);padding:2px 6px;border-radius:6px;font-size:13px}
 .sel__req{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0}
 .input,.sel.input,textarea.input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%;outline:none;transition:all var(--dur) var(--ease)}
 .input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,15,16,.08)}
+/* Поле телефону з кодом країни (components/PhoneInput.tsx, DESIGN.md §6): код — свій Select усередині рамки, далі номер */
+.phone-in{display:flex;align-items:center;gap:8px;padding-top:0;padding-bottom:0}
+.phone-in:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,15,16,.08)}
+.phone-in.is-off{opacity:.55}
+.phone-in .sel.phone-in__code{flex:none;gap:4px;padding:10px 10px 10px 0;border-right:1px solid var(--line);font-weight:500;font-variant-numeric:tabular-nums}
+.phone-in .sel.phone-in__code .sel__val{overflow:visible}
+.phone-in__num{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;color:inherit;padding:10px 0}
+.phone-in.input--sm{width:100%}
+.phone-in.input--sm .sel.phone-in__code,.phone-in.input--sm .phone-in__num{padding-top:7px;padding-bottom:7px}
 textarea.input{resize:vertical;min-height:96px}
 
 /* ===== Головна: плитки категорій ===== */

@@ -12,6 +12,7 @@ import {
   scheduleLines, slotPart, weekdayOf, type Availability, type WeekSchedule,
 } from '@/lib/visits';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 /**
  * Свята й зайняті слоти ЖК (0055): спершу те, що прийшло зі сторінки, потім свіжі дані з API.
@@ -199,7 +200,7 @@ export default function VisitBooking({ devId, devName, address, schedule, blacko
           </p>
           <input className="input" name="name" placeholder={`${t('Your name')} *`} defaultValue={me?.name ?? ''} required maxLength={120} />
           <input className="input" name="email" type="email" placeholder="Email *" defaultValue={me?.email ?? ''} required maxLength={200} />
-          <input className="input" name="phone" type="tel" placeholder={`${t('Phone / WhatsApp')} *`} defaultValue={me?.phone ?? ''} required maxLength={40} />
+          <PhoneInput name="phone" placeholder={`${t('Phone / WhatsApp')} *`} aria-label={t('Phone / WhatsApp')} defaultValue={me?.phone ?? ''} required />
           <label className="visit__field">
             <span className="tiny muted">{t('Preferred contact')}</span>
             <Select className="input" name="contactVia" defaultValue="phone">

@@ -7,6 +7,7 @@ import { statusLabel, toM2, type UnitStatus } from '@/lib/units';
 import type { Deal } from '@/lib/types';
 import { gaLead } from '@/lib/gtag';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 /** Квартира у віджеті: лише те, що показуємо, — без решти полів оголошення */
 export interface EmbedUnit {
@@ -229,7 +230,7 @@ export default function EmbedWidget({ units, view: initialView, canGrid, form, d
                 ))}
               </Select>
               <input className="input" name="name" placeholder={t('Your name')} required maxLength={120} />
-              <input className="input" name="phone" placeholder={t('Phone / WhatsApp')} required maxLength={40} />
+              <PhoneInput name="phone" placeholder={t('Phone / WhatsApp')} aria-label={t('Phone / WhatsApp')} required />
               <input className="input full" name="email" type="email" placeholder={t('Email (optional)')} maxLength={200} />
               <textarea className="input full" name="message" rows={2} maxLength={1500}
                 placeholder={t('Questions, timing, financing…')} />
