@@ -5,6 +5,8 @@ import AvatarPicker from './AvatarPicker';
 import Icon from './Icon';
 import { useT } from './LangProvider';
 import { toast } from './Toaster';
+import PhoneInput from './PhoneInput';
+import { formatPhone } from '@/lib/phone';
 
 export type ProfileField = {
   /** ключ у PATCH /api/profile */
@@ -114,7 +116,9 @@ function ProfileRow({ f, open, locked, saving, onOpen, onCancel, onSave }: {
           <button type="button" className="pf-row__act" onClick={onCancel}>{t('Cancel')}</button>
         </div>
         {f.hint && <p className="small muted pf-row__hint">{f.hint}</p>}
-        {f.type === 'textarea'
+        {f.type === 'tel'
+          ? <PhoneInput value={draft} autoFocus onChange={setDraft} />
+          : f.type === 'textarea'
           ? <textarea className="input" rows={5} value={draft} placeholder={f.placeholder} autoFocus onChange={(e) => setDraft(e.target.value)} />
           : <input className="input" type={f.type ?? 'text'} value={draft} placeholder={f.placeholder} autoFocus onChange={(e) => setDraft(e.target.value)} />}
         <div><button className="btn btn--primary" disabled={saving}>{t(saving ? 'Saving…' : 'Save')}</button></div>
@@ -133,7 +137,7 @@ function ProfileRow({ f, open, locked, saving, onOpen, onCancel, onSave }: {
         )}
       </div>
       <div className={`pf-row__value ${empty ? 'is-empty' : ''} ${f.type === 'textarea' ? 'is-long' : ''}`}>
-        {empty ? t('Not provided') : f.value}
+        {empty ? t('Not provided') : f.type === 'tel' ? formatPhone(f.value) : f.value}
       </div>
       {f.readOnly && f.hint && <div className="tiny muted">{f.hint}</div>}
     </div>

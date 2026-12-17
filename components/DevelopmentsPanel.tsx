@@ -30,6 +30,7 @@ import DeveloperSelect from './DeveloperSelect';
 import Avatar from './Avatar';
 import { fmtNumber } from '@/lib/format';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -836,9 +837,9 @@ function SalesContactField({ dev }: { dev: Development }) {
         <>
           <div className="form-grid">
             <div className="field"><label>{t('Sales office phone')}</label>
-              <input className="input" name="salesPhone" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesPhone} placeholder="+504 9999 9999" /></div>
+              <PhoneInput name="salesPhone" defaultValue={dev.salesPhone} /></div>
             <div className="field"><label>{t('Sales office WhatsApp')}</label>
-              <input className="input" name="salesWhatsapp" type="tel" inputMode="tel" maxLength={40} defaultValue={dev.salesWhatsapp} placeholder={t('Same as the phone')} /></div>
+              <PhoneInput name="salesWhatsapp" defaultValue={dev.salesWhatsapp} placeholder={t('Same as the phone')} /></div>
           </div>
           <p className="small muted">{t('Shown in “Sales office contacts” on the project page. Leave empty to use the phone and WhatsApp from your profile.')}</p>
         </>

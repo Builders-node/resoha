@@ -36,6 +36,8 @@ type Props = {
   'aria-label'?: string;
   /** пошук у списку: за замовчуванням — коли варіантів більше 8 */
   search?: boolean;
+  /** що показати на кнопці замість підпису варіанта (код країни «+504» замість «Honduras +504») */
+  renderValue?: (value: string) => ReactNode;
   children?: ReactNode;
 };
 
@@ -69,7 +71,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 
 export default function Select({
   value, defaultValue, onChange, name, required, disabled, className = 'input', style, id, title, autoFocus,
-  'aria-label': ariaLabel, search, children,
+  'aria-label': ariaLabel, search, renderValue, children,
 }: Props) {
   const t = useT();
   const opts = useMemo(() => { const o: Opt[] = []; collect(children, o); return o; }, [children]);
@@ -207,7 +209,7 @@ export default function Select({
 
   // події з порталу спливають React-деревом — не даємо їм дійти до рядка таблиці чи модалки
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
-  const label = selected ? selected.label : '';
+  const label = selected ? (renderValue ? renderValue(selected.value) : selected.label) : '';
   const caption = ariaLabel || title;
 
   const list = (

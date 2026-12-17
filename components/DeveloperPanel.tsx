@@ -20,6 +20,7 @@ import { usePins } from './usePins';
 import HandoverModal from './HandoverModal';
 import DeveloperHome from './DeveloperHome';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -424,7 +425,7 @@ function FormFields({ dev, logo, setLogo, cover, setCover, leaderPhoto, setLeade
         <div className="field"><label>{t('Founded')}</label>
           <input className="input" name="founded" type="number" min={1900} max={2100} defaultValue={dev?.founded ?? ''} placeholder="2015" /></div>
         <div className="field"><label>{t('Phone')}</label>
-          <input className="input" name="phone" maxLength={40} defaultValue={dev?.phone} placeholder="+504 9999 0000" /></div>
+          <PhoneInput name="phone" defaultValue={dev?.phone} /></div>
         <div className="field"><label>{t('Email')}</label>
           <input className="input" name="email" type="email" maxLength={120} defaultValue={dev?.email} /></div>
         <div className="field full"><label>{t('About the company')}</label>

@@ -4,6 +4,7 @@ import { C, P, SMALL, TABLE, button, esc, layout, panel, rows } from './emailKit
 import { fmtVisit } from '../visits';
 import { leadCode } from '../leadFunnel';
 import { KIND_LABEL, PROMO_PRODUCTS, isPromoProduct, type PromoKind } from '../promoShared';
+import { intlDigits } from '../phone';
 
 /**
  * Тексти сповіщень. Один шаблон дає і лист (HTML + текст), і коротке повідомлення в Telegram.
@@ -68,9 +69,7 @@ const guestFooter = (token: string) => esc('You get this because you subscribed 
  * Порожній рядок — номера немає або він закороткий.
  */
 export function waNumber(phone: unknown): string {
-  const d = String(phone ?? '').replace(/\D/g, '');
-  if (d.length === 8) return `504${d}`;
-  return d.length >= 10 ? d : '';
+  return intlDigits(phone);
 }
 
 

@@ -34,6 +34,7 @@ import { SkInline, SkRows } from './Skeleton';
 import EmptyState from './EmptyState';
 import PersonDetails from './PersonDetails';
 import AgencyAdmin from './AgencyAdmin';
+import PhoneInput from './PhoneInput';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'claims' | 'users' | 'reviews' | 'places' | 'settings' | 'status' | 'log';
 type Quality = Record<QualityKey, number>;
@@ -991,9 +992,9 @@ function ProfileEditor({ user, onSave, onCancel }: {
         <div className="field full"><label>Name</label>
           <input className="input" name="name" required maxLength={120} defaultValue={user.name} /></div>
         <div className="field"><label>Phone</label>
-          <input className="input" name="phone" maxLength={40} defaultValue={user.phone} placeholder="+504 9999 0000" /></div>
+          <PhoneInput name="phone" defaultValue={user.phone} /></div>
         <div className="field"><label>WhatsApp</label>
-          <input className="input" name="whatsapp" maxLength={40} defaultValue={user.whatsapp} placeholder="+504 9999 0000" /></div>
+          <PhoneInput name="whatsapp" defaultValue={user.whatsapp} /></div>
         {user.role === 'agent' && (
           <>
             <div className="field"><label>Years on the island</label>

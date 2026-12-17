@@ -16,6 +16,7 @@ import {
   type AccountInvite, type InviteKind, type InviteStatus,
 } from '@/lib/accountInvitesShared';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
 
 type Plan = { id: string; audience: string; name: string; active: boolean };
 type Pick = { id: string; name: string; slug?: string };
@@ -348,7 +349,7 @@ function AccountForm({ invite, data, onClose, onSaved, post }: {
                         <input className="input" type="color" value={f.company.brand} onChange={(e) => co('brand', e.target.value)} /></div>
                     )}
                     <div className="field"><label>Company phone</label>
-                      <input className="input" maxLength={40} value={f.company.phone} placeholder="+504 9999 0000" onChange={(e) => co('phone', e.target.value)} /></div>
+                      <PhoneInput value={f.company.phone} onChange={(v) => co('phone', v)} /></div>
                     <div className="field"><label>Company email</label>
                       <input className="input" type="email" maxLength={120} value={f.company.email} onChange={(e) => co('email', e.target.value)} /></div>
                     {f.kind === 'developer' && (
@@ -382,9 +383,9 @@ function AccountForm({ invite, data, onClose, onSaved, post }: {
           {emailMoved && <span className="tiny muted">Saving sends a new link to this address; the old link stops working.</span>}
         </div>
         <div className="field"><label>Phone</label>
-          <input className="input" maxLength={40} value={f.profile.phone} placeholder="+504 9999 0000" onChange={(e) => pr('phone', e.target.value)} /></div>
+          <PhoneInput value={f.profile.phone} onChange={(v) => pr('phone', v)} /></div>
         <div className="field"><label>WhatsApp</label>
-          <input className="input" maxLength={40} value={f.profile.whatsapp} placeholder="+504 9999 0000" onChange={(e) => pr('whatsapp', e.target.value)} /></div>
+          <PhoneInput value={f.profile.whatsapp} onChange={(v) => pr('whatsapp', v)} /></div>
         <div className="field"><label>Languages (comma separated)</label>
           <input className="input" value={f.profile.languages} onChange={(e) => pr('languages', e.target.value)} /></div>
         <div className="field"><label>Years in real estate</label>

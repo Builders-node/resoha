@@ -7,6 +7,7 @@ import { useMoney } from './CurrencyProvider';
 import { intlLocale } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site';
 import type { Lead } from '@/lib/types';
+import { intlDigits } from '@/lib/phone';
 
 /**
  * Швидкі дії по заявці: готова відповідь у WhatsApp з обʼєктом, ціною й посиланням
@@ -55,7 +56,7 @@ export function QuickReply({ lead: l, agentName }: { lead: Lead; agentName: stri
   const [editing, setEditing] = useState(false);
   const [tpls, setTpls] = useState<string[]>([]);
   const ref = useOutside(open, () => { setOpen(false); setEditing(false); });
-  const phone = l.phone.replace(/[^\d]/g, '');
+  const phone = intlDigits(l.phone);
 
   const fill = (tpl: string) => tpl
     .replaceAll('{name}', l.name.split(' ')[0] || l.name)
