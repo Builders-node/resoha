@@ -128,14 +128,15 @@ export async function agentCardPdf(a: Agent, opts: { url: string; displayUrl: st
   if (a.telegram) rows.push(['Telegram', a.telegram.startsWith('@') || /^\+?\d/.test(a.telegram) ? a.telegram : `@${a.telegram}`]);
   rows.push(['Web', displayUrl]);
 
-  let ry = SAFE + 1 * MM + (rows.length - 1) * 4.4 * MM;
-  for (const [k, v] of rows.slice(0, 4)) {
-    const label = safe(k);
+  // колонка значень — за найдовшою підписом («Teléfono · WhatsApp» довша за 16 мм і наїжджала на номер)
+  const shown = rows.slice(0, 4).map(([k, v]) => [safe(k), safe(v), k] as const);
+  const labelCol = Math.max(13 * MM, ...shown.map(([l]) => reg.widthOfTextAtSize(l, 5.5))) + 3 * MM;
+  const valW = textW - labelCol;
+  let ry = SAFE + 1 * MM + (shown.length - 1) * 4.4 * MM;
+  for (const [label, val, k] of shown) {
     front.drawText(label, { x: SAFE, y: ry, size: 5.5, font: reg, color: INK3 });
-    const vx = SAFE + 16 * MM;
-    const val = safe(v);
-    const size = k === 'Web' ? fit(val, bold, 6.5, textW - 16 * MM, 4.5) : 7;
-    front.drawText(clip(val, bold, size, textW - 16 * MM), { x: vx, y: ry, size, font: bold, color: INK });
+    const size = fit(val, bold, k === 'Web' ? 6.5 : 7, valW, 5);
+    front.drawText(clip(val, bold, size, valW), { x: SAFE + labelCol, y: ry, size, font: bold, color: INK });
     ry -= 4.4 * MM;
   }
 

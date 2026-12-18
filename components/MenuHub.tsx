@@ -85,6 +85,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
           {g.items.map((it) => (
             <Row key={it.tab} href={`/agent?tab=${it.tab}`} ico={it.icon} label={t(it.label)} count={it.alert ? newLeads : undefined} />
           ))}
+          {g.title === 'Growth' && <Row href="/profile#business-card" ico="qr" label={t('Business card')} />}
         </section>
       ))}
 
