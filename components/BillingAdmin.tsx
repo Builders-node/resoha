@@ -16,7 +16,10 @@ type OverrideRow = BillingOverride & { kind: SubjectKind; id: string; name: stri
 
 type Data = {
   plans: Plan[]; subscriptions: Subscription[]; enforce: boolean; graceDays: number;
-  targets: { kind: SubjectKind; id: string; name: string }[]; payments: string;
+  targets: { kind: SubjectKind; id: string; name: string }[];
+  payments: 'paypal' | 'paypal-test' | 'stripe' | 'stripe-test' | 'manual';
+  /** Stripe остаётся для старых подписок: test / live, null — ключей нет */
+  stripe?: 'test' | 'live' | null;
   overrides?: OverrideRow[];
   /** null — міграція 0095 ще не застосована */
   promoCodes?: PromoCode[] | null;
@@ -26,6 +29,14 @@ type PromoForm = { isNew: boolean; code: string; planId: string; days: string; a
 const NEW_PROMO: PromoForm = { isNew: true, code: '', planId: 'agency_pro', days: '90', audience: 'agency', maxUses: '', expires: '', active: true, note: '' };
 
 /** Стан коду для пілюлі. */
+const PAYMENTS_LABEL: Record<string, string> = {
+  paypal: 'PayPal live (Stripe only keeps the older subscriptions)',
+  'paypal-test': 'PayPal sandbox, no real money',
+  stripe: 'Stripe live',
+  'stripe-test': 'Stripe test mode',
+  manual: 'not connected (grant plans by hand)',
+};
+
 function promoState(p: PromoCode): { label: string; cls: string } {
   if (!p.active) return { label: 'Paused', cls: 'pill--off' };
   if (p.expiresAt && Date.parse(p.expiresAt) <= Date.now()) return { label: 'Expired', cls: 'pill--off' };
@@ -209,7 +220,7 @@ export default function BillingAdmin() {
           {data.enforce
             ? 'On: new listings and projects over the plan limit are saved hidden, as “Waiting for plan”; team members over the limit are blocked. Published items always stay online. Admins and accounts with no limits are never limited.'
             : 'Off: plans are on sale and limits are shown in the cabinet, but nothing is blocked yet.'}
-          {' '}Payments: {data.payments === 'manual' ? 'Stripe is not connected' : data.payments === 'stripe-test' ? 'Stripe test mode' : 'Stripe live'}.
+          {' '}Payments: {PAYMENTS_LABEL[data.payments] ?? 'not connected'}.
         </p>
         <button type="button" className={`btn ${data.enforce ? 'btn--ghost' : 'btn--primary'}`}
           onClick={async () => await ask(data.enforce ? 'Stop enforcing plan limits?' : 'Start enforcing plan limits for everyone?')
@@ -465,8 +476,11 @@ export default function BillingAdmin() {
                     <td className="small" data-label="Since">{fmtDate(s.createdAt)}</td>
                     <td className="td--act">
                       <RowActions actions={[
-                        ...(!s.manual && s.stripeSubscription ? [{ label: 'Open in Stripe', icon: 'link', newTab: true,
-                          href: `https://dashboard.stripe.com/${data.payments === 'stripe-test' ? 'test/' : ''}subscriptions/${s.stripeSubscription}` }] : []),
+                        ...(!s.manual && s.stripeSubscription ? [s.provider === 'paypal'
+                          ? { label: 'Open in PayPal', icon: 'paypal', newTab: true,
+                            href: `https://www.${data.payments === 'paypal-test' ? 'sandbox.' : ''}paypal.com/billing/subscriptions/${s.stripeSubscription}` }
+                          : { label: 'Open in Stripe', icon: 'link', newTab: true,
+                            href: `https://dashboard.stripe.com/${(data.stripe ?? (data.payments === 'stripe-test' ? 'test' : 'live')) === 'test' ? 'test/' : ''}subscriptions/${s.stripeSubscription}` }] : []),
                         ...(s.manual && s.status === 'active' ? [{ label: 'Remove granted plan', icon: 'trash', danger: true,
                           onClick: async () => { if (await ask(`Remove the granted plan from ${s.subjectName}?`, { ok: 'Remove', danger: true })) post({ action: 'revoke', id: s.id }, 'Plan removed'); } }] : []),
                       ]} />

@@ -8,6 +8,7 @@ import {
 import { isPromoProduct, PROMO_KINDS, PROMO_PRODUCTS } from '@/lib/promoShared';
 import { normalizePromo, PROMO_CODE_RE, UNLIMITED_LISTINGS, unlimitedListings, type PromoCode } from '@/lib/billingShared';
 import { stripeEnabled, stripeTestMode } from '@/lib/stripe';
+import { paypalConfig, paypalEnabled } from '@/lib/paypal';
 
 /** Вкладка Billing в адмінці: тарифи, підписки, ручні тарифи, перемикач лімітів. */
 export async function GET() {
@@ -19,7 +20,10 @@ export async function GET() {
     ]);
     return NextResponse.json({
       plans, subscriptions, ...config, targets, overrides, promoCodes,
-      payments: stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
+      // как в кабинете: включённый PayPal принимает все новые оплаты, Stripe — только для старых подписок
+      payments: paypalEnabled() ? (paypalConfig().env === 'sandbox' ? 'paypal-test' : 'paypal')
+        : stripeEnabled() ? (stripeTestMode() ? 'stripe-test' : 'stripe') : 'manual',
+      stripe: stripeEnabled() ? (stripeTestMode() ? 'test' : 'live') : null,
     });
   } catch (e) {
     const unavailable = e instanceof BillingUnavailable;

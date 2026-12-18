@@ -25,7 +25,7 @@ const PAYMENTS: Record<string, string> = {
   'paypal-test': 'Payments by PayPal sandbox — no real money is charged.',
   stripe: 'Card payments by Stripe (live).',
   'stripe-test': 'Card payments by Stripe in test mode — no real money is charged.',
-  manual: 'Stripe is not connected: requests wait here until you mark them paid.',
+  manual: 'Online payments are not connected: requests wait here until you mark them paid.',
 };
 
 /** Вкладка адмінки Promotions: виручка, усі кампанії з діями і ціни пакетів. */
