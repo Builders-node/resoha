@@ -31,6 +31,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         body: [
           'Banhprovi does not lend to you directly: its funds reach buyers through Honduran banks and other intermediaries. In November 2024 it offered Hondurans in the United States loans at 4% over 30 years for homes of up to L1.3 million, taking applications at mobile consulates.',
           'An earlier round drew more than 300 applications in the US. Many applicants already owned land in Honduras and wanted to build on it.',
+          { quote: { text: "“We will have very competitive interest rates, and bonuses that are applied directly to the loan principal.”", by: "Sergio Amaya", role: "executive president of Banhprovi", via: "El Heraldo, October 24, 2026 · translated from Spanish", url: "https://www.elheraldo.hn/economia/banhprovi-proyecta-financiar-hasta-15-mil-viviendas-nuevos-recursos-prestamos-casas-HH32429248" } },
         ],
       },
       {
@@ -56,6 +57,7 @@ export const HONDURAS_GUIDES: Guide[] = [
             'A power of attorney registered at the Instituto de la Propiedad for the person who will sign for you in Honduras.',
           ] },
           'Requirements change from one programme to the next, so ask the bank for the current list before you gather papers. How to grant the power of attorney: [buying a house in Honduras from the USA](/guides/buying-property-in-honduras-from-the-us).',
+          { quote: { text: "“Out of every ten clients, only two qualify with the banks, because of low income or because they appear in the credit bureau.”", by: "Yoselyn Paz", role: "real estate agent at Masscasa", via: "La Prensa, September 8, 2025 · translated from Spanish", url: "https://www.laprensa.hn/honduras/comprar-casa-honduras-ingresos-2025-GC27258970" } },
         ],
       },
       { h: 'Important', body: [{ note: DISCLAIMER }] },
@@ -66,7 +68,7 @@ export const HONDURAS_GUIDES: Guide[] = [
       { q: 'Do I need a down payment?', a: 'It depends on the programme and the bank. An earlier Banhprovi round for migrants was advertised with no down payment; ask the bank what the current programme requires.' },
       { q: 'How much is the monthly payment on a L2 million loan?', a: 'About L13,306 a month at 7% over 30 years, before insurance, which adds roughly L600 to L1,200 a month.' },
     ],
-    sources: [SOURCES.banhprovi2026, SOURCES.banhproviMigrants, SOURCES.banhprovi2023, SOURCES.rapBanhprovi, SOURCES.bankRates2026],
+    sources: [SOURCES.banhprovi2026, SOURCES.banhproviMigrants, SOURCES.banhprovi2023, SOURCES.rapBanhprovi, SOURCES.bankRates2026, SOURCES.quoteAmaya, SOURCES.quotePaz],
     related: ['buying-property-in-honduras-from-the-us', 'buying-property-in-san-pedro-sula', 'buying-property-in-tegucigalpa'],
   },
   {
@@ -97,6 +99,7 @@ export const HONDURAS_GUIDES: Guide[] = [
             ['Land in El Potosí / Bellavista / El Pedregal', 'US$475 / 550 / 600 per vara²', 'Sep 2025'],
           ] } },
           'Current asking prices per m² from open listings are in the [Hogarli Price Index](/market/price-index).',
+          { quote: { text: "“In San Pedro Sula you can no longer find houses for less than four to five million lempiras.”", by: "Alejandro Puerto", role: "board member of the Colegio de Ingenieros Civiles de Honduras (CICH)", via: "La Prensa, August 4, 2026 · translated from Spanish", url: "https://www.laprensa.hn/honduras/alto-costo-suelo-vivienda-social-honduras-DE31603462" } },
         ],
       },
       {
@@ -136,7 +139,7 @@ export const HONDURAS_GUIDES: Guide[] = [
       { q: 'What are the most expensive areas of San Pedro Sula?', a: 'The northwest near the Merendón: Río de Piedras, Colonia Trejo, El Pedregal, Bellavista and El Potosí, plus gated residenciales such as Merendón Hills and Bosques del Merendón.' },
       { q: 'Which areas of San Pedro Sula flooded with Eta and Iota?', a: 'Reports name lower Chamelecón, Céleo González, Rivera Hernández, La Planeta in La Lima and parts of Choloma. Houses in the worst-hit low areas lost up to 70% of their value.' },
     ],
-    sources: [SOURCES.spsPrices2025, SOURCES.spsLand2019, SOURCES.spsBuild2026, SOURCES.spsGated, SOURCES.spsFloods],
+    sources: [SOURCES.spsPrices2025, SOURCES.spsLand2019, SOURCES.spsBuild2026, SOURCES.spsGated, SOURCES.spsFloods, SOURCES.quotePuerto],
     related: ['buying-property-in-tegucigalpa', 'buying-property-in-honduras-from-the-us', 'honduras-real-estate-scams'],
   },
   {
@@ -242,6 +245,8 @@ export const HONDURAS_GUIDES: Guide[] = [
             'Sign before a notary you chose yourself and pay only after these checks, to an account in the registered owner’s name.',
           ] },
           'The Instituto de la Propiedad runs an online registry system (SURE), so a notary can usually pull these certificates without a trip to the office.',
+          "Attorney Anesa Norales told La Prensa that the seller must show you the cadastral map, the cadastral key and the appraisal, and that these are not issued while the property owes money:",
+          { quote: { text: "“If the owner has debts, they will not be given these three things, which means the property is in arrears.”", by: "Anesa Norales", role: "attorney at Bufete Jurídico Norales y Asociados", via: "La Prensa, November 20, 2026 · translated from Spanish", url: "https://www.laprensa.hn/portada/estafas-compra-venta-terrenos-honduras-HP32683895" } },
         ],
       },
       {
@@ -269,7 +274,7 @@ export const HONDURAS_GUIDES: Guide[] = [
       { q: 'Can I check the property registry online?', a: 'The Instituto de la Propiedad runs an online registry system called SURE. In practice your notary orders the certificación íntegra and libertad de gravamen for you.' },
       { q: 'What should I do if I was scammed?', a: 'File a complaint with the Ministerio Público and keep every message, receipt and transfer record. In 2025 prosecutors charged a man who sold properties through fake Facebook ads.' },
     ],
-    sources: [SOURCES.scamSocial, SOURCES.scamFacebook2025, SOURCES.scam2017, SOURCES.ejidoSale, SOURCES.usLand2026, SOURCES.ipFees, SOURCES.ipSure],
+    sources: [SOURCES.scamSocial, SOURCES.scamFacebook2025, SOURCES.scam2017, SOURCES.ejidoSale, SOURCES.usLand2026, SOURCES.ipFees, SOURCES.ipSure, SOURCES.quoteNorales],
     related: ['buying-property-in-honduras-from-the-us', 'how-to-check-land-title-in-roatan', 'buying-property-in-san-pedro-sula'],
   },
   {
@@ -348,6 +353,7 @@ export const HONDURAS_GUIDES: Guide[] = [
             '**Belize:** buyers who want beachfront freehold in their own name and accept higher stamp duty.',
             '**Mexico:** buyers who want the most choice and flights, and accept a bank trust on the coast.',
           ] },
+          { quote: { text: "“We are also very interested in tourism investment, especially in Roatán, Bay Islands, and we have five projects about to start.”", by: "Epaminondas Marinakys", role: "executive secretary of the National Investment Council (CNI)", via: "El Heraldo, May 27, 2026 · translated from Spanish", url: "https://www.elheraldo.hn/honduras/epaminondas-marinakys-anuncia-roatan-iniciarse-cinco-proyectos-turismo-CI30832473" } },
         ],
       },
     ],
@@ -357,7 +363,7 @@ export const HONDURAS_GUIDES: Guide[] = [
       { q: 'Which country has the easiest retiree visa?', a: 'Costa Rica and Panama ask for US$1,000 a month from a pension, Honduras for US$1,500 and Belize for US$2,000. Mexico asks for far more on paper.' },
     ],
     sources: [SOURCES.decree9090, SOURCES.sgjdPensionado, SOURCES.sgjdRentista, SOURCES.crLey6043, SOURCES.crLey8764, SOURCES.rtCrBuy2026,
-      SOURCES.paJubilado, SOURCES.gpgPanamaBuy, SOURCES.bzQrp, SOURCES.rtBzBuy2026, SOURCES.mxLie, SOURCES.mxResidency, SOURCES.rtMxBuy2026, SOURCES.airCanadaRoatan],
+      SOURCES.paJubilado, SOURCES.gpgPanamaBuy, SOURCES.bzQrp, SOURCES.rtBzBuy2026, SOURCES.mxLie, SOURCES.mxResidency, SOURCES.rtMxBuy2026, SOURCES.airCanadaRoatan, SOURCES.quoteMarinakys],
     related: ['can-foreigners-buy-property-in-roatan', 'roatan-closing-costs', 'buying-property-in-honduras-from-the-us'],
   },
 ];

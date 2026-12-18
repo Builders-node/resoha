@@ -21,7 +21,14 @@ export type Block =
   | { list: string[]; ordered?: boolean }
   | { table: { head: string[]; rows: string[][] } }
   | { note: string }
-  | { image: Figure };
+  | { image: Figure }
+  | { quote: Quote };
+
+/**
+ * Пряма цитата експерта з публікації: лише реальні люди з іменем і посадою, дослівно, з посиланням на оригінал.
+ * Іспанську цитату в EN даємо перекладом (`via` закінчується «· translated from Spanish»), в ES — оригіналом через словник.
+ */
+export type Quote = { text: string; by: string; role: string; via: string; url: string };
 
 /**
  * Автор-людина. Без нього гайд підписано командою сайту. Фото не вигадуємо; `slug` веде на
@@ -1141,6 +1148,7 @@ const ROATAN_GUIDES: Guide[] = [
           "**Short answer:** Most buyers living abroad pay cash, save toward a developer payment plan, or use a Honduran public housing credit. Confirm current terms directly with the lender.",
           "BANHPROVI, the Honduran state housing bank, has visited US cities with consular teams to take applications from Hondurans living there. In November 2024 La Prensa reported social-housing loans at 4% over 30 years, with requirements such as an ID or passport, an appraisal and six months of bank statements or pay slips. Terms and requirements change, so ask BANHPROVI or a participating bank before you choose a home based on them.",
           "Developers in San Pedro Sula and Tegucigalpa often accept a down payment in instalments during construction, with the balance financed by a bank at handover. Ask for the payment schedule in writing and what happens to your money if the project is delayed.",
+          { quote: { text: "“Our sales to Hondurans living abroad and to foreigners who have already retired have gone up.”", by: "Kelvin Cortez", role: "president of Aducih, the Honduran association of urban, commercial and industrial developers", via: "La Prensa, January 23, 2026 · translated from Spanish", url: "https://www.laprensa.hn/honduras/auge-inmobiliario-siguatepeque-desarrollo-urbano-II29032785" } },
         ],
       },
       {
@@ -1162,7 +1170,7 @@ const ROATAN_GUIDES: Guide[] = [
       { q: "Is an apostille valid in Honduras?", a: "Yes. Honduras has been a party to the Hague Apostille Convention since 2004, so a US document with an apostille from the state Secretary of State does not need further legalisation. A Spanish translation may still be required." },
       { q: "Can Hondurans in the US get a mortgage for a home in Honduras?", a: "Some can. BANHPROVI has offered social-housing credit to Hondurans living in the US, and some developers work with local banks for the balance at handover. Requirements usually include proof of income and an appraisal; confirm the current terms with the lender." },
     ],
-    sources: [SOURCES.hcchApostille, SOURCES.banhproviUs, SOURCES.decree9090],
+    sources: [SOURCES.hcchApostille, SOURCES.banhproviUs, SOURCES.decree9090, SOURCES.quoteCortez],
     related: ['how-to-check-land-title-in-roatan', 'can-foreigners-buy-property-in-roatan', 'how-to-buy-property-in-roatan', 'roatan-closing-costs'],
   },
 ];
