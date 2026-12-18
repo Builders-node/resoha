@@ -14,6 +14,7 @@ import Photo from './Photo';
 import { toast } from './Toaster';
 import { DEAL_LABELS, fmtDate, fmtNumber, fmtPrice } from '@/lib/format';
 import { QUALITY_CHECKS, type QualityKey } from '@/lib/quality';
+import { lifecycle } from '@/lib/lifecycle';
 import type { AdminLogEntry, Agency, Agent, Lead, Listing, Review, Session } from '@/lib/types';
 import Avatar from './Avatar';
 import FeaturedAdmin, { StarButton } from './FeaturedAdmin';
@@ -175,8 +176,9 @@ export default function AdminPanel({ session }: { session: Session }) {
 
   // Фільтри-чипи: кожен варіант — предикат, щоб і відфільтрувати, і порахувати скільки в ньому
   const listingIs = useCallback((l: Listing, st: string) => {
-    if (st === 'live') return l.active;
-    if (st === 'hidden') return !l.active;
+    // Live / Hidden — те саме, що бачать покупці (lifecycle): чернетка чи «на перевірці» з active=true — не Live
+    if (st === 'live') return lifecycle(l).public;
+    if (st === 'hidden') return !lifecycle(l).public;
     if (st === 'featured') return l.featured;
     const check = QUALITY_CHECKS.find((c) => c.filter === st);
     return check ? check.test(l) : true;
@@ -494,7 +496,12 @@ export default function AdminPanel({ session }: { session: Session }) {
                           <td data-label="Price" className="adm-num">{fmtPrice(l.price, l.deal)}</td>
                           <td data-label="Views" className="adm-col adm-num">{fmtNumber(l.views)}</td>
                           <td data-label="State" className="adm-pills">
-                            <span className={`pill ${l.active ? 'pill--on' : 'pill--off'}`}>{l.active ? 'Live' : 'Hidden'}</span>
+                            {(() => {
+                              const lc = lifecycle(l);
+                              const tone = lc.key === 'live' ? 'pill--on'
+                                : ['rejected', 'expired', 'waiting', 'pending'].includes(lc.key) ? 'pill--warn' : 'pill--off';
+                              return <span className={`pill ${tone}`}>{lc.label}</span>;
+                            })()}
                             {l.featured && <span className="pill pill--ink">Featured</span>}
                           </td>
                           <td className="td--act">
