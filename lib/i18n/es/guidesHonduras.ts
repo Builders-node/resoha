@@ -324,8 +324,8 @@ export const ES_GUIDES_HONDURAS: Record<string, string> = {
     'Impuesto de transferencia: 1.5% en Honduras y Costa Rica, 2% en Panamá, 1.5–5.5% (ISAI) en México según el estado y 8% de timbre en Belice sobre lo que pase de los primeros BZ$20,000.',
   'Yearly property tax: about 0.35% of cadastral value in Honduras, 0.25% in Costa Rica, 0.05–0.3% in Mexico; in Panama a primary home is exempt on the first US$120,000.':
     'Impuesto anual: cerca del 0.35% del valor catastral en Honduras, 0.25% en Costa Rica, 0.05–0.3% en México; en Panamá la vivienda principal está exenta en los primeros US$120,000.',
-  'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,700 for temporary residence in Mexico.':
-    'Ingreso para la visa de jubilado: US$1,000 al mes en Costa Rica y Panamá, US$1,500 en Honduras, US$2,000 en Belice y cerca de US$4,700 para la residencia temporal en México.',
+  'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,500 for temporary residence in Mexico.':
+    'Ingreso para la visa de jubilado: US$1,000 al mes en Costa Rica y Panamá, US$1,500 en Honduras, US$2,000 en Belice y cerca de US$4,500 para la residencia temporal en México.',
   'From December 2026 Air Canada flies nonstop to Roatán from Montreal and Toronto in the winter season.':
     'Desde diciembre de 2026 Air Canada vuela sin escalas a Roatán desde Montreal y Toronto en temporada de invierno.',
   'The five countries side by side':
@@ -378,8 +378,8 @@ export const ES_GUIDES_HONDURAS: Record<string, string> = {
     'Visa de jubilado, ingreso al mes',
   'US$2,000 (age 40+)':
     'US$2,000 (desde 40 años)',
-  'about US$4,700':
-    'cerca de US$4,700',
+  'about US$4,500':
+    'cerca de US$4,500',
   'Figures are the published 2026 rates and typical ranges reported by the sources below. Totals depend on price, notary and bank; confirm them with a local attorney before you sign.':
     'Las cifras son las tasas publicadas para 2026 y los rangos habituales que reportan las fuentes de abajo. Los totales dependen del precio, el notario y el banco; confírmelos con un abogado local antes de firmar.',
   'Owning by the sea: the rule that matters most':
@@ -412,6 +412,8 @@ export const ES_GUIDES_HONDURAS: Record<string, string> = {
     '**Respuesta corta:** una pensión de US$1,000–1,500 al mes basta en Costa Rica, Panamá u Honduras; Belice pide US$2,000 y México bastante más.',
   'In Honduras, the pensionado route needs US$1,500 a month from a lifelong pension, and the rentista route US$2,500. Both must arrive through a Honduran bank, and cards are renewed yearly.':
     'En Honduras, la vía de pensionado pide US$1,500 al mes de una pensión vitalicia, y la de rentista US$2,500. Ambos ingresos deben llegar por un banco hondureño, y el carné se renueva cada año.',
+  'Panama asks a pensionado for US$1,000 a month for life, or US$750 if you also own property worth more than US$100,000. Mexican consulates ask for about US$4,500 a month for temporary residence, and each consulate publishes its own figure.':
+    'Panamá pide al pensionado US$1,000 al mes de por vida, o US$750 si además es dueño de una propiedad de más de US$100,000. Los consulados de México piden cerca de US$4,500 al mes para la residencia temporal, y cada consulado publica su propia cifra.',
   'Roatán is reached nonstop from several US hubs, and from December 2026 from Montreal and Toronto with Air Canada in winter. Belize and Cancún are similarly close to the US South.':
     'A Roatán se llega sin escalas desde varios aeropuertos de EE. UU. y, desde diciembre de 2026, desde Montreal y Toronto con Air Canada en invierno. Belice y Cancún están igual de cerca del sur de EE. UU.',
   'Who each place suits':
