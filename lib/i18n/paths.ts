@@ -11,7 +11,7 @@ export const ES_PREFIX = '/es';
 
 const PUBLIC: RegExp[] = [
   /^\/$/,
-  /^\/(listings|developments|developers|areas|guides|blog|agents|agency)(\/|$)/,
+  /^\/(listings|developments|developers|areas|guides|blog|agents|agency|authors)(\/|$)/,
   /^\/(market|faq|land-passport|about|for-agents|for-developers|for-owners|press|status)$/,
   /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,

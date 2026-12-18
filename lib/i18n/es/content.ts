@@ -1597,4 +1597,115 @@ export const ES_CONTENT: Record<string, string> = {
     "**Siguiente paso:** Consulte la [guía para comprar en Roatán](/guides/how-to-buy-property-in-roatan) y utilice esta lista para comparar las propiedades concretas que tenga en mente.",
   "Still deciding between a condo and a house? Our [condo vs. house checklist](/guides/condo-vs-house-in-roatan) compares fees, maintenance, insurance and documents property by property.":
     "¿Aún no decide entre un condominio y una casa? Nuestra [guía para comparar condominio o casa](/guides/condo-vs-house-in-roatan) compara cuotas, mantenimiento, seguros y documentos inmueble por inmueble.",
+  // H2-вопросы гайдов (AEO): ключ — новый английский заголовок
+  "Why does Honduras limit foreign land ownership?":
+    "¿Por qué Honduras limita la propiedad de tierra a extranjeros?",
+  "What does the 3,000 m² rule mean in practice?":
+    "¿Qué significa en la práctica la regla de los 3000 m²?",
+  "Can you buy through a Honduran company?":
+    "¿Se puede comprar a través de una empresa hondureña?",
+  "What should foreign buyers check first?":
+    "¿Qué debe revisar primero un comprador extranjero?",
+  "What closing costs does the buyer pay?":
+    "¿Qué costos de cierre paga el comprador?",
+  "How much does it cost to close on a $300,000 home?":
+    "¿Cuánto cuesta cerrar la compra de una casa de $300 000?",
+  "What does it cost to own a property each year?":
+    "¿Cuánto cuesta mantener una propiedad cada año?",
+  "What do you pay when you sell?":
+    "¿Qué se paga al vender?",
+  "Why do title checks matter so much on Roatán?":
+    "¿Por qué en Roatán importa tanto revisar el título?",
+  "What is the difference between registered title and possession rights?":
+    "¿Qué diferencia hay entre un título registrado y los derechos de posesión?",
+  "How much can a rental earn on Roatán?":
+    "¿Cuánto puede generar un alquiler en Roatán?",
+  "What drives rental returns on Roatán?":
+    "¿Qué determina la rentabilidad de un alquiler en Roatán?",
+  "What should you check before buying to rent out?":
+    "¿Qué debe revisar antes de comprar para alquilar?",
+  "How do Roatán’s main areas compare?":
+    "¿Cómo se comparan las principales zonas de Roatán?",
+  "Where should you live if you want the beach?":
+    "¿Dónde vivir si quiere estar cerca de la playa?",
+  "Where should you live year-round?":
+    "¿Dónde vivir todo el año?",
+  "Where can you find land or a quiet spot?":
+    "¿Dónde encontrar terreno o un lugar tranquilo?",
+  "What precautions should you take on Roatán?":
+    "¿Qué precauciones conviene tomar en Roatán?",
+  "How common is crime on Roatán?":
+    "¿Qué tan común es el delito en Roatán?",
+  "Where should you stay in Roatán?":
+    "¿Dónde conviene alojarse en Roatán?",
+  "Where are the hospitals, and who do you call in an emergency?":
+    "¿Dónde están los hospitales y a quién llamar en una emergencia?",
+  "When is hurricane season, and how do you stay safe in the water?":
+    "¿Cuándo es la temporada de huracanes y cómo estar seguro en el agua?",
+  "What should you do in your first month on Roatán?":
+    "¿Qué hacer en su primer mes en Roatán?",
+  "How much does it cost to live in Roatán per month?":
+    "¿Cuánto cuesta vivir en Roatán al mes?",
+  "How much is electricity on Roatán?":
+    "¿Cuánto cuesta la electricidad en Roatán?",
+  "How reliable are internet and water on Roatán?":
+    "¿Qué tan fiables son el internet y el agua en Roatán?",
+  "How much do groceries and transport cost on Roatán?":
+    "¿Cuánto cuestan el supermercado y el transporte en Roatán?",
+  "What does it cost to move in?":
+    "¿Cuánto cuesta mudarse?",
+  "Is Roatán a good place to retire or work remotely?":
+    "¿Es Roatán un buen lugar para jubilarse o trabajar a distancia?",
+  "What should you check before you commit to a home?":
+    "¿Qué revisar antes de comprometerse con una vivienda?",
+  "What is the difference between West End and West Bay?":
+    "¿Qué diferencia hay entre West End y West Bay?",
+  "What is it like to live in West End?":
+    "¿Cómo es vivir en West End?",
+  "What is it like to live in West Bay?":
+    "¿Cómo es vivir en West Bay?",
+  "Can you get around West End and West Bay without a car?":
+    "¿Se puede mover por West End y West Bay sin carro?",
+  "What should you check at a viewing in either area?":
+    "¿Qué revisar en una visita en cualquiera de las dos zonas?",
+  "How do Banhprovi loans work for migrants?":
+    "¿Cómo funcionan los préstamos de Banhprovi para migrantes?",
+  "How do the rates compare?":
+    "¿Cómo se comparan las tasas?",
+  "Which documents do banks ask for?":
+    "¿Qué documentos piden los bancos?",
+  "How much do homes cost in San Pedro Sula?":
+    "¿Cuánto cuesta una vivienda en San Pedro Sula?",
+  "Where do people buy in San Pedro Sula?":
+    "¿Dónde compra la gente en San Pedro Sula?",
+  "How do you choose a secure neighbourhood in San Pedro Sula?":
+    "¿Cómo elegir una colonia segura en San Pedro Sula?",
+  "How do you check flood risk in San Pedro Sula?":
+    "¿Cómo revisar el riesgo de inundación en San Pedro Sula?",
+  "What should you check before you sign in San Pedro Sula?":
+    "¿Qué revisar antes de firmar en San Pedro Sula?",
+  "Where should you live in Tegucigalpa?":
+    "¿Dónde vivir en Tegucigalpa?",
+  "What should you know about apartments and towers in Tegucigalpa?":
+    "¿Qué saber sobre apartamentos y torres en Tegucigalpa?",
+  "How do you check landslide risk in Tegucigalpa?":
+    "¿Cómo revisar el riesgo de deslizamientos en Tegucigalpa?",
+  "What should you check before you sign in Tegucigalpa?":
+    "¿Qué revisar antes de firmar en Tegucigalpa?",
+  "What are the most common property scams in Honduras?":
+    "¿Cuáles son las estafas inmobiliarias más comunes en Honduras?",
+  "How do you check a property before you pay?":
+    "¿Cómo revisar una propiedad antes de pagar?",
+  "What are the red flags of a property scam?":
+    "¿Cuáles son las señales de alerta de una estafa inmobiliaria?",
+  "How do Roatán, Costa Rica, Panama, Belize and Mexico compare?":
+    "¿Cómo se comparan Roatán, Costa Rica, Panamá, Belice y México?",
+  "Can foreigners own property by the sea?":
+    "¿Pueden los extranjeros ser dueños de una propiedad frente al mar?",
+  "What does it cost to buy and keep a property?":
+    "¿Cuánto cuesta comprar y mantener una propiedad?",
+  "How do you get residency?":
+    "¿Cómo se obtiene la residencia?",
+  "Which place suits you best?":
+    "¿Qué lugar le conviene más?",
 };

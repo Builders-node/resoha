@@ -27,14 +27,14 @@ export const HONDURAS_GUIDES: Guide[] = [
     ],
     sections: [
       {
-        h: 'How Banhprovi loans work for migrants',
+        h: 'How do Banhprovi loans work for migrants?',
         body: [
           'Banhprovi does not lend to you directly: its funds reach buyers through Honduran banks and other intermediaries. In November 2024 it offered Hondurans in the United States loans at 4% over 30 years for homes of up to L1.3 million, taking applications at mobile consulates.',
           'An earlier round drew more than 300 applications in the US. Many applicants already owned land in Honduras and wanted to build on it.',
         ],
       },
       {
-        h: 'Rates compared',
+        h: 'How do the rates compare?',
         body: [
           { table: { head: ['Option', 'Rate', 'Maximum', 'Term'], rows: [
             ['Banhprovi, social housing', '4%', 'L1.3 million', 'up to 30 years'],
@@ -46,7 +46,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Documents banks asked for',
+        h: 'Which documents do banks ask for?',
         body: [
           'The November 2024 programme for Hondurans in the US listed nine requirements. Among them:',
           { list: [
@@ -87,7 +87,7 @@ export const HONDURAS_GUIDES: Guide[] = [
     ],
     sections: [
       {
-        h: 'Prices',
+        h: 'How much do homes cost in San Pedro Sula?',
         body: [
           { table: { head: ['What', 'Price', 'Date'], rows: [
             ['Cheapest house in the city', 'about L2.5 million', 'Sep 2025'],
@@ -100,20 +100,20 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Where people buy',
+        h: 'Where do people buy in San Pedro Sula?',
         body: [
           'The northwest, at the foot of the Merendón mountains, has long been the most expensive part of the city: lower Río de Piedras and Colonia Trejo led land prices in 2019. Gated residenciales such as Casa Maya, La Foresta, Bugambilia, El Potosí, El Pedregal, Merendón Hills, Villas Mackey, Ciudad Maya, Portofino, Ciudad Jaraguá and Bosques del Merendón are among the best known.',
           'New towers and projects are concentrated in the northwest and southwest. The Banco Central de Honduras is reported to rank San Pedro Sula first in private construction.',
         ],
       },
       {
-        h: 'Security and gated communities',
+        h: 'How do you choose a secure neighbourhood in San Pedro Sula?',
         body: [
           'Buyers in San Pedro Sula treat guards and CCTV as essential. In 2019 about 112 of the city’s 641 neighbourhoods had restricted access with gates or barriers, Jardines del Valle among them. The police said at the time that closing public streets is not legal, so ask who manages the gate, what the monthly fee is and whether the closure has a permit.',
         ],
       },
       {
-        h: 'Flood risk',
+        h: 'How do you check flood risk in San Pedro Sula?',
         body: [
           'The Sula valley floods. A year after storms Eta and Iota in November 2020, houses in the worst-hit low areas had lost up to 70% of their value. Areas named in reports include lower Chamelecón, Céleo González, Rivera Hernández, La Planeta in La Lima and parts of Choloma.',
           { list: [
@@ -124,7 +124,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Before you sign',
+        h: 'What should you check before you sign in San Pedro Sula?',
         body: [
           'Check the title and liens at the Instituto de la Propiedad and use your own notary; see [real-estate scams in Honduras](/guides/honduras-real-estate-scams). Buying from abroad? Read [how to buy from the USA](/guides/buying-property-in-honduras-from-the-us).',
           { note: DISCLAIMER },
@@ -157,7 +157,7 @@ export const HONDURAS_GUIDES: Guide[] = [
     ],
     sections: [
       {
-        h: 'Where to live',
+        h: 'Where should you live in Tegucigalpa?',
         body: [
           { table: { head: ['Neighbourhood', 'What to know'], rows: [
             ['Lomas del Guijarro, Tepeyac, El Trapiche, San Ignacio, El Hatillo', 'The most exclusive areas; the highest land prices'],
@@ -170,13 +170,13 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Apartments and towers',
+        h: 'What should you know about apartments and towers in Tegucigalpa?',
         body: [
           'High land prices have pushed developers to build up. In 2018 the construction chamber put new tower apartments at US$1,200 to 3,000 per m², and towers of 18 to 22 floors have since gone up in the Distrito Central. These are older figures: see current asking prices in the [Hogarli Price Index](/market/price-index).',
         ],
       },
       {
-        h: 'Landslide risk',
+        h: 'How do you check landslide risk in Tegucigalpa?',
         body: [
           'Tegucigalpa is built on hills, and the city’s risk management office counts 17 landslide zones that cover 70 colonias, home to about 200,000 people. Areas named include El Berrinche (residents relocated in 1998), La Guillén (more than 700 people affected in 2022), Nueva Santa Rosa, El Reparto, Villa Delmi, Ciudad del Ángel, El Bosque, El Rincón and La Cabaña.',
           { list: [
@@ -187,7 +187,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Before you sign',
+        h: 'What should you check before you sign in Tegucigalpa?',
         body: [
           'Check the title and liens at the Instituto de la Propiedad and use your own notary; see [real-estate scams in Honduras](/guides/honduras-real-estate-scams).',
           { note: DISCLAIMER },
@@ -219,7 +219,7 @@ export const HONDURAS_GUIDES: Guide[] = [
     ],
     sections: [
       {
-        h: 'Common schemes',
+        h: 'What are the most common property scams in Honduras?',
         body: [
           { list: [
             '**Fake listings.** Scammers pose as owners and post homes they do not own on social media, using other people’s photos, then ask for a deposit.',
@@ -231,7 +231,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'How to check a property',
+        h: 'How do you check a property before you pay?',
         body: [
           { ordered: true, list: [
             'Ask for the deed and the registry number, and the seller’s DNI.',
@@ -245,7 +245,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Red flags',
+        h: 'What are the red flags of a property scam?',
         body: [
           { list: [
             'The seller cannot meet you or will not show the original deed.',
@@ -291,7 +291,7 @@ export const HONDURAS_GUIDES: Guide[] = [
     ],
     sections: [
       {
-        h: 'The five countries side by side',
+        h: 'How do Roatán, Costa Rica, Panama, Belize and Mexico compare?',
         body: [
           '**Short answer:** No country wins on every line. Roatán is cheapest to buy into and to hold; Belize is the simplest for owning a beachfront lot outright; Costa Rica and Panama have the lowest income bar for retirees.',
           { table: {
@@ -308,7 +308,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Owning by the sea: the rule that matters most',
+        h: 'Can foreigners own property by the sea?',
         body: [
           '**Short answer:** Check the coastal rule first, because it decides what you will actually own.',
           { list: [
@@ -321,7 +321,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'What it costs to buy and to keep',
+        h: 'What does it cost to buy and keep a property?',
         body: [
           '**Short answer:** On a US$300,000 home, closing costs run from about US$11,000–16,000 in Roatán, Costa Rica or Panama to more than US$24,000 in Belize.',
           'Roatán: transfer tax 1.5% (by law the seller’s, often paid by the buyer), registry about 0.15% and notary 1–3%, about 5.2% in total. Our [closing costs guide](/guides/roatan-closing-costs) breaks it down.',
@@ -330,7 +330,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Living there: residency and getting in',
+        h: 'How do you get residency?',
         body: [
           '**Short answer:** A pension of US$1,000–1,500 a month qualifies you in Costa Rica, Panama or Honduras; Belize asks for US$2,000 and Mexico far more.',
           'In Honduras, the pensionado route needs US$1,500 a month from a lifelong pension, and the rentista route US$2,500. Both must arrive through a Honduran bank, and cards are renewed yearly.',
@@ -338,7 +338,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         ],
       },
       {
-        h: 'Who each place suits',
+        h: 'Which place suits you best?',
         body: [
           { list: [
             '**Roatán:** buyers who want reef diving, English spoken on the island, low holding costs and one home rather than land.',

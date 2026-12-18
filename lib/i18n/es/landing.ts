@@ -347,4 +347,23 @@ export const ES_LANDING: Record<string, string> = {
   'See what is on the market in Roatán': 'Vea lo que hay en el mercado de Roatán',
   'Every listing on Hogarli links back to the agency that holds it. Search for free and write to the agent directly.':
     'Cada anuncio en Hogarli enlaza con la agencia que lo tiene. Busque gratis y escriba directamente al agente.',
+  // страница автора гайдов (/authors/<slug>)
+  "By": "Por",
+  "Author": "Autor",
+  "All guides": "Todas las guías",
+  "CBDO at Hogarli": "CBDO de Hogarli",
+  "{name}, {role}": "{name}, {role}",
+  "Guides by {name} on buying and living in Honduras, with sources and the date each was checked.": "Guías de {name} sobre comprar y vivir en Honduras, con fuentes y la fecha en que se revisó cada una.",
+  "1 guide on Hogarli": "1 guía en Hogarli",
+  "{n} guides on Hogarli": "{n} guías en Hogarli",
+  "Guides by {name}": "Guías de {name}",
+  "How we write our guides": "Cómo escribimos nuestras guías",
+  "Every figure has a source": "Cada cifra tiene una fuente",
+  "Laws, registries, banks and market data are listed and linked at the end of each guide.": "Las leyes, registros, bancos y datos de mercado se citan con enlace al final de cada guía.",
+  "Dated, not timeless": "Con fecha, no atemporales",
+  "Each guide shows when it was last updated and when its sources were checked.": "Cada guía muestra cuándo se actualizó por última vez y cuándo se revisaron sus fuentes.",
+  "Information, not legal advice": "Información, no asesoría legal",
+  "Guides help you ask the right questions. Confirm each step with a Honduran attorney before you pay.": "Las guías le ayudan a hacer las preguntas correctas. Confirme cada paso con un abogado hondureño antes de pagar.",
+  "Taras Chaus is CBDO at Hogarli and has lived on Roatán since mid-2026.": "Taras Chaus es CBDO de Hogarli y vive en Roatán desde mediados de 2026.",
+  "Taras writes the Hogarli guides about everyday life on the island: safety, the cost of living and the differences between neighbourhoods. Every guide lists its sources at the end and shows the date they were last checked.": "Taras escribe las guías de Hogarli sobre la vida diaria en la isla: seguridad, costo de vida y diferencias entre zonas. Cada guía cita sus fuentes al final y muestra la fecha en que se revisaron por última vez.",
 };
