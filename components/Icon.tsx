@@ -117,6 +117,8 @@ import {
   CodeIcon as Code,
   PlugsConnectedIcon as PlugsConnected,
   WebhooksLogoIcon as WebhooksLogo,
+  QrCodeIcon as QrCode,
+  UserPlusIcon as UserPlus,
 } from '@phosphor-icons/react/ssr';
 import type { Icon as PhIcon, IconWeight } from '@phosphor-icons/react';
 
@@ -247,6 +249,8 @@ const ICONS: Record<string, PhIcon> = {
   code: Code,
   plug: PlugsConnected,
   webhook: WebhooksLogo,
+  qr: QrCode,
+  userPlus: UserPlus,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'paypal', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
