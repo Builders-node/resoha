@@ -366,55 +366,55 @@ export const SOURCES = {
     title: 'Shop for homeowner’s insurance (U.S. resource), checked December 2, 2026',
     url: 'https://www.consumerfinance.gov/owning-a-home/close/shop-for-homeowners-insurance/',
   },
-  rtHnBuy2026: {
-    name: 'The Rio Times',
-    title: 'Buying property in Honduras as a foreigner (2026)',
-    url: 'https://www.riotimesonline.com/buying-property-honduras-foreigners-2026/',
-  },
-  rtHnRetire2026: {
-    name: 'The Rio Times',
-    title: 'Retiring in Honduras as a foreigner: pensionado and rentista residency (2026)',
-    url: 'https://www.riotimesonline.com/retire-in-honduras-foreigners-2026/',
-  },
   rtCrBuy2026: {
     name: 'The Rio Times',
     title: 'Buying property in Costa Rica as a foreigner (2026)',
     url: 'https://www.riotimesonline.com/buying-property-costa-rica-foreigners-2026/',
-  },
-  rtCrResidency2026: {
-    name: 'The Rio Times',
-    title: 'Residency in Costa Rica for foreigners (2026)',
-    url: 'https://www.riotimesonline.com/residency-costa-rica-foreigners-2026/',
   },
   gpgPanamaBuy: {
     name: 'Global Property Guide',
     title: 'Property investment in Panama: foreigner’s guide',
     url: 'https://www.globalpropertyguide.com/latin-america/panama/buying-guide',
   },
-  rtVisaThresholds2026: {
-    name: 'The Rio Times',
-    title: 'Retiring abroad on a fixed income: visa thresholds (2026)',
-    url: 'https://www.riotimesonline.com/retire-abroad-fixed-income-visa-thresholds-2026/',
-  },
   rtBzBuy2026: {
     name: 'The Rio Times',
     title: 'Buying property in Belize as a foreigner (2026)',
     url: 'https://www.riotimesonline.com/buying-property-belize-foreigners-2026/',
-  },
-  rtBzRetire2026: {
-    name: 'The Rio Times',
-    title: 'Retiring in Belize as a foreigner (2026)',
-    url: 'https://www.riotimesonline.com/retire-in-belize-foreigners-2026/',
   },
   rtMxBuy2026: {
     name: 'The Rio Times',
     title: 'Buying property in Mexico as a foreigner (2026)',
     url: 'https://www.riotimesonline.com/buying-property-mexico-foreigners-2026/',
   },
-  rtMxRetire2026: {
-    name: 'The Rio Times',
-    title: 'Retiring in Mexico as a foreigner (2026)',
-    url: 'https://www.riotimesonline.com/retire-in-mexico-foreigners-2026/',
+  crLey6043: {
+    name: 'Sistema Nacional de Información Territorial (Costa Rica)',
+    title: 'Ley 6043: Ley sobre la Zona Marítimo Terrestre (artículos 9, 10 y 47)',
+    url: 'https://www.snitcr.go.cr/pdfs/leyes/Ley-6043.pdf',
+  },
+  crLey8764: {
+    name: 'Refworld (UNHCR)',
+    title: 'Costa Rica, Ley General de Migración y Extranjería N.º 8764 (artículo 81: pensionados)',
+    url: 'https://www.refworld.org/sites/default/files/2025-07/costa_rica_norma_8764.pdf',
+  },
+  paJubilado: {
+    name: 'Servicio Nacional de Migración (Panamá)',
+    title: 'Requisitos: residente permanente como jubilado o pensionado',
+    url: 'https://www.migracion.gob.pa/wp-content/uploads/02-JUBILADO-PENSIONADO.pdf',
+  },
+  bzQrp: {
+    name: 'Belize Tourism Board',
+    title: 'Qualified Retired Persons (QRP) Program',
+    url: 'https://www.belizetourismboard.org/programs-events/retirement-program',
+  },
+  mxLie: {
+    name: 'Orden Jurídico Nacional (México)',
+    title: 'Ley de Inversión Extranjera (artículos 2, 10 y 11: zona restringida y fideicomiso)',
+    url: 'https://www.ordenjuridico.gob.mx/Documentos/Federal/html/wo14.html',
+  },
+  mxResidency: {
+    name: 'Consulado de México en Orlando (SRE)',
+    title: 'Visa de residencia temporal: solvencia económica (2026)',
+    url: 'https://consulmex.sre.gob.mx/orlando/images/pdfs/2026/Residencia_Temporal.pdf',
   },
   airCanadaRoatan: {
     name: 'Caribbean Journal',

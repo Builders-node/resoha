@@ -279,14 +279,14 @@ export const HONDURAS_GUIDES: Guide[] = [
     short: 'Roatán vs other countries',
     description: 'A side-by-side comparison for Americans and Canadians buying a home by the Caribbean or Pacific: who may own beachfront, closing costs, yearly property tax and the income you need for a retiree visa.',
     published: '2026-12-12',
-    updated: '2026-12-12',
-    checked: '2026-12-12',
-    // порівняння країн для тих, хто їде зі США й Канади; цифри — з однієї серії Rio Times 2026 і Global Property Guide
+    updated: '2026-12-18',
+    checked: '2026-12-18',
+    // порівняння країн для тих, хто їде зі США й Канади; правила власності й резидентства — з законів і сайтів міграційних служб, податки — з Rio Times 2026 і Global Property Guide
     answer: 'Roatán has the lowest closing costs and yearly property tax of the five, and a retiree visa from US$1,500 a month, but a foreigner may own only one home on up to 3,000 m² there. Belize lets foreigners own beachfront freehold outright but charges about 8% stamp duty. Costa Rica keeps the first 200 m from the high-tide line out of foreign hands, Mexico requires a bank trust (fideicomiso) within 50 km of the coast, and Panama sits in between with a 2% transfer tax.',
     keyFacts: [
       'Transfer tax: 1.5% in Honduras and Costa Rica, 2% in Panama, 1.5–5.5% (ISAI) in Mexico depending on the state, and 8% stamp duty in Belize above the first BZ$20,000.',
       'Yearly property tax: about 0.35% of cadastral value in Honduras, 0.25% in Costa Rica, 0.05–0.3% in Mexico; in Panama a primary home is exempt on the first US$120,000.',
-      'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,700 for temporary residence in Mexico.',
+      'Retiree visa income: US$1,000 a month in Costa Rica and Panama, US$1,500 in Honduras, US$2,000 in Belize, about US$4,500 for temporary residence in Mexico.',
       'From December 2026 Air Canada flies nonstop to Roatán from Montreal and Toronto in the winter season.',
     ],
     sections: [
@@ -301,7 +301,7 @@ export const HONDURAS_GUIDES: Guide[] = [
               ['Transfer tax', '1.5%', '1.5% + about 0.5% stamp duty', '2%', '8% stamp duty', '1.5–5.5% ISAI'],
               ['Total closing costs', 'about 5%', 'about 3.5–5% with notary', 'about 4%', '8% plus attorney and title insurance', '5–10%'],
               ['Yearly property tax', 'about 0.35%', '0.25%', '0 on a primary home up to US$120,000', 'small land tax, set each year', '0.05–0.3%'],
-              ['Retiree visa, income a month', 'US$1,500', 'US$1,000', 'US$1,000', 'US$2,000 (age 40+)', 'about US$4,700'],
+              ['Retiree visa, income a month', 'US$1,500', 'US$1,000', 'US$1,000', 'US$2,000 (age 40+)', 'about US$4,500'],
             ],
           } },
           { note: 'Figures are the published 2026 rates and typical ranges reported by the sources below. Totals depend on price, notary and bank; confirm them with a local attorney before you sign.' },
@@ -334,6 +334,7 @@ export const HONDURAS_GUIDES: Guide[] = [
         body: [
           '**Short answer:** A pension of US$1,000–1,500 a month qualifies you in Costa Rica, Panama or Honduras; Belize asks for US$2,000 and Mexico far more.',
           'In Honduras, the pensionado route needs US$1,500 a month from a lifelong pension, and the rentista route US$2,500. Both must arrive through a Honduran bank, and cards are renewed yearly.',
+          'Panama asks a pensionado for US$1,000 a month for life, or US$750 if you also own property worth more than US$100,000. Mexican consulates ask for about US$4,500 a month for temporary residence, and each consulate publishes its own figure.',
           'Roatán is reached nonstop from several US hubs, and from December 2026 from Montreal and Toronto with Air Canada in winter. Belize and Cancún are similarly close to the US South.',
         ],
       },
@@ -355,8 +356,8 @@ export const HONDURAS_GUIDES: Guide[] = [
       { q: 'Can I own a beachfront lot on Roatán as a foreigner?', a: 'You may own one home on up to 3,000 m² in a declared tourist zone. For a larger plot or a second home, ask a Honduran attorney which route applies to you before you sign anything.' },
       { q: 'Which country has the easiest retiree visa?', a: 'Costa Rica and Panama ask for US$1,000 a month from a pension, Honduras for US$1,500 and Belize for US$2,000. Mexico asks for far more on paper.' },
     ],
-    sources: [SOURCES.rtHnBuy2026, SOURCES.rtHnRetire2026, SOURCES.rtCrBuy2026, SOURCES.rtCrResidency2026, SOURCES.gpgPanamaBuy,
-      SOURCES.rtVisaThresholds2026, SOURCES.rtBzBuy2026, SOURCES.rtBzRetire2026, SOURCES.rtMxBuy2026, SOURCES.rtMxRetire2026, SOURCES.airCanadaRoatan],
+    sources: [SOURCES.decree9090, SOURCES.sgjdPensionado, SOURCES.sgjdRentista, SOURCES.crLey6043, SOURCES.crLey8764, SOURCES.rtCrBuy2026,
+      SOURCES.paJubilado, SOURCES.gpgPanamaBuy, SOURCES.bzQrp, SOURCES.rtBzBuy2026, SOURCES.mxLie, SOURCES.mxResidency, SOURCES.rtMxBuy2026, SOURCES.airCanadaRoatan],
     related: ['can-foreigners-buy-property-in-roatan', 'roatan-closing-costs', 'buying-property-in-honduras-from-the-us'],
   },
 ];
