@@ -421,4 +421,10 @@ export const SOURCES = {
     title: 'The Caribbean island of Roatán is heating up, with new nonstop flights',
     url: 'https://www.caribjournal.com/2026/10/13/caribbean-island-of-roatan-is-heating-up/',
   },
+  quoteAmaya: { name: "El Heraldo", title: "Banhprovi proyecta financiar hasta 15,000 viviendas con nuevos recursos (October 2026)", url: "https://www.elheraldo.hn/economia/banhprovi-proyecta-financiar-hasta-15-mil-viviendas-nuevos-recursos-prestamos-casas-HH32429248" },
+  quotePaz: { name: "La Prensa", title: "Salario de 50 mil lempiras no alcanza para comprar casa en Honduras (September 2025)", url: "https://www.laprensa.hn/honduras/comprar-casa-honduras-ingresos-2025-GC27258970" },
+  quotePuerto: { name: "La Prensa", title: "El alto costo del suelo limita la vivienda social en Honduras (August 2026)", url: "https://www.laprensa.hn/honduras/alto-costo-suelo-vivienda-social-honduras-DE31603462" },
+  quoteNorales: { name: "La Prensa", title: "El mismo terreno, cinco compradores: así operan las estafas inmobiliarias (November 2026)", url: "https://www.laprensa.hn/portada/estafas-compra-venta-terrenos-honduras-HP32683895" },
+  quoteMarinakys: { name: "El Heraldo", title: "CNI anuncia cinco proyectos turísticos y prevé inversiones por $2,000 millones (May 2026)", url: "https://www.elheraldo.hn/honduras/epaminondas-marinakys-anuncia-roatan-iniciarse-cinco-proyectos-turismo-CI30832473" },
+  quoteCortez: { name: "La Prensa", title: "Auge inmobiliario transforma el desarrollo urbano de Siguatepeque (January 2026)", url: "https://www.laprensa.hn/honduras/auge-inmobiliario-siguatepeque-desarrollo-urbano-II29032785" },
 } satisfies Record<string, Source>;

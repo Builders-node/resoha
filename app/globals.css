@@ -3779,6 +3779,15 @@ a.biz-topic:hover{outline-color:var(--ink)}
 .lp .answer__k{background:var(--orange-soft);color:var(--orange-ink)}
 .lp .prose__facts{background:var(--panel)}
 .lp .prose__table,.lp .prose__note{background:var(--bg);border:1px solid var(--line)}
+/* Цитата експерта в гайді: сіра плашка, оранжеві лапки, підпис з посиланням на оригінал (DESIGN.md, розділ 17) */
+.prose__quote{margin:28px 0;padding:24px;background:var(--panel);border-radius:var(--radius-xl)}
+.prose__quote>svg{color:var(--orange);display:block}
+.prose__quote blockquote{margin:10px 0 12px;padding:0;border:0}
+.lp .prose .prose__quote p{margin:0;font-size:19px;line-height:1.5;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.prose__quote figcaption{font-size:13px;line-height:1.5;color:var(--ink-2)}
+.prose__quote figcaption b{color:var(--ink);font-weight:600}
+.prose__quote figcaption a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:560px){.prose__quote{padding:20px 16px}.lp .prose .prose__quote p{font-size:17px}}
 .lp .stat{border-top-color:var(--line)}
 .lp .b2b-stats .stat span{color:var(--ink-2)}
 
