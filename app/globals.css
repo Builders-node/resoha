@@ -6130,3 +6130,97 @@ li.gs__row{cursor:default;padding:10px 16px}
 .st-adm__head p{margin:0;max-width:640px}
 .st-adm__acts{display:flex;gap:8px;flex:none}
 @media (max-width:860px){.st-adm__head{flex-wrap:wrap}.st-adm__acts{width:100%}.st-adm__acts .btn{flex:1}}
+
+/* ── Електронна візитка агента /c/<id> (DESIGN.md §14 «Електронна візитка») ───────────── */
+.vc-page{min-height:100dvh;background:var(--bg)}
+.vc-wrap{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:40px 16px 60px}
+.vc{width:100%;max-width:440px;min-width:0;border:1px solid var(--line);border-radius:var(--radius-xl);overflow:hidden;background:var(--bg)}
+.vc__cover{position:relative;isolation:isolate;height:148px;padding:16px;display:flex;align-items:flex-start;justify-content:space-between;
+  background:var(--dark);color:var(--bg);overflow:hidden}
+.vc__cover::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 120% at 92% 0%,color-mix(in srgb,var(--orange) 55%,transparent) 0,transparent 60%),
+    radial-gradient(ellipse 50% 80% at 10% 120%,color-mix(in srgb,var(--orange) 18%,transparent) 0,transparent 70%)}
+.vc__brand{display:inline-flex;align-items:center;gap:8px;color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
+.vc__round{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg);transition:background var(--dur) var(--ease)}
+.vc__round:hover{background:color-mix(in srgb,var(--bg) 24%,transparent)}
+.vc__id{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;margin-top:-60px}
+.vc__ava{position:relative;width:120px;height:120px}
+.vc__ava .ava{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);background:var(--chip);font-size:30px}
+.vc__verified{position:absolute;right:4px;bottom:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:var(--bg);color:var(--orange)}
+.vc__name{margin:14px 0 0;font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.vc__role{margin:6px 0 0;font-size:15px;color:var(--ink-2)}
+.vc__role a{color:inherit;text-decoration:none;font-weight:500}
+.vc__role a:hover{color:var(--ink)}
+.vc__tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.vc__tags .top-pill{margin:0}
+.vc__tags .pill{display:inline-flex;align-items:center;gap:6px}
+.vc__main{display:flex;flex-direction:column;gap:16px;padding:24px}
+.vc__acts{display:grid;gap:8px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.vc__acts--1{--n:1}.vc__acts--2{--n:2}.vc__acts--3{--n:3}
+.vc__act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;border-radius:var(--radius-lg);
+  background:var(--panel);color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;transition:background var(--dur) var(--ease)}
+.vc__act:hover{background:var(--soft-hover)}
+.vc__act-ico{display:grid;place-items:center;width:24px;height:24px}
+.vc__act--wa .vc__act-ico{color:#25d366}
+.vc__phone{align-self:center;margin-top:-6px;font-size:15px;color:var(--ink-2);text-decoration:none;font-variant-numeric:tabular-nums}
+.vc__phone:hover{color:var(--ink)}
+.vc__facts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vc__facts--1{--n:1}.vc__facts--2{--n:2}
+.vc__fact{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;text-align:center;padding:0 8px}
+.vc__fact + .vc__fact{border-left:1px solid var(--line)}
+.vc__fact dd{margin:0;display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.vc__fact dt{font-size:12px;color:var(--ink-2)}
+.vc__fact-txt{font-size:15px}
+.vc__star{color:var(--orange)}
+.vc__about{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2);white-space:pre-line}
+.vc__sec{padding:0 0 24px}
+.vc__sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 24px 12px}
+.vc__sec-head h2{margin:0;font-size:18px;font-weight:600}
+.vc__sec-head .link-under{font-size:13px}
+.vc__rail{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;overflow-x:auto;padding:0 24px;scroll-snap-type:x mandatory;
+  scroll-padding:0 24px;scrollbar-width:none}
+.vc__rail::-webkit-scrollbar{display:none}
+.vc__rail > *{scroll-snap-align:start;min-width:0}
+.vc__foot{display:flex;flex-direction:column;gap:8px;padding:24px;border-top:1px solid var(--line)}
+.vc__made{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.vc-qr{position:sticky;top:40px;width:260px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  padding:20px;border-radius:var(--radius-xl);background:var(--panel)}
+.vc-qr img{width:220px;height:220px;border-radius:var(--radius-lg);background:var(--bg);margin-bottom:8px}
+.vc-qr b{font-size:15px;font-weight:600}
+.vc-qr span{font-size:13px;color:var(--ink-2)}
+@media (max-width:860px){
+  .vc-wrap{padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+  .vc{max-width:none;border:0;border-radius:0}
+  .vc__cover{padding-top:calc(16px + env(safe-area-inset-top));height:calc(148px + env(safe-area-inset-top))}
+  .vc-qr{display:none}
+  .vc__act{min-height:72px}
+}
+
+/* «Your digital business card» у профілі агента (components/AgentCardPanel.tsx) */
+.vcp{margin-top:16px}
+.vcp__head h3{margin:0}
+.vcp__head p{margin:4px 0 16px}
+.vcp__body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.vcp__qr{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:var(--radius-lg);background:var(--bg);box-shadow:var(--shadow-soft)}
+.vcp__qr img{width:200px;height:200px;display:block}
+.vcp__url{max-width:200px;font-size:12px;color:var(--ink-2);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vcp__url:hover{color:var(--ink)}
+.vcp__side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.vcp__row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vcp__row .crm-tabs{margin:0}
+.vcp__label{width:96px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.vcp__link{display:flex;gap:8px}
+.vcp__link .input{flex:1;min-width:0;background:var(--bg);font-size:13px}
+.vcp__acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vcp__acts .link-under{margin-right:8px;font-size:15px}
+.vcp__warn{display:flex;align-items:center;gap:6px;margin:0;padding:10px 12px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn)}
+@media (max-width:860px){
+  .vcp__body{grid-template-columns:minmax(0,1fr)}
+  .vcp__qr{justify-self:center}
+  .vcp__label{width:auto;flex-basis:100%}
+  .vcp__acts .btn{flex:1 1 auto}
+  .vcp__link .input{font-size:16px}
+}

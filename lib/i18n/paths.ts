@@ -15,6 +15,8 @@ const PUBLIC: RegExp[] = [
   /^\/(market|faq|land-passport|about|for-agents|for-developers|for-owners|press|status)$/,
   /^\/market\/price-index(\/\d{4}-\d{2})?$/,
   /^\/docs\/api$/,
+  // електронна візитка агента (lib/agentCard.ts)
+  /^\/c\/[0-9a-f-]{36}$/,
   /^\/vs(\/[a-z0-9-]+)?$/,
   /^\/alternatives\/[a-z0-9-]+$/,
   /^\/best\/[a-z0-9-]+$/,

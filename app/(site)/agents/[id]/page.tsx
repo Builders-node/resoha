@@ -151,6 +151,9 @@ export default async function AgentPage({ params, searchParams }: {
                 <a className="btn btn--ghost" href={`viber://chat?number=%2B${intlDigits(agent.viber)}`}><ViberMark /> Viber</a>
               )}
               {tg && <a className="btn btn--ghost" href={tg} target="_blank" rel="noreferrer"><TelegramMark /> Telegram</a>}
+              {(agent.phone || agent.whatsapp) && (
+                <a className="btn btn--ghost" href={`/api/agents/${agent.id}/vcard?lang=${lang}`}><Icon name="userPlus" size={18} /> {t('Save contact')}</a>
+              )}
               {!agent.phone && !agent.whatsapp && !agent.viber && !tg && (
                 <span className="muted small">{t('No phone on file — use the enquiry form on a listing')}</span>
               )}
