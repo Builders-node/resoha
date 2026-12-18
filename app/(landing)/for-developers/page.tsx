@@ -3,6 +3,7 @@ import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
+import CardShowcase from '@/components/CardShowcase';
 import Icon from '@/components/Icon';
 import { LpMosaic } from '@/components/LpPhotos';
 import { landingPhotos } from '@/lib/landingPhotos';
@@ -137,6 +138,8 @@ export default async function ForDevelopersPage() {
           ))}
         </div>
       </section>
+
+      <CardShowcase t={t} lp={lp} variant="business" />
 
       <section className="section b2b-period" id="plans" data-period="quarter">
         <div className="section__head b2b-head">

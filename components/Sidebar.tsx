@@ -122,6 +122,12 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name="wallet" size={19} /> {t('Plan & billing')}
               </Link>
             )}
+            {/* електронна візитка з QR — панель у профілі (components/AgentCardPanel.tsx) */}
+            {isAgent && (
+              <Link className="sheet__item" href="/profile#business-card" onClick={() => setMenu(false)}>
+                <Icon name="qr" size={19} /> {t('Business card')}
+              </Link>
+            )}
             {/* тур по кабінету — повернутись до нього можна будь-коли (lib/cabinetTour.ts) */}
             {isAgent && (
               <Link className="sheet__item" href="/agent?tour=1" onClick={() => setMenu(false)}>

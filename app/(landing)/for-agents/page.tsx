@@ -3,6 +3,7 @@ import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
+import CardShowcase from '@/components/CardShowcase';
 import { LpCta, LpLive } from '@/components/LpLive';
 import Icon from '@/components/Icon';
 import { LpMosaic } from '@/components/LpPhotos';
@@ -50,6 +51,7 @@ const FAQ = [
   { q: 'What does it cost to list on Hogarli?', a: 'The Free plan costs nothing and keeps up to 10 listings published. Pro and Business start with 90 days free; after that you pay for 3 months or for a year. Hogarli does not take a share of your sales commission.' },
   { q: 'What happens if I go over my plan’s limit?', a: 'Nothing you have published is taken down. New listings are saved and wait until you switch to a bigger plan or add a single extra listing.' },
   { q: 'I have a promo code. Where do I enter it?', a: 'On the Plan tab of your agent dashboard. If you came from an invite link, the code is already filled in for you.' },
+  { q: 'Do I get a digital business card?', a: 'Yes, on every plan, including Free. Your card page has a branded QR code, a “Save contact” button that adds you to the buyer’s phone, and buttons for WhatsApp, calls and Telegram. In your profile you can download the QR as PNG or SVG and a print-ready business card PDF.' },
   { q: 'Do buyers contact me or Hogarli?', a: 'You. WhatsApp messages and calls go straight to your phone. Enquiry forms and visit bookings arrive by email and, if you connect it, in Telegram the moment they are sent, and appear in your agent dashboard.' },
   { q: 'Can my whole team join?', a: 'Yes. The agency owner creates the agency and shares an invite code; each agent then publishes and manages their own listings, and the owner sees the whole agency’s enquiries.' },
   { q: 'Can I import my listings instead of typing them?', a: 'Yes. Upload an Excel or CSV file, connect an XML feed that syncs every night, or use the API on the Business plan. See [API & integrations](/docs/api).' },
@@ -133,6 +135,8 @@ export default async function ForAgentsPage() {
           ))}
         </div>
       </section>
+
+      <CardShowcase t={t} lp={lp} variant="agents" />
 
       <section className="section section--soft rounded">
         <div className="cta">
