@@ -5,6 +5,7 @@ import ProfileSettings, { type ProfileField } from './ProfileSettings';
 import NotifySettings from './NotifySettings';
 import VerificationCard from './VerificationCard';
 import AgentBadgePanel from './AgentBadgePanel';
+import AgentCardPanel from './AgentCardPanel';
 import { useT } from './LangProvider';
 import { agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import type { Profile } from '@/lib/types';
@@ -55,6 +56,8 @@ export default function ProfilePage({ user }: { user: Profile }) {
         fields={fields}>
         {/* #verify — сюди веде крок «Get the verified badge» з чек-листа кабінету */}
         {agent && <VerificationCard id="verify" kind="agent" subjectId={me.id} name={me.name} verified={user.verified} onChanged={() => router.refresh()} />}
+        {/* #business-card — електронна візитка з QR (сторінка /c/<id>) */}
+        {agent && <AgentCardPanel agentId={me.id} name={me.name} hasPhone={!!(me.phone || me.whatsapp)} />}
         {agent && <AgentBadgePanel agentId={me.id} />}
         <NotifySettings agent={agent} />
       </ProfileSettings>
