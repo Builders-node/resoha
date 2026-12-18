@@ -83,9 +83,12 @@ export function articleLd(g: Guide) {
     dateModified: g.updated,
     inLanguage: 'en',
     ...(g.hero ? { image: { '@type': 'ImageObject', url: abs(g.hero.src), width: g.hero.width, height: g.hero.height, caption: plain(g.hero.caption) } } : {}),
-    // автор-людина — лише те, що видно на сторінці: ім'я й посада, без вигаданих фото чи профілю
+    // автор-людина — лише те, що видно на сторінці: ім'я, посада й сторінка автора, без вигаданих фото
     author: g.author
-      ? { '@type': 'Person', name: g.author.name, jobTitle: g.author.role, worksFor: { '@id': ORG_ID } }
+      ? g.author.slug
+        ? { '@type': 'Person', '@id': `${abs(`/authors/${g.author.slug}`)}#person`, name: g.author.name, jobTitle: g.author.role,
+          url: abs(`/authors/${g.author.slug}`), worksFor: { '@id': ORG_ID } }
+        : { '@type': 'Person', name: g.author.name, jobTitle: g.author.role, worksFor: { '@id': ORG_ID } }
       : { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
     about: { '@type': 'Place', name: 'Roatán, Honduras' },
@@ -414,4 +417,28 @@ export function localizeLd<T>(node: T, lang: Lang): T {
     return v;
   };
   return walk(node) as T;
+}
+
+/**
+ * Автор гайдів (/authors/<slug>): ProfilePage з Person. Той самий @id стоїть в author кожної
+ * статті — так пошуковики й AI-асистенти бачать одну людину за всіма її текстами.
+ */
+export function authorLd(a: { slug: string; name: string; role: string; about: string[]; sameAs: string[] }, guides: Guide[]) {
+  const url = abs(`/authors/${a.slug}`);
+  return {
+    '@type': 'ProfilePage',
+    '@id': `${url}#page`,
+    url,
+    mainEntity: {
+      '@type': 'Person',
+      '@id': `${url}#person`,
+      name: a.name,
+      jobTitle: a.role,
+      url,
+      description: a.about.map(plain).join(' '),
+      worksFor: { '@id': ORG_ID },
+      ...(a.sameAs.length ? { sameAs: a.sameAs } : {}),
+    },
+    hasPart: guides.map((g) => ({ '@type': 'Article', '@id': `${abs(`/guides/${g.slug}`)}#article`, headline: g.title, url: abs(`/guides/${g.slug}`) })),
+  };
 }

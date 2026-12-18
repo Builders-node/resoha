@@ -86,7 +86,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </Link>
         <h1>{lg.title}</h1>
         <p className="blog-hero__meta small">
-          {g.author ? t('By {name}, {role}', { name: g.author.name, role: lg.author!.role }) : t('By the {site} team', { site: SITE_NAME })}
+          {g.author
+            ? g.author.slug
+              // імʼя веде на сторінку автора: хто пише і що ще написав (E-E-A-T)
+              ? <>{t('By')} <Link className="link-under" href={lp(`/authors/${g.author.slug}`)} rel="author">{g.author.name}</Link>, {lg.author!.role}</>
+              : t('By {name}, {role}', { name: g.author.name, role: lg.author!.role })
+            : t('By the {site} team', { site: SITE_NAME })}
           {' · '}{t('Updated')} <time dateTime={g.updated}>{fmtDate(g.updated, lang)}</time>
           {' · '}{g.checked ? t('Sources checked {date}', { date: fmtDate(g.checked, lang) }) : t('{n} sources', { n: g.sources.length })}
         </p>
