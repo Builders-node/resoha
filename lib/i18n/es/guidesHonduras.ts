@@ -440,4 +440,42 @@ export const ES_GUIDES_HONDURAS: Record<string, string> = {
     '¿Qué país tiene la visa de jubilado más sencilla?',
   'Costa Rica and Panama ask for US$1,000 a month from a pension, Honduras for US$1,500 and Belize for US$2,000. Mexico asks for far more on paper.':
     'Costa Rica y Panamá piden US$1,000 al mes de pensión, Honduras US$1,500 y Belice US$2,000. México pide bastante más en el papel.',
+  "“We will have very competitive interest rates, and bonuses that are applied directly to the loan principal.”":
+    "«Tendremos tasas de interés sumamente competitivas y bonos que se aplicarán directamente al capital del financiamiento».",
+  "executive president of Banhprovi":
+    "presidente ejecutivo de Banhprovi",
+  "El Heraldo, October 24, 2026 · translated from Spanish":
+    "El Heraldo, 24 de octubre de 2026",
+  "“Out of every ten clients, only two qualify with the banks, because of low income or because they appear in the credit bureau.”":
+    "«De cada diez clientes, solo dos califican en la banca, por bajos ingresos o por aparecer en la central de riesgo».",
+  "real estate agent at Masscasa":
+    "agente inmobiliaria de Masscasa",
+  "La Prensa, September 8, 2025 · translated from Spanish":
+    "La Prensa, 8 de septiembre de 2025",
+  "“In San Pedro Sula you can no longer find houses for less than four to five million lempiras.”":
+    "«En San Pedro Sula ya no se encuentran casas por menos de cuatro a cinco millones de lempiras».",
+  "board member of the Colegio de Ingenieros Civiles de Honduras (CICH)":
+    "directivo del Colegio de Ingenieros Civiles de Honduras (CICH)",
+  "La Prensa, August 4, 2026 · translated from Spanish":
+    "La Prensa, 4 de agosto de 2026",
+  "“If the owner has debts, they will not be given these three things, which means the property is in arrears.”":
+    "«Si tiene deuda la persona no le darán estas tres cosas, entonces significa que están en mora».",
+  "attorney at Bufete Jurídico Norales y Asociados":
+    "abogada del Bufete Jurídico Norales y Asociados",
+  "La Prensa, November 20, 2026 · translated from Spanish":
+    "La Prensa, 20 de noviembre de 2026",
+  "“We are also very interested in tourism investment, especially in Roatán, Bay Islands, and we have five projects about to start.”":
+    "«También tenemos mucho interés en inversiones en turismo, especialmente en Roatán, Islas de la Bahía, y tenemos cinco proyectos que están por iniciarse».",
+  "executive secretary of the National Investment Council (CNI)":
+    "secretario ejecutivo del Consejo Nacional de Inversiones (CNI)",
+  "El Heraldo, May 27, 2026 · translated from Spanish":
+    "El Heraldo, 27 de mayo de 2026",
+  "“Our sales to Hondurans living abroad and to foreigners who have already retired have gone up.”":
+    "«Nos aumentó la venta a hondureños que residen en el extranjero y a extranjeros que ya están retirados».",
+  "president of Aducih, the Honduran association of urban, commercial and industrial developers":
+    "presidente de la Asociación de Desarrolladores Urbanísticos, Comerciales e Industriales de Honduras (Aducih)",
+  "La Prensa, January 23, 2026 · translated from Spanish":
+    "La Prensa, 23 de enero de 2026",
+  "Attorney Anesa Norales told La Prensa that the seller must show you the cadastral map, the cadastral key and the appraisal, and that these are not issued while the property owes money:":
+    "La abogada Anesa Norales explicó a La Prensa que el vendedor debe mostrarle el plano catastral, la clave catastral y el avalúo, y que no se los entregan mientras la propiedad tenga deudas:",
 };

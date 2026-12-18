@@ -1103,6 +1103,7 @@ export function readingMinutes(p: Post): number {
     : 'note' in b ? b.note
     : 'list' in b ? b.list.join(' ')
     : 'image' in b ? b.image.caption
+    : 'quote' in b ? b.quote.text
     : [...b.table.head, ...b.table.rows.flat()].join(' ');
   const all = [p.lead, ...p.takeaways, ...p.sections.flatMap((s) => [s.h, ...s.body.map(text)])].join(' ');
   return Math.max(1, Math.round(all.split(/\s+/).filter(Boolean).length / 220));
