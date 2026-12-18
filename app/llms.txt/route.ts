@@ -54,7 +54,7 @@ export function GET() {
     `- [Developer offers](${u('/developments/offers')}): current discounts and payment plans on new projects`,
     '',
     '## Guides',
-    ...GUIDES.map((g) => `- [${g.title}](${u(`/guides/${g.slug}`)}): ${plain(g.answer)}`),
+    ...GUIDES.map((g) => `- [${g.title}](${u(`/guides/${g.slug}`)}): ${plain(g.answer)}${g.author?.slug ? ` By [${g.author.name}](${u(`/authors/${g.author.slug}`)}), ${g.author.role}.` : ''}`),
     '',
     '## Blog',
     ...POSTS_SORTED.map((p) => `- [${p.title}](${u(`/blog/${p.slug}`)}): ${plain(p.lead)}`),

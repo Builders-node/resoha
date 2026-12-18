@@ -3,6 +3,7 @@ import { TOOLS } from '@/lib/content/tools';
 import { agencyBoard, listAgents, listDevelopers } from '@/lib/db';
 import { AREAS } from '@/lib/content/areas';
 import { GUIDES } from '@/lib/content/guides';
+import { AUTHORS, guidesByAuthor } from '@/lib/content/authors';
 import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { POSTS, TOPICS } from '@/lib/content/blog';
 import { MARKET_UPDATED } from '@/lib/content/market';
@@ -67,6 +68,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...AREAS.flatMap((a) => both(`/areas/${a.slug}`, { changeFrequency: 'weekly', priority: 0.8 })),
       ...both('/guides', { changeFrequency: 'weekly', priority: 0.7 }),
       ...GUIDES.flatMap((g) => both(`/guides/${g.slug}`, { lastModified: new Date(g.updated), changeFrequency: 'monthly', priority: 0.7 })),
+      ...AUTHORS.flatMap((a) => both(`/authors/${a.slug}`, { lastModified: new Date(guidesByAuthor(a.slug)[0]?.updated ?? Date.now()), changeFrequency: 'monthly', priority: 0.4 })),
       ...both('/blog', { lastModified: new Date(POSTS.map((p) => p.updated).sort().at(-1)!), changeFrequency: 'weekly', priority: 0.7 }),
       ...TOPICS.flatMap((tp) => both(`/blog/topic/${tp.slug}`, { changeFrequency: 'weekly', priority: 0.5 })),
       ...POSTS.flatMap((p) => both(`/blog/${p.slug}`, { lastModified: new Date(p.updated), changeFrequency: 'monthly', priority: 0.7 })),
