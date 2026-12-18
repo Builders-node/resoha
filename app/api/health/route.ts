@@ -61,7 +61,7 @@ export async function GET(req: Request) {
   // сповіщення й лічильники мовчки вимикаються без цих змінних — показуємо лише «є / немає»
   const services = Object.fromEntries(
     ['PROMO_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_WEBHOOK_SECRET',
-      'NEXT_PUBLIC_TELEGRAM_BOT', 'CRON_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']
+      'NEXT_PUBLIC_TELEGRAM_BOT', 'CRON_SECRET', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'PAYPAL_WEBHOOK_ID', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']
       .map((k) => [k, process.env[k] ? 'set' : 'missing']),
   );
 
