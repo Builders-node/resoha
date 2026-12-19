@@ -32,7 +32,8 @@ export const AUTHORS: AuthorProfile[] = [
       'Taras Chaus is CBDO at Hogarli and has lived on Roatán since mid-2026.',
       'Taras writes the Hogarli guides about everyday life on the island: safety, the cost of living and the differences between neighbourhoods. Every guide lists its sources at the end and shows the date they were last checked.',
     ],
-    sameAs: [],
+    sameAs: ['https://www.linkedin.com/in/taras-chaus-432670154/'],
+    photo: 'https://hogarli.com/photos/authors/taras-chaus.jpg',
   },
 ];
 

@@ -1064,7 +1064,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
   падение `--bad`, ноль `--off`, нет данных — «—» `--ink-3`. CSV `/market/price-index/data.csv` — все месяцы подряд.
   Письмо выпуска — каркас `emailKit`: выводы списком, цифры городов на серой плашке, одна оранжевая «Open the full index», CSV ссылкой.
 - **Страница автора гайдов** `/authors/<slug>` (и `/es/authors/<slug>`, `lib/content/authors.ts`): каркас наполненного лендинга без мозаики — герой `.lp-hero.ix-hero`
-  (капитель «Author», H1 — имя, лид — роль, строка «N guides on Hogarli» с иконкой), абзацы «о себе» колонкой `.prose`, «Guides by {name}» карточками `.guide-card`,
+  (над капителью — круглое фото автора `.author-ava` 120px, только настоящее; капитель «Author», H1 — имя, лид — роль, строка «N guides on Hogarli» с иконкой), абзацы «о себе» колонкой `.prose`, «Guides by {name}» карточками `.guide-card`,
   «How we write our guides» тремя `LpTips`, крошки, `LpCta`. Только правдивые факты: без выдуманных фото и регалий, `sameAs` — только настоящие профили.
   В шапке гайда имя автора — ссылка `.link-under` с `rel="author"`; разметка — `ProfilePage` + `Person` с тем же `@id`, что в `author` статьи.
   Подпись «Hogarli team» не используем: у каждого гайда и статьи блога — живой автор (по умолчанию Taras Chaus, `DEFAULT_AUTHOR`, миграция 0122);
