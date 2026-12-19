@@ -7,7 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import Rich from '@/components/Rich';
 import { LpCta, LpTips } from '@/components/LpLive';
 import { localizeContent } from '@/lib/content/localize';
-import { getAuthor, getAuthors, getGuidesByAuthor } from '@/lib/content/store';
+import { getAuthor, getAuthors, getGuidesByAuthor, getPostsByAuthor } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp } from '@/lib/i18n/server';
@@ -49,6 +49,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const lang = await getLang();
   const t = makeT(lang);
   const guides = await getGuidesByAuthor(a.slug);
+  const posts = (await getPostsByAuthor(a.slug)).map((p) => localizeContent(p, t));
   const la = localizeContent(a, t);
   const lguides = guides.map((g) => localizeContent(g, t));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: a.name, path: `/authors/${a.slug}` }];
@@ -85,6 +86,23 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
                   <h3 className="guide-card__t">{g.title}</h3>
                   <span className="small muted">{g.description}</span>
                   <span className="tiny muted">{t('Updated')} {fmtDate(g.updated, lang)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {posts.length > 0 && (
+          <section className="section">
+            <div className="section__head lp-head2">
+              <h2>{t('Articles by {name}', { name: a.name })}</h2>
+            </div>
+            <div className="guide-list guide-list--wide">
+              {posts.map((p) => (
+                <Link key={p.slug} className="guide-card" href={lp(`/blog/${p.slug}`)}>
+                  <h3 className="guide-card__t">{p.title}</h3>
+                  <span className="small muted">{p.description}</span>
+                  <span className="tiny muted">{fmtDate(p.published, lang)}</span>
                 </Link>
               ))}
             </div>

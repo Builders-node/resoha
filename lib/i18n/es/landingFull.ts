@@ -118,8 +118,8 @@ export const ES_LANDING_FULL: Record<string, string> = {
   'Yes. Every guide is free to read and share, with no sign-up. Journalists are welcome to quote them with a link.':
     'Sí. Todas las guías se pueden leer y compartir gratis, sin registrarse. Los periodistas pueden citarlas con un enlace.',
   'Who writes the guides?': '¿Quién escribe las guías?',
-  'The Hogarli team, from official sources, Honduran law and conversations with local attorneys and agents. Every figure links to the source it comes from.':
-    'El equipo de Hogarli, a partir de fuentes oficiales, la ley hondureña y conversaciones con abogados y agentes locales. Cada cifra enlaza con la fuente de la que proviene.',
+  'Taras Chaus, CBDO at Hogarli, from official sources, Honduran law and conversations with local attorneys and agents. Every figure links to the source it comes from.':
+    'Taras Chaus, CBDO de Hogarli, a partir de fuentes oficiales, la ley hondureña y conversaciones con abogados y agentes locales. Cada cifra enlaza con la fuente de la que proviene.',
   'How often are they updated?': '¿Cada cuánto se actualizan?',
   'We check the figures in each guide at least twice a year and whenever a law or fee changes. The date of the last update is on every card and at the top of every guide.':
     'Revisamos las cifras de cada guía al menos dos veces al año y cada vez que cambia una ley o una tarifa. La fecha de la última actualización aparece en cada tarjeta y al inicio de cada guía.',

@@ -63,9 +63,10 @@ function authorOf(row: Row): { en: Author; es: Author } | undefined {
 }
 
 function toPost(row: Row): Post {
+  const who = authorOf(row);
   const fixed = { slug: row.slug, topic: row.topic, published: row.published, updated: row.updated };
-  const en = { ...row.en, ...fixed } as Post;
-  return row.es ? attachEs(en, { ...en, ...row.es, ...fixed }) : en;
+  const en = { ...row.en, ...fixed, ...(who ? { author: who.en } : {}) } as Post;
+  return row.es ? attachEs(en, { ...en, ...row.es, ...fixed, ...(who ? { author: who.es } : {}) }) : en;
 }
 
 function toGuide(row: Row): Guide {
@@ -111,6 +112,10 @@ export const getGuide = async (slug: string) => (await getGuides()).find((g) => 
 
 export const getAuthors = async () => (await load()).authors;
 export const getAuthor = async (slug: string) => (await getAuthors()).find((a) => a.slug === slug);
+
+/** Статті блогу автора, свіжі першими. */
+export const getPostsByAuthor = async (slug: string) =>
+  (await getPostsSorted()).filter((p) => p.author?.slug === slug);
 
 /** Гайди автора, свіжі першими. */
 export const getGuidesByAuthor = async (slug: string) =>

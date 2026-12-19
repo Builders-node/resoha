@@ -357,6 +357,7 @@ export const ES_LANDING: Record<string, string> = {
   "1 guide on Hogarli": "1 guía en Hogarli",
   "{n} guides on Hogarli": "{n} guías en Hogarli",
   "Guides by {name}": "Guías de {name}",
+  "Articles by {name}": "Artículos de {name}",
   "How we write our guides": "Cómo escribimos nuestras guías",
   "Every figure has a source": "Cada cifra tiene una fuente",
   "Laws, registries, banks and market data are listed and linked at the end of each guide.": "Las leyes, registros, bancos y datos de mercado se citan con enlace al final de cada guía.",
