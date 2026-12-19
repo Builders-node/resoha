@@ -84,7 +84,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <h1>{p.title}</h1>
         <p className="blog-hero__lead"><Rich text={p.lead} /></p>
         <p className="blog-hero__meta small">
-          {t('By the {site} team', { site: SITE_NAME })} · <time dateTime={post.published}>{fmtDate(post.published, lang)}</time>
+          {post.author?.slug
+            // імʼя веде на сторінку автора, як у гайдах (E-E-A-T)
+            ? <>{t('By')} <Link className="link-under" href={lp(`/authors/${post.author.slug}`)} rel="author">{post.author.name}</Link>, {p.author!.role}</>
+            : t('By the {site} team', { site: SITE_NAME })}
+          {' · '}<time dateTime={post.published}>{fmtDate(post.published, lang)}</time>
           {post.updated !== post.published && <> · {t('Updated')} <time dateTime={post.updated}>{fmtDate(post.updated, lang)}</time></>}
           {' · '}{t('{n} min read', { n: minutes })}
         </p>
@@ -126,6 +130,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <SourceList sources={post.sources} />
             </section>
           )}
+
+          {p.author && <p className="prose__author"><Rich text={p.author.bio} /></p>}
 
           <AdSlot />
 

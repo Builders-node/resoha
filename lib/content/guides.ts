@@ -36,6 +36,17 @@ export type Quote = { text: string; by: string; role: string; via: string; url: 
  */
 export type Author = { name: string; role: string; bio: string; slug?: string };
 
+/**
+ * Автор за замовчуванням (рішення Edward 19.12.2026): усі гайди й статті підписує реальна людина,
+ * а не «команда Hogarli» — для E-E-A-T і розмітки Person. Текст без свого автора отримує цей підпис.
+ */
+export const DEFAULT_AUTHOR: Author = {
+  name: 'Taras Chaus',
+  slug: 'taras-chaus',
+  role: 'CBDO at Hogarli',
+  bio: '**About the author:** Taras Chaus is CBDO at Hogarli.',
+};
+
 export type Guide = {
   slug: string;
   title: string;
@@ -1179,6 +1190,6 @@ const ROATAN_GUIDES: Guide[] = [
  * З міграції 0121 сайт читає гайди з бази (lib/content/store.ts); цей список — запас без бази
  * і джерело для scripts/content-seed.ts. Правка тут на живий сайт уже не потрапляє.
  */
-export const GUIDES: Guide[] = [...ROATAN_GUIDES, ...HONDURAS_GUIDES];
+export const GUIDES: Guide[] = [...ROATAN_GUIDES, ...HONDURAS_GUIDES].map((g) => (g.author ? g : { ...g, author: DEFAULT_AUTHOR }));
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

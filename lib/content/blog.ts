@@ -1,4 +1,4 @@
-import type { Block } from './guides';
+import { DEFAULT_AUTHOR, type Author, type Block } from './guides';
 import { SOURCES, type Source } from './sources';
 
 /**
@@ -42,11 +42,13 @@ export type Post = {
   related: string[];
   /** гайди з lib/content/guides.ts */
   guides: string[];
+  /** хто написав; у коді — DEFAULT_AUTHOR, у базі — content_post_authors */
+  author?: Author;
 };
 
 const DISCLAIMER = 'This article is general information, not legal, tax or engineering advice. Confirm every step with a Honduran attorney and, for buildings, a qualified engineer before you pay a deposit.';
 
-export const POSTS: Post[] = [
+const RAW_POSTS: Post[] = [
   {
     slug: 'houses-for-sale-in-tegucigalpa-neighbourhoods-and-prices',
     title: 'Houses for sale in Tegucigalpa: neighbourhoods, prices and what to check',
@@ -1095,6 +1097,8 @@ export const POSTS: Post[] = [
     guides: ['cost-of-living-in-roatan', 'best-areas-to-live-in-roatan', 'how-to-buy-property-in-roatan'],
   },
 ];
+
+export const POSTS: Post[] = RAW_POSTS.map((p) => (p.author ? p : { ...p, author: DEFAULT_AUTHOR }));
 
 /** Новіші — першими. */
 export const POSTS_SORTED = [...POSTS].sort((a, b) => b.published.localeCompare(a.published) || POSTS.indexOf(a) - POSTS.indexOf(b));
