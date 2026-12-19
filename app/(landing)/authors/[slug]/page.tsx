@@ -60,6 +60,8 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <JsonLd data={graph(authorLd(a, guides), breadcrumbLd(crumbs))} />
 
         <header className="lp-hero ix-hero">
+          {/* лише справжнє фото людини (content_authors.photo) */}
+          {a.photo && <img className="author-ava" src={a.photo} alt={a.name} width={120} height={120} />}
           <span className="hero__eyebrow">{t('Author')}</span>
           <h1>{a.name}</h1>
           <p className="lp-hero__lead">{la.role}</p>
