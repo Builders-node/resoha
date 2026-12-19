@@ -116,7 +116,10 @@ export function blogPostingLd(p: Post) {
     inLanguage: 'en',
     articleSection: topicBySlug(p.topic)?.name,
     timeRequired: `PT${readingMinutes(p)}M`,
-    author: { '@id': ORG_ID },
+    author: p.author?.slug
+      ? { '@type': 'Person', '@id': `${abs(`/authors/${p.author.slug}`)}#person`, name: p.author.name, jobTitle: p.author.role,
+        url: abs(`/authors/${p.author.slug}`), worksFor: { '@id': ORG_ID } }
+      : { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
     isPartOf: { '@id': `${abs('/blog')}#blog` },
     about: { '@type': 'Place', name: 'Honduras' },

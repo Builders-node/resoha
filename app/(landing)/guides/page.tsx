@@ -53,7 +53,7 @@ const PATH = [
 
 const FAQ = [
   { q: 'Are these guides free?', a: 'Yes. Every guide is free to read and share, with no sign-up. Journalists are welcome to quote them with a link.' },
-  { q: 'Who writes the guides?', a: 'The Hogarli team, from official sources, Honduran law and conversations with local attorneys and agents. Every figure links to the source it comes from.' },
+  { q: 'Who writes the guides?', a: 'Taras Chaus, CBDO at Hogarli, from official sources, Honduran law and conversations with local attorneys and agents. Every figure links to the source it comes from.' },
   { q: 'How often are they updated?', a: 'We check the figures in each guide at least twice a year and whenever a law or fee changes. The date of the last update is on every card and at the top of every guide.' },
   { q: 'Are the guides legal advice?', a: 'No. They are general information to help you ask the right questions. Always confirm each step with a Honduran attorney before you pay a deposit.' },
   { q: 'Where do I start?', a: 'Read [can foreigners buy property](/guides/can-foreigners-buy-property-in-roatan) first, then [how to buy, step by step](/guides/how-to-buy-property-in-roatan) and [closing costs](/guides/roatan-closing-costs).' },
