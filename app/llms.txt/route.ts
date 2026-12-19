@@ -2,9 +2,8 @@ import { REGIONS } from '@/lib/regions';
 import { catalogLink } from '@/lib/catalogPaths';
 import { AREAS } from '@/lib/content/areas';
 import { HELP_SECTIONS } from '@/lib/content/help';
-import { GUIDES } from '@/lib/content/guides';
 import { TOOLS } from '@/lib/content/tools';
-import { POSTS_SORTED } from '@/lib/content/blog';
+import { getGuides, getPostsSorted } from '@/lib/content/store';
 import { MARKET_FACTS, MARKET_UPDATED } from '@/lib/content/market';
 import { plain } from '@/components/Rich';
 import { ORG_DESCRIPTION } from '@/lib/seo';
@@ -15,8 +14,11 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
  * відповідають на які питання і цифри з джерелами. Збирається з того самого контенту, що й сторінки.
  */
 export const dynamic = 'force-static';
+// статті й гайди живуть у базі: файл перезбирається щогодини
+export const revalidate = 3600;
 
-export function GET() {
+export async function GET() {
+  const [GUIDES, POSTS_SORTED] = await Promise.all([getGuides(), getPostsSorted()]);
   const u = (p: string) => `${SITE_URL}${p}`;
   const body = [
     `# ${SITE_NAME}`,

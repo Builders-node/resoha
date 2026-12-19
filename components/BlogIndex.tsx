@@ -4,8 +4,9 @@ import Icon from './Icon';
 import JsonLd from './JsonLd';
 import PostCard from './PostCard';
 import { LpCta, LpLive } from './LpLive';
-import { POSTS_SORTED, TOPICS, topicBySlug, type Topic } from '@/lib/content/blog';
+import { TOPICS, topicBySlug, type Topic } from '@/lib/content/blog';
 import { localizeContent } from '@/lib/content/localize';
+import { getPostsSorted } from '@/lib/content/store';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp } from '@/lib/i18n/server';
 import { blogLd, breadcrumbLd, graph } from '@/lib/seo';
@@ -16,7 +17,7 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
   const lang = await getLang();
   const t = makeT(lang);
   const current = topic ? topicBySlug(topic) : undefined;
-  const posts = POSTS_SORTED.filter((p) => !topic || p.topic === topic);
+  const posts = (await getPostsSorted()).filter((p) => !topic || p.topic === topic);
   const shown = posts.map((p) => localizeContent(p, t));
   const [first, ...rest] = shown;
 
