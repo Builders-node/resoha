@@ -15,7 +15,8 @@ export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'es';
 export const intlLocale = (lang: Lang) => (lang === 'es' ? 'es-HN' : 'en-US');
 
 export type Vars = Record<string, string | number>;
-export type T = (en: string, vars?: Vars) => string;
+/** `lang` — мова, якою перекладає функція (makeT ставить її сам); потрібна контенту з бази, де переклад лежить поруч. */
+export type T = ((en: string, vars?: Vars) => string) & { lang?: Lang };
 
 /** Підставляє {name} у рядок. */
 const fill = (s: string, vars?: Vars) =>
@@ -25,4 +26,4 @@ export function translate(lang: Lang, en: string, vars?: Vars): string {
   return fill(lang === 'es' ? (ES[en] ?? en) : en, vars);
 }
 
-export const makeT = (lang: Lang): T => (en, vars) => translate(lang, en, vars);
+export const makeT = (lang: Lang): T => Object.assign((en: string, vars?: Vars) => translate(lang, en, vars), { lang });

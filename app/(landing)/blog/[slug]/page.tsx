@@ -12,9 +12,9 @@ import PostCard from '@/components/PostCard';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
 import SourceList from '@/components/SourceList';
-import { POSTS, postBySlug, readingMinutes, topicBySlug } from '@/lib/content/blog';
-import { guideBySlug } from '@/lib/content/guides';
+import { readingMinutes, topicBySlug } from '@/lib/content/blog';
 import { localizeContent } from '@/lib/content/localize';
+import { getGuide, getPost, getPosts } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { localePath } from '@/lib/i18n/paths';
@@ -23,15 +23,16 @@ import { blogPostingLd, breadcrumbLd, graph } from '@/lib/seo';
 import { localized, titleWithYear } from '@/lib/seoMeta';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
-export const dynamicParams = false;
-export const generateStaticParams = () => POSTS.map((p) => ({ slug: p.slug }));
+// статті з бази: відомі — під час збірки, нова опублікована — при першому відкритті
+export const generateStaticParams = async () => (await getPosts()).map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = postBySlug((await params).slug);
+  const p = await getPost((await params).slug);
   if (!p) return {};
   const t = makeT(await getLang());
-  const title = titleWithYear(t(p.seoTitle ?? p.title), p.updated);
-  const description = t(p.description);
+  const l = localizeContent(p, t);
+  const title = titleWithYear(l.seoTitle ?? l.title, p.updated);
+  const description = l.description;
   const image = { url: `/blog/${p.slug}/cover.png`, width: 1200, height: 630, alt: p.title };
   return localized(`/blog/${p.slug}`, {
     title: `${title} | ${SITE_NAME}`,
@@ -50,7 +51,7 @@ const adAfter = (n: number) => (n >= 4 ? Math.floor(n / 2) - 1 : -1);
 const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const post = postBySlug((await params).slug);
+  const post = await getPost((await params).slug);
   if (!post) notFound();
   const lp = await getLp();
   const lang = await getLang();
@@ -65,8 +66,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     { name: topic.name, path: `/blog/topic/${topic.slug}` },
     { name: post.title, path: `/blog/${post.slug}` },
   ];
-  const related = post.related.map(postBySlug).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
-  const guides = post.guides.map(guideBySlug).filter((x) => x !== undefined).map((g) => localizeContent(g, t));
+  const related = (await Promise.all(post.related.map(getPost))).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
+  const guides = (await Promise.all(post.guides.map(getGuide))).filter((x) => x !== undefined).map((g) => localizeContent(g, t));
   const url = `${SITE_URL}${localePath(lang, `/blog/${post.slug}`)}`;
 
   return (

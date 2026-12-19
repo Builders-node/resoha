@@ -6,6 +6,10 @@ import { GUIDES, type Guide } from './guides';
  * (E-E-A-T для Google, «хто це сказав» для ChatGPT і Perplexity).
  * Лише правдиві факти: без вигаданих фото, дипломів і профілів. `sameAs` — тільки справжні
  * сторінки людини (LinkedIn тощо), коли вона їх дала.
+ *
+ * З міграції 0121 сайт читає статті з бази (lib/content/store.ts), а цей файл — запас на випадок,
+ * коли бази немає, і джерело для scripts/content-seed.ts. Правка тут на живий сайт уже не потрапляє:
+ * правте текст у базі (content_posts), поки в адмінці немає редактора.
  */
 export type AuthorProfile = {
   slug: string;
@@ -15,6 +19,8 @@ export type AuthorProfile = {
   about: string[];
   /** справжні профілі людини поза сайтом */
   sameAs: string[];
+  /** справжнє фото людини (з бази, content_authors.photo); немає — без фото */
+  photo?: string;
 };
 
 export const AUTHORS: AuthorProfile[] = [

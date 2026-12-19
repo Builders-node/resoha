@@ -19,7 +19,7 @@ import JsonLd from '@/components/JsonLd';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
 import SourceList from '@/components/SourceList';
-import { GUIDES, guideBySlug } from '@/lib/content/guides';
+import { getGuide, getGuides } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import { localizeContent } from '@/lib/content/localize';
 import { makeT } from '@/lib/i18n';
@@ -28,20 +28,20 @@ import { getLang, getLp, getT } from '@/lib/i18n/server';
 import { articleLd, breadcrumbLd, faqLd, graph } from '@/lib/seo';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
-export const dynamicParams = false;
 
 /** гайды про жизнь на Роатане — под ними блок EverySub (месячные подписки на жизнь на острове) */
 const EVERYSUB_GUIDES = new Set(['cost-of-living-in-roatan', 'best-areas-to-live-in-roatan', 'is-roatan-safe',
   'west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'roatan-rental-income']);
-export const generateStaticParams = () => GUIDES.map((g) => ({ slug: g.slug }));
+// гайди з бази: відомі — під час збірки, новий опублікований — при першому відкритті
+export const generateStaticParams = async () => (await getGuides()).map((g) => ({ slug: g.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const g = guideBySlug((await params).slug);
+  const g = await getGuide((await params).slug);
   if (!g) return {};
-  // заголовок і опис — мовою адреси: переклад лежить у словнику поруч із текстом гайду
-  const t = await getT();
-  const title = titleWithYear(t(g.seoTitle ?? g.title), g.checked ?? g.updated);
-  const description = t(g.description);
+  // заголовок і опис — мовою адреси: переклад лежить поруч із текстом гайду
+  const lg = localizeContent(g, await getT());
+  const title = titleWithYear(lg.seoTitle ?? lg.title, g.checked ?? g.updated);
+  const description = lg.description;
   return localized(`/guides/${g.slug}`, {
     title: `${title} | ${SITE_NAME}`,
     description,
@@ -60,7 +60,7 @@ const unnumbered = (h: string) => h.replace(/^\d+\.\s+/, '');
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const lp = await getLp();
-  const g = guideBySlug((await params).slug);
+  const g = await getGuide((await params).slug);
   if (!g) notFound();
   const lang = await getLang();
   const t = makeT(lang);
@@ -71,7 +71,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const url = `${SITE_URL}${localePath(lang, `/guides/${g.slug}`)}`;
   // гайд без питань (faq: []) не показує порожній розділ і не дає розмітки FAQPage
   const hasFaq = g.faq.length > 0;
-  const related = g.related.map(guideBySlug).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
+  const related = (await Promise.all(g.related.map(getGuide))).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
 
   return (
     // Той самий каркас, що й у статті блогу (blog-post): шапка по центру, обкладинка,

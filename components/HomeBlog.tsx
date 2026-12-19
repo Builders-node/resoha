@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import Icon from './Icon';
 import HomeBlogTabs, { type HomePost } from './HomeBlogTabs';
-import { POSTS_SORTED, TOPICS } from '@/lib/content/blog';
+import { TOPICS } from '@/lib/content/blog';
+import { localizeContent } from '@/lib/content/localize';
+import { getPostsSorted } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import type { Lang, T } from '@/lib/i18n';
 
@@ -9,12 +11,13 @@ import type { Lang, T } from '@/lib/i18n';
 const LIMIT = 9;
 
 /** Блок блогу на головній: найновіші статті, вкладки — рубрики, у яких щось є. */
-export default function HomeBlog({ lang, t, lp }: { lang: Lang; t: T; lp: (path: string) => string }) {
-  if (!POSTS_SORTED.length) return null;
-  const posts: HomePost[] = POSTS_SORTED.map((p) => ({
+export default async function HomeBlog({ lang, t, lp }: { lang: Lang; t: T; lp: (path: string) => string }) {
+  const sorted = await getPostsSorted();
+  if (!sorted.length) return null;
+  const posts: HomePost[] = sorted.map((p) => ({
     slug: p.slug,
     href: lp(`/blog/${p.slug}`),
-    title: t(p.title),
+    title: localizeContent(p, t).title,
     topic: p.topic,
     topicName: t(TOPICS.find((tp) => tp.slug === p.topic)?.name ?? ''),
     icon: p.icon,

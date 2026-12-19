@@ -423,7 +423,7 @@ export function localizeLd<T>(node: T, lang: Lang): T {
  * Автор гайдів (/authors/<slug>): ProfilePage з Person. Той самий @id стоїть в author кожної
  * статті — так пошуковики й AI-асистенти бачать одну людину за всіма її текстами.
  */
-export function authorLd(a: { slug: string; name: string; role: string; about: string[]; sameAs: string[] }, guides: Guide[]) {
+export function authorLd(a: { slug: string; name: string; role: string; about: string[]; sameAs: string[]; photo?: string }, guides: Guide[]) {
   const url = abs(`/authors/${a.slug}`);
   return {
     '@type': 'ProfilePage',
@@ -438,6 +438,7 @@ export function authorLd(a: { slug: string; name: string; role: string; about: s
       description: a.about.map(plain).join(' '),
       worksFor: { '@id': ORG_ID },
       ...(a.sameAs.length ? { sameAs: a.sameAs } : {}),
+      ...(a.photo ? { image: a.photo } : {}),
     },
     hasPart: guides.map((g) => ({ '@type': 'Article', '@id': `${abs(`/guides/${g.slug}`)}#article`, headline: g.title, url: abs(`/guides/${g.slug}`) })),
   };

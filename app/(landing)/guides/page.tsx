@@ -7,7 +7,9 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { LpMosaic } from '@/components/LpPhotos';
 import { LpCta, LpLive, LpSteps } from '@/components/LpLive';
-import { GUIDES, type Guide } from '@/lib/content/guides';
+import type { Guide } from '@/lib/content/guides';
+import { localizeContent } from '@/lib/content/localize';
+import { getGuides } from '@/lib/content/store';
 import { landingPhotos } from '@/lib/landingPhotos';
 import { fmtDate, fmtNumber } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
@@ -64,7 +66,10 @@ export default async function GuidesPage() {
   const t = makeT(lang);
   const photos = await landingPhotos();
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }];
+  const GUIDES = await getGuides();
   const bySlug = new Map(GUIDES.map((g) => [g.slug, g]));
+  // видимий текст — мовою відвідувача; розмітка нижче — з англійського оригіналу
+  const loc = (g: Guide) => localizeContent(g, t);
   const grouped = new Set(GROUPS.flatMap((g) => g.slugs));
   const groups = GROUPS.map((g, i) => ({
     ...g,
@@ -122,9 +127,9 @@ export default async function GuidesPage() {
           <h2>{t('New to buying in Honduras? Read these four first')}</h2>
           <p>{t('The shortest path from “can I buy?” to a safe purchase. About an hour of reading in total.')}</p>
         </div>
-        <LpSteps steps={PATH.map((p) => {
+        <LpSteps steps={PATH.filter((p) => bySlug.has(p.slug)).map((p) => {
           const g = bySlug.get(p.slug)!;
-          return { title: t(g.short), text: <>{t(p.text)} <Link className="link-under" href={lp(`/guides/${g.slug}`)}>{t('Read the guide')}</Link></> };
+          return { title: loc(g).short, text: <>{t(p.text)} <Link className="link-under" href={lp(`/guides/${g.slug}`)}>{t('Read the guide')}</Link></> };
         })} />
       </section>
 
@@ -135,10 +140,10 @@ export default async function GuidesPage() {
             <p>{t(g.lead)}</p>
           </div>
           <div className="guide-list guide-list--wide">
-            {g.guides.map((x) => (
+            {g.guides.map(loc).map((x) => (
               <Link key={x.slug} className="guide-card" href={lp(`/guides/${x.slug}`)}>
-                <h3 className="guide-card__t">{t(x.title)}</h3>
-                <span className="small muted">{t(x.description)}</span>
+                <h3 className="guide-card__t">{x.title}</h3>
+                <span className="small muted">{x.description}</span>
                 <span className="tiny muted">{t('Updated')} {fmtDate(x.updated, lang)}</span>
               </Link>
             ))}
