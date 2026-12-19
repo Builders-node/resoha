@@ -1175,6 +1175,10 @@ const ROATAN_GUIDES: Guide[] = [
   },
 ];
 
+/**
+ * З міграції 0121 сайт читає гайди з бази (lib/content/store.ts); цей список — запас без бази
+ * і джерело для scripts/content-seed.ts. Правка тут на живий сайт уже не потрапляє.
+ */
 export const GUIDES: Guide[] = [...ROATAN_GUIDES, ...HONDURAS_GUIDES];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

@@ -1,0 +1,117 @@
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
+import { supabaseAnon } from '../supabase/anon';
+import { POSTS, type Post } from './blog';
+import { GUIDES, type Author, type Guide } from './guides';
+import { AUTHORS, type AuthorProfile } from './authors';
+import { attachEs } from './localize';
+
+/**
+ * Блог, гайди й автори — з бази (міграція 0120: content_posts, content_authors, content_post_authors).
+ * Сторінки отримують ті самі Post / Guide / AuthorProfile, що й раніше, а іспанський текст лежить поруч
+ * (attachEs), тож localizeContent віддає його без словника.
+ *
+ * Код у lib/content/{blog,guides,authors}.ts лишається запасом: без налаштованої бази (локально, у збірці
+ * без ключів), коли запит падає або в базі ще нічого немає — сайт показує те, що в коді, як до переносу.
+ *
+ * Кеш — година і тег CONTENT_TAG: редактор після збереження викликає revalidateTag(CONTENT_TAG).
+ */
+export const CONTENT_TAG = 'content';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Row = Record<string, any>;
+
+type Raw = { posts: Row[]; authors: Row[] } | null;
+
+const POST_COLS = 'kind, slug, topic, published, updated, checked, sort, en, es, '
+  + 'content_post_authors(kind, position, role, role_es, bio, bio_es, author:content_authors(slug, name, role, role_es))';
+const AUTHOR_COLS = 'slug, name, role, role_es, about, about_es, photo, same_as';
+
+const fetchRaw = unstable_cache(async (): Promise<Raw> => {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
+  try {
+    const db = supabaseAnon();
+    const [posts, authors] = await Promise.all([
+      db.from('content_posts').select(POST_COLS).eq('status', 'published').order('sort').order('slug'),
+      db.from('content_authors').select(AUTHOR_COLS).order('name'),
+    ]);
+    if (posts.error || authors.error) {
+      console.error('content: database read failed, using the copy in code', posts.error ?? authors.error);
+      return null;
+    }
+    // ще не перенесли — показуємо код
+    if (!posts.data?.length) return null;
+    return { posts: posts.data, authors: authors.data ?? [] };
+  } catch (e) {
+    console.error('content: database read failed, using the copy in code', e);
+    return null;
+  }
+}, ['content-v1'], { tags: [CONTENT_TAG], revalidate: 3600 });
+
+type Content = { posts: Post[]; guides: Guide[]; authors: AuthorProfile[]; fromDb: boolean };
+
+/** Автор тексту: перший рядок з kind = 'author'. Роль і підпис — з тексту, а як немає — з профілю. */
+function authorOf(row: Row): { en: Author; es: Author } | undefined {
+  const link = (row.content_post_authors ?? [])
+    .filter((x: Row) => x.kind === 'author' && x.author)
+    .sort((a: Row, b: Row) => a.position - b.position)[0];
+  if (!link) return undefined;
+  const a = link.author;
+  const en: Author = { name: a.name, slug: a.slug, role: link.role ?? a.role, bio: link.bio ?? '' };
+  const es: Author = { ...en, role: link.role_es ?? a.role_es ?? en.role, bio: link.bio_es ?? en.bio };
+  return { en, es };
+}
+
+function toPost(row: Row): Post {
+  const fixed = { slug: row.slug, topic: row.topic, published: row.published, updated: row.updated };
+  const en = { ...row.en, ...fixed } as Post;
+  return row.es ? attachEs(en, { ...en, ...row.es, ...fixed }) : en;
+}
+
+function toGuide(row: Row): Guide {
+  const who = authorOf(row);
+  const fixed = { slug: row.slug, published: row.published, updated: row.updated, ...(row.checked ? { checked: row.checked } : {}) };
+  const en = { ...row.en, ...fixed, ...(who ? { author: who.en } : {}) } as Guide;
+  return row.es ? attachEs(en, { ...en, ...row.es, ...fixed, ...(who ? { author: who.es } : {}) }) : en;
+}
+
+function toAuthor(row: Row): AuthorProfile {
+  const en: AuthorProfile = { slug: row.slug, name: row.name, role: row.role, about: row.about ?? [], sameAs: row.same_as ?? [],
+    ...(row.photo ? { photo: row.photo } : {}) };
+  return attachEs(en, { ...en, role: row.role_es ?? en.role, about: row.about_es?.length ? row.about_es : en.about });
+}
+
+/** Рядки бази → ті самі обʼєкти, що в коді (окремо від запиту — щоб перевірити перенос без Next). */
+export const contentFromRows = (raw: NonNullable<Raw>): Content => ({
+  posts: raw.posts.filter((r) => r.kind === 'post').map(toPost),
+  guides: raw.posts.filter((r) => r.kind === 'guide').map(toGuide),
+  authors: raw.authors.map(toAuthor),
+  fromDb: true,
+});
+
+/** Усе разом, один раз на запит (React cache): attachEs тримає переклад на тих самих обʼєктах. */
+const load = cache(async (): Promise<Content> => {
+  const raw = await fetchRaw();
+  return raw ? contentFromRows(raw) : { posts: POSTS, guides: GUIDES, authors: AUTHORS, fromDb: false };
+});
+
+/** Статті в порядку бази (як у коді). */
+export const getPosts = async () => (await load()).posts;
+
+/** Свіжі першими; однакова дата — у порядку бази. */
+export const getPostsSorted = async () => {
+  const posts = await getPosts();
+  return [...posts].sort((a, b) => b.published.localeCompare(a.published) || posts.indexOf(a) - posts.indexOf(b));
+};
+
+export const getPost = async (slug: string) => (await getPosts()).find((p) => p.slug === slug);
+
+export const getGuides = async () => (await load()).guides;
+export const getGuide = async (slug: string) => (await getGuides()).find((g) => g.slug === slug);
+
+export const getAuthors = async () => (await load()).authors;
+export const getAuthor = async (slug: string) => (await getAuthors()).find((a) => a.slug === slug);
+
+/** Гайди автора, свіжі першими. */
+export const getGuidesByAuthor = async (slug: string) =>
+  (await getGuides()).filter((g) => g.author?.slug === slug).sort((a, b) => b.updated.localeCompare(a.updated));

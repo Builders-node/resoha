@@ -1,10 +1,11 @@
 import { ImageResponse } from 'next/og';
-import { POSTS, postBySlug, readingMinutes, topicBySlug } from '@/lib/content/blog';
+import { readingMinutes, topicBySlug } from '@/lib/content/blog';
+import { getPost, getPosts } from '@/lib/content/store';
 import Logo from '@/components/Logo';
 
 const size = { width: 1200, height: 630 };
-export const dynamicParams = false;
-export const generateStaticParams = () => POSTS.map((p) => ({ slug: p.slug }));
+// нова стаття з бази отримує картку без нової збірки
+export const generateStaticParams = async () => (await getPosts()).map((p) => ({ slug: p.slug }));
 
 /** Фон картки — той самий пастельний колір рубрики, що й обкладинка на сайті (.blog-cover--*). */
 const BG: Record<string, string> = {
@@ -19,7 +20,8 @@ const BG: Record<string, string> = {
  * Звичайний маршрут, а не opengraph-image: у того адреса з хешем, а розмітці статті потрібна стала.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const p = postBySlug((await params).slug);
+  const p = await getPost((await params).slug);
+  if (!p) return new Response('Not found', { status: 404 });
   const topic = p ? topicBySlug(p.topic)?.name : '';
   return new ImageResponse(
     (

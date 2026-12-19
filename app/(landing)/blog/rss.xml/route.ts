@@ -1,5 +1,7 @@
 import { plain } from '@/components/Rich';
-import { POSTS_SORTED, topicBySlug } from '@/lib/content/blog';
+import { topicBySlug } from '@/lib/content/blog';
+import { localizeContent } from '@/lib/content/localize';
+import { getPostsSorted } from '@/lib/content/store';
 import { makeT } from '@/lib/i18n';
 import { localePath } from '@/lib/i18n/paths';
 import { getLang } from '@/lib/i18n/server';
@@ -12,12 +14,12 @@ export async function GET() {
   const lang = await getLang();
   const t = makeT(lang);
   const u = (p: string) => `${SITE_URL}${localePath(lang, p)}`;
-  const items = POSTS_SORTED.map((p) => [
+  const items = (await getPostsSorted()).map((p) => ({ p, l: localizeContent(p, t) })).map(({ p, l }) => [
     '<item>',
-    `<title>${esc(t(p.title))}</title>`,
+    `<title>${esc(l.title)}</title>`,
     `<link>${esc(u(`/blog/${p.slug}`))}</link>`,
     `<guid isPermaLink="true">${esc(u(`/blog/${p.slug}`))}</guid>`,
-    `<description>${esc(plain(t(p.description)))}</description>`,
+    `<description>${esc(plain(l.description))}</description>`,
     `<category>${esc(t(topicBySlug(p.topic)?.name ?? ''))}</category>`,
     `<pubDate>${new Date(`${p.published}T12:00:00Z`).toUTCString()}</pubDate>`,
     '</item>',

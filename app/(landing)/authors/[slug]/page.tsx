@@ -6,7 +6,8 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import Rich from '@/components/Rich';
 import { LpCta, LpTips } from '@/components/LpLive';
-import { AUTHORS, authorBySlug, guidesByAuthor } from '@/lib/content/authors';
+import { localizeContent } from '@/lib/content/localize';
+import { getAuthor, getAuthors, getGuidesByAuthor } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp } from '@/lib/i18n/server';
@@ -14,14 +15,14 @@ import { authorLd, breadcrumbLd, graph } from '@/lib/seo';
 import { localized } from '@/lib/seoMeta';
 import { SITE_NAME } from '@/lib/site';
 
-export const dynamicParams = false;
-export const generateStaticParams = () => AUTHORS.map((a) => ({ slug: a.slug }));
+// автори з бази: новий автор отримує сторінку без нової збірки
+export const generateStaticParams = async () => (await getAuthors()).map((a) => ({ slug: a.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const a = authorBySlug((await params).slug);
+  const a = await getAuthor((await params).slug);
   if (!a) return {};
   const t = makeT(await getLang());
-  const title = t('{name}, {role}', { name: a.name, role: t(a.role) });
+  const title = t('{name}, {role}', { name: a.name, role: localizeContent(a, t).role });
   const description = t('Guides by {name} on buying and living in Honduras, with sources and the date each was checked.', { name: a.name });
   return localized(`/authors/${a.slug}`, {
     title: `${title} | ${SITE_NAME}`,
@@ -42,12 +43,14 @@ const STANDARDS = [
  * з тим самим @id, що й у author кожної статті (lib/seo.ts → articleLd).
  */
 export default async function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
-  const a = authorBySlug((await params).slug);
+  const a = await getAuthor((await params).slug);
   if (!a) notFound();
   const lp = await getLp();
   const lang = await getLang();
   const t = makeT(lang);
-  const guides = guidesByAuthor(a.slug);
+  const guides = await getGuidesByAuthor(a.slug);
+  const la = localizeContent(a, t);
+  const lguides = guides.map((g) => localizeContent(g, t));
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: a.name, path: `/authors/${a.slug}` }];
 
   return (
@@ -58,12 +61,12 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
         <header className="lp-hero ix-hero">
           <span className="hero__eyebrow">{t('Author')}</span>
           <h1>{a.name}</h1>
-          <p className="lp-hero__lead">{t(a.role)}</p>
+          <p className="lp-hero__lead">{la.role}</p>
           <p className="ix-hero__status"><Icon name="newspaper" size={16} />{t(guides.length === 1 ? '1 guide on Hogarli' : '{n} guides on Hogarli', { n: guides.length })}</p>
         </header>
 
         <section className="section prose prose--flush">
-          {a.about.map((p) => <p key={p}><Rich text={t(p)} /></p>)}
+          {la.about.map((p) => <p key={p}><Rich text={p} /></p>)}
           {a.sameAs.length > 0 && (
             <p className="small">
               {a.sameAs.map((u, i) => <span key={u}>{i > 0 && ' · '}<a className="link-under" href={u} rel="me noopener">{new URL(u).hostname.replace(/^www\./, '')}</a></span>)}
@@ -77,10 +80,10 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
               <h2>{t('Guides by {name}', { name: a.name })}</h2>
             </div>
             <div className="guide-list guide-list--wide">
-              {guides.map((g) => (
+              {lguides.map((g) => (
                 <Link key={g.slug} className="guide-card" href={lp(`/guides/${g.slug}`)}>
-                  <h3 className="guide-card__t">{t(g.title)}</h3>
-                  <span className="small muted">{t(g.description)}</span>
+                  <h3 className="guide-card__t">{g.title}</h3>
+                  <span className="small muted">{g.description}</span>
                   <span className="tiny muted">{t('Updated')} {fmtDate(g.updated, lang)}</span>
                 </Link>
               ))}
