@@ -6142,6 +6142,19 @@ li.gs__row{cursor:default;padding:10px 16px}
 .st-adm__acts{display:flex;gap:8px;flex:none}
 @media (max-width:860px){.st-adm__head{flex-wrap:wrap}.st-adm__acts{width:100%}.st-adm__acts .btn{flex:1}}
 
+/* Статті й гайди: Admin → Blog і робоче місце автора /write (ContentDesk, міграція 0124) */
+.cdesk__head{gap:16px;align-items:flex-start;margin-bottom:4px}
+.cdesk__head p{margin:0;max-width:640px}
+.cdesk__acts{display:flex;gap:8px;flex:none}
+.cdesk__bar{margin-top:12px}
+.cdesk__body{min-height:420px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;margin-top:16px}
+.cdesk__mid{min-height:200px}
+.cdesk__help{margin-top:12px}
+.cdesk__help summary{cursor:pointer;color:var(--ink-2)}
+.cdesk__syntax{margin-top:8px;background:var(--bg);border-radius:var(--radius-lg)}
+.cdesk__syntax code{font-size:13px}
+@media (max-width:860px){.cdesk__head{flex-wrap:wrap}.cdesk__acts{width:100%;flex-wrap:wrap}.cdesk__acts .btn{flex:1}.cdesk__body{font-size:16px}}
+
 /* ── Електронна візитка агента /c/<id> (DESIGN.md §14 «Електронна візитка») ───────────── */
 .vc-page{min-height:100dvh;background:var(--bg)}
 .vc-wrap{display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:40px 16px 60px}

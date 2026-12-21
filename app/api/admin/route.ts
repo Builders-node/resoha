@@ -6,6 +6,8 @@ import {
   adminListDevelopments, adminReorderFeatured, adminSetFeatured, adminListCompanies, adminDevelopmentOwners, ALL_LISTINGS } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import { adminPersonStats } from '@/lib/adminPerson';
+import { supabaseServer } from '@/lib/supabase/server';
+import { ensureAuthorRow } from '@/lib/content/editor';
 
 /** Дані для адмінки. Права ще раз перевіряє RLS — тут просто відсікаємо зайві запити. */
 export async function GET(req: Request) {
@@ -61,7 +63,7 @@ export async function GET(req: Request) {
 }
 
 type Action =
-  | { kind: 'profile'; id: string; verified?: boolean; active?: boolean; isAdmin?: boolean }
+  | { kind: 'profile'; id: string; verified?: boolean; active?: boolean; isAdmin?: boolean; isAuthor?: boolean }
   | { kind: 'profile'; id: string; makeRealtor: true }
   | { kind: 'profile'; id: string; edit: Record<string, unknown> }
   | { kind: 'agency'; id: string; verified?: boolean }
@@ -87,6 +89,7 @@ function describe(body: Action): string {
     if ('edit' in body) return 'profile.edit';
     if ('makeRealtor' in body) return 'profile.make_realtor';
     if (body.isAdmin !== undefined) return body.isAdmin ? 'profile.grant_admin' : 'profile.revoke_admin';
+    if (body.isAuthor !== undefined) return body.isAuthor ? 'profile.grant_author' : 'profile.revoke_author';
     if (body.active !== undefined) return body.active ? 'profile.restore' : 'profile.suspend';
     if (body.verified !== undefined) return body.verified ? 'profile.verify' : 'profile.unverify';
   }
@@ -151,6 +154,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'You cannot suspend your own account' }, { status: 400 });
       }
       const item = await adminSetProfileFlags(body.id, body);
+      // автору — сторінка /authors/<slug>, під якою підписуються його тексти (міграція 0124)
+      if (item && body.isAuthor) await ensureAuthorRow(await supabaseServer(), item);
       await record('profile');
       return NextResponse.json({ item });
     }

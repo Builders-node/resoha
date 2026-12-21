@@ -134,12 +134,18 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name="compass" size={19} /> {t('Dashboard tour')}
               </Link>
             )}
+            {/* автор блогу й гайдів пише свої тексти тут (міграція 0124); адмін — у Admin → Blog */}
+            {session.isAuthor && (
+              <Link className="sheet__item" href="/write" onClick={() => setMenu(false)}>
+                <Icon name="pencil" size={19} /> {t('Write')}
+              </Link>
+            )}
             {session.isAdmin && (
               <Link className="sheet__item" href="/admin" onClick={() => setMenu(false)}>
                 <Icon name="deed" size={19} /> {t('Admin panel')}
               </Link>
             )}
-            {(isAgent || session.isAdmin) && <hr className="me-menu__sep" />}
+            {(isAgent || session.isAdmin || session.isAuthor) && <hr className="me-menu__sep" />}
             {/* мова й валюта — ті самі перемикачі, що у футері та хабі /menu */}
             <div className="me-menu__pref">
               <Icon name="globe" size={19} /> <span>{t('Language')}</span>

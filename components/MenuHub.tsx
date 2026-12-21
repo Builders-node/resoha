@@ -98,6 +98,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
         <Row href={lp('/developments')} ico="building" label={t('New developments')} />
         <Row href={lp('/listings?type=land')} ico="land" label={t('Land & lots')} />
         <Row href={lp('/agents')} ico="users" label={t('Agents & agencies')} />
+        {session?.isAuthor && <Row href="/write" ico="pencil" label={t('Write')} />}
         {session?.isAdmin && <Row href="/admin" ico="deed" label={t('Admin panel')} />}
       </section>
 

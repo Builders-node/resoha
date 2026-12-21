@@ -30,6 +30,7 @@ export const ES_SHELL: Record<string, string> = {
   'New developments': 'Proyectos nuevos',
   'Land & lots': 'Terrenos y lotes',
   'Admin panel': 'Panel de administración',
+  'Write': 'Escribir',
   'Sign out': 'Cerrar sesión',
   'Create an account': 'Crear una cuenta',
   'Privacy': 'Privacidad',
