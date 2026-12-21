@@ -21,6 +21,8 @@ import HandoverModal from './HandoverModal';
 import DeveloperHome from './DeveloperHome';
 import Select from './Select';
 import PhoneInput from './PhoneInput';
+import { FormGooglePreview, field } from './GooglePreview';
+import { developerSnippet } from '@/lib/snippet';
 
 /**
  * Профіль забудовника, який веде сам акаунт: назва, лого, контакти, опис.
@@ -317,6 +319,10 @@ export function DeveloperForm({ dev, onCancel, onSaved, modal = false, admin = f
       <form className="form-grid" onSubmit={submit}>
         <FormFields dev={dev} logo={logo} setLogo={setLogo} cover={cover} setCover={setCover} leaderPhoto={leaderPhoto} setLeaderPhoto={setLeaderPhoto} admin={admin} />
         {dev && <BrandColorField name={dev.name} value={brand} onChange={setBrand} vip={vip} admin={admin} />}
+        <div className="field full"><label>{t('How it looks on Google')}</label>
+          <FormGooglePreview
+            build={(fd, l) => developerSnippet({ slug: dev?.slug ?? '', name: field(fd, 'name', dev?.name ?? '') || t('Your company'), about: field(fd, 'about', dev?.about ?? '') }, l)}
+            hint={t('Write at least 70 characters in About to use your own words in Google instead of the standard line.')} /></div>
         {modal ? (
           <div className="full adm-modal__foot">
             {onCancel && <button type="button" className="btn btn--ghost" onClick={onCancel}>{t('Cancel')}</button>}

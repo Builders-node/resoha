@@ -21,6 +21,8 @@ import type { AdminAgency } from '@/lib/adminAgency';
 import type { AgencyOffice, Listing } from '@/lib/types';
 import Select from './Select';
 import PhoneInput from './PhoneInput';
+import GooglePreview from './GooglePreview';
+import { agencySnippet } from '@/lib/snippet';
 
 type Tab = 'profile' | 'team' | 'listings' | 'plan';
 const EMPTY_OFFICE: AgencyOffice = { name: '', city: '', address: '', phone: '', email: '', website: '' };
@@ -136,6 +138,9 @@ function ProfileTab({ data, onSaved, onClose }: { data: AdminAgency; onSaved: ()
           <div className="field full"><label>Agency name</label><input className="input" required maxLength={120} value={f.name} onChange={set('name')} /></div>
           <div className="field full"><label>About</label><textarea className="input" maxLength={4000} value={f.about} onChange={set('about')} placeholder="Which areas they cover and what they are known for" /></div>
           <div className="field full"><label>Brand colour</label><BrandPicker value={f.brand} onChange={(brand) => setF({ ...f, brand })} /></div>
+          <div className="field full"><label>How it looks on Google</label>
+            <GooglePreview build={(l) => agencySnippet({ id: a.id, name: f.name, about: f.about }, l)}
+              hint="Write at least 70 characters in About to use their own words in Google instead of the standard line." /></div>
           <div className="switch-row full">
             <span className="switch-row__label">Verified<span className="small muted"> — the orange badge next to the agency name</span></span>
             <button type="button" role="switch" aria-checked={f.verified} aria-label="Verified"

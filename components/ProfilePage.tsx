@@ -7,6 +7,8 @@ import VerificationCard from './VerificationCard';
 import AgentBadgePanel from './AgentBadgePanel';
 import AgentCardPanel from './AgentCardPanel';
 import { useT } from './LangProvider';
+import GooglePreview from './GooglePreview';
+import { agentSnippet } from '@/lib/snippet';
 import { agencyRoleOf, roleLabel } from '@/lib/teamRoles';
 import type { Profile } from '@/lib/types';
 
@@ -57,6 +59,15 @@ export default function ProfilePage({ user }: { user: Profile }) {
         {/* #verify — сюди веде крок «Get the verified badge» з чек-листа кабінету */}
         {agent && <VerificationCard id="verify" kind="agent" subjectId={me.id} name={me.name} verified={user.verified} onChanged={() => router.refresh()} />}
         {/* #business-card — електронна візитка з QR (сторінка /c/<id>) */}
+        {/* як сторінка агента /agents/<id> виглядає у видачі Google — оновлюється після збереження імені чи «About» */}
+        {agent && (
+          <section className="pf-sec" id="google">
+            <h2 className="pf-sec__title">{t('How you appear on Google')}</h2>
+            <p className="small muted">{t('This is how your agent page shows up in Google search. It changes when you edit your name or About.')}</p>
+            <GooglePreview build={(l) => agentSnippet({ id: me.id, name: me.name, agency: user.agency, about: me.about }, l)}
+              hint={t('Write at least 70 characters in About to use your own words in Google instead of the standard line.')} />
+          </section>
+        )}
         {agent && <AgentCardPanel agentId={me.id} name={me.name} hasPhone={!!(me.phone || me.whatsapp)} />}
         {agent && <AgentBadgePanel agentId={me.id} />}
         <NotifySettings agent={agent} />

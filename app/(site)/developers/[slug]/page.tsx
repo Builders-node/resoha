@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { brandOnWhiteText, brandVars } from '@/lib/brandColor';
-import { localized, metaDescription } from '@/lib/seoMeta';
+import { localized } from '@/lib/seoMeta';
+import { developerSnippet } from '@/lib/snippet';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
@@ -16,7 +17,6 @@ import {
 import { developerStats } from '@/lib/developerStats';
 import { deliveryLog, summarize, trackItems } from '@/lib/trackRecord';
 import { getMoney } from '@/lib/currencyServer';
-import { SITE_NAME } from '@/lib/site';
 import { fmtDay, fromPrice, groupUnits, salesLabel } from '@/lib/units';
 import { newsPath } from '@/lib/newsUrl';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -29,17 +29,16 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ city?:
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dev = await getDeveloper((await params).slug);
   if (!dev) return {};
-  const [t, lang] = await Promise.all([getT(), getLang()]);
-  // «про компанію» в базі англійською — на /es шаблон, а не англійський текст
-  const about = lang === 'en' ? (dev.about ?? '').trim() : '';
+  const lang = await getLang();
+  // той самий сніпет показує превʼю Google у правці забудовника (lib/snippet.ts)
+  const s = developerSnippet(dev, lang);
   // без жодного ЖК сторінка тонка — noindex, доки не з'явиться перший проєкт (так само й у карті сайту)
   const projects = await listDevelopments({ developerId: dev.id });
-  return localized(`/developers/${dev.slug}`, {
-    title: `${dev.name} — ${t('developer in Honduras')} | ${SITE_NAME}`,
-    description: metaDescription(about.length >= 70 ? about
-      : t('Developments by {name} in Honduras: projects, available apartments and contacts.', { name: dev.name })),
+  return localized(s.path, {
+    title: s.title,
+    description: s.description,
     ...(projects.length ? {} : { robots: { index: false, follow: true } }),
-  });
+  }, lang);
 }
 
 /** Бейдж на фото ЖК, як у LUN: «Down payment from 10%», спецпропозиція або стан продажів */
