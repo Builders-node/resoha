@@ -101,6 +101,7 @@ export default function PersonDetails({ user: u, onClose, onEdit }: {
               <span className="pill pill--off">{realtor ? 'Realtor' : 'Buyer'}</span>
               {u.isOwner && <span className="pill pill--off">Owner</span>}
               {u.isAdmin && <span className="pill pill--ink">Admin</span>}
+              {u.isAuthor && <span className="pill pill--off">Author</span>}
               {status}
             </div>
           </div>

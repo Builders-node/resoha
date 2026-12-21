@@ -22,6 +22,7 @@ import ModerationAdmin from './ModerationAdmin';
 import VerificationAdmin from './VerificationAdmin';
 import PromoAdmin from './PromoAdmin';
 import StatusAdmin from './StatusAdmin';
+import ContentDesk from './ContentDesk';
 import MapPlacesAdmin from './MapPlacesAdmin';
 import BillingAdmin from './BillingAdmin';
 import AccountsAdmin from './AccountsAdmin';
@@ -37,7 +38,7 @@ import PersonDetails from './PersonDetails';
 import AgencyAdmin from './AgencyAdmin';
 import PhoneInput from './PhoneInput';
 
-export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'claims' | 'users' | 'reviews' | 'places' | 'settings' | 'status' | 'log';
+export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'claims' | 'users' | 'reviews' | 'places' | 'settings' | 'status' | 'log' | 'blog';
 type Quality = Record<QualityKey, number>;
 type Owner = { id: string; name: string; agency: string };
 type Overview = {
@@ -63,6 +64,7 @@ const GROUPS: { title: string; items: { v: Tab; label: string; ico: string }[] }
     { v: 'featured', label: 'Featured', ico: 'star' },
     { v: 'reviews', label: 'Reviews', ico: 'chat' },
     { v: 'places', label: 'Map places', ico: 'pin' },
+    { v: 'blog', label: 'Blog', ico: 'newspaper' },
   ] },
   { title: 'People', items: [
     { v: 'users', label: 'People', ico: 'users' },
@@ -187,6 +189,7 @@ export default function AdminPanel({ session }: { session: Session }) {
     st === 'agents' ? u.role === 'agent'
       : st === 'buyers' ? u.role === 'user'
         : st === 'admins' ? u.isAdmin
+          : st === 'authors' ? !!u.isAuthor
           : st === 'suspended' ? !u.active
             : st === 'unverified' ? !u.verified && u.role === 'agent'
               : true;
@@ -432,6 +435,7 @@ export default function AdminPanel({ session }: { session: Session }) {
         {tab === 'places' && <MapPlacesAdmin />}
 
         {tab === 'status' && <StatusAdmin />}
+        {tab === 'blog' && <ContentDesk mode="admin" />}
 
         {tab === 'settings' && (
           <>
@@ -688,6 +692,7 @@ export default function AdminPanel({ session }: { session: Session }) {
               { v: 'buyers', label: 'Buyers' },
               { v: 'unverified', label: 'Unverified realtors' },
               { v: 'admins', label: 'Admins' },
+              { v: 'authors', label: 'Authors' },
               { v: 'suspended', label: 'Suspended', hideEmpty: true },
             ])}
 
@@ -730,6 +735,7 @@ export default function AdminPanel({ session }: { session: Session }) {
                           <span className="pill pill--off">{u.role === 'agent' ? 'Realtor' : 'Buyer'}</span>
                           {u.isOwner && <span className="pill pill--off">Owner</span>}
                           {u.isAdmin && <span className="pill pill--ink">Admin</span>}
+                          {u.isAuthor && <span className="pill pill--off">Author</span>}
                         </td>
                         <td data-label="Status" className="adm-pills">
                           {!u.active ? <span className="pill pill--bad">Suspended</span>
@@ -765,6 +771,21 @@ export default function AdminPanel({ session }: { session: Session }) {
                                 `${u.name} is a realtor now`,
                               ),
                             }] : []),
+                            {
+                              label: u.isAuthor ? 'Remove author role…' : 'Make author…', icon: 'pencil', danger: u.isAuthor, menu: true,
+                              onClick: () => confirmAct(
+                                {
+                                  title: u.isAuthor ? `Remove the Author role from ${u.name}?` : `Make ${u.name} an author?`,
+                                  text: u.isAuthor
+                                    ? 'Their published articles stay on the site under their name. They can no longer write or edit.'
+                                    : 'They get “Write” in their menu: they can write blog articles and guides, publish them and edit their own texts. They cannot touch anyone else’s.',
+                                  confirmLabel: u.isAuthor ? 'Remove' : 'Make author',
+                                  danger: u.isAuthor,
+                                },
+                                { kind: 'profile', id: u.id, isAuthor: !u.isAuthor, targetName: u.name },
+                                u.isAuthor ? 'Author role removed' : `${u.name} is an author now`,
+                              ),
+                            },
                             ...(u.id !== session.id ? [{
                               label: u.isAdmin ? 'Revoke admin rights…' : 'Make admin…', icon: 'shield', danger: u.isAdmin, menu: true,
                               onClick: () => confirmAct(

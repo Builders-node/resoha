@@ -65,6 +65,7 @@ export interface Profile {
   isOwner: boolean;         // власник агенції
   agencyRole?: AgencyRole | null; // роль в активній команді (0055)
   isAdmin: boolean;         // адміністратор платформи
+  isAuthor?: boolean;       // автор блогу й гайдів (0124): пише й публікує свої тексти в /write
   agency: string;           // назва агенції для показу ('Independent agent')
   experience: number;
   rating: number;
@@ -436,6 +437,7 @@ export interface Session {
   isOwner: boolean;         // власник агенції
   agencyRole?: AgencyRole | null;
   isAdmin: boolean;         // адміністратор платформи
+  isAuthor?: boolean;       // автор блогу й гайдів (0124): пише й публікує свої тексти в /write
 }
 
 export type SortKey = 'new' | 'price_asc' | 'price_desc' | 'sqft_desc' | 'popular' | 'ppsf_asc' | 'reduced';

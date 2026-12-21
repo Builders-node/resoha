@@ -1,3 +1,4 @@
+import { TOPICS, type Topic } from './topics';
 import { DEFAULT_AUTHOR, type Author, type Block } from './guides';
 import { SOURCES, type Source } from './sources';
 
@@ -9,16 +10,9 @@ import { SOURCES, type Source } from './sources';
  *
  * З міграції 0121 сайт читає статті з бази (lib/content/store.ts), а цей файл — запас на випадок,
  * коли бази немає, і джерело для scripts/content-seed.ts. Правка тут на живий сайт уже не потрапляє:
- * правте текст у базі (content_posts), поки в адмінці немає редактора.
+ * правте текст у редакторі: Admin → Blog або /write для авторів (міграція 0124).
  */
-export type Topic = 'buying' | 'new-builds' | 'living' | 'market';
-
-export const TOPICS: { slug: Topic; name: string; blurb: string; icon: 'deed' | 'crane' | 'island' | 'chart' }[] = [
-  { slug: 'buying', name: 'Buying', blurb: 'How to buy safely: offers, checks, attorneys and the traps to avoid.', icon: 'deed' },
-  { slug: 'new-builds', name: 'New builds', blurb: 'Buying off-plan and in new developments: contracts, payments and handover.', icon: 'crane' },
-  { slug: 'living', name: 'Living in Honduras', blurb: 'Renting, moving and owning a home on the islands and in the cities.', icon: 'island' },
-  { slug: 'market', name: 'Market', blurb: 'Where to buy and why: cities, areas and how the market works.', icon: 'chart' },
-];
+export { TOPICS, type Topic };
 
 export const topicBySlug = (slug: string) => TOPICS.find((t) => t.slug === slug);
 
