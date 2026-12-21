@@ -66,6 +66,7 @@ export const mapAgent = (r: Row): Agent => ({
   // до міграції 0034 колонок немає — тоді порожньо
   viber: r.viber ?? '', telegram: r.telegram ?? '', createdAt: r.created_at, active: r.active,
   agencyId: r.agency_id, isOwner: r.is_owner, agencyRole: r.agency_role ?? null, isAdmin: r.is_admin ?? false,
+  isAuthor: r.is_author ?? false,
   agency: r.agency?.name ?? (r.agency_id ? '' : 'Independent agent'),
   experience: r.experience, rating: Number(r.rating), reviews: r.reviews,
   verified: r.verified, languages: r.languages ?? [], about: r.about,
@@ -1493,11 +1494,12 @@ export async function adminListAgencies() {
 }
 
 /** Оновлення полів, доступних лише адміну: підтвердження, добірка, блокування. */
-export async function adminSetProfileFlags(id: string, patch: { verified?: boolean; active?: boolean; isAdmin?: boolean }) {
+export async function adminSetProfileFlags(id: string, patch: { verified?: boolean; active?: boolean; isAdmin?: boolean; isAuthor?: boolean }) {
   const row: Row = {};
   if (patch.verified !== undefined) row.verified = patch.verified;
   if (patch.active !== undefined) row.active = patch.active;
   if (patch.isAdmin !== undefined) row.is_admin = patch.isAdmin;
+  if (patch.isAuthor !== undefined) row.is_author = patch.isAuthor;
   const { data, error } = await (await db()).from('profiles').update(row).eq('id', id).select(AGENT_FULL_COLS).maybeSingle();
   if (error) throw error;
   return data ? mapAgent(data) : null;

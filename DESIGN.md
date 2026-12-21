@@ -949,6 +949,22 @@ UPPERCASE не используем, кроме подписей рейки `.si
   Справа от периода — `btn--sm --ghost` «Download PDF» (иконка `download` 16): `/api/admin/analytics/report?days=…` (`lib/analyticsReport.ts`, `Booklet`)
   за выбранный период — только сводные цифры: плитки, трафик по неделям, страны (доля среди известных), источники, устройства, спрос по районам и фильтрам, предложение по типам.
   Имён агентов и агентств, отдельных объявлений, текста поиска, времени ответа и ждущих заявок в PDF нет.
+- **Blog — статьи и гайды** (`ContentDesk`, миграция 0124; группа Catalog): сверху строка-пояснение и справа `--ghost` «New guide»
+  и `--primary` «New article»; вкладки-сегмент All · Published · Drafts · (In review) · Archived, под ними поиск `.adm-search`
+  и маленький `Select` «Articles and guides»; таблица Text (название кнопкой, «Article · Buying · EN, ES» 12) · Author · Status
+  (`pill--on` Published, `pill--off` Draft / Archived, `pill--warn` In review) · Updated, `usePaged`; в строке карандаш и «Open page» (`eye`)
+  или «Publish» (`check`), в «⋯» — Unpublish, Move to archive, красное Delete через `ask()`. Правка — `AdminModal wide` из серых плашек `.dsec`:
+  Page (адрес внутри поля `.calc__inline` «hogarli.com/blog/», рубрика, дата, «Sources checked on» у гайда, автор — только админу),
+  вкладки-сегмент English · Español (счётчик «added / not added»; пустой испанский заголовок — сайт показывает английский текст),
+  Headline, Text (моноширинное поле `.cdesk__body` 13px, на телефоне 16; формат — «## » разделы, `**`, `[ссылки]()`, `- `, `> `, таблицы `|`,
+  `![]( WxH)` фото, `!quote` цитата; раскрывашка «How to format the text» таблицей), Questions and answers (гайд), Sources and links.
+  Низ — «Cancel» ссылкой, `--ghost` «Save draft», `--primary` «Publish» / «Save changes». Текст ↔ блоки — `lib/content/bodyText.ts` (без потерь
+  для всех статей и гайдов). People: пилюля `pill--off` «Author», в «⋯» — «Make author… / Remove author role…» через `ConfirmAction`, вкладка «Authors».
+- **Роль Author** (`profiles.is_author`, миграция 0124): выдаёт только админ в People; при выдаче создаётся страница автора `/authors/<slug>`.
+  Автор работает на странице `/write` (пункт «Write» с иконкой `pencil` в «More» рейки и в хабе `/menu`): тот же `ContentDesk` без колонки Author
+  и выбора автора, плюс `--ghost` «Author page» → `AdminModal` (имя, роль EN/ES, «о себе» EN/ES, профили). Автор сам публикует и правит
+  только свои тексты (решение Edward 21.12.2026), удаляет только черновики; чужие тексты, подпись и роль меняет только админ (RLS).
+  Без роли — `EmptyState` в `.gate` «For Hogarli authors».
 - Тексты внутри админки (только для команды) можно оставлять на английском.
 
 ---
@@ -1502,6 +1518,9 @@ Visits — календарь первым, Plan — тарифы застрой
 
 Семьдесят четвёртый проход 21.12.2026 — «How it looks on Google»: превью сниппета выдачи в редакторах объявления, агенции, агента,
 застройщика и проекта (раздел 16); `<title>` и description этих страниц собраны в `lib/snippet.ts`, у страницы агенции появилось своё описание.
+
+Семьдесят пятый проход 21.12.2026 — роль Author и редактор блога: Admin → Blog, страница автора `/write`, выдача роли в People (раздел 15);
+рубрики блога вынесены в `lib/content/topics.ts`, чтобы редактор не тащил в браузер все статьи.
 
 Осталось (переводим при следующей правке этих мест):
 

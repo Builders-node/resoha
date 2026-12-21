@@ -9,7 +9,7 @@ import { GUIDES, type Guide } from './guides';
  *
  * З міграції 0121 сайт читає статті з бази (lib/content/store.ts), а цей файл — запас на випадок,
  * коли бази немає, і джерело для scripts/content-seed.ts. Правка тут на живий сайт уже не потрапляє:
- * правте текст у базі (content_posts), поки в адмінці немає редактора.
+ * правте текст у редакторі: Admin → Blog або /write для авторів (міграція 0124).
  */
 export type AuthorProfile = {
   slug: string;
