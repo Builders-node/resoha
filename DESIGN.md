@@ -167,6 +167,7 @@ Sana (рабочее пространство), «All Collections», профи�
 - Цвет агентства — `agency.brand` и цвет бренда VIP-застройщика — `developer.brandColor` (inline `style` допустим только для них;
   у застройщика — через `brandVars()` из `lib/brandColor.ts`: переменные `--brand` и `--brand-ink`).
 - Графики аналитики — палитра `C` и `BLUE` в `components/AnalyticsPanel.tsx`.
+- Превью выдачи Google `.serp` — цвета Google (`#1a0dab` заголовок, `#4d5156` адрес и текст, `#202124` имя сайта) и Arial, только внутри `.serp__card` (раздел 16).
 
 ---
 
@@ -975,6 +976,16 @@ UPPERCASE не используем, кроме подписей рейки `.si
   в `.mbar` — «Ask a question» с иконкой `chat`, в карточке раздела Details — строка «Viewings off».
   Массово — кнопка «Viewings» в `.bulk-bar` таблицы объявлений: второй строкой маленький `Select` «Turn viewings off / on» и `--primary` «Apply to N».
 
+- **«How it looks on Google»** (`components/GooglePreview.tsx`, тексты — `lib/snippet.ts`): превью сниппета выдачи в редакторах —
+  объявление (список разделов и шаг Description при создании, `.lf__group.lf__google`), агенция (`Agency profile` в кабинете и Admin → «Edit agency»),
+  агент (секция в `/profile` и правка человека в People), застройщик (`DeveloperForm`), проект (Overview, плашка `.dsec`). Заголовок и описание
+  строят те же функции, что `generateMetadata` страниц (`listingSnippet`, `agencySnippet`, `agentSnippet`, `developerSnippet`, `developmentSnippet`),
+  поэтому превью всегда совпадает с сайтом. Вид: вкладки-сегмент «English / Español» (у `/es` свой текст), под ними белая карточка `.serp__card`
+  радиус 16 (на серой плашке — с `--shadow-soft`, на белом — рамка `--line`) максимум 640px: круглая иконка 28, «hogarli.com» 14 и адрес
+  «https://www.hogarli.com › listings › …» 12, заголовок 20 в одну строку с «…» (на ≤560px — 18 в две строки), описание 13 в две строки.
+  Под карточкой — «Title: N of 65 characters · Description: N of 155» 13 `--ink-2`; заголовок длиннее 65 или описание из шаблона —
+  подсказка 13 `--warn` (что сократить или дописать). В некерованой форме — `FormGooglePreview`: сам читает поля своей формы при вводе.
+
 ---
 
 ## 17. Лендинги и контентные страницы (`.lp`)
@@ -1488,6 +1499,9 @@ Visits — календарь первым, Plan — тарифы застрой
 Семьдесят второй проход 18.12.2026 — цитаты экспертов (Banhprovi, CICH, Aducih, CNI, юрист, агент) в гайдах блоком `.prose__quote` (раздел 17); источники гайда «Roatán vs …» заменены на законы и сайты миграционных служб.
 
 Семьдесят третий проход 19.12.2026 — все гайды и статьи блога подписаны Taras Chaus вместо «Hogarli team»: ссылка на страницу автора, разметка Person в `BlogPosting` (раздел 17).
+
+Семьдесят четвёртый проход 21.12.2026 — «How it looks on Google»: превью сниппета выдачи в редакторах объявления, агенции, агента,
+застройщика и проекта (раздел 16); `<title>` и description этих страниц собраны в `lib/snippet.ts`, у страницы агенции появилось своё описание.
 
 Осталось (переводим при следующей правке этих мест):
 
