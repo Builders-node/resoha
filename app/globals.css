@@ -2693,6 +2693,29 @@ html{scroll-behavior:smooth}
   text-decoration:underline;text-underline-offset:3px}
 .lf-prev__link:hover{color:var(--orange)}
 
+/* «How it looks on Google» (GooglePreview, DESIGN.md §16): сніпет видачі. Кольори й шрифт — Google (чужий бренд, §1),
+   щоб людина впізнала видачу; рамка й радіус — наші. */
+.serp{display:grid;gap:10px;min-width:0}
+.serp__tabs{justify-self:start;margin:0 0 4px}
+.serp__card{--g-title:#1a0dab;--g-text:#4d5156;--g-name:#202124;background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:16px 20px;font-family:Arial,sans-serif;max-width:640px;min-width:0}
+.dsec .serp__card,.pf-sec .serp__card,.lf__google .serp__card{border-color:transparent;box-shadow:var(--shadow-soft)}
+.serp__site{display:flex;align-items:center;gap:12px;min-width:0}
+.serp__fav{width:28px;height:28px;flex:none;border-radius:50%;background:var(--bg-soft);display:grid;place-items:center;overflow:hidden}
+.serp__fav img{width:18px;height:18px;border-radius:4px}
+.serp__src{display:grid;min-width:0;line-height:1.3}
+.serp__name{font-size:14px;color:var(--g-name)}
+.serp__url{font-size:12px;color:var(--g-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serp__title{margin-top:8px;font-size:20px;line-height:1.3;color:var(--g-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serp__desc{margin-top:4px;font-size:13px;line-height:1.58;color:var(--g-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.serp__meta{margin:0;font-size:13px;color:var(--ink-2)}
+.serp__note{margin:0;font-size:13px;color:var(--warn)}
+@media (max-width:560px){
+  .serp__card{padding:16px}
+  .serp__title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:18px}
+  .serp__desc{-webkit-line-clamp:3}
+}
+
 @media (max-width:980px){
   .lf__layout{grid-template-columns:minmax(0,1fr);gap:24px}
   /* у відкритому розділі превʼю тільки заважає; у списку — під картками */

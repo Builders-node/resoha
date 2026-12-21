@@ -31,6 +31,8 @@ import Avatar from './Avatar';
 import { fmtNumber } from '@/lib/format';
 import Select from './Select';
 import PhoneInput from './PhoneInput';
+import { FormGooglePreview, field } from './GooglePreview';
+import { developmentSnippet } from '@/lib/snippet';
 
 /**
  * Вкладка «Developments» у кабінеті: список ЖК ріелтора, а кожен ЖК — своя сторінка
@@ -579,6 +581,11 @@ function OverviewSection({ dev, patch, onDelete, onGo }: {
       </Card>
       <Card title={t('Description')} note={t('What makes this project special: location, views, finishes, who it suits…')}>
         <textarea className="input" name="text" rows={7} maxLength={8000} defaultValue={dev.text} aria-label={t('Description')} />
+      </Card>
+      <Card title={t('How it looks on Google')} note={t('The project page in Google search. Updates as you type the name and description.')}>
+        <FormGooglePreview
+          build={(fd, l) => developmentSnippet({ ...dev, name: field(fd, 'name', dev.name), text: field(fd, 'text', dev.text) }, l)}
+          hint={t('Write a description: its first lines go into the Google snippet.')} />
       </Card>
       {/* спецпропозиція — безкоштовно на сторінці ЖК і на вітрині /developments/offers (0084) */}
       <Card title={t('Special offer')}

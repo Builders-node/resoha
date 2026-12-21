@@ -99,4 +99,6 @@ export const ES_SEO: Record<string, string> = {
   'Breadcrumbs': 'Ruta de navegación',
   'Honduras property blog': 'blog inmobiliario de Honduras',
   'Rankings': 'Rankings',
+  // описание агентства в Google (lib/snippet.ts)
+  '{name}, real estate agency in Honduras: listings for sale and rent, the team and contacts.': '{name}, agencia inmobiliaria en Honduras: propiedades en venta y alquiler, el equipo y los contactos.',
 };

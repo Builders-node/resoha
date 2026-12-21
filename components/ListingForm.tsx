@@ -25,6 +25,8 @@ import Photo from './Photo';
 import { useLp } from './useLp';
 import { planWaitNotice } from './PlanLimit';
 import Select from './Select';
+import GooglePreview from './GooglePreview';
+import { listingSnippet } from '@/lib/snippet';
 
 /**
  * Кроки форми: одна тема на екран, щоб ріелтор не губився в сорока полях.
@@ -506,6 +508,17 @@ export default function ListingForm({
   const price = num('price');
   const priceText = price > 0 ? fmtPrice(price, deal, lang) : '';
   const place = [area, city].filter(Boolean).join(', ');
+  // що побачить Google: ті самі <title> і description, що збере сторінка оголошення (lib/snippet.ts)
+  const numOf = (k: string) => Number(vals[k]) || 0;
+  const devName = developmentId ? developments.find((d) => d.id === developmentId)?.name ?? listing?.development?.name ?? '' : '';
+  const googleListing = {
+    id: listing?.id ?? '', deal, type, title: str('title'), island: city, neighborhood: area,
+    price: numOf('price'), beds: numOf('beds'), baths: numOf('baths'), sqft: numOf('sqft'), lotAcres: numOf('lotAcres'),
+    year: numOf('year'), hoa: numOf('hoa'), oceanfront: Boolean(vals.oceanfront),
+    status: (str('status') || listing?.status || 'available') as Listing['status'],
+    development: devName ? { name: devName, slug: '' } : null, unitNo: str('unitNo'), address: str('address'),
+    text: str('text'), textEs: str('textEs'),
+  };
   const size = isLand
     ? (num('lotAcres') > 0 ? t('{n} ac', { n: num('lotAcres') }) : '')
     : [num('beds') > 0 && t('{n} bd', { n: num('beds') }), num('baths') > 0 && t('{n} ba', { n: num('baths') }),
@@ -930,6 +943,16 @@ export default function ListingForm({
             </div>
           )}
         </section>
+
+        {/* Як оголошення виглядатиме у видачі Google — у списку розділів і на кроці опису */}
+        {(overview || step === last) && (
+          <div className="lf__group lf__google">
+            <div className="lf__group-head"><b>{t('How it looks on Google')}</b>
+              <span className="tiny muted">{t('Built from the type, area, price and the start of the description. Updates as you type.')}</span></div>
+            <GooglePreview build={(l) => listingSnippet(googleListing, l)}
+              hint={t('Write a description (and a Spanish one for /es): its first lines go into the Google snippet.')} />
+          </div>
+        )}
 
         {autoNote && <p className="lf__auto tiny muted" role="status">{autoNote}</p>}
 

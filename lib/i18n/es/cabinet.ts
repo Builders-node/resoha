@@ -1289,4 +1289,17 @@ export const ES_CABINET: Record<string, string> = {
   'Leads not marked handled yet': 'Contactos aún sin marcar como atendidos',
   'Add a listing and its views and leads appear here.': 'Agregue una propiedad y aquí verá sus vistas y contactos.',
   'Whose listings': 'De quién son las propiedades',
+  // превью Google в редакторах (GooglePreview)
+  'How it looks on Google': 'Cómo se ve en Google',
+  'How you appear on Google': 'Cómo aparece usted en Google',
+  'Title: {n} of {max} characters': 'Título: {n} de {max} caracteres',
+  'Description: {n} of {max}': 'Descripción: {n} de {max}',
+  'The title is longer than Google shows: the end is cut off. Shorten the name.': 'El título es más largo de lo que muestra Google: el final se corta. Acorte el nombre.',
+  'Built from the type, area, price and the start of the description. Updates as you type.': 'Se arma con el tipo, la zona, el precio y el inicio de la descripción. Se actualiza mientras escribe.',
+  'Write a description (and a Spanish one for /es): its first lines go into the Google snippet.': 'Escriba una descripción (y otra en español para /es): sus primeras líneas aparecen en el resultado de Google.',
+  'Write a description: its first lines go into the Google snippet.': 'Escriba una descripción: sus primeras líneas aparecen en el resultado de Google.',
+  'Write at least 70 characters in About to use your own words in Google instead of the standard line.': 'Escriba al menos 70 caracteres en «Acerca de» para que Google muestre sus propias palabras en lugar de la línea estándar.',
+  'This is how your agent page shows up in Google search. It changes when you edit your name or About.': 'Así aparece su página de agente en la búsqueda de Google. Cambia cuando edita su nombre o «Acerca de».',
+  'The project page in Google search. Updates as you type the name and description.': 'La página del proyecto en la búsqueda de Google. Se actualiza mientras escribe el nombre y la descripción.',
+  'Your company': 'Su empresa',
 };

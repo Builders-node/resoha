@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from './Icon';
 import AdminModal from './AdminModal';
+import { FormGooglePreview, field } from './GooglePreview';
+import { agencySnippet, agentSnippet } from '@/lib/snippet';
 import RowActions from './RowActions';
 import { toast } from './Toaster';
 import type { Agency, Agent } from '@/lib/types';
@@ -286,6 +288,10 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
                 <textarea className="input" name="about" defaultValue={agency.about} /></div>
               <div className="field full"><label>{t('Brand colour — shown on the agency tile')}</label>
                 <BrandPicker value={brand} onChange={setBrand} /></div>
+              <div className="field full"><label>{t('How it looks on Google')}</label>
+                <FormGooglePreview
+                  build={(fd, l) => agencySnippet({ id: agency.id, name: field(fd, 'name', agency.name), about: field(fd, 'about', agency.about) }, l)}
+                  hint={t('Write at least 70 characters in About to use your own words in Google instead of the standard line.')} /></div>
               <div className="full adm-modal__foot">
                 <button type="button" className="link-under" onClick={() => setOpen(false)}>{t('Cancel')}</button>
                 <button className="btn btn--primary">{t('Save agency')}</button>
@@ -433,6 +439,10 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
               <div className="field"><label>{t('Phone')}</label><PhoneInput name="phone" defaultValue={m.phone} /></div>
               <div className="field"><label>{t('WhatsApp')}</label><PhoneInput name="whatsapp" defaultValue={m.whatsapp} /></div>
               <div className="field full"><label>{t('About')}</label><textarea className="input" name="about" defaultValue={m.about} /></div>
+              <div className="field full"><label>{t('How it looks on Google')}</label>
+                <FormGooglePreview
+                  build={(fd, l) => agentSnippet({ id: m.id, name: field(fd, 'name', m.name), agency: agency.name, about: field(fd, 'about', m.about) }, l)}
+                  hint={t('Write at least 70 characters in About to use your own words in Google instead of the standard line.')} /></div>
               <div className="field full switch-inline">
                 <label><input type="checkbox" name="active" defaultChecked={m.active} /> {t('Account active')}</label>
               </div>
