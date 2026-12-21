@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { localized, metaDescription } from '@/lib/seoMeta';
+import { localized } from '@/lib/seoMeta';
+import { agentSnippet } from '@/lib/snippet';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
@@ -10,7 +11,7 @@ import { TelegramMark, ViberMark, WhatsAppMark } from '@/components/AgentContact
 import { agentAgencies, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
 import { nListings, replyLabel, telegramHref } from '@/lib/format';
 import { getSession } from '@/lib/session';
-import { getLang, getLp, getT } from '@/lib/i18n/server';
+import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
 import { SITE_NAME } from '@/lib/site';
 import Avatar from '@/components/Avatar';
@@ -29,13 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const a = await loadAgent(id);
   if (!a) return { title: `Agent not found — ${SITE_NAME}` };
-  const [t, lang] = await Promise.all([getT(), getLang()]);
-  // «про себе» ріелтор пише англійською — на /es шаблон, а не англійський текст
-  const about = lang === 'en' ? (a.about ?? '').trim() : '';
-  return localized(`/agents/${a.id}`, {
-    title: `${a.name} — ${a.agency || t('realtor')} | ${SITE_NAME}`,
-    description: metaDescription(about.length >= 70 ? about : t('{name}, realtor in Honduras: listings and contact details.', { name: a.name })),
-  });
+  const lang = await getLang();
+  // той самий сніпет показує превʼю «How you appear on Google» у профілі (lib/snippet.ts)
+  const s = agentSnippet(a, lang);
+  return localized(s.path, { title: s.title, description: s.description }, lang);
 }
 
 export default async function AgentPage({ params, searchParams }: {

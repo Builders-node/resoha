@@ -6,23 +6,8 @@ import { SITE_NAME } from './site';
 import { ES_META } from './i18n/es/meta';
 import { makeT } from './i18n';
 
-/** Межі сніпета: <title> до 65 знаків, meta description до 155 — довше Google обрізає. */
-export const TITLE_LIMIT = 65;
-export const DESCRIPTION_LIMIT = 155;
-
-/**
- * meta description до 155 знаків: довше Google обрізає посеред слова. Ріжемо по межі
- * речення, якщо воно не надто коротке, інакше по межі слова з «…».
- */
-export function metaDescription(text: string, max = DESCRIPTION_LIMIT): string {
-  const s = text.replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max);
-  const dot = cut.lastIndexOf('. ');
-  if (dot >= 100) return cut.slice(0, dot + 1);
-  const sp = cut.lastIndexOf(' ', max - 1);
-  return `${cut.slice(0, sp > 0 ? sp : max - 1).replace(/[\s,;:—–-]+$/, '')}…`;
-}
+export { TITLE_LIMIT, DESCRIPTION_LIMIT, metaDescription } from './snippet';
+import { metaDescription, fitTitle } from './snippet';
 
 /** og:locale для кожної мови; es_LA — іспанська Латинської Америки у словнику Open Graph. */
 export const OG_LOCALE: Record<Lang, string> = { en: 'en_US', es: 'es_LA' };
@@ -95,10 +80,7 @@ function withText(meta: Metadata, o: { title?: string; description?: string }): 
  */
 function fitSnippet(meta: Metadata): Metadata {
   const out = { ...meta };
-  const suffix = ` | ${SITE_NAME}`;
-  if (typeof out.title === 'string' && out.title.length > TITLE_LIMIT && out.title.endsWith(suffix)) {
-    out.title = out.title.slice(0, -suffix.length);
-  }
+  if (typeof out.title === 'string') out.title = fitTitle(out.title);
   if (typeof out.description === 'string') out.description = metaDescription(out.description);
   return out;
 }

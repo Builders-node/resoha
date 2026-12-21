@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { localized } from '@/lib/seoMeta';
+import { agencySnippet } from '@/lib/snippet';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
@@ -14,7 +15,7 @@ import { ALL_LISTINGS, agencyMembers, getAgency, getFavorites, queryListings } f
 import { trackPromo } from '@/lib/promo';
 import { fmtNumber, nListings } from '@/lib/format';
 import { getSession } from '@/lib/session';
-import { getLang, getLp, getT } from '@/lib/i18n/server';
+import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n';
 import { SITE_NAME } from '@/lib/site';
 import Avatar from '@/components/Avatar';
@@ -32,9 +33,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const a = await loadAgency(id);
   if (!a) return { title: `Agency not found — ${SITE_NAME}` };
-  return localized(`/agency/${a.id}`, {
-    title: `${a.name} — ${(await getT())('real estate agency on Roatán')} | ${SITE_NAME}`,
-  });
+  const lang = await getLang();
+  // той самий сніпет показує превʼю Google у профілі агенції (lib/snippet.ts)
+  const s = agencySnippet(a, lang);
+  return localized(s.path, { title: s.title, description: s.description }, lang);
 }
 
 const PER_PAGE = 24;

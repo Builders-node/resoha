@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { localized } from '@/lib/seoMeta';
+import { listingSnippet } from '@/lib/snippet';
 import type { Listing } from '@/lib/types';
 import Link from 'next/link';
 import { lifecycle } from '@/lib/lifecycle';
@@ -33,7 +34,7 @@ import { FOREIGN_LIMIT_SQM, LAND_FIELDS, isChecked, landLabel, landNumbers, land
 import { fmtDate as fmtDay } from '@/lib/format';
 import { currentUser } from '@/lib/session';
 import { breadcrumbLd, graph, listingLd } from '@/lib/seo';
-import { listingCrumbs, listingExploreLinks, listingMetaDescription, listingMetaTitle, listingSummary } from '@/lib/listingSeo';
+import { listingCrumbs, listingExploreLinks, listingMetaTitle, listingSummary } from '@/lib/listingSeo';
 import { categoryLabel, nearbyDistance } from '@/lib/nearby';
 import { fmtKm, kindIcon, kindLabel, nearestByKind, placeName } from '@/lib/mapPlaces';
 import { OPEN_STATUSES, stageLabel, statusLabel } from '@/lib/units';
@@ -72,10 +73,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   // заголовок і опис — мовою адреси (/es) і з фактів: тип, угода, район, місто, ціна
   const lang = await getLang();
+  // той самий сніпет показує превʼю Google у редакторі оголошення (lib/snippet.ts)
+  const s = listingSnippet(l, lang);
   const title = listingMetaTitle(l, lang);
-  const description = listingMetaDescription(l, lang);
-  return localized(`/listings/${l.id}`, {
-    title: `${title} | ${SITE_NAME}`,
+  const description = s.description;
+  return localized(s.path, {
+    title: s.title,
     description,
     openGraph: { title, description, url: `/listings/${l.id}`, type: 'website', siteName: SITE_NAME },
     other: {

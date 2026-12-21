@@ -1,13 +1,13 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { localized, metaDescription } from './seoMeta';
+import { developmentCity, developmentSnippet } from './snippet';
 import { notFound } from 'next/navigation';
 import { getAgent, getDevelopment, listBuildings, listDocuments, listNews, listProgress, queryListings } from './db';
 import { currentUser } from './session';
 import { fromPrice } from './units';
 import type { Listing } from './types';
 import { SITE_NAME } from './site';
-import { regionByName, regionOfArea } from './regions';
 import { getLang, getLp, getT } from './i18n/server';
 import { guideOf } from './content/residentGuides';
 
@@ -69,16 +69,15 @@ export async function developmentMetadata(slug: string, tab?: { path: string; la
   if (!d) return { title: `Development not found — ${SITE_NAME}` };
   const [t, lang] = await Promise.all([getT(), getLang()]);
   // місто ЖК з колонки island, а якщо там порожньо — з району (не «Roatán» за замовчуванням)
-  const city = regionByName(d.island)?.name ?? regionOfArea(d.neighborhood)?.name ?? d.island;
-  const title = tab ? `${d.name}: ${t(tab.label).toLowerCase()} — ${d.neighborhood}, ${city}`
-    : t('{name} — new development in {area}, {city}', { name: d.name, area: d.neighborhood, city });
-  // опис ЖК у базі англійський — на /es беремо перекладений шаблон, а не англійський текст
-  const fallback = t('{name}: apartments for sale and rent in {area}, {city}.', { name: d.name, area: d.neighborhood, city });
-  const description = metaDescription(tab ? `${d.name}: ${t(tab.about)}`
-    : (lang === 'en' ? d.text : '') || fallback);
+  const city = developmentCity(d);
+  // головна сторінка ЖК — той самий сніпет, що в превʼю Google у редакторі проєкту (lib/snippet.ts)
+  const main = developmentSnippet(d, lang);
+  const full = tab ? `${d.name}: ${t(tab.label).toLowerCase()} — ${d.neighborhood}, ${city} | ${SITE_NAME}` : main.title;
+  const title = full.replace(/ \| [^|]+$/, '');
+  const description = tab ? metaDescription(`${d.name}: ${t(tab.about)}`) : main.description;
   const url = `/developments/${d.slug}${tab ? `/${tab.path}` : ''}`;
   return localized(url, {
-    title: `${title} | ${SITE_NAME}`,
+    title: full,
     description,
     openGraph: { title, description, url, type: 'website', siteName: SITE_NAME, images: d.photos.slice(0, 1) },
   });
