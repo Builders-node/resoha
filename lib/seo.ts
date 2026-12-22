@@ -174,7 +174,8 @@ export function listingLd(l: Listing, opts: {
 } = {}) {
   const url = abs(`/listings/${l.id}`);
   const region = regionByName(l.island) ?? REGIONS[0];
-  const photos = l.photos.filter((p) => p.startsWith('http') || p.startsWith('/')).map(abs);
+  const photoSrc = l.photos.filter((p) => p.startsWith('http') || p.startsWith('/'));
+  const photos = photoSrc.map(abs);
   const features = amenities(l);
   const place = {
     '@type': l.type === 'condo' ? 'Apartment' : l.type === 'house' ? 'SingleFamilyResidence' : 'Place',
@@ -187,7 +188,10 @@ export function listingLd(l: Listing, opts: {
       addressCountry: 'HN',
     },
     geo: l.lat && l.lng ? { '@type': 'GeoCoordinates', latitude: l.lat, longitude: l.lng } : undefined,
-    ...(photos.length ? { photo: photos.slice(0, 10).map((u) => ({ '@type': 'ImageObject', url: u })) } : {}),
+    // подпис ріелтора до фото (photo_alts, 0126) — у caption, щоб Google Images знав, що на ньому
+    ...(photos.length ? { photo: photoSrc.slice(0, 10).map((p) => ({
+      '@type': 'ImageObject', url: abs(p), ...(l.photoAlts?.[p] ? { caption: l.photoAlts[p] } : {}),
+    })) } : {}),
     ...(l.type !== 'land' && l.beds > 0 ? { numberOfRooms: l.beds, numberOfBedrooms: l.beds } : {}),
     ...(l.type !== 'land' && l.baths > 0 ? { numberOfBathroomsTotal: l.baths } : {}),
     ...(l.sqft > 0 ? { floorSize: { '@type': 'QuantitativeValue', value: l.sqft, unitCode: 'FTK' } } : {}),

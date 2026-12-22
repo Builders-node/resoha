@@ -3,6 +3,7 @@ import type { AgencyRole } from './teamRoles';
 import type { ListingDetails } from './details';
 import type { NearbyPlace } from './nearby';
 import type { PhotoRooms } from './rooms';
+import type { PhotoAlts } from './photoAlt';
 import type { BuildingStage, DocKind, RentalRule, SalesStatus, UnitStatus } from './units';
 
 export type Deal = 'sale' | 'rent';
@@ -167,6 +168,8 @@ export interface Listing {
   updatedAt: string;
   /** Фототур: кімната для кожного фото (lib/rooms.ts) */
   photoRooms: PhotoRooms;
+  /** Alt-текст фото для Google і читачів екрана (lib/photoAlt.ts, міграція 0126); порожньо — складаємо самі */
+  photoAlts: PhotoAlts;
   floorplan: string;         // план квартири; спільний для однакових квартир ЖК
   /** Модерація: чернетка → на перевірці → опубліковано / відхилено (міграція 0049) */
   review: ListingReview;

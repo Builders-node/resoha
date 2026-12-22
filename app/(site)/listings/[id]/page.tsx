@@ -244,7 +244,7 @@ export default async function PropertyPage({ params, searchParams }: {
         </div>
       )}
       <div className="gallery-wrap page-top">
-        <Gallery photos={listing.photos} title={listing.title} />
+        <Gallery photos={listing.photos} title={listing.title} alts={listing.photoAlts} rooms={listing.photoRooms} />
       </div>
 
       <div className="prop">
@@ -503,7 +503,7 @@ export default async function PropertyPage({ params, searchParams }: {
           )}
 
           {/* Фототур — коли ріелтор позначив кімнати на фото; інакше лишається галерея вгорі */}
-          <PhotoTour groups={photoTour(listing.photos, listing.photoRooms)} title={listing.title} />
+          <PhotoTour groups={photoTour(listing.photos, listing.photoRooms)} title={listing.title} alts={listing.photoAlts} />
 
           {/* відео й 3D-тур ріелтора (0069); у квартири ЖК без своїх — відео й тур самого ЖК */}
           {(listing.video || listing.tour || dev?.video || dev?.tour) && (
