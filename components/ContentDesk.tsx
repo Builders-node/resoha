@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminModal from './AdminModal';
 import EmptyState from './EmptyState';
 import Icon from './Icon';
-import PhotoUploader from './PhotoUploader';
 import RowActions from './RowActions';
 import Select from './Select';
 import { ask } from './Confirm';
@@ -414,11 +413,12 @@ export default function ContentDesk({ mode }: { mode: 'admin' | 'author' }) {
         <AdminModal title="Author page" sub={<>Shown at <a className="link-under" href={`/authors/${profile.slug}`} target="_blank" rel="noreferrer">hogarli.com/authors/{profile.slug}</a> and under every text you write.</>}
           onClose={() => setProfile(false)}>
           <form className="form-grid" onSubmit={saveProfile}>
-            <div className="field full"><label>Your photo</label>
-              <PhotoUploader value={profile.photo ? [profile.photo] : []} onChange={(v) => setProfile({ ...profile, photo: v[v.length - 1] ?? '' })} max={1} />
-              <span className="tiny muted">A real photo of you, face clearly visible. It shows on your author page and next to your name.</span></div>
-            <div className="field full"><label>Name</label>
-              <input className="input" required minLength={2} maxLength={80} value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></div>
+            <div className="field full"><label>Name and photo</label>
+              <div className="author-acc">
+                {profile.photo ? <img className="ava ava--44" src={profile.photo} alt="" /> : <span className="ava ava--ini ava--44">{profile.name.slice(0, 1)}</span>}
+                <div><b>{profile.name}</b>
+                  <span className="small muted">The same as in your account. <a className="link-under" href="/profile">Change them in your profile</a></span></div>
+              </div></div>
             <div className="field"><label>Role</label>
               <input className="input" maxLength={120} value={profile.role} onChange={(e) => setProfile({ ...profile, role: e.target.value })} placeholder="Realtor in West Bay" /></div>
             <div className="field"><label>Role in Spanish</label>

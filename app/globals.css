@@ -4320,6 +4320,9 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 .lp .ix-hero{padding:0 0 32px}
 /* фото автора над капітеллю на сторінці /authors/<slug> */
 .author-ava{display:block;width:120px;height:120px;margin:0 auto 20px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--bg-soft)}
+.author-acc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);background:var(--bg-soft)}
+.author-acc b{display:block;font-size:15px;font-weight:600}
+.author-acc .small{display:block;color:var(--ink-2)}
 .ix-hero__status{margin:-16px auto 24px;font-size:13px;color:var(--ink-2);text-align:center}
 /* иконка стоит в строке текста, а не отдельной строкой над ним, когда текст переносится */
 .ix-hero__status > svg,.ix-note > svg{display:inline-block;vertical-align:-3px;margin-right:6px}

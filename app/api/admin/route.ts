@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
+import { CONTENT_TAG } from '@/lib/content/store';
 import {
   adminDeleteListing, adminListAgencies, adminListLog, adminListOwners, adminListReviews, adminListUsers,
   adminLog, adminOverview, adminSetAgencyFlags, adminSetListingFlags, adminSetProfileFlags, adminMakeRealtor,
@@ -138,6 +140,7 @@ export async function POST(req: Request) {
         });
         if (!item) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
         await record('profile');
+        if (item.isAuthor && name) revalidateTag(CONTENT_TAG, { expire: 0 });
         return NextResponse.json({ item });
       }
       // покупець → ріелтор у тому ж акаунті; назад не повертаємо (оголошення й заявки тримаються на ролі agent)
