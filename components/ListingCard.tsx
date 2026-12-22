@@ -55,7 +55,7 @@ export default function ListingCard({
           ? <span className="badge badge--sponsored" title={t('Paid placement')}>{t('Sponsored')}</span>
           : l.featured && <span className="badge badge--featured"><Icon name="star" size={12} /> {t('Featured')}</span>}
         {/* продаж — звичайний випадок, підписуємо лише оренду */}
-        {l.deal === 'rent' && <span className="badge badge--accent">{t('For rent')}</span>}
+        {l.deal === 'rent' && <span className="badge badge--accent">{t(l.details?.term === 'mid' ? 'Mid-term rent' : 'For rent')}</span>}
         {cut >= 1 && <span className="badge badge--cut">{t('Price cut {n}%', { n: cut })}</span>}
         {isNew && !cut && <span className="badge badge--new">{t('New')}</span>}
         {l.status !== 'available' && <span className="badge">{t(statusLabel(l.status))}</span>}

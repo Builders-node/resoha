@@ -25,6 +25,8 @@ export type Filters = {
   ready: boolean;
   /** оренда: меблі, тварини, паркінг, кондиціонер */
   furnished: boolean;
+  /** оренда на кілька місяців (details.term = mid) */
+  midTerm: boolean;
   pets: boolean;
   parking: boolean;
   ac: boolean;
@@ -48,7 +50,7 @@ export const EMPTY_FILTERS: Filters = {
   deal: '', type: '', island: '', neighborhoods: [], beds: [], bathsMin: '',
   priceMin: '', priceMax: '', sqftMin: '', sqftMax: '', lotMin: '', lotMax: '',
   hoaMax: '', yearMin: '', oceanfront: false, titled: false, ownerFinancing: false, ready: false,
-  furnished: false, pets: false, parking: false, ac: false, build: '', reduced: false, media: false, days: '',
+  furnished: false, midTerm: false, pets: false, parking: false, ac: false, build: '', reduced: false, media: false, days: '',
   tags: [], agentId: '', agencyId: '', q: '', sort: '', bbox: '',
 };
 
@@ -79,6 +81,7 @@ export function toQuery(f: Filters): string {
   if (f.ownerFinancing) p.set('ownerFinancing', '1');
   if (f.ready && f.type === 'land') p.set('ready', '1');
   if (f.furnished) p.set('furnished', '1');
+  if (f.midTerm) p.set('midTerm', '1');
   if (f.pets) p.set('pets', '1');
   if (f.parking) p.set('parking', '1');
   if (f.ac) p.set('ac', '1');
@@ -117,7 +120,7 @@ export function fromParams(bag: ParamBag): Filters {
     titled: get('titled') === '1',
     ownerFinancing: get('ownerFinancing') === '1',
     ready: get('ready') === '1',
-    furnished: get('furnished') === '1', pets: get('pets') === '1',
+    furnished: get('furnished') === '1', midTerm: get('midTerm') === '1', pets: get('pets') === '1',
     parking: get('parking') === '1', ac: get('ac') === '1',
     build: ['new', 'resale'].includes(get('build')) ? get('build') : '',
     reduced: get('reduced') === '1',
@@ -145,7 +148,7 @@ export function countActive(f: Filters): number {
   if (f.titled) n++;
   if (f.ownerFinancing) n++;
   if (f.ready && f.type === 'land') n++;
-  for (const k of ['furnished', 'pets', 'parking', 'ac', 'reduced', 'media'] as const) if (f[k]) n++;
+  for (const k of ['furnished', 'midTerm', 'pets', 'parking', 'ac', 'reduced', 'media'] as const) if (f[k]) n++;
   if (f.build) n++;
   if (f.days) n++;
   n += f.tags.length;
@@ -216,6 +219,7 @@ export function toListingQuery(sp: URLSearchParams): ListingQuery {
     ownerFinancing: flag('ownerFinancing'),
     ready: sp.get('type') === 'land' ? flag('ready') : undefined,
     furnished: flag('furnished'),
+    midTerm: flag('midTerm'),
     pets: flag('pets'),
     parking: flag('parking'),
     ac: flag('ac'),

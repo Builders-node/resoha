@@ -340,6 +340,7 @@ function applyFilters(sel: any, q: ListingQuery) {
     anyOf.push(q.beds.map((b) => (b >= 4 ? 'beds.gte.4' : `beds.eq.${b}`)).join(','));
   }
   // характеристики живуть у details (міграція 0036)
+  if (q.midTerm) sel = sel.eq('details->>term', 'mid');
   if (q.furnished) sel = sel.in('details->>furnished', ['furnished', 'partly']);
   if (q.pets) sel = sel.in('details->>pets', ['yes', 'ask']);
   if (q.parking) sel = sel.in('details->>parking', ['garage', 'covered', 'open', 'street']);
