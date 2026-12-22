@@ -4,20 +4,23 @@ import Icon from './Icon';
 import { toast } from './Toaster';
 import { uploadPhotos } from '@/lib/uploadPhotos';
 import { ROOMS, type PhotoRooms, type RoomKey } from '@/lib/rooms';
+import { ALT_MAX, type PhotoAlts } from '@/lib/photoAlt';
 import { useT } from './LangProvider';
 import Select from './Select';
 
 /**
  * Завантаження фото обʼєкта: файли стискаються в браузері й одразу летять у Storage, у формі лишаються URL.
  * З rooms — під кожним фото вибір кімнати для фототуру на сторінці оголошення.
+ * З alts — під кожним фото поле alt-тексту: що на фото, для Google Images і читачів екрана.
  * watermark — ледь помітний знак hogarli на фото обʼєкта (не на лого й планах).
  * Порядок міняється перетягуванням або стрілками (на телефоні).
  */
 export default function PhotoUploader({
-  value, onChange, max = 50, rooms, onRoomsChange, watermark = false,
+  value, onChange, max = 50, rooms, onRoomsChange, alts, onAltsChange, watermark = false,
 }: {
   value: string[]; onChange: (urls: string[]) => void; max?: number;
-  rooms?: PhotoRooms; onRoomsChange?: (rooms: PhotoRooms) => void; watermark?: boolean;
+  rooms?: PhotoRooms; onRoomsChange?: (rooms: PhotoRooms) => void;
+  alts?: PhotoAlts; onAltsChange?: (alts: PhotoAlts) => void; watermark?: boolean;
 }) {
   const t = useT();
   const [busy, setBusy] = useState('');
@@ -59,6 +62,12 @@ export default function PhotoUploader({
     if (room) next[url] = room as RoomKey; else delete next[url];
     onRoomsChange(next);
   };
+  const setAlt = (url: string, text: string) => {
+    if (!alts || !onAltsChange) return;
+    const next = { ...alts };
+    if (text) next[url] = text.slice(0, ALT_MAX); else delete next[url];
+    onAltsChange(next);
+  };
   const makeCover = (url: string) => onChange([url, ...value.filter((u) => u !== url)]);
   const move = (url: string, dir: -1 | 1) => {
     const i = value.indexOf(url);
@@ -92,29 +101,37 @@ export default function PhotoUploader({
       {value.length > 0 && (
         <div className="shots">
           {value.map((url, i) => (
-            <figure key={url} className={`shot ${dragged === url ? 'is-dragged' : ''} ${target === url && dragged !== url ? 'is-target' : ''}`}
-              draggable={value.length > 1}
-              onDragStart={(e) => { setDragged(url); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', url); }}
-              onDragEnd={() => { setDragged(null); setTarget(null); }}
-              onDragOver={(e) => { if (!isPhotoDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setTarget(url); }}
-              onDragLeave={() => setTarget((t) => (t === url ? null : t))}
-              onDrop={(e) => { if (!isPhotoDrag(e)) return; e.preventDefault(); dropOn(url); setDragged(null); setTarget(null); }}>
-              <img src={url} alt="" draggable={false} />
-              {i === 0 && <span className="badge badge--brand shot__cover">{t('Cover')}</span>}
-              {rooms && (
-                <Select className={`shot__room ${rooms[url] ? 'is-set' : ''}`} value={rooms[url] ?? ''}
-                  onChange={(e) => setRoom(url, e.target.value)} aria-label={t('Room in this photo')}>
-                  <option value="">{t('Room…')}</option>
-                  {ROOMS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                </Select>
+            <div key={url} className="shot-wrap">
+              <figure className={`shot ${dragged === url ? 'is-dragged' : ''} ${target === url && dragged !== url ? 'is-target' : ''}`}
+                draggable={value.length > 1}
+                onDragStart={(e) => { setDragged(url); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', url); }}
+                onDragEnd={() => { setDragged(null); setTarget(null); }}
+                onDragOver={(e) => { if (!isPhotoDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setTarget(url); }}
+                onDragLeave={() => setTarget((t) => (t === url ? null : t))}
+                onDrop={(e) => { if (!isPhotoDrag(e)) return; e.preventDefault(); dropOn(url); setDragged(null); setTarget(null); }}>
+                <img src={url} alt={alts?.[url] ?? ''} draggable={false} />
+                {i === 0 && <span className="badge badge--brand shot__cover">{t('Cover')}</span>}
+                {rooms && (
+                  <Select className={`shot__room ${rooms[url] ? 'is-set' : ''}`} value={rooms[url] ?? ''}
+                    onChange={(e) => setRoom(url, e.target.value)} aria-label={t('Room in this photo')}>
+                    <option value="">{t('Room…')}</option>
+                    {ROOMS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                  </Select>
+                )}
+                <div className="shot__bar">
+                  <button type="button" className="btn btn--sm btn--ghost" onClick={() => move(url, -1)} disabled={i === 0} aria-label={t('Move left')}>←</button>
+                  {i !== 0 && <button type="button" className="btn btn--sm btn--ghost" onClick={() => makeCover(url)}>{t('Cover')}</button>}
+                  <button type="button" className="btn btn--sm btn--ghost" onClick={() => move(url, 1)} disabled={i === value.length - 1} aria-label={t('Move right')}>→</button>
+                  <button type="button" className="btn btn--sm btn--danger btn--icon" title={t('Remove photo')} aria-label={t('Remove photo')} onClick={() => remove(url)}><Icon name="trash" size={16} /></button>
+                </div>
+              </figure>
+              {alts && (
+                <input className="input input--sm shot__alt" value={alts[url] ?? ''} maxLength={ALT_MAX}
+                  onChange={(e) => setAlt(url, e.target.value)}
+                  placeholder={t('Alt text: what’s in the photo')}
+                  aria-label={t('Alt text for photo {n}', { n: i + 1 })} title={t('Alt text for photo {n}', { n: i + 1 })} />
               )}
-              <div className="shot__bar">
-                <button type="button" className="btn btn--sm btn--ghost" onClick={() => move(url, -1)} disabled={i === 0} aria-label={t('Move left')}>←</button>
-                {i !== 0 && <button type="button" className="btn btn--sm btn--ghost" onClick={() => makeCover(url)}>{t('Cover')}</button>}
-                <button type="button" className="btn btn--sm btn--ghost" onClick={() => move(url, 1)} disabled={i === value.length - 1} aria-label={t('Move right')}>→</button>
-                <button type="button" className="btn btn--sm btn--danger btn--icon" title={t('Remove photo')} aria-label={t('Remove photo')} onClick={() => remove(url)}><Icon name="trash" size={16} /></button>
-              </div>
-            </figure>
+            </div>
           ))}
         </div>
       )}
@@ -124,6 +141,7 @@ export default function PhotoUploader({
           ? t('{n} of {max} photos', { n: value.length, max })
           : t('No photos yet — the listing will show a placeholder until you add some.')}
         {rooms && value.length > 0 && ` · ${t('Pick the room on each photo to build a photo tour on the listing page.')}`}
+        {alts && value.length > 0 && ` · ${t('Describe each photo in a few words, like “Ocean view from the master bedroom” — Google shows it in image search. Left empty, we use the listing title and room.')}`}
       </p>
     </div>
   );

@@ -48,7 +48,7 @@ export default function ListingCard({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <Photo src={l.photos[0]} alt={l.title} eager={eager} />
+      <Photo src={l.photos[0]} alt={l.photoAlts?.[l.photos[0]] || l.title} eager={eager} />
       <div className="card__badges">
         {/* платне місце в пошуку підписане чесно — «Sponsored», а не просто Featured */}
         {l.sponsored
