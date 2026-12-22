@@ -21,6 +21,8 @@ export type AuthorProfile = {
   sameAs: string[];
   /** справжнє фото людини (з бази, content_authors.photo); немає — без фото */
   photo?: string;
+  /** акаунт на сайті, якщо автор пише сам (content_authors.user_id, міграція 0124) */
+  userId?: string;
 };
 
 export const AUTHORS: AuthorProfile[] = [

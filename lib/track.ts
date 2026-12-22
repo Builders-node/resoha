@@ -147,6 +147,19 @@ export async function trackAfterResponse(target: Target, kind: EventKind, opts: 
   });
 }
 
+/** Перегляд статті блогу чи гайда (міграція 0125): шле браузер (ContentViewBeacon), ботів відсіюємо тут. */
+export async function trackContentViewAfterResponse(kind: 'post' | 'guide', slug: string, h: Headers) {
+  const ua = h.get('user-agent') ?? '';
+  if (!ua || BOT.test(ua) || !fromProdHost(h)) return;
+  const client = await supabaseServer();
+  const row = { p_kind: kind, p_slug: slug.slice(0, 120), p_visitor: visitorOf(h) };
+  after(async () => {
+    const { error } = await serverRpc(client, 'track_content_view', row);
+    // до міграції 0125 функції немає — сторінка від цього не страждає
+    if (error && !/track_content_view|PGRST202/.test(`${error.code} ${error.message}`)) console.error('track_content_view failed:', error.message);
+  });
+}
+
 type SearchFacts = {
   deal?: string; type?: string; neighborhoods?: string[]; priceMin?: number; priceMax?: number;
   beds?: number[]; q?: string;

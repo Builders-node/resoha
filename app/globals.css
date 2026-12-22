@@ -4861,11 +4861,11 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
 .pf-card{position:static;grid-template-columns:auto minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;
   column-gap:20px;row-gap:4px;padding:24px}
 .pf-card > *{grid-column:2}
-.pf-card > :first-child{grid-column:1;grid-row:1 / span 4;align-self:center}
+.pf-card > :first-child{grid-column:1;grid-row:1 / span 5;align-self:center}
 .pf-card__name{margin:0}
 .pf-card__badge{margin:4px 0 0}
 .pf-card__facts{margin:6px 0 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:4px 16px}
-.pf-card__out{grid-column:3;grid-row:1 / span 4;align-self:center;margin:0}
+.pf-card__out{grid-column:3;grid-row:1 / span 5;align-self:center;margin:0}
 .pf-card .avatar-pick--big,.pf-card .avatar-pick--big .ava{width:88px;height:88px}
 @media (max-width:1100px) and (min-width:761px){ .pf{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:560px){
@@ -6335,3 +6335,19 @@ li.gs__row{cursor:default;padding:10px 16px}
   .cshow__print-qr svg{width:72px;height:72px}
   .cshow__cta .btn{flex:1 1 100%;justify-content:center}
 }
+
+/* ── Автори (міграції 0124–0125): картка профілю, сторінка автора, список /authors ── */
+.pf-card__author{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.pf-card__author .pill{display:inline-flex;align-items:center;gap:4px}
+.top-pill + .top-pill{margin-left:8px}
+.author-hero__agent{margin:-12px auto 24px;font-size:15px;text-align:center}
+.author-texts__tabs{margin-bottom:20px}
+.author-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.author-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:inherit;text-decoration:none}
+.author-card:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.author-card__ava{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 30%;margin-bottom:8px;background:var(--bg)}
+.author-card__ava--empty{display:grid;place-items:center;background:var(--orange-soft);color:var(--orange-ink);font-size:20px;font-weight:600}
+.author-card__name{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.author-card__n{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;font-size:13px;color:var(--ink-2)}
+@media (max-width:1080px){ .author-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .author-grid{grid-template-columns:minmax(0,1fr)} }

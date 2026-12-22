@@ -73,6 +73,7 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
         </div>
         <div className="prose__cta-btns">
           <Link className="btn btn--primary" href={lp('/guides')}>{t('Read the guides')} <Icon name="arrowRight" size={18} /></Link>
+          <Link className="btn btn--ghost" href={lp('/authors')}>{t('Who writes for Hogarli')}</Link>
           <a className="btn btn--ghost" href={lp('/blog/rss.xml')}>{t('RSS feed')}</a>
         </div>
       </section>
