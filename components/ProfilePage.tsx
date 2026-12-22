@@ -17,7 +17,7 @@ import type { Profile } from '@/lib/types';
  * Ріелтору (і власнику агенції, і забудовнику) додаються лише поля публічної сторінки агента
  * (Viber, Telegram, досвід, «About») і перевірка з бейджем — решта однакова.
  */
-export default function ProfilePage({ user, authorSlug }: { user: Profile; authorSlug?: string }) {
+export default function ProfilePage({ user, author }: { user: Profile; author?: { slug: string; role: string } }) {
   const t = useT();
   const router = useRouter();
   const [me, setMe] = useState(user);
@@ -49,7 +49,7 @@ export default function ProfilePage({ user, authorSlug }: { user: Profile; autho
     <div className="wrap dash dash--solo">
       <ProfileSettings
         name={me.name} avatar={me.avatar} verified={agent && user.verified} roleLine={roleLine} facts={[]}
-        author={authorSlug ? { href: `/authors/${authorSlug}` } : undefined}
+        author={author ? { href: `/authors/${author.slug}`, role: author.role } : undefined}
         onSaved={(p) => {
           setMe((m) => ({ ...m, ...p, experience: 'experience' in p ? Number(p.experience) || 0 : m.experience }));
           // імʼя в рейці й меню береться з сесії на сервері
