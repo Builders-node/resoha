@@ -1017,6 +1017,12 @@ UPPERCASE не используем, кроме подписей рейки `.si
   в `.mbar` — «Ask a question» с иконкой `chat`, в карточке раздела Details — строка «Viewings off».
   Массово — кнопка «Viewings» в `.bulk-bar` таблицы объявлений: второй строкой маленький `Select` «Turn viewings off / on» и `--primary` «Apply to N».
 
+- **Mid-term rent** (миграция 0127, `lib/details.ts`: `details.term = 'mid'`, `minMonths`, `maxMonths`; решение Edward 22.12.2026): аренда по месяцам,
+  по умолчанию от 1 до 3 месяцев, можно до 12. В редакторе объявления (только Rent) под ценой строка `.lf__row--3`: `Select` «Rental term»
+  (Long-term lease / Mid-term, by the month) и при mid-term — поля «From, months» и «Up to, months». На карточке каталога бейдж `badge--accent`
+  «Mid-term rent» вместо «For rent», на странице объявления — строка в «Details» с иконкой `calendar` «Mid-term · 1–3 months». В «Filters» → Living
+  у аренды переключатель «Mid-term, by the month» (`?midTerm=1`, чип `.fchips` «Mid-term»). Из Hestio Stay и через API приходит `rentTerm`
+  (`long` / `mid`) с `minMonths` / `maxMonths`.
 - **«How it looks on Google»** (`components/GooglePreview.tsx`, тексты — `lib/snippet.ts`): превью сниппета выдачи в редакторах —
   объявление (список разделов и шаг Description при создании, `.lf__group.lf__google`), агенция (`Agency profile` в кабинете и Admin → «Edit agency»),
   агент (секция в `/profile` и правка человека в People), застройщик (`DeveloperForm`), проект (Overview, плашка `.dsec`). Заголовок и описание

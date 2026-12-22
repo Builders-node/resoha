@@ -14,6 +14,7 @@ import {
 } from './listingImport';
 import { notifySecret } from './notify';
 import { SQFT_PER_M2 } from './format';
+import { MID_TERM_LIMIT, MID_TERM_MAX, MID_TERM_MIN, cleanDetails } from './details';
 import { islandFor } from './regions';
 import { SITE_URL } from './site';
 import { supabaseAnon } from './supabase/anon';
@@ -135,6 +136,8 @@ type Existing = ImportedListing & {
   agentId?: string; agentName?: string;
   /** 0106: проєкт (ЖК), будинок і квартира */
   development?: Ref | null; building?: Ref | null; unitNo?: string; floor?: number | null;
+  /** 0127: термін оренди — long або mid (1–12 місяців) */
+  rentTerm?: 'long' | 'mid'; minMonths?: number | null; maxMonths?: number | null;
 };
 
 /** Оголошення так, як його бачить API */
@@ -155,6 +158,10 @@ export function publicListing(e: Existing) {
     building: e.building ?? null,
     unitNo: e.unitNo ?? '',
     floor: e.floor ?? null,
+    ...(e.deal === 'rent' ? {
+      rentTerm: e.rentTerm ?? 'long',
+      ...(e.rentTerm === 'mid' ? { minMonths: e.minMonths ?? MID_TERM_MIN, maxMonths: e.maxMonths ?? MID_TERM_MAX } : {}),
+    } : {}),
     agent: e.agentId ? { id: e.agentId, name: e.agentName ?? '' } : undefined,
     createdAt: e.createdAt,
   };
@@ -244,6 +251,35 @@ function columnsOf(row: Partial<ImportRow>, fields: ImportField[]) {
   return out;
 }
 
+type TermValue = { term: 'mid'; minMonths: number; maxMonths: number } | null;
+
+/**
+ * Термін оренди з тіла запиту (0127): rentTerm / rent_term / term — long або mid,
+ * minMonths / maxMonths — від і до скількох місяців (1–12, за замовчуванням 1–3).
+ * Нічого не прислали — undefined (не чіпаємо); long — null (звичайна оренда).
+ */
+export function termOf(b: Record<string, unknown>): { value: TermValue } | 'error' | undefined {
+  const raw = [b.rentTerm, b.rent_term, b.term].find((v) => v !== undefined && v !== null);
+  const months = (v: unknown) => {
+    if (v === undefined || v === null || v === '') return undefined;
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= MID_TERM_LIMIT ? n : NaN;
+  };
+  const min = months(b.minMonths ?? b.min_months);
+  const max = months(b.maxMonths ?? b.max_months);
+  if (raw === undefined) return undefined;
+  const kind = String(raw).trim().toLowerCase().replace(/[\s_-]/g, '');
+  if (kind === 'long' || kind === 'longterm' || kind === '') return { value: null };
+  if (kind !== 'mid' && kind !== 'midterm') return 'error';
+  if (Number.isNaN(min) || Number.isNaN(max)) return 'error';
+  const d = cleanDetails({ term: 'mid', minMonths: min, maxMonths: max });
+  return { value: { term: 'mid', minMonths: d.minMonths!, maxMonths: d.maxMonths! } };
+}
+
+const sameTerm = (v: TermValue, cur: Existing) => (v === null
+  ? cur.rentTerm !== 'mid'
+  : cur.rentTerm === 'mid' && cur.minMonths === v.minMonths && cur.maxMonths === v.maxMonths);
+
 /**
  * Тіло запиту → рядок імпорту. Терпимо до назв полів, які шлють PMS:
  * ref / reference, description / text, city / town як запасний район, areaM2, features.
@@ -296,7 +332,7 @@ export function rowFromBody(raw: unknown, line: number, refFromPath?: string) {
   }
   const unitNo = pick('unitNo', 'unit_no', 'unit', 'unitNumber');
   const floor = pick('floor');
-  return { raw: row, status, published: pick('published'), agent, development, building, unitNo, floor };
+  return { raw: row, status, published: pick('published'), agent, development, building, unitNo, floor, term: termOf(b) };
 }
 
 export type ItemResult = {
@@ -381,7 +417,11 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     // проєкт / будинок / квартира / поверх
     const unit: Record<string, unknown> = {};
     const cur0 = p.kind === 'new' ? undefined : byId.get(p.id);
-    const { development, building, unitNo, floor } = parsed[i];
+    const { development, building, unitNo, floor, term } = parsed[i];
+    if (term === 'error') {
+      results.push({ externalId: ref, action: 'error', error: 'rentTerm must be long or mid; minMonths and maxMonths are whole months from 1 to 12' });
+      return;
+    }
     let dev: ApiDevelopment | null = null;
     if (development !== undefined) {
       if (development === '' || development === null) {
@@ -426,7 +466,7 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
       const cols = columnsOf(input as Partial<ImportRow>, NEW_FIELDS);
       // квартира проєкту без координат і району — беремо їх у проєкту (у базі)
       if (dev && p.row.lat === undefined) { delete cols.lat; delete cols.lng; }
-      newRows.push({ external_id: ref, ...cols, ...(status ? { status } : {}),
+      newRows.push({ external_id: ref, ...cols, ...(status ? { status } : {}), ...(term ? { term: term.value } : {}),
         ...(agentId ? { agent_id: agentId } : {}), ...unit });
       results.push({ externalId: ref, action: 'created' });
       if (published === false) results[results.length - 1].published = false; // знімемо після створення
@@ -439,6 +479,7 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     if (agentId && cur.agentId && agentId !== cur.agentId) { set.agent_id = agentId; changed.push('agent'); }
     const UNIT_NAMES: Record<string, string> = { development_id: 'development', building_id: 'building', unit_no: 'unitNo', floor: 'floor' };
     for (const [col, v] of Object.entries(unit)) { set[col] = v; changed.push(UNIT_NAMES[col]); }
+    if (term && !sameTerm(term.value, cur)) { set.term = term.value; changed.push('rentTerm'); }
     if (Object.keys(set).length) updates.push({ id: p.id, ref, set });
     if (published === false && cur.active) { off.push(p.id); changed.push('published'); }
     if (published === true && !cur.active && cur.importOff) { on.push(p.id); changed.push('published'); }

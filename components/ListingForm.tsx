@@ -8,7 +8,7 @@ import PhotoUploader from './PhotoUploader';
 import { toast } from './Toaster';
 import { AREA_CENTRES, NEIGHBORHOODS, fmtArea, fmtPrice } from '@/lib/format';
 import { REGIONS, islandFor, regionByName } from '@/lib/regions';
-import { DETAIL_FIELDS, IN_UNIT } from '@/lib/details';
+import { DETAIL_FIELDS, IN_UNIT, MID_TERM_LIMIT, MID_TERM_MAX, MID_TERM_MIN } from '@/lib/details';
 import { EMPTY_LAND, LAND_FIELDS } from '@/lib/land';
 import {
   clearDraft, draftKey, loadDraft, readFields, saveDraft, sameContent, writeFields, type FieldValues, type ListingDraft,
@@ -99,6 +99,7 @@ export default function ListingForm({
   const [type, setType] = useState<Listing['type']>(listing?.type ?? 'condo');
   // угода керована: поле «Pets» і підпис ціни залежать від оренди
   const [deal, setDeal] = useState<Listing['deal']>(listing?.deal ?? 'sale');
+  const [term, setTerm] = useState<string>(listing?.details?.term ?? '');
   // запис на перегляд на сторінці обʼєкта (міграція 0112); вимкнено — лише питання агенту
   const [viewings, setViewings] = useState(listing?.viewings ?? true);
   // Пін за замовчуванням — центр обраного району: широту з довготою ріелтор напамʼять не знає
@@ -180,6 +181,12 @@ export default function ListingForm({
     // «В квартирі є» — галочки inUnit
     details.inUnit = fd.getAll('inUnit').map(String);
     delete body.inUnit;
+    // термін оренди: mid-term — від/до місяців; звичайна оренда й продаж — без полів
+    for (const key of ['term', 'minMonths', 'maxMonths']) {
+      const v = fd.get(key);
+      if (deal === 'rent' && fd.get('term') === 'mid' && typeof v === 'string' && v) details[key] = v;
+      delete body[key];
+    }
     return {
       ...body,
       land: type === 'land' ? land : undefined,
@@ -529,7 +536,8 @@ export default function ListingForm({
       num('sqft') > 0 && fmtArea(num('sqft'))].filter(Boolean).join(' · ');
   const summary: Record<(typeof STEPS)[number]['key'], { lines: string[]; empty: boolean }> = {
     basics: {
-      lines: [`${t(DEALS.find((d) => d.value === deal)?.label ?? '')} · ${t(TYPES.find((x) => x.value === type)?.label ?? '')}`,
+      lines: [[t(DEALS.find((d) => d.value === deal)?.label ?? ''), deal === 'rent' && term === 'mid' && t('Mid-term'),
+        t(TYPES.find((x) => x.value === type)?.label ?? '')].filter(Boolean).join(' · '),
         str('title'), priceText].filter(Boolean),
       empty: !str('title') || !price,
     },
@@ -721,6 +729,25 @@ export default function ListingForm({
             <div className={hideIf(isLand)}><label>{t('HOA, USD/mo')}</label>
               <input className="input" name="hoa" type="number" min={0} defaultValue={v?.hoa ?? 0} /></div>
           </div>
+
+          {/* Mid-term — оренда на кілька місяців; за замовчуванням від 1 до 3 */}
+          {deal === 'rent' && (
+            <div className="lf__row lf__row--3">
+              <div className="field"><label>{t('Rental term')}</label>
+                <Select className="input" name="term" value={term} onChange={(e) => setTerm(e.target.value)}>
+                  <option value="">{t('Long-term lease')}</option>
+                  <option value="mid">{t('Mid-term, by the month')}</option>
+                </Select></div>
+              {term === 'mid' && <>
+                <div className="field"><label>{t('From, months')}</label>
+                  <input className="input" name="minMonths" type="number" inputMode="numeric" min={1} max={MID_TERM_LIMIT}
+                    defaultValue={v?.details.minMonths ?? MID_TERM_MIN} /></div>
+                <div className="field"><label>{t('Up to, months')}</label>
+                  <input className="input" name="maxMonths" type="number" inputMode="numeric" min={1} max={MID_TERM_LIMIT}
+                    defaultValue={v?.details.maxMonths ?? MID_TERM_MAX} /></div>
+              </>}
+            </div>
+          )}
 
           {/* Продане чи здане зникає з пошуку, але лишається на сторінці ЖК */}
           <div className="field"><label>{t('Status')}</label>

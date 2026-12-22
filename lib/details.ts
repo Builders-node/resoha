@@ -16,7 +16,17 @@ export type ListingDetails = Partial<Record<DetailKey, string>> & {
   inUnit?: string[];
   /** тип планування з документації забудовника («B», «2-C1») — квартири одного типу йдуть однією карткою в «Layouts» */
   layout?: string;
+  /** оренда на кілька місяців (mid-term) — лише для deal = rent; без поля — звичайна довга оренда */
+  term?: 'mid';
+  /** mid-term: від скількох і до скількох місяців (за замовчуванням 1–3) */
+  minMonths?: number;
+  maxMonths?: number;
 };
+
+/** Mid-term за замовчуванням — від 1 до 3 місяців, як у Hestio Stay */
+export const MID_TERM_MIN = 1;
+export const MID_TERM_MAX = 3;
+export const MID_TERM_LIMIT = 12;
 
 export type DetailField = {
   key: DetailKey;
@@ -107,7 +117,30 @@ export function cleanDetails(raw: unknown): ListingDetails {
   if (Number.isFinite(floors) && floors >= 1 && floors <= 200) out.floorsTotal = floors;
   const layout = typeof src.layout === 'string' ? src.layout.trim() : '';
   if (/^[\w .-]{1,16}$/.test(layout)) out.layout = layout;
+  if (src.term === 'mid') {
+    out.term = 'mid';
+    const m = (v: unknown) => {
+      const n = Math.round(Number(v));
+      return v !== null && v !== '' && Number.isFinite(n) && n >= 1 && n <= MID_TERM_LIMIT ? n : undefined;
+    };
+    let min = m(src.minMonths) ?? MID_TERM_MIN;
+    let max = m(src.maxMonths) ?? Math.max(min, MID_TERM_MAX);
+    if (min > max) [min, max] = [max, min];
+    out.minMonths = min;
+    out.maxMonths = max;
+  }
   return out;
+}
+
+/** «Mid-term · 1–3 months» — або нічого для звичайної оренди */
+export function midTermLine(d: ListingDetails | null | undefined, lang: Lang = 'en') {
+  if (d?.term !== 'mid') return '';
+  const min = d.minMonths ?? MID_TERM_MIN;
+  const max = d.maxMonths ?? MID_TERM_MAX;
+  const months = min === max
+    ? translate(lang, min === 1 ? '{n} month' : '{n} months', { n: min })
+    : translate(lang, '{min}–{max} months', { min, max });
+  return `${translate(lang, 'Mid-term')} · ${months}`;
 }
 
 export const detailLabel = (f: DetailField, v: string | undefined) =>
