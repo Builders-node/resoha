@@ -7,6 +7,7 @@ import { QUALITY_CHECKS, type QualityKey } from './quality';
 import { cleanDetails } from './details';
 import { cleanNearby } from './nearby';
 import { cleanPhotoRooms } from './rooms';
+import { cleanPhotoAlts } from './photoAlt';
 import { BUILDING_STAGES, OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
 import { isAgencyRole, type AgencyRole } from './teamRoles';
 import { cleanSchedule } from './visits';
@@ -113,6 +114,8 @@ export const mapListing = (r: Row): Listing => ({
   floorplan: r.floorplan ?? '',
   // до міграції 0048 колонки немає — фототуру нема, лишається звичайна галерея
   photoRooms: cleanPhotoRooms(r.photo_rooms, r.photos ?? []),
+  // до міграції 0126 колонки немає — alt складаємо з назви й кімнати
+  photoAlts: cleanPhotoAlts(r.photo_alts, r.photos ?? []),
   // до міграції 0049 модерації й строку немає — усе опубліковано й безстрокове
   review: REVIEWS.includes(r.review) ? r.review : 'approved',
   reviewNote: r.review_note ?? '',
@@ -479,9 +482,9 @@ export async function getListing(id: string): Promise<Listing | null> {
  * До міграцій 0036, 0048 і 0049 колонок details, photo_rooms, review і expires_at немає:
  * PostgREST відповідає PGRST204 — тоді зберігаємо без них.
  */
-const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'review', 'expires_at', 'body_es', 'video', 'tour', 'viewings'];
+const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'photo_alts', 'review', 'expires_at', 'body_es', 'video', 'tour', 'viewings'];
 const missingDetails = (e: { code?: string; message?: string } | null) =>
-  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|review|expires_at|body_es|video|tour|viewings/.test(e.message ?? ''));
+  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|photo_alts|review|expires_at|body_es|video|tour|viewings/.test(e.message ?? ''));
 const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete row[c]; };
 /**
  * До міграцій 0059 і 0069 немає лише body_es чи video/tour — тоді прибираємо тільки ту колонку,
@@ -489,7 +492,7 @@ const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete ro
  */
 const onlyBodyEsMissing = (e: { code?: string; message?: string } | null, row: Row) => {
   if (!missingDetails(e)) return false;
-  const col = ['body_es', 'video', 'tour', 'viewings'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
+  const col = ['body_es', 'video', 'tour', 'viewings', 'photo_alts'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
   return Boolean(col && delete row[col]);
 };
 
@@ -532,6 +535,8 @@ export async function createListing(input: Partial<Listing> & { agentId: string;
     ...(Object.keys(cleanDetails(input.details)).length ? { details: cleanDetails(input.details) } : {}),
     ...(Object.keys(cleanPhotoRooms(input.photoRooms, input.photos ?? [])).length
       ? { photo_rooms: cleanPhotoRooms(input.photoRooms, input.photos ?? []) } : {}),
+    ...(Object.keys(cleanPhotoAlts(input.photoAlts, input.photos ?? [])).length
+      ? { photo_alts: cleanPhotoAlts(input.photoAlts, input.photos ?? []) } : {}),
     development_id: input.developmentId || null,
     ...(input.buildingId ? { building_id: input.buildingId } : {}),
     ...(input.floorplan ? { floorplan: safePlan(input.floorplan) } : {}),
@@ -544,7 +549,7 @@ export async function createListing(input: Partial<Listing> & { agentId: string;
     ...(input.externalId ? { external_id: input.externalId.slice(0, 120) } : {}),
   };
   let res = await client.from('listings').insert(row).select(listingCols({})).single();
-  for (let i = 0; i < 3 && onlyBodyEsMissing(res.error, row); i++) {
+  for (let i = 0; i < 5 && onlyBodyEsMissing(res.error, row); i++) {
     res = await client.from('listings').insert(row).select(listingCols({})).single();
   }
   if (missingDetails(res.error)) {
@@ -583,7 +588,7 @@ const LISTING_COLUMNS: Record<string, string> = {
   ownerFinancing: 'owner_financing', viewings: 'viewings', lat: 'lat', lng: 'lng', tags: 'tags', photos: 'photos',
   text: 'body', textEs: 'body_es', active: 'active',
   sourceName: 'source_name', sourceRef: 'source_ref', sourceUrl: 'source_url',
-  nearby: 'nearby', details: 'details', photoRooms: 'photo_rooms',
+  nearby: 'nearby', details: 'details', photoRooms: 'photo_rooms', photoAlts: 'photo_alts',
   developmentId: 'development_id', buildingId: 'building_id', unitNo: 'unit_no', floor: 'floor', status: 'status',
   floorplan: 'floorplan', video: 'video', tour: 'tour',
   // «на перевірку» / «в чернетку» і продовження строку; що з цього дозволено, вирішує тригер
@@ -603,6 +608,7 @@ export async function updateListing(id: string, patch: Partial<Listing>) {
       : key === 'nearby' ? cleanNearby(value)
       : key === 'details' ? cleanDetails(value)
       : key === 'photoRooms' ? cleanPhotoRooms(value, Array.isArray(patch.photos) ? patch.photos : undefined)
+      : key === 'photoAlts' ? cleanPhotoAlts(value, Array.isArray(patch.photos) ? patch.photos : undefined)
       : key === 'developmentId' || key === 'buildingId' ? value || null
       : key === 'unitNo' ? String(value).trim().slice(0, 20)
       : key === 'textEs' ? String(value ?? '').slice(0, 8000)
@@ -618,7 +624,7 @@ export async function updateListing(id: string, patch: Partial<Listing>) {
 
   const client = await db();
   let res = await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle();
-  for (let i = 0; i < 3 && onlyBodyEsMissing(res.error, row); i++) {
+  for (let i = 0; i < 5 && onlyBodyEsMissing(res.error, row); i++) {
     res = Object.keys(row).length
       ? await client.from('listings').update(row).eq('id', id).select(listingCols({})).maybeSingle()
       : await client.from('listings').select(listingCols({})).eq('id', id).maybeSingle();

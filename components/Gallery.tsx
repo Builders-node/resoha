@@ -5,6 +5,8 @@ import Photo from './Photo';
 import OptImg from './OptImg';
 import { photoUrl } from '@/lib/format';
 import { useT } from './LangProvider';
+import { photoAlt, type PhotoAlts } from '@/lib/photoAlt';
+import { roomLabel, type PhotoRooms } from '@/lib/rooms';
 
 /**
  * Ширина плитки сітки (sizes) — як у CSS .gallery: на десктопі перша плитка 2fr з 4fr
@@ -20,9 +22,13 @@ function tileSizes(i: number, n: number) {
 /**
  * Фото обʼєкта: сітка з п'яти на сторінці і повноекранний перегляд усіх фото,
  * як у LUN — стрілки, свайп, клавіатура, лічильник «3 / 24» і стрічка мініатюр.
+ * alts — підписи ріелтора до фото (alt для Google Images); без них alt — назва, кімната й номер фото.
  */
-export default function Gallery({ photos, title }: { photos: string[]; title: string }) {
+export default function Gallery({ photos, title, alts, rooms }: {
+  photos: string[]; title: string; alts?: PhotoAlts; rooms?: PhotoRooms;
+}) {
   const t = useT();
+  const altList = photos.map((p, i) => photoAlt(p, alts, title, t('photo {n}', { n: i + 1 }), rooms?.[p] ? t(roomLabel(rooms[p])) : undefined));
   const [open, setOpen] = useState<number | null>(null);
   const shown = photos.slice(0, 5);
   const more = photos.length - shown.length;
@@ -38,12 +44,12 @@ export default function Gallery({ photos, title }: { photos: string[]; title: st
   return (
     <>
       {/* телефон: свайп-слайдер з усіма фото і лічильником, як у застосунках; сітка — лише на ширшому екрані */}
-      <GallerySlider photos={photos} title={title} onOpen={setOpen} />
+      <GallerySlider photos={photos} alts={altList} onOpen={setOpen} />
       <div className={`gallery gallery--n${shown.length}`}>
         {shown.map((p, i) => (
           <button key={`${i}-${p}`} type="button" className="gallery__tile" onClick={() => setOpen(i)}
             aria-label={t('Open photo {n} of {total}', { n: i + 1, total: photos.length })}>
-            <Photo src={p} alt={`${title} — ${t('photo {n}', { n: i + 1 })}`} eager={i === 0} sizes={tileSizes(i, shown.length)} />
+            <Photo src={p} alt={altList[i]} eager={i === 0} sizes={tileSizes(i, shown.length)} />
             {i === shown.length - 1 && more > 0 && <span className="gallery__more">+{more}</span>}
           </button>
         ))}
@@ -51,13 +57,13 @@ export default function Gallery({ photos, title }: { photos: string[]; title: st
           <Icon name="camera" size={16} /> {photos.length === 1 ? t('1 photo') : t('All {n} photos', { n: photos.length })}
         </button>
       </div>
-      {open !== null && <Lightbox photos={photos} title={title} start={open} onClose={() => setOpen(null)} />}
+      {open !== null && <Lightbox photos={photos} alts={altList} title={title} start={open} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
 /** Слайдер фото для телефона: горизонтальний скрол зі snap, лічильник «3 / 24», тап відкриває перегляд. */
-function GallerySlider({ photos, title, onOpen }: { photos: string[]; title: string; onOpen: (i: number) => void }) {
+function GallerySlider({ photos, alts, onOpen }: { photos: string[]; alts: string[]; onOpen: (i: number) => void }) {
   const t = useT();
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
@@ -72,7 +78,7 @@ function GallerySlider({ photos, title, onOpen }: { photos: string[]; title: str
         {photos.map((p, k) => (
           <button key={`${k}-${p}`} type="button" className="gslider__slide" onClick={() => onOpen(k)}
             aria-label={t('Open photo {n} of {total}', { n: k + 1, total: photos.length })}>
-            <Photo src={p} alt={`${title} — ${t('photo {n}', { n: k + 1 })}`} eager={k === 0} sizes="100vw" />
+            <Photo src={p} alt={alts[k]} eager={k === 0} sizes="100vw" />
           </button>
         ))}
       </div>
@@ -81,9 +87,9 @@ function GallerySlider({ photos, title, onOpen }: { photos: string[]; title: str
   );
 }
 
-/** Повноекранний перегляд; captions — підпис до кожного фото (у фототурі — кімната). */
-export function Lightbox({ photos, title, start, onClose, captions }: {
-  photos: string[]; title: string; start: number; onClose: () => void; captions?: string[];
+/** Повноекранний перегляд; captions — підпис до кожного фото (у фототурі — кімната), alts — alt кожного фото. */
+export function Lightbox({ photos, title, start, onClose, captions, alts }: {
+  photos: string[]; title: string; start: number; onClose: () => void; captions?: string[]; alts?: string[];
 }) {
   const t = useT();
   const [i, setI] = useState(start);
@@ -132,7 +138,7 @@ export function Lightbox({ photos, title, start, onClose, captions }: {
         {n > 1 && (
           <button type="button" className="lightbox__nav lightbox__nav--prev" onClick={() => go(-1)} aria-label={t('Previous photo')}>‹</button>
         )}
-        <OptImg src={photoUrl(photos[i])} alt={`${title} — ${t('photo {n}', { n: i + 1 })}`} width={1600} eager />
+        <OptImg src={photoUrl(photos[i])} alt={alts?.[i] || `${title} — ${t('photo {n}', { n: i + 1 })}`} width={1600} eager />
         {n > 1 && (
           <button type="button" className="lightbox__nav lightbox__nav--next" onClick={() => go(1)} aria-label={t('Next photo')}>›</button>
         )}

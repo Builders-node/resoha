@@ -15,6 +15,7 @@ import {
 } from '@/lib/listingDraft';
 import type { NearbyPlace } from '@/lib/nearby';
 import type { PhotoRooms } from '@/lib/rooms';
+import type { PhotoAlts } from '@/lib/photoAlt';
 import { UNIT_STATUSES } from '@/lib/units';
 import type { Listing } from '@/lib/types';
 import DescriptionEs from './DescriptionEs';
@@ -84,6 +85,7 @@ export default function ListingForm({
   const [seen, setSeen] = useState<Set<number>>(() => new Set(listing ? STEPS.map((_, i) => i) : [0]));
   const [photos, setPhotos] = useState<string[]>(listing?.photos ?? []);
   const [photoRooms, setPhotoRooms] = useState<PhotoRooms>(listing?.photoRooms ?? {});
+  const [photoAlts, setPhotoAlts] = useState<PhotoAlts>(listing?.photoAlts ?? {});
   const [nearby, setNearby] = useState<NearbyPlace[]>(listing?.nearby ?? []);
   // ЖК автора — щоб квартиру можна було привʼязати до будинку
   const [developments, setDevelopments] = useState<{ id: string; name: string; developer: string }[]>([]);
@@ -154,7 +156,7 @@ export default function ListingForm({
   const resetBase = useRef(false);
   const localTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const serverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const stateSig = JSON.stringify([photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, viewings]);
+  const stateSig = JSON.stringify([photos, photoRooms, photoAlts, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, viewings]);
   const lastSig = useRef(stateSig);
 
   /** Що піде на сервер: поля форми, зібрані в обʼєкти, плюс керовані стани (фото, ЖК, пін…) */
@@ -186,6 +188,7 @@ export default function ListingForm({
       photos,
       // позначки лише для фото, що лишились у формі
       photoRooms: Object.fromEntries(Object.entries(photoRooms).filter(([url]) => photos.includes(url))),
+      photoAlts: Object.fromEntries(Object.entries(photoAlts).filter(([url, alt]) => photos.includes(url) && alt.trim())),
       // рядки без назви — недописані, їх не зберігаємо
       nearby: nearby.filter((p) => p.name.trim()),
       developmentId: developmentId || null,
@@ -206,7 +209,7 @@ export default function ListingForm({
     const sqft = (form.elements.namedItem('sqft') as HTMLInputElement | null)?.value ?? '';
     return {
       v: 1, at: Date.now(), base: listing?.updatedAt ?? '', step, fields: readFields(form),
-      state: { photos, photoRooms, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, sqft, viewings },
+      state: { photos, photoRooms, photoAlts, nearby, developmentId, buildingId, floorplan, type, deal, city, area, pin, sqft, viewings },
     };
   }
   const sig = (d: Pick<ListingDraft, 'fields' | 'state'>) => JSON.stringify([d.fields, d.state]);
@@ -330,12 +333,13 @@ export default function ListingForm({
     const d = offer;
     if (!d) return;
     const st = d.state as {
-      photos?: string[]; photoRooms?: PhotoRooms; nearby?: NearbyPlace[]; developmentId?: string; buildingId?: string;
+      photos?: string[]; photoRooms?: PhotoRooms; photoAlts?: PhotoAlts; nearby?: NearbyPlace[]; developmentId?: string; buildingId?: string;
       floorplan?: string[]; type?: Listing['type']; deal?: Listing['deal']; area?: string; city?: string; pin?: [number, number]; sqft?: string;
       viewings?: boolean;
     };
     if (Array.isArray(st.photos)) setPhotos(st.photos);
     if (st.photoRooms) setPhotoRooms(st.photoRooms);
+    if (st.photoAlts) setPhotoAlts(st.photoAlts);
     if (Array.isArray(st.nearby)) setNearby(st.nearby);
     setDevelopmentId(st.developmentId ?? '');
     setBuildingId(st.buildingId ?? '');
@@ -894,7 +898,8 @@ export default function ListingForm({
 
         {/* 4. Фото */}
         <section data-step={3} hidden={show(3)} className="lf__sec">
-          <PhotoUploader value={photos} onChange={setPhotos} rooms={photoRooms} onRoomsChange={setPhotoRooms} watermark />
+          <PhotoUploader value={photos} onChange={setPhotos} rooms={photoRooms} onRoomsChange={setPhotoRooms}
+            alts={photoAlts} onAltsChange={setPhotoAlts} watermark />
           {/* відео й 3D-тур (0069): буде значок на картці й фільтр «Video or 3D tour» у пошуку */}
           <div className="lf__group">
             <div className="lf__group-head"><b>{t('Video and 3D tour')}</b>
