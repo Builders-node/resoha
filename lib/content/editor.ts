@@ -79,9 +79,9 @@ export async function myAuthorId(db: SupabaseClient, userId: string): Promise<st
   return data?.id ?? null;
 }
 
-/** Адміну — усі тексти; автору — свої (опубліковані чужі RLS теж віддає, тому фільтруємо). */
-export async function listContent(db: SupabaseClient, user: Agent): Promise<ContentItem[]> {
-  if (user.isAdmin) {
+/** Адміну — усі тексти; автору (і адміну на /write, `mine`) — свої (опубліковані чужі RLS теж віддає, тому фільтруємо). */
+export async function listContent(db: SupabaseClient, user: Agent, mineOnly = false): Promise<ContentItem[]> {
+  if (user.isAdmin && !mineOnly) {
     const { data, error } = await db.from('content_posts').select(COLS).order('updated_at', { ascending: false }).limit(2000);
     if (error) throw error;
     return ((data ?? []) as Row[]).map(toItem);
