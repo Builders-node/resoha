@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
+import { CONTENT_TAG } from '@/lib/content/store';
 import { mapAgent } from '@/lib/db';
 import { currentUser } from '@/lib/session';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -33,5 +35,7 @@ export async function PATCH(req: Request) {
     ({ data, error } = await save(patch));
   }
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // імʼя й фото автора беруться з акаунта — оновлюємо сторінку автора й підписи статей
+  if (data?.is_author && ('name' in patch || 'avatar' in patch)) revalidateTag(CONTENT_TAG, { expire: 0 });
   return NextResponse.json({ user: data ? mapAgent(data) : null });
 }

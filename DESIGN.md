@@ -965,7 +965,9 @@ UPPERCASE не используем, кроме подписей рейки `.si
   и выбора автора, плюс `--ghost` «Author page» → `AdminModal` (имя, роль EN/ES, «о себе» EN/ES, профили). Автор сам публикует и правит
   только свои тексты (решение Edward 21.12.2026), удаляет только черновики; чужие тексты, подпись и роль меняет только админ (RLS).
   Без роли — `EmptyState` в `.gate` «For Hogarli authors».
-  В модалке «Author page» автор сам ставит фото (`PhotoUploader` max 1, только загрузка через сайт); адрес `/authors/<slug>` меняет только админ.
+  Автор, привязанный к аккаунту, — тот же человек: имя и фото на странице автора и в подписях статей берутся из аккаунта (`profiles.name`, `avatar`;
+  аватар Google — в 400px), правятся в `/profile` (решение Edward 22.12.2026). В модалке «Author page» вместо полей — строка `.author-acc` на `--bg-soft`
+  (аватар 44, имя 15/600, «The same as in your account» и ссылка `.link-under` «Change them in your profile»); адрес `/authors/<slug>` меняет только админ.
   В таблице текстов (`/write` и Admin → Blog) — колонка «Views» за 30 дней (миграция 0125, `content_views`: `ContentViewBeacon` шлёт просмотр
   из браузера, боты и повтор того же посетителя за сутки не считаются; до миграции — «—» `--ink-3`).
   В карточке `/profile` у автора — пилюля `pill--off` «Author» с иконкой `pencil` и ссылки `.link-under` «Your author page» и «Your texts» (`.pf-card__author`);
