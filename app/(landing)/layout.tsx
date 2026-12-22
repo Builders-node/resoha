@@ -73,6 +73,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
               <b>{t('Learn')}</b>
               <Link href={lp('/guides')}>{t('Buying guides')}</Link>
               <Link href={lp('/blog')}>{t('Blog')}</Link>
+              <Link href={lp('/authors')}>{t('Authors')}</Link>
               <Link href={lp('/areas')}>{t('Areas and cities')}</Link>
               <Link href={lp('/market')}>{t('Market report')}</Link>
               <Link href={lp('/tools')}>{t('Free tools')}</Link>

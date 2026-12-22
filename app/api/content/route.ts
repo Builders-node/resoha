@@ -3,7 +3,7 @@ import { revalidateTag } from 'next/cache';
 import { currentUser } from '@/lib/session';
 import { supabaseServer } from '@/lib/supabase/server';
 import { CONTENT_TAG } from '@/lib/content/store';
-import { authorOptions, cleanSave, getContent, listContent, myAuthorId, setAuthor } from '@/lib/content/editor';
+import { authorOptions, cleanSave, getContent, listContent, myAuthorId, setAuthor, viewCounts } from '@/lib/content/editor';
 
 /**
  * Редактор блогу й гайдів (міграція 0124): автор бачить свої тексти, адмін — усі.
@@ -14,12 +14,14 @@ export async function GET() {
   if (!user || !(user.isAdmin || user.isAuthor)) return NextResponse.json({ error: 'Authors only' }, { status: 403 });
   const db = await supabaseServer();
   try {
-    const [items, authors, mine] = await Promise.all([
+    const [items, authors, mine, views] = await Promise.all([
       listContent(db, user),
       user.isAdmin ? authorOptions(db) : Promise.resolve([]),
       myAuthorId(db, user.id),
+      viewCounts(db),
     ]);
-    return NextResponse.json({ items, authors, myAuthorId: mine });
+    const withViews = items.map((i) => ({ ...i, views: views ? views.get(i.id) ?? 0 : null }));
+    return NextResponse.json({ items: withViews, authors, myAuthorId: mine });
   } catch {
     return NextResponse.json({ error: 'The blog editor needs the latest database update (0124)' }, { status: 400 });
   }

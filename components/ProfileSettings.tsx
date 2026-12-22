@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import AvatarPicker from './AvatarPicker';
 import Icon from './Icon';
 import { useT } from './LangProvider';
+import { useLp } from './useLp';
 import { toast } from './Toaster';
 import PhoneInput from './PhoneInput';
 import { formatPhone } from '@/lib/phone';
@@ -28,12 +29,14 @@ export type ProfileField = {
  * Нижче — блоки, які передає батько (перевірка, сповіщення): без рамок, через лінію.
  */
 export default function ProfileSettings({
-  name, avatar, roleLine, verified, facts, fields, onSaved, onAvatar, children,
+  name, avatar, roleLine, verified, author, facts, fields, onSaved, onAvatar, children,
 }: {
   name: string;
   avatar: string;
   roleLine: string;
   verified?: boolean;
+  /** автор блогу (міграція 0124): пилюля «Author» і посилання на сторінку автора */
+  author?: { href: string };
   /** короткі факти під іменем: email, агенція… */
   facts: string[];
   fields: ProfileField[];
@@ -43,6 +46,7 @@ export default function ProfileSettings({
   children?: React.ReactNode;
 }) {
   const t = useT();
+  const lp = useLp();
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -74,6 +78,13 @@ export default function ProfileSettings({
         <h2 className="pf-card__name">{name}</h2>
         <div className="pf-card__role">{roleLine}</div>
         {verified && <span className="pf-card__badge"><Icon name="verified" size={16} /> {t('Verified')}</span>}
+        {author && (
+          <div className="pf-card__author">
+            <span className="pill pill--off"><Icon name="pencil" size={16} /> {t('Author')}</span>
+            <a className="link-under small" href={lp(author.href)}>{t('Your author page')}</a>
+            <a className="link-under small" href={lp('/write')}>{t('Your texts')}</a>
+          </div>
+        )}
         {facts.length > 0 && (
           <ul className="pf-card__facts">
             {facts.map((f) => <li key={f}>{f}</li>)}

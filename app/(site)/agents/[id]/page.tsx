@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import AgentReviews from '@/components/AgentReviews';
 import AgentListings from '@/components/AgentListings';
 import { TelegramMark, ViberMark, WhatsAppMark } from '@/components/AgentContact';
+import { getAuthorByUser } from '@/lib/content/store';
 import { agentAgencies, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
 import { nListings, replyLabel, telegramHref } from '@/lib/format';
 import { getSession } from '@/lib/session';
@@ -52,6 +53,8 @@ export default async function AgentPage({ params, searchParams }: {
     agentReplyHours(id),
     agentAward(id).catch(() => null),
   ]);
+  // ріелтор, що ще й пише для блогу (міграція 0124) — посилання на його сторінку автора
+  const author = await getAuthorByUser(agent.id).catch(() => undefined);
   const t = makeT(lang);
   // усі агенції ріелтора (людина може працювати в кількох); основна — перша, з неї крихти й JSON-LD
   const agencies = (await agentAgencies([agent], listings)).get(agent.id) ?? [];
@@ -121,6 +124,11 @@ export default async function AgentPage({ params, searchParams }: {
             {award && (
               <Link className="top-pill" href={lp(`/agents/top/agents/${award.month.slice(0, 7)}`)}>
                 <Icon name="star" size={16} /> {t('#{n} agent of {month}', { n: award.rank, month: periodLabel({ from: award.month, to: award.month, month: award.month }, lang) })}
+              </Link>
+            )}
+            {author && (
+              <Link className="top-pill top-pill--author" href={lp(`/authors/${author.slug}`)}>
+                <Icon name="pencil" size={16} /> {t('Also writes for Hogarli')}
               </Link>
             )}
             <dl className="agent-hero__facts">

@@ -1,0 +1,51 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useT } from './LangProvider';
+import { usePaged } from './usePaged';
+
+export type AuthorText = { kind: 'post' | 'guide'; href: string; title: string; description: string; date: string; dateLabel: string };
+
+/**
+ * Усі тексти автора одним списком, свіжі першими: вкладки-сегмент All · Articles · Guides
+ * (вкладка зʼявляється, лише коли автор пише обидва види). Посилання й дати готує сервер.
+ */
+export default function AuthorTexts({ items }: { items: AuthorText[] }) {
+  const t = useT();
+  const [tab, setTab] = useState<'all' | 'post' | 'guide'>('all');
+  const posts = items.filter((i) => i.kind === 'post').length;
+  const guides = items.length - posts;
+  const list = tab === 'all' ? items : items.filter((i) => i.kind === tab);
+  const pg = usePaged(list, tab);
+  const tabs = [
+    { key: 'all' as const, label: t('All'), n: items.length },
+    { key: 'post' as const, label: t('Articles'), n: posts },
+    { key: 'guide' as const, label: t('Guides'), n: guides },
+  ];
+
+  return (
+    <>
+      {posts > 0 && guides > 0 && (
+        <div className="crm-tabs author-texts__tabs" role="tablist">
+          {tabs.map((x) => (
+            <button key={x.key} type="button" role="tab" aria-selected={tab === x.key}
+              className={`crm-tab${tab === x.key ? ' is-on' : ''}`} onClick={() => setTab(x.key)}>
+              {x.label} <span className="crm-tab__n">{x.n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="guide-list guide-list--wide">
+        {pg.rows.map((i) => (
+          <Link key={i.href} className="guide-card" href={i.href}>
+            <span className="tiny muted">{t(i.kind === 'post' ? 'Article' : 'Guide')}</span>
+            <h3 className="guide-card__t">{i.title}</h3>
+            <span className="small muted">{i.description}</span>
+            <span className="tiny muted">{i.dateLabel}</span>
+          </Link>
+        ))}
+      </div>
+      {pg.pager}
+    </>
+  );
+}

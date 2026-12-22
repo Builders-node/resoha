@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { TOOLS } from '@/lib/content/tools';
 import { agencyBoard, listAgents, listDevelopers } from '@/lib/db';
 import { AREAS } from '@/lib/content/areas';
-import { getAuthors, getGuides, getGuidesByAuthor, getPosts } from '@/lib/content/store';
+import { getAuthors, getGuides, getGuidesByAuthor, getPosts, getPostsByAuthor } from '@/lib/content/store';
 import { RESIDENT_GUIDES } from '@/lib/content/residentGuides';
 import { TOPICS } from '@/lib/content/blog';
 import { MARKET_UPDATED } from '@/lib/content/market';
@@ -67,7 +67,10 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
       ...AREAS.flatMap((a) => both(`/areas/${a.slug}`, { changeFrequency: 'weekly', priority: 0.8 })),
       ...both('/guides', { changeFrequency: 'weekly', priority: 0.7 }),
       ...(await getGuides()).flatMap((g) => both(`/guides/${g.slug}`, { lastModified: new Date(g.updated), changeFrequency: 'monthly', priority: 0.7 })),
-      ...(await Promise.all((await getAuthors()).map(async (a) => ({ a, last: (await getGuidesByAuthor(a.slug))[0]?.updated })))).flatMap(({ a, last }) => both(`/authors/${a.slug}`, { lastModified: new Date(last ?? Date.now()), changeFrequency: 'monthly', priority: 0.4 })),
+      ...both('/authors', { changeFrequency: 'monthly', priority: 0.4 }),
+      // лише автори з опублікованими текстами: порожня сторінка автора — noindex
+      ...(await Promise.all((await getAuthors()).map(async (a) => ({ a, last: [(await getGuidesByAuthor(a.slug))[0]?.updated, (await getPostsByAuthor(a.slug))[0]?.updated].filter(Boolean).sort().at(-1) }))))
+        .filter(({ last }) => last).flatMap(({ a, last }) => both(`/authors/${a.slug}`, { lastModified: new Date(last!), changeFrequency: 'monthly', priority: 0.4 })),
       ...both('/blog', { lastModified: new Date((await getPosts()).map((p) => p.updated).sort().at(-1)!), changeFrequency: 'weekly', priority: 0.7 }),
       ...TOPICS.flatMap((tp) => both(`/blog/topic/${tp.slug}`, { changeFrequency: 'weekly', priority: 0.5 })),
       ...(await getPosts()).flatMap((p) => both(`/blog/${p.slug}`, { lastModified: new Date(p.updated), changeFrequency: 'monthly', priority: 0.7 })),
