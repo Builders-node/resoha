@@ -390,4 +390,6 @@ export const ES_LANDING: Record<string, string> = {
   "Also writes for Hogarli": "También escribe para Hogarli",
   "Your author page": "Su página de autor",
   "Your texts": "Sus textos",
+  "{role} · Hogarli author": "{role} · Autor de Hogarli",
+  "Author · {role}": "Autor · {role}",
 };

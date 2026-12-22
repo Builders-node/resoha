@@ -969,7 +969,7 @@ UPPERCASE не используем, кроме подписей рейки `.si
   В таблице текстов (`/write` и Admin → Blog) — колонка «Views» за 30 дней (миграция 0125, `content_views`: `ContentViewBeacon` шлёт просмотр
   из браузера, боты и повтор того же посетителя за сутки не считаются; до миграции — «—» `--ink-3`).
   В карточке `/profile` у автора — пилюля `pill--off` «Author» с иконкой `pencil` и ссылки `.link-under` «Your author page» и «Your texts» (`.pf-card__author`);
-  у риелтора-автора на `/agents/<id>` под пилюлей рейтинга — белая пилюля `.top-pill` «Also writes for Hogarli» на страницу автора.
+  у риелтора-автора на `/agents/<id>` под пилюлей рейтинга — белая пилюля `.top-pill` на страницу автора: «{роль автора} · Hogarli author» («CBDO at Hogarli · Hogarli author»), без роли — «Also writes for Hogarli». В профиле пилюля — «Author · {роль}».
 - Тексты внутри админки (только для команды) можно оставлять на английском.
 
 ---

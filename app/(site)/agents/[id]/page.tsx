@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import AgentReviews from '@/components/AgentReviews';
 import AgentListings from '@/components/AgentListings';
 import { TelegramMark, ViberMark, WhatsAppMark } from '@/components/AgentContact';
+import { localizeContent } from '@/lib/content/localize';
 import { getAuthorByUser } from '@/lib/content/store';
 import { agentAgencies, agentReplyHours, canReviewAgent, getAgent, getFavorites, queryListings } from '@/lib/db';
 import { nListings, replyLabel, telegramHref } from '@/lib/format';
@@ -128,7 +129,7 @@ export default async function AgentPage({ params, searchParams }: {
             )}
             {author && (
               <Link className="top-pill top-pill--author" href={lp(`/authors/${author.slug}`)}>
-                <Icon name="pencil" size={16} /> {t('Also writes for Hogarli')}
+                <Icon name="pencil" size={16} /> {author.role ? t('{role} · Hogarli author', { role: localizeContent(author, t).role }) : t('Also writes for Hogarli')}
               </Link>
             )}
             <dl className="agent-hero__facts">
