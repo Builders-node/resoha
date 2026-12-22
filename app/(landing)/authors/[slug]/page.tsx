@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import AuthorTexts, { type AuthorText } from '@/components/AuthorTexts';
 import Crumbs from '@/components/Crumbs';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
@@ -8,6 +9,7 @@ import Rich from '@/components/Rich';
 import { LpCta, LpTips } from '@/components/LpLive';
 import { localizeContent } from '@/lib/content/localize';
 import { getAuthor, getAuthors, getGuidesByAuthor, getPostsByAuthor } from '@/lib/content/store';
+import { getAgent } from '@/lib/db';
 import { fmtDate } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp } from '@/lib/i18n/server';
@@ -23,11 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!a) return {};
   const t = makeT(await getLang());
   const title = t('{name}, {role}', { name: a.name, role: localizeContent(a, t).role });
-  const description = t('Guides by {name} on buying and living in Honduras, with sources and the date each was checked.', { name: a.name });
+  const description = t('Articles and guides by {name} on buying and living in Honduras, with sources and the date each was checked.', { name: a.name });
+  // новий автор без жодного опублікованого тексту — сторінка є, але в пошук не йде
+  const texts = (await getGuidesByAuthor(a.slug)).length + (await getPostsByAuthor(a.slug)).length;
   return localized(`/authors/${a.slug}`, {
     title: `${title} | ${SITE_NAME}`,
     description,
     openGraph: { title, description, type: 'profile', url: `/authors/${a.slug}` },
+    ...(texts ? {} : { robots: { index: false, follow: true } }),
   });
 }
 
@@ -52,7 +57,21 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const posts = (await getPostsByAuthor(a.slug)).map((p) => localizeContent(p, t));
   const la = localizeContent(a, t);
   const lguides = guides.map((g) => localizeContent(g, t));
-  const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: a.name, path: `/authors/${a.slug}` }];
+  // усі тексти одним списком, свіжі першими (гайд датуємо останнім оновленням)
+  const texts: AuthorText[] = [
+    ...posts.map((p) => ({ kind: 'post' as const, href: lp(`/blog/${p.slug}`), title: p.title, description: p.description, date: p.published,
+      dateLabel: fmtDate(p.published, lang) })),
+    ...lguides.map((g) => ({ kind: 'guide' as const, href: lp(`/guides/${g.slug}`), title: g.title, description: g.description, date: g.updated,
+      dateLabel: `${t('Updated')} ${fmtDate(g.updated, lang)}` })),
+  ].sort((x, y) => y.date.localeCompare(x.date));
+  const counts = [
+    posts.length ? t(posts.length === 1 ? '1 article' : '{n} articles', { n: posts.length }) : '',
+    guides.length ? t(guides.length === 1 ? '1 guide' : '{n} guides', { n: guides.length }) : '',
+  ].filter(Boolean).join(' · ');
+  // автор, що ще й ріелтор на сайті, — посилання на його сторінку агента
+  const agent = a.userId ? await getAgent(a.userId).catch(() => null) : null;
+  const realtor = agent && agent.role === 'agent' ? agent : null;
+  const crumbs = [{ name: 'Home', path: '/' }, { name: 'Authors', path: '/authors' }, { name: a.name, path: `/authors/${a.slug}` }];
 
   return (
     <>
@@ -65,7 +84,12 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           <span className="hero__eyebrow">{t('Author')}</span>
           <h1>{a.name}</h1>
           <p className="lp-hero__lead">{la.role}</p>
-          <p className="ix-hero__status"><Icon name="newspaper" size={16} />{t(guides.length === 1 ? '1 guide on Hogarli' : '{n} guides on Hogarli', { n: guides.length })}</p>
+          <p className="ix-hero__status"><Icon name="newspaper" size={16} />{counts ? t('{counts} on Hogarli', { counts }) : t('No published texts yet')}</p>
+          {realtor && (
+            <p className="author-hero__agent">
+              <Link className="link-under" href={lp(`/agents/${realtor.id}`)}>{t('Also a realtor on Hogarli: see listings')}</Link>
+            </p>
+          )}
         </header>
 
         <section className="section prose prose--flush">
@@ -77,37 +101,12 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
           )}
         </section>
 
-        {guides.length > 0 && (
+        {texts.length > 0 && (
           <section className="section">
             <div className="section__head lp-head2">
-              <h2>{t('Guides by {name}', { name: a.name })}</h2>
+              <h2>{t('Written by {name}', { name: a.name })}</h2>
             </div>
-            <div className="guide-list guide-list--wide">
-              {lguides.map((g) => (
-                <Link key={g.slug} className="guide-card" href={lp(`/guides/${g.slug}`)}>
-                  <h3 className="guide-card__t">{g.title}</h3>
-                  <span className="small muted">{g.description}</span>
-                  <span className="tiny muted">{t('Updated')} {fmtDate(g.updated, lang)}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {posts.length > 0 && (
-          <section className="section">
-            <div className="section__head lp-head2">
-              <h2>{t('Articles by {name}', { name: a.name })}</h2>
-            </div>
-            <div className="guide-list guide-list--wide">
-              {posts.map((p) => (
-                <Link key={p.slug} className="guide-card" href={lp(`/blog/${p.slug}`)}>
-                  <h3 className="guide-card__t">{p.title}</h3>
-                  <span className="small muted">{p.description}</span>
-                  <span className="tiny muted">{fmtDate(p.published, lang)}</span>
-                </Link>
-              ))}
-            </div>
+            <AuthorTexts items={texts} />
           </section>
         )}
 

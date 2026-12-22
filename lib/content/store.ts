@@ -25,7 +25,7 @@ type Raw = { posts: Row[]; authors: Row[] } | null;
 
 const POST_COLS = 'kind, slug, topic, published, updated, checked, sort, en, es, '
   + 'content_post_authors(kind, position, role, role_es, bio, bio_es, author:content_authors(slug, name, role, role_es))';
-const AUTHOR_COLS = 'slug, name, role, role_es, about, about_es, photo, same_as';
+const AUTHOR_COLS = 'slug, name, role, role_es, about, about_es, photo, same_as, user_id';
 
 const fetchRaw = unstable_cache(async (): Promise<Raw> => {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
@@ -78,7 +78,7 @@ function toGuide(row: Row): Guide {
 
 function toAuthor(row: Row): AuthorProfile {
   const en: AuthorProfile = { slug: row.slug, name: row.name, role: row.role, about: row.about ?? [], sameAs: row.same_as ?? [],
-    ...(row.photo ? { photo: row.photo } : {}) };
+    ...(row.photo ? { photo: row.photo } : {}), ...(row.user_id ? { userId: row.user_id } : {}) };
   return attachEs(en, { ...en, role: row.role_es ?? en.role, about: row.about_es?.length ? row.about_es : en.about });
 }
 
@@ -112,6 +112,9 @@ export const getGuide = async (slug: string) => (await getGuides()).find((g) => 
 
 export const getAuthors = async () => (await load()).authors;
 export const getAuthor = async (slug: string) => (await getAuthors()).find((a) => a.slug === slug);
+
+/** Автор, привʼязаний до акаунта (міграція 0124) — для «Also writes for Hogarli» на сторінці ріелтора й у профілі. */
+export const getAuthorByUser = async (userId: string) => (await getAuthors()).find((a) => a.userId === userId);
 
 /** Статті блогу автора, свіжі першими. */
 export const getPostsByAuthor = async (slug: string) =>

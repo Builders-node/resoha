@@ -16,6 +16,7 @@ import { LpLive } from '@/components/LpLive';
 import CatalogLinks from '@/components/CatalogLinks';
 import { fromParams } from '@/lib/filters';
 import JsonLd from '@/components/JsonLd';
+import ContentViewBeacon from '@/components/ContentViewBeacon';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
 import SourceList from '@/components/SourceList';
@@ -78,6 +79,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     // праворуч липка колонка зі змістом і «Поділитися». Свої блоки гайда — коротка відповідь,
     // ключові факти й FAQ — лишаються в тексті.
     <article className="wrap page-top blog-post">
+      <ContentViewBeacon kind="guide" slug={g.slug} />
       <JsonLd data={graph(articleLd(g), ...(g.faqSchema === false || !hasFaq ? [] : [faqLd(g.faq)]), breadcrumbLd(crumbs))} />
 
       <header className="blog-hero">

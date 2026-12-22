@@ -30,6 +30,8 @@ export type ContentItem = {
   hasEs: boolean;
   author: { id: string; name: string } | null;
   updatedAt: string;
+  /** перегляди за 30 днів (міграція 0125); null — бази ще не оновили */
+  views?: number | null;
 };
 
 /** Повний текст для модалки редагування. */
@@ -39,7 +41,7 @@ export type ContentDoc = ContentItem & { en: Row; es: Row | null };
 export type AuthorOption = { id: string; slug: string; name: string; userId: string | null };
 
 /** Сторінка автора, яку він править сам. */
-export type AuthorSelf = { id: string; slug: string; name: string; role: string; roleEs: string; about: string[]; aboutEs: string[]; sameAs: string[] };
+export type AuthorSelf = { id: string; slug: string; name: string; role: string; roleEs: string; about: string[]; aboutEs: string[]; sameAs: string[]; photo: string };
 
 const COLS = 'id, kind, slug, status, topic, published, updated, checked, en, es, created_by, updated_at, '
   + 'content_post_authors(kind, position, author_id, author:content_authors(id, name))';
@@ -97,6 +99,13 @@ export async function listContent(db: SupabaseClient, user: Agent): Promise<Cont
   const extra = ids.length ? await db.from('content_posts').select(COLS).in('id', ids) : { data: [] as Row[] };
   return [...own, ...((extra.data ?? []) as Row[])].map(toItem)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** Перегляди за 30 днів: адмін — усі тексти, автор — свої (база сама обмежує). Без міграції 0125 — null. */
+export async function viewCounts(db: SupabaseClient): Promise<Map<string, number> | null> {
+  const { data, error } = await db.rpc('content_view_counts', { p_days: 30 });
+  if (error) return null;
+  return new Map(((data ?? []) as Row[]).map((r) => [r.post_id as string, Number(r.views) || 0]));
 }
 
 export async function getContent(db: SupabaseClient, id: string): Promise<ContentDoc | null> {
@@ -206,10 +215,10 @@ export async function setAuthor(db: SupabaseClient, postId: string, authorId: st
 }
 
 export async function getAuthorSelf(db: SupabaseClient, userId: string): Promise<AuthorSelf | null> {
-  const { data: a } = await db.from('content_authors').select('id, slug, name, role, role_es, about, about_es, same_as')
+  const { data: a } = await db.from('content_authors').select('id, slug, name, role, role_es, about, about_es, same_as, photo')
     .eq('user_id', userId).maybeSingle();
   return a ? { id: a.id, slug: a.slug, name: a.name, role: a.role ?? '', roleEs: a.role_es ?? '', about: a.about ?? [],
-    aboutEs: a.about_es ?? [], sameAs: a.same_as ?? [] } : null;
+    aboutEs: a.about_es ?? [], sameAs: a.same_as ?? [], photo: a.photo ?? '' } : null;
 }
 
 export function cleanAuthorSelf(raw: Row): Row | string {
@@ -218,8 +227,12 @@ export function cleanAuthorSelf(raw: Row): Row | string {
   const sameAs = strs(raw.sameAs, 300, 8);
   if (sameAs.some((u) => !/^https:\/\//.test(u))) return 'Profile links must start with https://';
   const aboutEs = strs(raw.aboutEs, 1200, 8);
+  // фото — лише те, що завантажили через сайт (Storage) або вже лежить на hogarli.com
+  const photo = str(raw.photo, 500);
+  if (photo && !/^https:\/\/([a-z0-9-]+\.supabase\.co|(www\.)?hogarli\.com)\//.test(photo)) return 'Upload the photo here, links to other sites are not accepted.';
   return {
     name, role: str(raw.role, 120), role_es: str(raw.roleEs, 120) || null,
     about: strs(raw.about, 1200, 8), about_es: aboutEs.length ? aboutEs : null, same_as: sameAs,
+    photo: photo || null,
   };
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import LoginGate from '@/components/LoginGate';
 import ProfilePage from '@/components/ProfilePage';
+import { getAuthorByUser } from '@/lib/content/store';
 import { currentUser } from '@/lib/session';
 import { SITE_NAME } from '@/lib/site';
 
@@ -22,5 +23,7 @@ export default async function Profile() {
       />
     );
   }
-  return <ProfilePage user={user} />;
+  // автор блогу (міграція 0124) бачить у картці профілю пилюлю «Author» і посилання на свою сторінку
+  const author = user.isAuthor || user.isAdmin ? await getAuthorByUser(user.id).catch(() => undefined) : undefined;
+  return <ProfilePage user={user} authorSlug={author?.slug} />;
 }

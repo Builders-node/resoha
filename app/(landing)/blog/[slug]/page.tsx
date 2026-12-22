@@ -8,6 +8,7 @@ import Blocks from '@/components/Blocks';
 import Crumbs from '@/components/Crumbs';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
+import ContentViewBeacon from '@/components/ContentViewBeacon';
 import PostCard from '@/components/PostCard';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
@@ -72,6 +73,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <article className="wrap page-top blog-post">
+      <ContentViewBeacon kind="post" slug={post.slug} />
       <JsonLd data={graph(
         blogPostingLd({ ...post, title: plain(p.title), description: plain(p.description), lead: p.lead }),
         breadcrumbLd(crumbs),
