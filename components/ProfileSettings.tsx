@@ -36,7 +36,7 @@ export default function ProfileSettings({
   roleLine: string;
   verified?: boolean;
   /** автор блогу (міграція 0124): пилюля «Author» і посилання на сторінку автора */
-  author?: { href: string };
+  author?: { href: string; role?: string };
   /** короткі факти під іменем: email, агенція… */
   facts: string[];
   fields: ProfileField[];
@@ -80,7 +80,7 @@ export default function ProfileSettings({
         {verified && <span className="pf-card__badge"><Icon name="verified" size={16} /> {t('Verified')}</span>}
         {author && (
           <div className="pf-card__author">
-            <span className="pill pill--off"><Icon name="pencil" size={16} /> {t('Author')}</span>
+            <span className="pill pill--off"><Icon name="pencil" size={16} /> {author.role ? t('Author · {role}', { role: author.role }) : t('Author')}</span>
             <a className="link-under small" href={lp(author.href)}>{t('Your author page')}</a>
             <a className="link-under small" href={lp('/write')}>{t('Your texts')}</a>
           </div>
