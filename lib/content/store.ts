@@ -41,12 +41,42 @@ const fetchRaw = unstable_cache(async (): Promise<Raw> => {
     }
     // ще не перенесли — показуємо код
     if (!posts.data?.length) return null;
-    return { posts: posts.data, authors: authors.data ?? [] };
+    return withAccounts(db, { posts: posts.data, authors: authors.data ?? [] });
   } catch (e) {
     console.error('content: database read failed, using the copy in code', e);
     return null;
   }
 }, ['content-v1'], { tags: [CONTENT_TAG], revalidate: 3600 });
+
+/** Google віддає аватар 96px (`=s96-c`) — просимо 400, щоб на сторінці автора фото не було розмитим. */
+const bigAvatar = (url: string) => url.replace(/=s\d+-c$/, '=s400-c');
+
+/** Автор, привʼязаний до акаунта, — це та сама людина: імʼя й фото беремо з акаунта (рішення Edward 22.12.2026). */
+async function withAccounts(db: ReturnType<typeof supabaseAnon>, raw: NonNullable<Raw>): Promise<NonNullable<Raw>> {
+  const ids = raw.authors.map((a) => a.user_id).filter(Boolean);
+  if (!ids.length) return raw;
+  const { data, error } = await db.from('profiles').select('id, name, avatar').in('id', ids);
+  if (error || !data?.length) return raw;
+  const byId = new Map(data.map((p) => [p.id as string, p]));
+  const bySlug = new Map<string, { name: string; photo?: string }>();
+  const authors = raw.authors.map((a) => {
+    const p = a.user_id ? byId.get(a.user_id) : undefined;
+    if (!p) return a;
+    const name = (p.name as string | null)?.trim() || a.name;
+    const photo = p.avatar ? bigAvatar(p.avatar as string) : a.photo;
+    bySlug.set(a.slug, { name, photo });
+    return { ...a, name, photo };
+  });
+  if (!bySlug.size) return raw;
+  const posts = raw.posts.map((r) => ({
+    ...r,
+    content_post_authors: (r.content_post_authors ?? []).map((x: Row) => {
+      const o = x.author && bySlug.get(x.author.slug);
+      return o ? { ...x, author: { ...x.author, name: o.name } } : x;
+    }),
+  }));
+  return { posts, authors };
+}
 
 type Content = { posts: Post[]; guides: Guide[]; authors: AuthorProfile[]; fromDb: boolean };
 

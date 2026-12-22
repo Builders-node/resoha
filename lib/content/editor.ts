@@ -217,22 +217,22 @@ export async function setAuthor(db: SupabaseClient, postId: string, authorId: st
 export async function getAuthorSelf(db: SupabaseClient, userId: string): Promise<AuthorSelf | null> {
   const { data: a } = await db.from('content_authors').select('id, slug, name, role, role_es, about, about_es, same_as, photo')
     .eq('user_id', userId).maybeSingle();
-  return a ? { id: a.id, slug: a.slug, name: a.name, role: a.role ?? '', roleEs: a.role_es ?? '', about: a.about ?? [],
-    aboutEs: a.about_es ?? [], sameAs: a.same_as ?? [], photo: a.photo ?? '' } : null;
+  if (!a) return null;
+  // імʼя й фото — з акаунта, як на сторінці автора
+  const { data: p } = await db.from('profiles').select('name, avatar').eq('id', userId).maybeSingle();
+  if (p?.name?.trim()) a.name = p.name.trim();
+  if (p?.avatar) a.photo = p.avatar;
+  return { id: a.id, slug: a.slug, name: a.name, role: a.role ?? '', roleEs: a.role_es ?? '', about: a.about ?? [],
+    aboutEs: a.about_es ?? [], sameAs: a.same_as ?? [], photo: a.photo ?? '' };
 }
 
 export function cleanAuthorSelf(raw: Row): Row | string {
-  const name = str(raw.name, 80);
-  if (name.length < 2) return 'Add your name as it should appear under your articles.';
   const sameAs = strs(raw.sameAs, 300, 8);
   if (sameAs.some((u) => !/^https:\/\//.test(u))) return 'Profile links must start with https://';
   const aboutEs = strs(raw.aboutEs, 1200, 8);
-  // фото — лише те, що завантажили через сайт (Storage) або вже лежить на hogarli.com
-  const photo = str(raw.photo, 500);
-  if (photo && !/^https:\/\/([a-z0-9-]+\.supabase\.co|(www\.)?hogarli\.com)\//.test(photo)) return 'Upload the photo here, links to other sites are not accepted.';
+  // імʼя й фото автора беруться з його акаунта (/profile), тут їх не правимо
   return {
-    name, role: str(raw.role, 120), role_es: str(raw.roleEs, 120) || null,
+    role: str(raw.role, 120), role_es: str(raw.roleEs, 120) || null,
     about: strs(raw.about, 1200, 8), about_es: aboutEs.length ? aboutEs : null, same_as: sameAs,
-    photo: photo || null,
   };
 }
