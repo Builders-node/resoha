@@ -9,13 +9,15 @@ import { authorOptions, cleanSave, getContent, listContent, myAuthorId, setAutho
  * Редактор блогу й гайдів (міграція 0124): автор бачить свої тексти, адмін — усі.
  * Права ще раз перевіряє база (RLS): автор не змінить чужого тексту, навіть якщо підробить запит.
  */
-export async function GET() {
+export async function GET(req: Request) {
   const user = await currentUser();
   if (!user || !(user.isAdmin || user.isAuthor)) return NextResponse.json({ error: 'Authors only' }, { status: 403 });
   const db = await supabaseServer();
+  // /write — робоче місце автора: лише свої тексти, навіть у адміна-автора
+  const mineOnly = new URL(req.url).searchParams.get('mine') === '1';
   try {
     const [items, authors, mine, views] = await Promise.all([
-      listContent(db, user),
+      listContent(db, user, mineOnly),
       user.isAdmin ? authorOptions(db) : Promise.resolve([]),
       myAuthorId(db, user.id),
       viewCounts(db),

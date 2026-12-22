@@ -961,7 +961,8 @@ UPPERCASE не используем, кроме подписей рейки `.si
   Низ — «Cancel» ссылкой, `--ghost` «Save draft», `--primary` «Publish» / «Save changes». Текст ↔ блоки — `lib/content/bodyText.ts` (без потерь
   для всех статей и гайдов). People: пилюля `pill--off` «Author», в «⋯» — «Make author… / Remove author role…» через `ConfirmAction`, вкладка «Authors».
 - **Роль Author** (`profiles.is_author`, миграция 0124): выдаёт только админ в People; при выдаче создаётся страница автора `/authors/<slug>`.
-  Автор работает на странице `/write` (пункт «Write» с иконкой `pencil` в «More» рейки и в хабе `/menu`): тот же `ContentDesk` без колонки Author
+  Автор работает на странице `/write` (пункт «Write» с иконкой `pencil` в «More» рейки и в хабе `/menu`; только свои тексты, даже у админа-автора;
+  админа без роли автора `/write` переводит в Admin → Blog): тот же `ContentDesk` без колонки Author
   и выбора автора, плюс `--ghost` «Author page» → `AdminModal` (имя, роль EN/ES, «о себе» EN/ES, профили). Автор сам публикует и правит
   только свои тексты (решение Edward 21.12.2026), удаляет только черновики; чужие тексты, подпись и роль меняет только админ (RLS).
   Без роли — `EmptyState` в `.gate` «For Hogarli authors».

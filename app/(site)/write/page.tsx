@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import ContentDesk from '@/components/ContentDesk';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
@@ -28,10 +29,12 @@ export default async function WritePage() {
       </div>
     );
   }
+  // адмін без ролі автора не пише від себе — усі тексти сайту в Admin → Blog; адмін-автор бачить тут те саме, що й будь-який автор
+  if (!user.isAuthor) redirect('/admin?tab=blog');
   return (
     <div className="wrap page">
       <h1>Write</h1>
-      <ContentDesk mode={user.isAdmin ? 'admin' : 'author'} />
+      <ContentDesk mode="author" />
     </div>
   );
 }
