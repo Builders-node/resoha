@@ -85,14 +85,14 @@ export default function ContentDesk({ mode }: { mode: 'admin' | 'author' }) {
   const [profile, setProfile] = useState<AuthorSelf | null | false>(false);
 
   const load = useCallback(() => {
-    fetch('/api/content', { cache: 'no-store' })
+    fetch(admin ? '/api/content' : '/api/content?mine=1', { cache: 'no-store' })
       .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
       .then(({ ok, d }) => {
         if (!ok) setErr(d.error ?? 'Could not load');
         setList(d.items ?? []); setAuthors(d.authors ?? []); setMine(d.myAuthorId ?? null);
       })
       .catch(() => setList([]));
-  }, []);
+  }, [admin]);
   useEffect(() => { load(); }, [load]);
 
   const fresh = (k: ContentKind): Draft => ({
