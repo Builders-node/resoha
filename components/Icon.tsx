@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 import {
   WarningCircleIcon as WarningCircle, InfoIcon as Info, RobotIcon as Robot, TrendUpIcon as TrendUp,
   ArrowDownIcon as ArrowDown,
+  TextBIcon as TextB, TextHTwoIcon as TextHTwo, ListNumbersIcon as ListNumbers, TableIcon as Table, ImageIcon as ImageSquare,
   ArrowLeftIcon as ArrowLeft,
   ArrowRightIcon as ArrowRight,
   ArrowUpIcon as ArrowUp,
@@ -251,6 +252,11 @@ const ICONS: Record<string, PhIcon> = {
   webhook: WebhooksLogo,
   qr: QrCode,
   userPlus: UserPlus,
+  bold: TextB,
+  heading: TextHTwo,
+  listOl: ListNumbers,
+  table: Table,
+  image: ImageSquare,
 };
 /** Іконки, які завжди залиті: зірка рейтингу й «Топ», логотипи соцмереж. */
 const FILLED = new Set(['star', 'paypal', 'facebook', 'linkedin', 'instagram', 'tiktok', 'youtube', 'telegram']);
