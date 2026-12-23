@@ -2,7 +2,7 @@
 import { useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Icon from './Icon';
+import Image from 'next/image';
 import Logo from './Logo';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
@@ -11,14 +11,14 @@ import { catalogLink } from '@/lib/catalogPaths';
 import Select from './Select';
 
 const SALE_TILES = [
-  { label: 'Condos', type: 'condo', icon: 'building' },
-  { label: 'Houses & villas', type: 'house', icon: 'home' },
-  { label: 'Land', type: 'land', icon: 'land' },
-  { label: 'Commercial', type: 'commercial', icon: 'briefcase' },
+  { label: 'Condos', type: 'condo', art: 'condo-sale' },
+  { label: 'Houses & villas', type: 'house', art: 'house-sale' },
+  { label: 'Land', type: 'land', art: 'land' },
+  { label: 'Commercial', type: 'commercial', art: 'commercial' },
 ];
 const RENT_TILES = [
-  { label: 'Condos', type: 'condo', icon: 'building' },
-  { label: 'Houses', type: 'house', icon: 'key' },
+  { label: 'Condos', type: 'condo', art: 'condo-rent' },
+  { label: 'Houses', type: 'house', art: 'house-rent' },
 ];
 
 /**
@@ -42,7 +42,8 @@ export default function HomeTiles({ city }: { city: string }) {
   const tile = (deal: string, x: (typeof SALE_TILES)[number], wide = false) => {
     return (
       <Link key={x.type} className={`tile${wide ? ' tile--wide' : ''}`} href={href(deal, x.type)}>
-        <span className="tile__ico"><Icon name={x.icon} size={22} /></span>
+        {/* 3D-ілюстрації в стилі Airbnb — public/illustrations/home */}
+        <Image className="tile__art" src={`/illustrations/home/${x.art}.webp`} alt="" width={192} height={192} />
         <span className="tile__t">{t(x.label)}</span>
       </Link>
     );
