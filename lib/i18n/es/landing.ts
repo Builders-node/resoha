@@ -380,6 +380,7 @@ export const ES_LANDING: Record<string, string> = {
   "{counts} on Hogarli": "{counts} en Hogarli",
   "No published texts yet": "Aún no hay textos publicados",
   "Also a realtor on Hogarli: see listings": "También es agente en Hogarli: vea sus propiedades",
+  "Realtor on Hogarli": "Agente en Hogarli",
   "Written by {name}": "Escrito por {name}",
   "Who writes for Hogarli": "Quién escribe para Hogarli",
   "The people behind the Hogarli blog and guides: realtors, lawyers and the Hogarli team, with every text they wrote.": "Las personas detrás del blog y las guías de Hogarli: agentes, abogados y el equipo de Hogarli, con todos los textos que escribieron.",
