@@ -4344,8 +4344,31 @@ button.adm-obj__name{background:none;border:0;padding:0;font:inherit;font-weight
 .index-facts{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 /* Сторінка індексу — усе в одну вісь: герой по центру, далі секції на всю ширину з заголовком зліва */
 .lp .ix-hero{padding:0 0 32px}
-/* фото автора над капітеллю на сторінці /authors/<slug> */
-.author-ava{display:block;width:120px;height:120px;margin:0 auto 20px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--bg-soft)}
+/* шапка сторінки автора /authors/<slug>: одна сіра плашка — фото зліва, ім'я, роль, пілюлі й «про себе» справа */
+.author-head{display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-areas:"ava top" "ava about";column-gap:32px;
+  padding:32px;margin:8px 0 12px;border-radius:var(--radius-xl);background:var(--panel)}
+.author-head--nophoto{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "about"}
+.author-head__ava{grid-area:ava;width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--bg)}
+.author-head__top{grid-area:top;min-width:0}
+.author-head__eyebrow{display:block;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.lp .author-head h1{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:6px 0 4px;text-align:left}
+.author-head__role{margin:0;font-size:16px;color:var(--ink-2)}
+.author-head__chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.author-head__chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg);
+  font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;transition:box-shadow var(--dur) var(--ease)}
+.author-head__chip .ico,.author-head__chip svg{color:var(--ink-2)}
+.author-head__chip.is-link:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.author-head__about{grid-area:about;min-width:0;max-width:760px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.author-head__about p{margin:0 0 10px;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.author-head__about p:last-child{margin-bottom:0}
+@media (max-width:560px){
+  .author-head{grid-template-columns:56px minmax(0,1fr);grid-template-areas:"ava top" "about about";column-gap:12px;padding:20px 16px}
+  .author-head--nophoto{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "about"}
+  .author-head__ava{width:56px;height:56px}
+  .author-head__chip{white-space:nowrap}
+  .lp .author-head h1{font-size:24px}
+  .author-head__role{font-size:15px}
+}
 .author-acc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);background:var(--bg-soft)}
 .author-acc b{display:block;font-size:15px;font-weight:600}
 .author-acc .small{display:block;color:var(--ink-2)}
@@ -6531,7 +6554,6 @@ li.gs__row{cursor:default;padding:10px 16px}
 .pf-card__author{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
 .pf-card__author .pill{display:inline-flex;align-items:center;gap:4px}
 .top-pill + .top-pill{margin-left:8px}
-.author-hero__agent{margin:-12px auto 24px;font-size:15px;text-align:center}
 .author-texts__tabs{margin-bottom:20px}
 .author-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .author-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:inherit;text-decoration:none}

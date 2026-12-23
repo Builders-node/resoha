@@ -85,28 +85,35 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
       <div className="wrap page">
         <JsonLd data={graph(authorLd(a, guides), breadcrumbLd(crumbs))} />
 
-        <header className="lp-hero ix-hero">
+        {/* шапка автора одним блоком: фото, ім'я, роль, цифри й посилання, текст «про себе» */}
+        <header className={`author-head${a.photo ? '' : ' author-head--nophoto'}`}>
           {/* лише справжнє фото людини (content_authors.photo) */}
-          {a.photo && <img className="author-ava" src={a.photo} alt={a.name} width={120} height={120} />}
-          <span className="hero__eyebrow">{t('Author')}</span>
-          <h1>{a.name}</h1>
-          <p className="lp-hero__lead">{la.role}</p>
-          <p className="ix-hero__status"><Icon name="newspaper" size={16} />{counts ? t('{counts} on Hogarli', { counts }) : t('No published texts yet')}</p>
-          {realtor && (
-            <p className="author-hero__agent">
-              <Link className="link-under" href={lp(`/agents/${realtor.id}`)}>{t('Also a realtor on Hogarli: see listings')}</Link>
-            </p>
+          {a.photo && <img className="author-head__ava" src={a.photo} alt={a.name} width={120} height={120} />}
+          <div className="author-head__top">
+            <span className="author-head__eyebrow">{t('Author')}</span>
+            <h1>{a.name}</h1>
+            <p className="author-head__role">{la.role}</p>
+            <div className="author-head__chips">
+              <span className="author-head__chip"><Icon name="newspaper" size={16} />{counts ? t('{counts} on Hogarli', { counts }) : t('No published texts yet')}</span>
+              {realtor && (
+                <Link className="author-head__chip is-link" href={lp(`/agents/${realtor.id}`)}><Icon name="briefcase" size={16} />{t('Realtor on Hogarli')}</Link>
+              )}
+              {a.sameAs.map((u) => {
+                const host = new URL(u).hostname.replace(/^www\./, '');
+                return (
+                  <a key={u} className="author-head__chip is-link" href={u} rel="me noopener">
+                    <Icon name={host.includes('linkedin') ? 'linkedin' : 'globe'} size={16} />{host.includes('linkedin') ? 'LinkedIn' : host}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+          {la.about.length > 0 && (
+            <div className="author-head__about">
+              {la.about.map((p) => <p key={p}><Rich text={p} /></p>)}
+            </div>
           )}
         </header>
-
-        <section className="section prose prose--flush">
-          {la.about.map((p) => <p key={p}><Rich text={p} /></p>)}
-          {a.sameAs.length > 0 && (
-            <p className="small">
-              {a.sameAs.map((u, i) => <span key={u}>{i > 0 && ' · '}<a className="link-under" href={u} rel="me noopener">{new URL(u).hostname.replace(/^www\./, '')}</a></span>)}
-            </p>
-          )}
-        </section>
 
         {texts.length > 0 && (
           <section className="section">
