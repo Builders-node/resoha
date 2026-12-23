@@ -1189,6 +1189,24 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .tile__ico{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;background:#fff;color:var(--orange)}
 .tile--wide .tile__ico{width:54px;height:54px}
+/* знак Hogarli над плитками — лише на телефоні */
+.home-brand{display:none}
+/* плитка головної: 3D-ілюстрація в стилі Airbnb зверху зліва, назва внизу */
+.tiles-block .tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:0;padding:16px}
+.tiles-block .tile__t{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.tiles-block .tile .tile__art{position:static;width:80px;height:80px;object-fit:contain;border-radius:0;opacity:1;
+  transition:transform var(--dur) var(--ease);pointer-events:none}
+.tiles-block .tile:hover .tile__art{transform:scale(1.05)}
+/* телефон: компактні плитки, оренда теж по дві в ряд — без порожніх смуг на всю ширину */
+@media (max-width:860px){
+  .tiles{gap:10px}
+  .tiles-block .tile{padding:14px;gap:10px}
+  .tiles-block .tile--wide{grid-column:auto}
+  .tiles-block .tile .tile__art{width:64px;height:64px}
+  .home-brand{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:20px;font-weight:700;letter-spacing:-.025em}
+  /* у застосунку з головного екрана знак уже стоїть у верхній панелі */
+  html[data-pwa] .home-brand{display:none}
+}
 
 /* Плитка району. Є фото з оголошення в районі — показуємо його; нема — навмисний «план району»
    (контури й дороги поверх кольору), щоб плитка не виглядала як фото, що не завантажилось. */
