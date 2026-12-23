@@ -6,24 +6,28 @@ import Icon from './Icon';
 import { useT } from './LangProvider';
 import { useLp } from './useLp';
 import { CITY_COOKIE, REGIONS } from '@/lib/regions';
+import { catalogLink } from '@/lib/catalogPaths';
 import Select from './Select';
 
 const SALE_TILES = [
-  { label: 'Condos', href: '/condos-for-sale', icon: 'building' },
-  { label: 'Houses & villas', href: '/houses-for-sale', icon: 'home' },
-  { label: 'Land', href: '/land-for-sale', icon: 'land' },
-  { label: 'Commercial', href: '/commercial-for-sale', icon: 'briefcase' },
+  { label: 'Condos', type: 'condo', icon: 'building' },
+  { label: 'Houses & villas', type: 'house', icon: 'home' },
+  { label: 'Land', type: 'land', icon: 'land' },
+  { label: 'Commercial', type: 'commercial', icon: 'briefcase' },
 ];
 const RENT_TILES = [
-  { label: 'Condos', href: '/condos-for-rent', icon: 'building' },
-  { label: 'Houses', href: '/houses-for-rent', icon: 'key' },
+  { label: 'Condos', type: 'condo', icon: 'building' },
+  { label: 'Houses', type: 'house', icon: 'key' },
 ];
+
+/** Підпис під назвою плитки: «248 listings · from $95,000». Ключ — «sale-condo», «rent-house»; «sale» / «rent» — усього. */
+export type TileStats = Record<string, { count: string; from?: string }>;
 
 /**
  * Плитки категорій на головній з вибором міста зверху, як у ЛУН. Місто перемикає всю
  * головну: сторінка перечитується з ?city=, а вибір лишається в cookie для наступних візитів.
  */
-export default function HomeTiles({ city }: { city: string }) {
+export default function HomeTiles({ city, stats = {} }: { city: string; stats?: TileStats }) {
   const t = useT();
   const lp = useLp();
   const router = useRouter();
@@ -35,7 +39,28 @@ export default function HomeTiles({ city }: { city: string }) {
     start(() => router.push(lp(`/?city=${slug}`), { scroll: false }));
   }
 
-  const withCity = (href: string) => (city ? `${href}&island=${encodeURIComponent(city)}` : href);
+  const href = (deal: string, type?: string) => lp(catalogLink({ deal, type, island: city || undefined }));
+
+  const tile = (deal: string, x: (typeof SALE_TILES)[number], wide = false) => {
+    const st = stats[`${deal}-${x.type}`];
+    return (
+      <Link key={x.type} className={`tile${wide ? ' tile--wide' : ''}`} href={href(deal, x.type)}>
+        <span className="tile__ico"><Icon name={x.icon} size={22} /></span>
+        <span className="tile__txt">
+          <span className="tile__t">{t(x.label)}</span>
+          {st && <span className="tile__m">{st.count}</span>}
+          {st?.from && <span className="tile__m tile__from">{st.from}</span>}
+        </span>
+      </Link>
+    );
+  };
+
+  const head = (deal: string, title: string) => (
+    <div className="tiles-head">
+      <h3>{t(title)}</h3>
+      {stats[deal] && <Link className="tiles-head__all" href={href(deal)}>{stats[deal].count} <Icon name="chevron" size={16} /></Link>}
+    </div>
+  );
 
   return (
     <div className="tiles-block">
@@ -45,25 +70,11 @@ export default function HomeTiles({ city }: { city: string }) {
         {REGIONS.map((r) => <option key={r.slug} value={r.name}>{r.name}</option>)}
       </Select>
 
-      <h3>{t('For sale')}</h3>
-      <div className="tiles">
-        {SALE_TILES.map((tile) => (
-          <Link key={tile.label} className="tile" href={withCity(tile.href)}>
-            <span className="tile__ico"><Icon name={tile.icon} size={26} /></span>
-            <span>{t(tile.label)}</span>
-          </Link>
-        ))}
-      </div>
+      {head('sale', 'For sale')}
+      <div className="tiles">{SALE_TILES.map((x) => tile('sale', x))}</div>
 
-      <h3>{t('For rent')}</h3>
-      <div className="tiles">
-        {RENT_TILES.map((tile) => (
-          <Link key={tile.label} className="tile tile--wide" href={withCity(tile.href)}>
-            <span className="tile__ico"><Icon name={tile.icon} size={26} /></span>
-            <span>{t(tile.label)}</span>
-          </Link>
-        ))}
-      </div>
+      {head('rent', 'For rent')}
+      <div className="tiles">{RENT_TILES.map((x) => tile('rent', x, true))}</div>
     </div>
   );
 }
