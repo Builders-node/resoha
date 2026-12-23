@@ -7,6 +7,7 @@ import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import Rich from '@/components/Rich';
 import { LpCta, LpTips } from '@/components/LpLive';
+import type { Block, Figure } from '@/lib/content/guides';
 import { localizeContent } from '@/lib/content/localize';
 import { getAuthor, getAuthors, getGuidesByAuthor, getPostsByAuthor } from '@/lib/content/store';
 import { getAgent } from '@/lib/db';
@@ -43,6 +44,12 @@ const STANDARDS = [
   { icon: 'deed', title: 'Information, not legal advice', text: 'Guides help you ask the right questions. Confirm each step with a Honduran attorney before you pay.' },
 ];
 
+/** Фото на картку тексту: головне фото, а без нього — перше справжнє фото з тексту. */
+function firstPhoto(hero: Figure | undefined, sections: { body: Block[] }[]): AuthorText['image'] {
+  const fig = hero ?? sections.flatMap((s) => s.body).find((b): b is { image: Figure } => typeof b === 'object' && 'image' in b)?.image;
+  return fig ? { src: fig.src, alt: fig.alt } : undefined;
+}
+
 /**
  * Сторінка автора гайдів: хто пише, роль, усі тексти й як ми пишемо. Розмітка ProfilePage + Person
  * з тим самим @id, що й у author кожної статті (lib/seo.ts → articleLd).
@@ -60,9 +67,9 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   // усі тексти одним списком, свіжі першими (гайд датуємо останнім оновленням)
   const texts: AuthorText[] = [
     ...posts.map((p) => ({ kind: 'post' as const, href: lp(`/blog/${p.slug}`), title: p.title, description: p.description, date: p.published,
-      dateLabel: fmtDate(p.published, lang) })),
+      dateLabel: fmtDate(p.published, lang), topic: p.topic, icon: p.icon, image: firstPhoto(undefined, p.sections) })),
     ...lguides.map((g) => ({ kind: 'guide' as const, href: lp(`/guides/${g.slug}`), title: g.title, description: g.description, date: g.updated,
-      dateLabel: `${t('Updated')} ${fmtDate(g.updated, lang)}` })),
+      dateLabel: `${t('Updated')} ${fmtDate(g.updated, lang)}`, topic: 'buying' as const, icon: 'deed', image: firstPhoto(g.hero, g.sections) })),
   ].sort((x, y) => y.date.localeCompare(x.date));
   const counts = [
     posts.length ? t(posts.length === 1 ? '1 article' : '{n} articles', { n: posts.length }) : '',
