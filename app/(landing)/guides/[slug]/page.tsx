@@ -32,7 +32,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 /** гайды про жизнь на Роатане — под ними блок EverySub (месячные подписки на жизнь на острове) */
 const EVERYSUB_GUIDES = new Set(['cost-of-living-in-roatan', 'best-areas-to-live-in-roatan', 'is-roatan-safe',
-  'west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'roatan-rental-income']);
+  'west-end-vs-west-bay', 'sandy-bay-vs-french-harbour', 'roatan-rental-income', 'working-remotely-from-roatan']);
 // гайди з бази: відомі — під час збірки, новий опублікований — при першому відкритті
 export const generateStaticParams = async () => (await getGuides()).map((g) => ({ slug: g.slug }));
 
@@ -68,7 +68,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   // видимий текст — мовою відвідувача; JSON-LD нижче лишається з англійського оригіналу
   const lg = localizeContent(g, t);
 
-  const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: g.short, path: `/guides/${g.slug}` }];
+  const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: lg.short, path: `/guides/${g.slug}` }];
   const url = `${SITE_URL}${localePath(lang, `/guides/${g.slug}`)}`;
   // гайд без питань (faq: []) не показує порожній розділ і не дає розмітки FAQPage
   const hasFaq = g.faq.length > 0;
@@ -95,7 +95,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               : t('By {name}, {role}', { name: g.author.name, role: lg.author!.role })
             : t('By the {site} team', { site: SITE_NAME })}
           {' · '}{t('Updated')} <time dateTime={g.updated}>{fmtDate(g.updated, lang)}</time>
-          {' · '}{g.checked ? t('Sources checked {date}', { date: fmtDate(g.checked, lang) }) : t('{n} sources', { n: g.sources.length })}
+          {/* практичний чек-лист без зовнішніх джерел — без «0 sources» і порожнього розділу */}
+          {g.checked ? <>{' · '}{t('Sources checked {date}', { date: fmtDate(g.checked, lang) })}</>
+            : g.sources.length > 0 && <>{' · '}{t('{n} sources', { n: g.sources.length })}</>}
         </p>
       </header>
       {lg.hero
@@ -109,7 +111,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <ol>
               {lg.sections.map((s, i) => <li key={s.h}><a href={`#${anchor(g.sections[i].h)}`}>{unnumbered(s.h)}</a></li>)}
               {hasFaq && <li><a href="#faq">{lg.faqTitle ?? t('Frequently asked questions')}</a></li>}
-              <li><a href="#sources">{t('Sources')}</a></li>
+              {g.sources.length > 0 && <li><a href="#sources">{t('Sources')}</a></li>}
             </ol>
           </nav>
           <ShareLinks url={url} title={plain(lg.title)} />
@@ -148,10 +150,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {EVERYSUB_GUIDES.has(g.slug) && <EverySubCard t={t} lang={lang} from={`guide-${g.slug}`} />}
 
-          <section id="sources">
-            <h2>{t('Sources')}</h2>
-            <SourceList sources={g.sources} />
-          </section>
+          {g.sources.length > 0 && (
+            <section id="sources">
+              <h2>{t('Sources')}</h2>
+              <SourceList sources={g.sources} />
+            </section>
+          )}
 
           {lg.author && <p className="prose__author"><Rich text={lg.author.bio} /></p>}
 
