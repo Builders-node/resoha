@@ -147,12 +147,8 @@ textarea.input{resize:vertical;min-height:96px}
 /* ===== Головна: плитки категорій ===== */
 /* padding-top/bottom окремо — інакше перебиває горизонтальні відступи .wrap */
 .home-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;padding-top:28px;padding-bottom:10px}
-.tiles-block h3{font-size:20px;margin:0}
-/* шапка групи: «For sale» зліва, «1,240 listings ›» справа */
-.tiles-head{display:flex;align-items:baseline;gap:12px;margin:20px 0 10px}
-.tiles-head__all{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:500;color:var(--ink-2);
-  white-space:nowrap;transition:color var(--dur) var(--ease)}
-.tiles-head__all:hover{color:var(--ink)}
+.tiles-block h3{font-size:20px;margin:20px 0 10px}
+.tiles-block h3:first-child{margin-top:0}
 /* вибір міста над категоріями, як у ЛУН */
 .tiles-city{font-size:18px;padding:14px 16px;margin-bottom:4px;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -1193,22 +1189,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .tile__ico{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;background:#fff;color:var(--orange)}
 .tile--wide .tile__ico{width:54px;height:54px}
-/* плитка головної: іконка зверху зліва, внизу назва і «N listings · from $…» */
+/* знак Hogarli над плитками — лише на телефоні */
+.home-brand{display:none}
+/* плитка головної: іконка зверху зліва, назва внизу */
 .tiles-block .tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;min-height:132px;padding:16px}
 .tiles-block .tile__ico{position:static;width:44px;height:44px;border-radius:12px}
-.tiles-block .tile__txt{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
 .tiles-block .tile__t{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.tiles-block .tile__m{font-size:13px;font-weight:400;color:var(--ink-2);font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tiles-block .tile__from{color:var(--ink)}
 .tiles-block .tile:hover .tile__ico{color:var(--orange-hover)}
 /* телефон: компактні плитки, оренда теж по дві в ряд — без порожніх смуг на всю ширину */
 @media (max-width:860px){
   .tiles{gap:10px}
-  .tiles-block .tile{min-height:0;padding:14px;gap:20px}
+  .tiles-block .tile{min-height:112px;padding:14px;gap:20px}
   .tiles-block .tile--wide{grid-column:auto}
   .tiles-block .tile__ico{width:40px;height:40px}
-  .tiles-head{margin:24px 0 10px}
+  .home-brand{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:20px;font-weight:700;letter-spacing:-.025em}
+  /* у застосунку з головного екрана знак уже стоїть у верхній панелі */
+  html[data-pwa] .home-brand{display:none}
 }
 
 /* Плитка району. Є фото з оголошення в районі — показуємо його; нема — навмисний «план району»

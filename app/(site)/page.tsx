@@ -3,7 +3,7 @@ import { cleanCatalogHref, catalogLink } from '@/lib/catalogPaths';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
-import HomeTiles, { type TileStats } from '@/components/HomeTiles';
+import HomeTiles from '@/components/HomeTiles';
 import AgencyRow from '@/components/AgencyRow';
 import ListingCard from '@/components/ListingCard';
 import Photo from '@/components/Photo';
@@ -129,28 +129,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     trackPromo('building', featuredBuildings.slice(0, 8), 'impression'),
     trackPromo('agency', agencies.map((r) => ({ id: r.agency.id, featured: !!r.agency.featured })), 'impression'),
   ]);
-  // підписи плиток категорій: скільки є і від якої ціни — плитка без цифр на телефоні виглядала порожньою
-  const tileStats: TileStats = {};
-  for (const deal of ['sale', 'rent'] as const) {
-    const inDeal = all.filter((l) => l.deal === deal);
-    if (inDeal.length) tileStats[deal] = { count: nListings(inDeal.length, lang) };
-    for (const type of ['condo', 'house', 'land', 'commercial']) {
-      const list = inDeal.filter((l) => l.type === type && l.price > 0);
-      if (!list.length) continue;
-      const min = Math.min(...list.map((l) => l.price));
-      const price = money.amount(min);
-      tileStats[`${deal}-${type}`] = {
-        count: nListings(inDeal.filter((l) => l.type === type).length, lang),
-        from: t('from {price}', { price: deal === 'rent' ? `${price}${t('/mo')}` : price }),
-      };
-    }
-  }
   const agencyNameById = new Map(board.map((b) => [b.agency.id, b.agency.name]));
 
   return (
     <>
       <section className="wrap home-top">
-        <HomeTiles city={city?.name ?? ''} stats={tileStats} />
+        <HomeTiles city={city?.name ?? ''} />
 
         <aside className="promo">
           {/* єдиний h1 головної: позиціювання з маркетингової стратегії */}
