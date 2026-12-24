@@ -82,16 +82,14 @@ export default async function AgentPage({ params, searchParams }: {
     { label: t('Listings'), value: listings.length },
     forSale > 0 && forSale < listings.length && { label: t('For sale'), value: forSale },
     forSale < listings.length && forSale > 0 && { label: t('For rent'), value: listings.length - forSale },
-    agent.reviews > 0 && {
-      label: t('Rating'),
-      value: <>{agent.rating}<Icon name="star" size={18} className="agent-hero__star" /></>,
-      note: t(agent.reviews === 1 ? '{n} review' : '{n} reviews', { n: agent.reviews }),
-    },
-    agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
     // Райони й «відповідає протягом…» — не тут, а в рядку під іменем: текст у ряду цифр ламав його. Тут лише числа.
+  ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
+  // Стаж і «на Hogarli з» — внизу сторінки, а не в шапці (рішення Edward 24.12.2026); рейтинг уже є в «Reviews».
+  const more = [
+    agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
     // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
     since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
-  ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
+  ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
   return (
     <div className="wrap">
@@ -179,6 +177,17 @@ export default async function AgentPage({ params, searchParams }: {
 
       <AgentReviews agentId={agent.id} canReview={canReview} signedIn={!!session}
         isSelf={session?.id === agent.id} />
+
+      {more.length > 0 && (
+        <section className="section agent-more">
+          <div className="section__head"><h2>{t('About {name}', { name: agent.name.split(' ')[0] })}</h2></div>
+          <div className="stats agent-more__stats">
+            {more.map((f) => (
+              <div key={f.label} className="stat"><span className="muted small">{f.label}</span><b>{f.value}</b></div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="crumbs crumbs--foot small muted">
         <Link href={lp('/')}>{t('Home')}</Link> ·{' '}
