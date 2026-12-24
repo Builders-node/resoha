@@ -1,3 +1,4 @@
+import type { ListingContact } from './listingContact';
 import type { WeekSchedule } from './visits';
 import type { AgencyRole } from './teamRoles';
 import type { ListingDetails } from './details';
@@ -120,6 +121,8 @@ export interface Listing {
   ownerFinancing: boolean;
   /** Покупець може записатися на перегляд (міграція 0112); false — лише питання агенту */
   viewings: boolean;
+  /** Додатковий контакт і сайт обʼєкта (міграція 0130); {} — немає */
+  contact: ListingContact;
   lat: number;
   lng: number;
   agentId: string;          // автор — user.id

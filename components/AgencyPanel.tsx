@@ -85,7 +85,7 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'),
-        about: fd.get('about'), brand,
+        about: fd.get('about'), brand, whatsapp: fd.get('whatsapp'), website: fd.get('website'),
       }),
     });
     const d = await res.json();
@@ -284,6 +284,11 @@ export default function AgencyPanel({ meId, view, adding, onAdding, onChanged, c
                 <input className="input" name="name" defaultValue={agency.name} required /></div>
               <div className="field"><label>{t('Phone')}</label><PhoneInput name="phone" defaultValue={agency.phone} /></div>
               <div className="field"><label>{t('Email')}</label><input className="input" name="email" defaultValue={agency.email} /></div>
+              <div className="field"><label>{t('WhatsApp')}</label>
+                <PhoneInput name="whatsapp" defaultValue={agency.whatsapp} placeholder={t('Same as phone')} /></div>
+              <div className="field"><label>{t('Website')}</label>
+                <input className="input" name="website" inputMode="url" maxLength={300} defaultValue={agency.website}
+                  placeholder="https://…" /></div>
               <div className="field full"><label>{t('About')}</label>
                 <textarea className="input" name="about" defaultValue={agency.about} /></div>
               <div className="field full"><label>{t('Brand colour — shown on the agency tile')}</label>

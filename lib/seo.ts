@@ -368,6 +368,7 @@ export function agencyLd(a: Agency, team: Pick<Agent, 'id' | 'name'>[], areas: s
     ...(description ? { description: description.slice(0, 500) } : {}),
     ...(a.phone ? { telephone: a.phone } : {}),
     ...(a.email ? { email: a.email } : {}),
+    ...(a.website ? { sameAs: [a.website] } : {}),
     ...(served.length ? { areaServed: served } : {}),
     ...(team.length ? { employee: team.map((m) => ({ '@type': 'Person', name: m.name, url: abs(`/agents/${m.id}`) })) } : {}),
   };
