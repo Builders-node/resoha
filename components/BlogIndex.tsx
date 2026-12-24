@@ -5,6 +5,7 @@ import JsonLd from './JsonLd';
 import PostCard from './PostCard';
 import { LpCta, LpLive } from './LpLive';
 import { TOPICS, topicBySlug, type Topic } from '@/lib/content/blog';
+import { textCovers } from '@/lib/content/covers';
 import { localizeContent } from '@/lib/content/localize';
 import { getPostsSorted } from '@/lib/content/store';
 import { makeT } from '@/lib/i18n';
@@ -20,6 +21,7 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
   const posts = (await getPostsSorted()).filter((p) => !topic || p.topic === topic);
   const shown = posts.map((p) => localizeContent(p, t));
   const [first, ...rest] = shown;
+  const covers = await textCovers();
 
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }];
   if (current) crumbs.push({ name: current.name, path: `/blog/topic/${current.slug}` });
@@ -48,10 +50,10 @@ export default async function BlogIndex({ topic }: { topic?: Topic }) {
 
       {first ? (
         <>
-          <PostCard post={first} href={lp(`/blog/${first.slug}`)} lang={lang} t={t} feature />
+          <PostCard post={first} href={lp(`/blog/${first.slug}`)} lang={lang} t={t} feature photo={covers.get(`post:${first.slug}`)} />
           {rest.length > 0 && (
             <div className="post-grid">
-              {rest.map((p) => <PostCard key={p.slug} post={p} href={lp(`/blog/${p.slug}`)} lang={lang} t={t} />)}
+              {rest.map((p) => <PostCard key={p.slug} post={p} href={lp(`/blog/${p.slug}`)} lang={lang} t={t} photo={covers.get(`post:${p.slug}`)} />)}
             </div>
           )}
         </>

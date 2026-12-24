@@ -14,6 +14,7 @@ import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
 import SourceList from '@/components/SourceList';
 import { readingMinutes, topicBySlug } from '@/lib/content/blog';
+import { textCovers } from '@/lib/content/covers';
 import { localizeContent } from '@/lib/content/localize';
 import { getGuide, getPost, getPosts } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
@@ -67,6 +68,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     { name: topic.name, path: `/blog/topic/${topic.slug}` },
     { name: post.title, path: `/blog/${post.slug}` },
   ];
+  const covers = await textCovers();
   const related = (await Promise.all(post.related.map(getPost))).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
   const guides = (await Promise.all(post.guides.map(getGuide))).filter((x) => x !== undefined).map((g) => localizeContent(g, t));
   const url = `${SITE_URL}${localePath(lang, `/blog/${post.slug}`)}`;
@@ -151,9 +153,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {guides.length > 0 && (
             <section>
               <h2>{t('Related guides')}</h2>
-              <div className="guide-list">
+              <div className="guide-list guide-list--photos">
                 {guides.map((g) => (
-                  <Link key={g.slug} className="guide-card" href={lp(`/guides/${g.slug}`)}>
+                  <Link key={g.slug} className="guide-card author-text" href={lp(`/guides/${g.slug}`)}>
+                    <BlogCover topic="buying" label={t('Guide')} icon="deed" size="card" photo={covers.get(`guide:${g.slug}`)} />
                     <b>{g.title}</b>
                     <span className="small muted">{g.description}</span>
                   </Link>
@@ -168,7 +171,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <section className="blog-post__related">
           <h2>{t('Keep reading')}</h2>
           <div className="post-grid">
-            {related.map((r) => <PostCard key={r.slug} post={r} href={lp(`/blog/${r.slug}`)} lang={lang} t={t} />)}
+            {related.map((r) => <PostCard key={r.slug} post={r} href={lp(`/blog/${r.slug}`)} lang={lang} t={t} photo={covers.get(`post:${r.slug}`)} />)}
           </div>
         </section>
       )}

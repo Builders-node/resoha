@@ -3,7 +3,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import BlogCover from './BlogCover';
 import { useT } from './LangProvider';
-import OptImg from './OptImg';
 import { usePaged } from './usePaged';
 import type { Topic } from '@/lib/content/topics';
 
@@ -12,7 +11,7 @@ export type AuthorText = {
   /** рубрика статті (колір і значок обкладинки); у гайда — 'buying' */
   topic: Topic;
   icon?: string;
-  /** справжнє фото тексту (головне фото гайда); без нього — намальована обкладинка, як у блозі */
+  /** фото на картці (`textCovers`); без нього — намальована обкладинка, як у блозі */
   image?: { src: string; alt: string };
 };
 
@@ -48,9 +47,7 @@ export default function AuthorTexts({ items }: { items: AuthorText[] }) {
       <div className="guide-list guide-list--wide">
         {pg.rows.map((i) => (
           <Link key={i.href} className="guide-card author-text" href={i.href}>
-            {i.image
-              ? <span className="author-text__img"><OptImg src={i.image.src} alt={i.image.alt} sizes="(max-width: 560px) 100vw, (max-width: 1080px) 50vw, 440px" /></span>
-              : <BlogCover topic={i.topic} label={t(i.kind === 'post' ? 'Article' : 'Guide')} icon={i.icon} size="card" />}
+            <BlogCover topic={i.topic} label={t(i.kind === 'post' ? 'Article' : 'Guide')} icon={i.icon} size="card" photo={i.image} />
             <span className="tiny muted">{t(i.kind === 'post' ? 'Article' : 'Guide')}</span>
             <h3 className="guide-card__t">{i.title}</h3>
             <span className="small muted">{i.description}</span>
