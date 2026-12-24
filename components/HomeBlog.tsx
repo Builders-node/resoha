@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import HomeBlogTabs, { type HomePost } from './HomeBlogTabs';
 import { TOPICS } from '@/lib/content/blog';
+import { textCovers } from '@/lib/content/covers';
 import { localizeContent } from '@/lib/content/localize';
 import { getPostsSorted } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
@@ -14,6 +15,7 @@ const LIMIT = 9;
 export default async function HomeBlog({ lang, t, lp }: { lang: Lang; t: T; lp: (path: string) => string }) {
   const sorted = await getPostsSorted();
   if (!sorted.length) return null;
+  const covers = await textCovers();
   const posts: HomePost[] = sorted.map((p) => ({
     slug: p.slug,
     href: lp(`/blog/${p.slug}`),
@@ -23,6 +25,7 @@ export default async function HomeBlog({ lang, t, lp }: { lang: Lang; t: T; lp: 
     icon: p.icon,
     published: p.published,
     date: fmtDate(p.published, lang),
+    photo: covers.get(`post:${p.slug}`),
   }));
   // рубрика з однією статтею — не вкладка, а порожнеча; беремо лише ті, де є хоч дві,
   // і показуємо вкладки, коли таких рубрик принаймні дві — інакше «Усі» плюс одна нічого не дають

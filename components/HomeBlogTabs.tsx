@@ -9,6 +9,8 @@ import type { Topic } from '@/lib/content/blog';
 export type HomePost = {
   slug: string; href: string; title: string; topic: Topic; topicName: string;
   icon?: string; published: string; date: string;
+  /** фото на картці; без нього — намальована обкладинка */
+  photo?: { src: string; alt: string };
 };
 
 /** Вкладки й сітка блогу на головній. Усі картки вже в HTML, вкладка лише фільтрує. */
@@ -33,7 +35,7 @@ export default function HomeBlogTabs({ posts, tabs, limit, allLabel }: {
       <div className="home-blog">
         {shown.map((p) => (
           <Link key={p.slug} href={p.href} className="home-blog__card">
-            <BlogCover topic={p.topic} label={p.topicName} icon={p.icon} size="thumb" />
+            <BlogCover topic={p.topic} label={p.topicName} icon={p.icon} size="thumb" photo={p.photo} />
             <span className="home-blog__body">
               <time className="home-blog__date" dateTime={p.published}>{p.date}</time>
               <span className="home-blog__title">{p.title}</span>
