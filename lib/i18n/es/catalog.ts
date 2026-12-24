@@ -44,6 +44,13 @@ export const ES_CATALOG: Record<string, string> = {
   'Homes, condos, rentals and land from local agencies in one place. Every listing links back to the agency that holds it, and every lot carries a land passport: title, road, power and water, confirmed or not.':
     'Casas, condominios, alquileres y terrenos de agencias locales en un solo lugar. Cada anuncio enlaza con la agencia que lo publica, y cada terreno incluye un pasaporte del terreno: título, acceso, electricidad y agua, confirmados o no.',
   'Browse the listings': 'Ver anuncios',
+  'Honduras property,': 'Propiedades en Honduras,',
+  'verified.': 'verificadas.',
+  'Every listing links back to the agency that holds it. Every lot comes with a land passport.':
+    'Cada anuncio enlaza con la agencia que lo publica. Cada terreno incluye un pasaporte del terreno.',
+  'live listings': 'anuncios activos',
+  'local agencies': 'agencias locales',
+  'lots with a land passport': 'terrenos con pasaporte',
   'How the land passport works': 'Cómo funciona el pasaporte del terreno',
   'Featured listings':
     'Anuncios destacados',
