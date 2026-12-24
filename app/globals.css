@@ -6569,3 +6569,13 @@ li.gs__row{cursor:default;padding:10px 16px}
 .author-card__n{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;font-size:13px;color:var(--ink-2)}
 @media (max-width:1080px){ .author-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .author-grid{grid-template-columns:minmax(0,1fr)} }
+
+/* Картка тексту з обкладинкою (гайди, «Related guides», сторінка автора): без плашки, рамки й штриховки —
+   фото і текст на білому, як картки блогу (решение Edward 24.12.2026). Наведення — зум фото й оранжевий заголовок. */
+.guide-list .guide-card.author-text,.lp .guide-list .guide-card.author-text{background:none;border:0;border-radius:0;padding:0;box-shadow:none;min-height:0;gap:8px}
+.lp .guide-list .guide-card.author-text::after{content:none}
+.lp .guide-list .guide-card.author-text:hover{box-shadow:none;transform:none}
+.guide-card.author-text .guide-card__t,.guide-card.author-text b{transition:color var(--dur) var(--ease)}
+.guide-card.author-text:hover .guide-card__t,.guide-card.author-text:hover b{color:var(--orange)}
+.lp .guide-list .guide-card.author-text .muted{color:var(--ink-2)}
+.guide-list--wide:has(.author-text),.guide-list--photos{row-gap:40px}
