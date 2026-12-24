@@ -82,19 +82,25 @@ export default async function AgentPage({ params, searchParams }: {
     { label: t('Listings'), value: listings.length },
     forSale > 0 && forSale < listings.length && { label: t('For sale'), value: forSale },
     forSale < listings.length && forSale > 0 && { label: t('For rent'), value: listings.length - forSale },
-    agent.reviews > 0 && {
-      label: t('Rating'),
-      value: <>{agent.rating}<Icon name="star" size={18} className="agent-hero__star" /></>,
-      note: t(agent.reviews === 1 ? '{n} review' : '{n} reviews', { n: agent.reviews }),
-    },
-    replyText && { label: t('Usually replies'), value: <span className="agent-hero__place">{replyText}</span> },
-    agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
-    areas.length > 0 && (areas.length <= 2
-      ? { label: t('Areas'), value: <span className="agent-hero__place">{areas.join(', ')}</span> }
-      : { label: t('Areas'), value: areas.length }),
-    // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
-    since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
+    // Райони й «відповідає протягом…» — не тут, а в рядку під іменем: текст у ряду цифр ламав його. Тут лише числа.
   ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
+  // Рейтинг, стаж і «на Hogarli з» — тихим рядком під цифрами, а не в їхньому ряду (рішення Edward 24.12.2026).
+  const yearNow = new Date().getFullYear();
+  const more = [
+    agent.reviews > 0 && {
+      key: 'rating', href: '#reviews',
+      node: <><Icon name="star" size={16} className="agent-hero__star" /><b>{agent.rating}</b> · {t(agent.reviews === 1 ? '{n} review' : '{n} reviews', { n: agent.reviews })}</>,
+    },
+    agent.experience > 0 && {
+      key: 'exp',
+      node: <><Icon name="briefcase" size={16} />{t(agent.experience === 1 ? '{n} year of experience' : '{n} years of experience', { n: agent.experience })}</>,
+    },
+    // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
+    since > 2000 && since < yearNow && {
+      key: 'since',
+      node: <><Icon name="calendar" size={16} />{t('On Hogarli since {year}', { year: since })}</>,
+    },
+  ].filter(Boolean) as { key: string; node: React.ReactNode; href?: string }[];
 
   return (
     <div className="wrap">
@@ -118,6 +124,14 @@ export default async function AgentPage({ params, searchParams }: {
                   meta: `${t(g.isOwner ? 'Owner' : 'Agent')} · ${nListings(g.listings, lang)}`,
                 }))} />
                 : <span><Icon name="user" size={16} />{t('Independent agent')}</span>}
+              {areas.length > 0 && (
+                <span className="agent-hero__areas" title={areas.join(', ')}>
+                  <Icon name="pin" size={16} />
+                  <span className="agent-hero__areas-t">{areas.slice(0, 2).join(', ')}</span>
+                  {areas.length > 2 && <span className="agent-hero__areas-n">+{areas.length - 2}</span>}
+                </span>
+              )}
+              {replyText && <span><Icon name="clock" size={16} />{t('Usually replies {when}', { when: replyText })}</span>}
               {agent.languages.length > 0 && (
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
               )}
@@ -140,6 +154,11 @@ export default async function AgentPage({ params, searchParams }: {
                 </div>
               ))}
             </dl>
+            {more.length > 0 && (
+              <ul className="agent-hero__extra">
+                {more.map((m) => <li key={m.key}>{m.href ? <a href={m.href}>{m.node}</a> : m.node}</li>)}
+              </ul>
+            )}
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
           </div>
           <aside className="agent-hero__contact">
