@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Crumbs from '@/components/Crumbs';
 import EverySubCard from '@/components/EverySubCard';
+import LeadMagnetForm from '@/components/LeadMagnetForm';
 import Faq from '@/components/Faq';
 import { LpCta } from '@/components/LpLive';
 import { liveStats } from '@/lib/lpLive';
@@ -132,6 +133,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <h2>{t('What to check before buying')}</h2>
           <ul>{a.considerations.map((h) => <li key={h}><Rich text={t(h)} /></li>)}</ul>
 
+          {region === 'Roatán' && <LeadMagnetForm place="area" area={a.name === region ? '' : a.name} />}
           {region === 'Roatán' && <EverySubCard t={t} lang={lang} from={`area-${a.slug}`} />}
         </div>
 

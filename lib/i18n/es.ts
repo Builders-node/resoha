@@ -35,6 +35,7 @@ import { ES_STATUS } from './es/status';
 import { ES_CONNECT } from './es/connect';
 import { ES_PHONE } from './es/phone';
 import { ES_AGENT_CARD, ES_CARD_SHOWCASE } from './es/agentCard';
+import { ES_LEAD_MAGNETS } from './es/leadMagnets';
 
 /** Іспанський словник: англійський рядок → переклад. Розбитий на файли за розділами сайту. */
 export const ES: Record<string, string> = {
@@ -77,4 +78,5 @@ export const ES: Record<string, string> = {
   ...ES_PHONE,
   ...ES_AGENT_CARD,
   ...ES_CARD_SHOWCASE,
+  ...ES_LEAD_MAGNETS,
 };

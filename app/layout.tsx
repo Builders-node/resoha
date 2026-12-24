@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import AdPixels from '@/components/AdPixels';
 import ConfirmHost from '@/components/Confirm';
 import ModalMotion from '@/components/ModalMotion';
 import Toaster from '@/components/Toaster';
@@ -94,6 +95,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <GoogleAnalytics />
         <GaSignup />
         <Clarity />
+        <AdPixels />
         <ServiceWorker />
       </body>
     </html>

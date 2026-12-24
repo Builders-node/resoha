@@ -16,14 +16,22 @@ export const notifySecret = () => process.env.NOTIFY_SECRET || process.env.PROMO
 
 const EMAIL_FROM = () => process.env.EMAIL_FROM || `${SITE_NAME} <onboarding@resend.dev>`;
 
-export async function sendEmail(to: string, subject: string, html: string, text: string, ics?: string) {
+export type EmailOpts = {
+  /** Свій відправник (маркетингові листи — MARKETING_EMAIL_FROM), інакше EMAIL_FROM */
+  from?: string;
+  /** Додаткові заголовки, напр. List-Unsubscribe для розсилок */
+  headers?: Record<string, string>;
+};
+
+export async function sendEmail(to: string, subject: string, html: string, text: string, ics?: string, opts: EmailOpts = {}) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return 'email: RESEND_API_KEY is not set';
   const post = (withIcs: boolean) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: EMAIL_FROM(), to: [to], subject, html, text,
+      from: opts.from || EMAIL_FROM(), to: [to], subject, html, text,
+      ...(opts.headers ? { headers: opts.headers } : {}),
       // календарний файл візиту — вкладенням (Resend приймає base64)
       ...(withIcs && ics ? { attachments: [{ filename: 'visit.ics', content: Buffer.from(ics).toString('base64') }] } : {}),
     }),
