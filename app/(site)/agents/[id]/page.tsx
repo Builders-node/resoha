@@ -87,9 +87,8 @@ export default async function AgentPage({ params, searchParams }: {
       value: <>{agent.rating}<Icon name="star" size={18} className="agent-hero__star" /></>,
       note: t(agent.reviews === 1 ? '{n} review' : '{n} reviews', { n: agent.reviews }),
     },
-    replyText && { label: t('Usually replies'), value: <span className="agent-hero__place">{replyText}</span> },
     agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
-    // Райони — не тут, а в рядку під іменем (булавка + назви): довгий текст у ряду цифр ламав його.
+    // Райони й «відповідає протягом…» — не тут, а в рядку під іменем: текст у ряду цифр ламав його. Тут лише числа.
     // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
     since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
   ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
@@ -123,6 +122,7 @@ export default async function AgentPage({ params, searchParams }: {
                   {areas.length > 2 && <span className="agent-hero__areas-n">+{areas.length - 2}</span>}
                 </span>
               )}
+              {replyText && <span><Icon name="clock" size={16} />{t('Usually replies {when}', { when: replyText })}</span>}
               {agent.languages.length > 0 && (
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
               )}

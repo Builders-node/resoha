@@ -5087,6 +5087,7 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .agent-hero .agent-hero__fact,.agent-hero .agent-hero__fact:first-child{border-left:1px solid var(--line-strong);padding:0 24px}
 }
 .agent-hero__areas{min-width:0;max-width:100%}
+.agent-hero__areas svg{flex:none}
 .agent-hero__areas-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .agent-hero__areas-n{flex:none;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink-2);font-size:13px;font-weight:500}
 

@@ -663,6 +663,7 @@ export const ES_CATALOG: Record<string, string> = {
   'Step': 'Etapa',
   'For a unit at {price}': 'Para una unidad de {price}',
   'Usually replies': 'Suele responder',
+  'Usually replies {when}': 'Suele responder {when}',
   'within an hour': 'en menos de una hora',
   'within {n} hours': 'en {n} horas',
   'within a day': 'en un día',
