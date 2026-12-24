@@ -552,6 +552,16 @@ textarea.input{resize:vertical;min-height:96px}
 /* сайт ЖК — чорна кнопка поруч із месенджерами, як телефон (як у LUN); довгий домен обрізається «…» */
 .cc__btn--site{background:#000}
 .cc__btn--site .cc__lbl{display:block;white-space:nowrap;text-overflow:ellipsis}
+/* «Also contact» — додатковий контакт оголошення (0130): через лінію під кнопками, рядки 15 з іконкою 16 */
+.cc__extra{display:grid;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.cc__extra-cap{font-size:13px;font-weight:500;color:var(--ink-3)}
+.cc__extra-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:15px}
+.cc__extra-who b{font-weight:600}
+.cc__extra-who span{font-size:13px;color:var(--ink-2)}
+.cc__extra-row{display:flex;align-items:center;gap:8px;min-height:32px;font-size:15px;color:var(--ink);overflow-wrap:anywhere;transition:color var(--dur) var(--ease)}
+.cc__extra-row .ico,.cc__extra-row svg{flex:none;color:var(--ink-2)}
+.cc__extra-row:hover{color:var(--orange)}
+@media (max-width:860px){.cc__extra-row{min-height:40px}}
 /* «Contacts on {site}» у імпортованого оголошення стоїть окремо, не в .cc__msgs: та сама висота 48 і відступи, що й «Show phone» */
 .cc__btn--src{margin-top:16px;height:48px;padding:0 16px;font-size:15px;font-weight:500}
 .cc__btn--src + .cc__btn--phone{margin-top:8px}

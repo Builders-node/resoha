@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { AGENCY_PUBLIC_COLS, mapAgency } from '@/lib/db';
 import { currentUserWithAgency } from '@/lib/session';
 import { supabaseServer } from '@/lib/supabase/server';
+import { cleanSite } from '@/lib/listingContact';
 
 export async function GET() {
   const { user, agency } = await currentUserWithAgency();
@@ -32,6 +33,13 @@ export async function PATCH(req: Request) {
   if (typeof b.phone === 'string') patch.phone = b.phone;
   if (typeof b.email === 'string') patch.email = b.email;
   if (typeof b.about === 'string') patch.about = b.about;
+  if (typeof b.whatsapp === 'string') patch.whatsapp = b.whatsapp.trim().slice(0, 40);
+  // сайт агенції: лише http(s); «beta.hn» без схеми доповнюємо до https://
+  if (typeof b.website === 'string') {
+    const w = cleanSite(b.website);
+    if (b.website.trim() && !w) return NextResponse.json({ error: 'Website must be a link like https://youragency.com' }, { status: 400 });
+    patch.website = w;
+  }
   if (typeof b.brand === 'string' && /^#[0-9a-f]{6}$/i.test(b.brand)) patch.brand = b.brand;
 
   // select('*') зачепив би invite_code, а його колонку закрито для всіх (0016) —
