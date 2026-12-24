@@ -5,6 +5,7 @@ import './globals.css';
 import AdPixels from '@/components/AdPixels';
 import ConfirmHost from '@/components/Confirm';
 import ModalMotion from '@/components/ModalMotion';
+import NavProgress from '@/components/NavProgress';
 import Toaster from '@/components/Toaster';
 import Motion from '@/components/Motion';
 import AuthModal from '@/components/AuthModal';
@@ -79,6 +80,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CurrencyProvider cur={money.cur} rate={money.rate}>
         {/* хто ми — на кожній сторінці, щоб пошуковики й AI-асистенти звʼязували всі сторінки з одним брендом */}
         <JsonLd data={graph(organizationLd(), websiteLd())} />
+        {/* полоска загрузки следующей страницы; useSearchParams внутри — своя межа Suspense */}
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <AppBar />
         {children}
         <Toaster />

@@ -1263,6 +1263,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 /* Сторінки динамічні (кожна залежить від сесії), тож поки сервер готує відповідь,
    Next стрімить loading.tsx — краще каркас, ніж завислий попередній екран. */
 @keyframes sk-pulse{0%{opacity:1}50%{opacity:.45}100%{opacity:1}}
+/* полоска загрузки следующей страницы (components/NavProgress.tsx): 3px оранжевым поверх всего, без тени */
+.navprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:4000;pointer-events:none;opacity:0;transition:opacity .2s var(--ease)}
+.navprog.is-on{opacity:1}
+.navprog__bar{display:block;height:100%;background:var(--orange);border-radius:0 2px 2px 0;transform-origin:left;transform:scaleX(0);transition:transform .2s var(--ease)}
+html[data-pwa] .navprog{top:env(safe-area-inset-top)}
+/* скелет контентных страниц (app/(landing)/loading.tsx): герой по центру, плитки, карточки */
+.sk-lp{padding:56px 0 64px}
+.sk-lp__hero{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:48px}
+.sk-lp__hero .sk--pill{width:140px;height:26px;border-radius:999px}
+.sk-lp__h1{height:56px;width:min(760px,100%);border-radius:12px}
+.sk-lp__h1--2{width:min(520px,80%)}
+.sk-lp__hero .sk--line{width:min(560px,90%)}
+.sk-lp__acts{display:flex;gap:12px;margin-top:10px}
+.sk-lp__acts .sk{width:180px;height:44px;border-radius:10px}
+.sk-lp__tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:48px}
+.sk-lp__tiles .sk{min-height:140px;border-radius:var(--radius-xl)}
+@media (max-width:860px){
+  .sk-lp{padding:32px 0 40px}
+  .sk-lp__h1{height:36px}
+  .sk-lp__tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sk-lp__acts{flex-direction:column;width:100%}
+  .sk-lp__acts .sk{width:100%}
+}
 .sk{background:var(--bg-soft);border-radius:8px;animation:sk-pulse 1.4s ease-in-out infinite}
 .sk--card{border-radius:var(--radius);aspect-ratio:5/4;animation-delay:.05s}
 .sk--tall{aspect-ratio:7/10}

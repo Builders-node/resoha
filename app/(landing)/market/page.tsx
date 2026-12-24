@@ -6,7 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import SourceList from '@/components/SourceList';
 import { areaForNeighborhood } from '@/lib/content/areas';
 import { DIRECT_FLIGHTS, MARKET_FACTS, MARKET_UPDATED } from '@/lib/content/market';
-import { queryListings, ALL_LISTINGS } from '@/lib/db';
+import { openListings } from '@/lib/lpLive';
 import { fmtDate, fmtNumber } from '@/lib/format';
 import { makeT } from '@/lib/i18n';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -38,7 +38,7 @@ export default async function MarketPage() {
   const lang = await getLang();
   const t = makeT(lang);
   const money = await getMoney();
-  const [all, photos] = await Promise.all([queryListings({}, ALL_LISTINGS), landingPhotos()]);
+  const [all, photos] = await Promise.all([openListings(), landingPhotos()]);
   const sale = all.filter((l) => l.deal === 'sale');
   // «On Hogarli right now» — только Роатан: страница про остров, а каталог теперь вся Гондурас (импорт RE/MAX).
   const roatan = all.filter((l) => l.island === 'Roatán');
