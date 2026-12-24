@@ -165,6 +165,14 @@ textarea.input{resize:vertical;min-height:96px}
 .promo h1{font-size:clamp(30px,3.4vw,48px);font-weight:600;line-height:1.06;letter-spacing:-.035em;color:#fff}
 .promo h1 span{color:var(--orange)}
 .promo p{color:rgba(255,255,255,.72);font-size:16px;margin:14px 0 24px;max-width:480px}
+/* зимові свята (lib/season.ts): рідкий «сніг» під текстом героя; позиції — PromoSnow */
+.promo--season{position:relative;overflow:hidden;isolation:isolate}
+.promo__snow{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.promo__snow i{position:absolute;border-radius:50%;background:#fff}
+/* шапка Санти на знаку виходить вгору за межі svg */
+.logo-mark--hat{overflow:visible}
+/* на телефоні знак стоїть біля верху сторінки — місце під шапку */
+.home-brand .logo-mark--hat{margin-top:12px}
 .promo__facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.14)}
 .promo__facts div{display:flex;flex-direction:column-reverse;gap:2px;min-width:0}
 .promo__facts dd{margin:0;font-size:30px;font-weight:400;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
