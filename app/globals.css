@@ -158,9 +158,25 @@ textarea.input{resize:vertical;min-height:96px}
 .tile img{position:absolute;right:-6px;top:-6px;width:96px;height:96px;object-fit:cover;border-radius:12px;opacity:.95}
 .tile--wide{grid-column:span 2}
 .tile--wide img{width:150px;height:110px}
-.promo{background:var(--dark);color:#fff;border-radius:var(--radius-lg);padding:36px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
-.promo h2{font-size:clamp(26px,3vw,40px);text-transform:uppercase;color:var(--orange);line-height:1.02}
-.promo p{color:#c9c9d2;margin:14px 0 24px;max-width:420px}
+.promo{background:var(--dark);color:#fff;border-radius:var(--radius-xl);padding:40px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
+/* герой головної (DESIGN.md §8): капітель-пілюля → короткий H1 з одним оранжевим словом → рядок → кнопки → рядок цифр */
+.promo__eyebrow{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-bottom:16px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-size:13px;font-weight:500}
+.promo h1{font-size:clamp(30px,3.4vw,48px);font-weight:600;line-height:1.06;letter-spacing:-.035em;color:#fff}
+.promo h1 span{color:var(--orange)}
+.promo p{color:rgba(255,255,255,.72);font-size:16px;margin:14px 0 24px;max-width:480px}
+.promo__facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 0;padding-top:24px;border-top:1px solid rgba(255,255,255,.14)}
+.promo__facts div{display:flex;flex-direction:column-reverse;gap:2px;min-width:0}
+.promo__facts dd{margin:0;font-size:30px;font-weight:400;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.promo__facts dt{font-size:13px;color:rgba(255,255,255,.6)}
+@media (max-width:860px){
+  .promo{padding:24px 20px}
+  .promo p{font-size:15px}
+  .promo__btns .btn{flex:1 1 100%;justify-content:center}
+  .promo__facts{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:28px}
+  .promo__facts div{flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:10px}
+  .promo__facts dd{font-size:24px}
+}
 
 /* ===== Секції ===== */
 .section{padding:36px 0}
@@ -1334,7 +1350,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 }
 
 /* ===== Контентні сторінки: гайди, райони, паспорт ділянки, звіт по ринку ===== */
-.promo h1{font-size:clamp(26px,3vw,40px);text-transform:uppercase;color:var(--orange);line-height:1.02}
 .promo__btns{display:flex;gap:10px;flex-wrap:wrap}
 .promo__ghost,.hero__ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
 .promo__ghost:hover,.hero__ghost:hover{background:rgba(255,255,255,.1)}

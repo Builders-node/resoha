@@ -1410,6 +1410,30 @@ export async function countMatches(query: ListingQuery, since?: string) {
   return { total: total ?? 0, fresh: fresh.count ?? 0 };
 }
 
+/**
+ * Цифри для героя головної: живі оголошення, агенції з ними та ділянки (у кожної — паспорт).
+ * Каталог на головній обрізаний до 500, тому рахуємо окремо: лічильники — head-запитом,
+ * агенції — по одній колонці сторінками.
+ */
+export async function homeStats(island?: string) {
+  const client = await db();
+  const q: ListingQuery = island ? { island } : {};
+  const head = (query: ListingQuery) => applyFilters(client.from('listings').select('id', { count: 'exact', head: true }), query);
+  const agencies = async () => {
+    const ids = new Set<string>();
+    const sel = applyFilters(client.from('listings').select('agency_id'), q).not('agency_id', 'is', null).order('id');
+    for (let from = 0; from < ALL_LISTINGS; from += PAGE_ROWS) {
+      const { data, error } = await sel.range(from, from + PAGE_ROWS - 1);
+      if (error) throw error;
+      (data ?? []).forEach((r: Row) => ids.add(String(r.agency_id)));
+      if ((data?.length ?? 0) < PAGE_ROWS) break;
+    }
+    return ids.size;
+  };
+  const [{ count: listings }, { count: lots }, nAgencies] = await Promise.all([head(q), head({ ...q, type: 'land' }), agencies()]);
+  return { listings: listings ?? 0, agencies: nAgencies, lots: lots ?? 0 };
+}
+
 /** Код запрошення читає лише власник — і лише через RPC: у таблиці колонка закрита. */
 export async function agencyInviteCode(): Promise<string | null> {
   const { data, error } = await (await db()).rpc('agency_invite_code');

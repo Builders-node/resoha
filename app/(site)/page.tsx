@@ -11,7 +11,7 @@ import OptImg from '@/components/OptImg';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import HomeBlog from '@/components/HomeBlog';
 import HomeSeoText from '@/components/HomeSeoText';
-import { agencyBoard, getFavorites, listDevelopments, listFeaturedBuildings, priceStatsRows, queryListings } from '@/lib/db';
+import { agencyBoard, getFavorites, homeStats, listDevelopments, listFeaturedBuildings, priceStatsRows, queryListings } from '@/lib/db';
 import { CityPriceStats } from '@/components/PriceStats';
 import { cityStats, statsPeriod, yearAgo } from '@/lib/priceStats';
 import { fmtNumber, nListings, photoUrl } from '@/lib/format';
@@ -68,7 +68,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const city = regionBySlug(asked ?? (await cookies()).get(CITY_COOKIE)?.value ?? '');
   const inCity = (neighborhood: string, island?: string) => !city || islandFor(neighborhood, island) === city.name;
   // раніше ці шість запитів ішли один за одним — сторінка чекала на суму всіх затримок
-  const [session, all, board, allDevs, allBuildings, lang, allStatRows] = await Promise.all([
+  const [session, all, board, allDevs, allBuildings, lang, allStatRows, stats] = await Promise.all([
     getSession(),
     // каталог вантажимо один раз: «нові» — той самий список, відсортований за датою
     queryListings(city ? { island: city.name } : {}),
@@ -78,6 +78,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     getLang(),
     // статистика не має валити головну: без неї просто не буде блоку
     priceStatsRows(yearAgo()).catch(() => []),
+    // цифри героя: без них блок просто без рядка цифр
+    homeStats(city?.name).catch(() => null),
   ]);
   const t = makeT(lang);
   const money = await getMoney();
@@ -137,15 +139,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <HomeTiles city={city?.name ?? ''} />
 
         <aside className="promo">
-          {/* єдиний h1 головної: позиціювання з маркетингової стратегії */}
-          <h1>{t('Property in Roatán, San Pedro Sula and Tegucigalpa, with the facts to check before you buy')}</h1>
-          <p>
-            {t('Homes, condos, rentals and land from local agencies in one place. Every listing links back to the agency that holds it, and every lot carries a land passport: title, road, power and water, confirmed or not.')}
-          </p>
+          <span className="promo__eyebrow"><Icon name="pin" size={16} />{city ? city.name : 'Roatán · San Pedro Sula · Tegucigalpa'}</span>
+          {/* єдиний h1 головної: коротко, звичайним регістром, акцент — одне слово (варіант 2, Edward 24.12.2026) */}
+          <h1>{t('Honduras property,')} <span>{t('verified.')}</span></h1>
+          <p>{t('Every listing links back to the agency that holds it. Every lot comes with a land passport.')}</p>
           <div className="promo__btns">
             <Link className="btn btn--orange btn--lg" href={lp(catalogLink({ deal: 'sale', island: city?.name }))}>{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
             <Link className="btn btn--lg promo__ghost" href={lp('/land-passport')}>{t('How the land passport works')}</Link>
           </div>
+          {stats && stats.listings > 0 && (
+            <dl className="promo__facts">
+              <div><dt>{t('live listings')}</dt><dd>{fmtNumber(stats.listings)}</dd></div>
+              {stats.agencies > 0 && <div><dt>{t('local agencies')}</dt><dd>{fmtNumber(stats.agencies)}</dd></div>}
+              {stats.lots > 0 && <div><dt>{t('lots with a land passport')}</dt><dd>{fmtNumber(stats.lots)}</dd></div>}
+            </dl>
+          )}
         </aside>
       </section>
 
