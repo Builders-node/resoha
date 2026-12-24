@@ -149,6 +149,8 @@ export const ES_CABINET: Record<string, string> = {
   'You were filling in a new listing on {when}. Restore them?': 'Estaba llenando un anuncio nuevo el {when}. ¿Restaurarlos?',
   'Restore': 'Restaurar',
   'Discard': 'Descartar',
+  'Discard your changes?': '¿Descartar los cambios?',
+  'Close (Esc)': 'Cerrar (Esc)',
   'Steps': 'Pasos',
   'Step {n} of {total}': 'Paso {n} de {total}',
   'Listed by': 'Publicado por',
@@ -502,6 +504,7 @@ export const ES_CABINET: Record<string, string> = {
 
   // агенція й команда
   'Could not open the agency': 'No se pudo abrir la agencia',
+  'Could not open this listing': 'No se pudo abrir el anuncio',
   'Could not join': 'No se pudo unir',
   'You joined {name}': 'Se unió a {name}',
   'Remove {name} from {agency}? The account stays, listings become independent.': '¿Quitar a {name} de {agency}? La cuenta se mantiene y sus anuncios pasan a ser independientes.',

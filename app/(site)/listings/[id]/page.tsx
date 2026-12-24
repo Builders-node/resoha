@@ -38,7 +38,7 @@ import { breadcrumbLd, graph, listingLd } from '@/lib/seo';
 import { listingCrumbs, listingExploreLinks, listingMetaTitle, listingSummary } from '@/lib/listingSeo';
 import { categoryLabel, nearbyDistance } from '@/lib/nearby';
 import { fmtKm, kindIcon, kindLabel, nearestByKind, placeName } from '@/lib/mapPlaces';
-import { OPEN_STATUSES, stageLabel, statusLabel } from '@/lib/units';
+import { OPEN_STATUSES, canManageDevelopment, stageLabel, statusLabel } from '@/lib/units';
 import { DETAIL_FIELDS, IN_UNIT, detailLabel, floorLine, midTermLine } from '@/lib/details';
 import { photoTour } from '@/lib/rooms';
 import { getLang, getLp } from '@/lib/i18n/server';
@@ -177,6 +177,8 @@ export default async function PropertyPage({ params, searchParams }: {
   if (!agent) notFound();
 
   const session = me;
+  // «Edit» — тим, хто може правити оголошення: автор, власник / менеджер / редактор його агенції, адмін (межу тримає RLS)
+  const canEdit = !!me && me.role === 'agent' && canManageDevelopment(listing, me);
   const favIds = session ? await getFavorites(session.id) : [];
   // сусіди по ЖК: спершу той самий дім, потім та сама угода, потім найближчі поверхи
   const siblings = devAll
@@ -274,6 +276,11 @@ export default async function PropertyPage({ params, searchParams }: {
               )}
             </div>
             <div className="prop__acts">
+              {canEdit && (
+                <Link href={`/agent?edit=${listing.id}`} className="btn btn--sm btn--ghost cmp-btn prop__edit" aria-label={t('Edit listing')} title={t('Edit listing')}>
+                  <Icon name="pencil" size={16} /> <span className="cmp-btn__txt">{t('Edit')}</span>
+                </Link>
+              )}
               <CompareButton listingId={listing.id} variant="page" />
               <div className="prop__fav"><FavButton listingId={listing.id} initial={favIds.includes(listing.id)} /></div>
             </div>

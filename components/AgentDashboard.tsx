@@ -40,7 +40,7 @@ type Stats = { total: number; active: number; views: number; leads: number; newL
 type Member = Agent & { listings?: number };
 type Team = TeamOption;
 
-export default function AgentDashboard({ session, initialTab }: { session: Session; initialTab?: Tab }) {
+export default function AgentDashboard({ session, initialTab, editId }: { session: Session; initialTab?: Tab; editId?: string }) {
   const router = useRouter();
   const t = useT();
   const [tab, setTab] = useState<Tab>(initialTab ?? 'listings');
@@ -57,6 +57,8 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   const landed = useRef(false);
   const [developer, setDeveloper] = useState(initialTab === 'developer' || initialTab === 'developments');
   const [editing, setEditing] = useState<Listing | null>(null);
+  // відкрито зі сторінки оголошення (?edit=<id>): поки вантажимо його — скелетон, а не порожня форма «нове»
+  const [opening, setOpening] = useState(!!editId);
   const [promoPick, setPromoPick] = useState<PromoPick | null>(null);
   // «New agency…» / «Join with a code…» з перемикача агенції — модалки живуть на сторінці агенції
   const [adding, setAdding] = useState<'create' | 'join' | null>(null);
@@ -88,6 +90,21 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!editId) return;
+    let off = false;
+    fetch(`/api/listings/${encodeURIComponent(editId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d: { listing?: Listing } | null) => {
+        if (off) return;
+        if (d?.listing) setEditing(d.listing);
+        else { toast(t('Could not open this listing')); setTab('listings'); }
+        setOpening(false);
+      });
+    return () => { off = true; };
+  }, [editId, t]);
+
   // нижня панель кабінету на телефоні (Sidebar) перемикає вкладки подією і підсвічує активну
   useEffect(() => {
     const go = (e: Event) => {
@@ -105,6 +122,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
   // вкладка живе в адресі: після оновлення сторінки чи «Назад» лишаєшся там, де був
   useEffect(() => {
     const url = new URL(window.location.href);
+    url.searchParams.delete('edit');
     if (tab === 'listings') url.searchParams.delete('tab'); else url.searchParams.set('tab', tab);
     window.history.replaceState(window.history.state, '', url);
   }, [tab]);
@@ -154,7 +172,7 @@ export default function AgentDashboard({ session, initialTab }: { session: Sessi
     setScope(agencyCan(session, 'listings') ? 'agency' : 'own'); load(); router.refresh();
   }
 
-  if (!agent || !stats) return <SkDashboard />;
+  if (!agent || !stats || opening) return <SkDashboard />;
 
   const isOwner = agent.isOwner && !!agency;
   // усі оголошення команди бачать власник, менеджер і редактор (0055); роль — із сесії (публічний профіль її не має)
