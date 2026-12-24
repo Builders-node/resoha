@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { localized } from '@/lib/seoMeta';
 import Link from 'next/link';
+import BlogCover from '@/components/BlogCover';
 import Crumbs from '@/components/Crumbs';
 import Faq from '@/components/Faq';
 import Icon from '@/components/Icon';
@@ -9,6 +10,7 @@ import { LpMosaic } from '@/components/LpPhotos';
 import { LpCta, LpLive, LpSteps } from '@/components/LpLive';
 import type { Guide } from '@/lib/content/guides';
 import { localizeContent } from '@/lib/content/localize';
+import { textCovers } from '@/lib/content/covers';
 import { getGuides } from '@/lib/content/store';
 import { landingPhotos } from '@/lib/landingPhotos';
 import { fmtDate, fmtNumber } from '@/lib/format';
@@ -65,6 +67,7 @@ export default async function GuidesPage() {
   const lang = await getLang();
   const t = makeT(lang);
   const photos = await landingPhotos();
+  const covers = await textCovers();
   const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }];
   const GUIDES = await getGuides();
   const bySlug = new Map(GUIDES.map((g) => [g.slug, g]));
@@ -141,7 +144,8 @@ export default async function GuidesPage() {
           </div>
           <div className="guide-list guide-list--wide">
             {g.guides.map(loc).map((x) => (
-              <Link key={x.slug} className="guide-card" href={lp(`/guides/${x.slug}`)}>
+              <Link key={x.slug} className="guide-card author-text" href={lp(`/guides/${x.slug}`)}>
+                <BlogCover topic="buying" label={t('Guide')} icon="deed" size="card" photo={covers.get(`guide:${x.slug}`)} />
                 <h3 className="guide-card__t">{x.title}</h3>
                 <span className="small muted">{x.description}</span>
                 <span className="tiny muted">{t('Updated')} {fmtDate(x.updated, lang)}</span>

@@ -21,6 +21,7 @@ import ContentViewBeacon from '@/components/ContentViewBeacon';
 import Rich, { plain } from '@/components/Rich';
 import ShareLinks from '@/components/ShareLinks';
 import SourceList from '@/components/SourceList';
+import { textCovers } from '@/lib/content/covers';
 import { getGuide, getGuides } from '@/lib/content/store';
 import { fmtDate } from '@/lib/format';
 import { localizeContent } from '@/lib/content/localize';
@@ -73,6 +74,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const url = `${SITE_URL}${localePath(lang, `/guides/${g.slug}`)}`;
   // гайд без питань (faq: []) не показує порожній розділ і не дає розмітки FAQPage
   const hasFaq = g.faq.length > 0;
+  const covers = await textCovers();
   const related = (await Promise.all(g.related.map(getGuide))).filter((x) => x !== undefined).map((r) => localizeContent(r, t));
 
   return (
@@ -178,9 +180,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           {related.length > 0 && (
             <section>
               <h2>{t('Related guides')}</h2>
-              <div className="guide-list">
+              <div className="guide-list guide-list--photos">
                 {related.map((r) => (
-                  <Link key={r.slug} className="guide-card" href={lp(`/guides/${r.slug}`)}>
+                  <Link key={r.slug} className="guide-card author-text" href={lp(`/guides/${r.slug}`)}>
+                    <BlogCover topic="buying" label={t('Guide')} icon="deed" size="card" photo={covers.get(`guide:${r.slug}`)} />
                     <b>{r.title}</b>
                     <span className="small muted">{r.description}</span>
                   </Link>
