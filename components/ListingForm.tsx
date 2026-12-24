@@ -26,6 +26,8 @@ import Photo from './Photo';
 import { useLp } from './useLp';
 import { planWaitNotice } from './PlanLimit';
 import Select from './Select';
+import PhoneInput from './PhoneInput';
+import { cleanContact } from '@/lib/listingContact';
 import GooglePreview from './GooglePreview';
 import { listingSnippet } from '@/lib/snippet';
 
@@ -187,8 +189,16 @@ export default function ListingForm({
       if (deal === 'rent' && fd.get('term') === 'mid' && typeof v === 'string' && v) details[key] = v;
       delete body[key];
     }
+    // додатковий контакт: поля contact_* → обʼєкт contact (порожній — контакту немає)
+    const contact: Record<string, string> = {};
+    for (const key of ['label', 'name', 'phone', 'email', 'website']) {
+      const v = fd.get(`contact_${key}`);
+      if (typeof v === 'string') contact[key] = v;
+      delete body[`contact_${key}`];
+    }
     return {
       ...body,
+      contact: cleanContact(contact),
       land: type === 'land' ? land : undefined,
       // у землі цих характеристик немає
       details: type === 'land' ? {} : details,
@@ -551,7 +561,10 @@ export default function ListingForm({
       empty: photos.length === 0,
     },
     description: {
-      lines: [str('text'), nearby.length > 0 ? t('{n} places nearby', { n: nearby.length }) : ''].filter(Boolean),
+      lines: [str('text'), nearby.length > 0 ? t('{n} places nearby', { n: nearby.length }) : '',
+        (str('contact_name') || str('contact_phone') || str('contact_email') || str('contact_website'))
+          && t('Extra contact: {who}', { who: str('contact_name') || str('contact_label') || str('contact_website') || str('contact_email') || str('contact_phone') }),
+      ].filter(Boolean) as string[],
       empty: !str('text'),
     },
   };
@@ -958,6 +971,30 @@ export default function ListingForm({
             <span className="tiny muted">{t('Separate with commas.')}</span></div>
 
           {step === 4 && <NearbyEditor value={nearby} onChange={setNearby} pin={pin} />}
+
+          {/* додатковий контакт (0130): кому ще писати саме про цей обʼєкт і його сайт */}
+          <div className="lf__group lf__contact">
+            <div className="lf__group-head"><b>{t('Extra contact')}</b>
+              <span className="tiny muted">{t('Optional. Someone else buyers can write to about this property — a property manager, the rental office or the owner — and its own website. Shown in the contact card next to yours.')}</span></div>
+            <div className="lf__row">
+              <div className="field"><label>{t('Who is it')}</label>
+                <input className="input" name="contact_label" maxLength={60} defaultValue={v?.contact.label}
+                  placeholder={t('Property manager')} /></div>
+              <div className="field"><label>{t('Name')}</label>
+                <input className="input" name="contact_name" maxLength={120} defaultValue={v?.contact.name}
+                  placeholder={t('Maria López')} /></div>
+            </div>
+            <div className="lf__row">
+              <div className="field"><label>{t('Phone / WhatsApp')}</label>
+                <PhoneInput name="contact_phone" defaultValue={v?.contact.phone} /></div>
+              <div className="field"><label>{t('Email')}</label>
+                <input className="input" name="contact_email" type="email" maxLength={200} defaultValue={v?.contact.email}
+                  placeholder="name@example.com" /></div>
+            </div>
+            <div className="field"><label>{t('Website')}</label>
+              <input className="input" name="contact_website" inputMode="url" maxLength={300} defaultValue={v?.contact.website}
+                placeholder="https://…" /></div>
+          </div>
 
           {/* Провенанс потрібен лише там, де оголошення завела платформа з чужого джерела */}
           {asAdmin && (

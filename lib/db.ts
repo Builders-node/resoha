@@ -8,6 +8,7 @@ import { cleanDetails } from './details';
 import { cleanNearby } from './nearby';
 import { cleanPhotoRooms } from './rooms';
 import { cleanPhotoAlts } from './photoAlt';
+import { cleanContact } from './listingContact';
 import { BUILDING_STAGES, OPEN_STATUSES, cleanDocKind, cleanRentals, cleanStage, cleanSales, cleanStatus, slugify, splitList } from './units';
 import { isAgencyRole, type AgencyRole } from './teamRoles';
 import { cleanSchedule } from './visits';
@@ -116,6 +117,8 @@ export const mapListing = (r: Row): Listing => ({
   photoRooms: cleanPhotoRooms(r.photo_rooms, r.photos ?? []),
   // до міграції 0126 колонки немає — alt складаємо з назви й кімнати
   photoAlts: cleanPhotoAlts(r.photo_alts, r.photos ?? []),
+  // додатковий контакт і сайт обʼєкта (міграція 0130); до неї колонки немає — порожньо
+  contact: cleanContact(r.contact),
   // до міграції 0049 модерації й строку немає — усе опубліковано й безстрокове
   review: REVIEWS.includes(r.review) ? r.review : 'approved',
   reviewNote: r.review_note ?? '',
@@ -159,7 +162,8 @@ const AGENT_PUBLIC_COLS = 'id, role, name, avatar, phone, whatsapp, agency_id, i
 const AGENT_FULL_COLS = '*, agency:agencies!profiles_agency_id_fkey(name)';
 
 /** Картка агенції без invite_code: код читає лише власник через RPC. */
-export const AGENCY_PUBLIC_COLS = 'id, name, brand, phone, email, about, verified, owner_id, created_at';
+// website і whatsapp — з міграції 0103 (гранти на select там же)
+export const AGENCY_PUBLIC_COLS = 'id, name, brand, phone, email, about, verified, owner_id, created_at, website, whatsapp';
 
 /* ---------- profiles / agents ---------- */
 export async function getAgent(id: string): Promise<Agent | null> {
@@ -488,9 +492,9 @@ export async function getListing(id: string): Promise<Listing | null> {
  * До міграцій 0036, 0048 і 0049 колонок details, photo_rooms, review і expires_at немає:
  * PostgREST відповідає PGRST204 — тоді зберігаємо без них.
  */
-const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'photo_alts', 'review', 'expires_at', 'body_es', 'video', 'tour', 'viewings'];
+const OPTIONAL_COLUMNS = ['details', 'photo_rooms', 'photo_alts', 'review', 'expires_at', 'body_es', 'video', 'tour', 'viewings', 'contact'];
 const missingDetails = (e: { code?: string; message?: string } | null) =>
-  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|photo_alts|review|expires_at|body_es|video|tour|viewings/.test(e.message ?? ''));
+  Boolean(e && (e.code === 'PGRST204' || e.code === '42703') && /details|photo_rooms|photo_alts|review|expires_at|body_es|video|tour|viewings|contact/.test(e.message ?? ''));
 const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete row[c]; };
 /**
  * До міграцій 0059 і 0069 немає лише body_es чи video/tour — тоді прибираємо тільки ту колонку,
@@ -498,7 +502,7 @@ const dropOptional = (row: Row) => { for (const c of OPTIONAL_COLUMNS) delete ro
  */
 const onlyBodyEsMissing = (e: { code?: string; message?: string } | null, row: Row) => {
   if (!missingDetails(e)) return false;
-  const col = ['body_es', 'video', 'tour', 'viewings', 'photo_alts'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
+  const col = ['body_es', 'video', 'tour', 'viewings', 'photo_alts', 'contact'].find((c) => new RegExp(`\\b${c}\\b`).test(e?.message ?? '') && c in row);
   return Boolean(col && delete row[col]);
 };
 
@@ -543,6 +547,7 @@ export async function createListing(input: Partial<Listing> & { agentId: string;
       ? { photo_rooms: cleanPhotoRooms(input.photoRooms, input.photos ?? []) } : {}),
     ...(Object.keys(cleanPhotoAlts(input.photoAlts, input.photos ?? [])).length
       ? { photo_alts: cleanPhotoAlts(input.photoAlts, input.photos ?? []) } : {}),
+    ...(Object.keys(cleanContact(input.contact)).length ? { contact: cleanContact(input.contact) } : {}),
     development_id: input.developmentId || null,
     ...(input.buildingId ? { building_id: input.buildingId } : {}),
     ...(input.floorplan ? { floorplan: safePlan(input.floorplan) } : {}),
@@ -596,7 +601,7 @@ const LISTING_COLUMNS: Record<string, string> = {
   sourceName: 'source_name', sourceRef: 'source_ref', sourceUrl: 'source_url',
   nearby: 'nearby', details: 'details', photoRooms: 'photo_rooms', photoAlts: 'photo_alts',
   developmentId: 'development_id', buildingId: 'building_id', unitNo: 'unit_no', floor: 'floor', status: 'status',
-  floorplan: 'floorplan', video: 'video', tour: 'tour',
+  floorplan: 'floorplan', video: 'video', tour: 'tour', contact: 'contact',
   // «на перевірку» / «в чернетку» і продовження строку; що з цього дозволено, вирішує тригер
   review: 'review', expiresAt: 'expires_at',
 };
@@ -613,6 +618,7 @@ export async function updateListing(id: string, patch: Partial<Listing>) {
       : key === 'floorplan' ? safePlan(value)
       : key === 'nearby' ? cleanNearby(value)
       : key === 'details' ? cleanDetails(value)
+      : key === 'contact' ? cleanContact(value)
       : key === 'photoRooms' ? cleanPhotoRooms(value, Array.isArray(patch.photos) ? patch.photos : undefined)
       : key === 'photoAlts' ? cleanPhotoAlts(value, Array.isArray(patch.photos) ? patch.photos : undefined)
       : key === 'developmentId' || key === 'buildingId' ? value || null
