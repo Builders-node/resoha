@@ -24,6 +24,8 @@ import { makeT } from '@/lib/i18n';
 import { getMoney } from '@/lib/currencyServer';
 import { cookies } from 'next/headers';
 import { CITY_COOKIE, islandFor, regionBySlug } from '@/lib/regions';
+import { newYearOf, seasonFor } from '@/lib/season';
+import PromoSnow from '@/components/PromoSnow';
 
 export async function generateMetadata(): Promise<Metadata> {
   // заголовок макета (92 знаки) Google обрізав посередині — для головної коротша версія до 65 знаків
@@ -131,6 +133,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     trackPromo('building', featuredBuildings.slice(0, 8), 'impression'),
     trackPromo('agency', agencies.map((r) => ({ id: r.agency.id, featured: !!r.agency.featured })), 'impression'),
   ]);
+  const season = seasonFor();
   const agencyNameById = new Map(board.map((b) => [b.agency.id, b.agency.name]));
 
   return (
@@ -138,11 +141,29 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section className="wrap home-top">
         <HomeTiles city={city?.name ?? ''} />
 
-        <aside className="promo">
-          <span className="promo__eyebrow"><Icon name="pin" size={16} />{city ? city.name : 'Roatán · San Pedro Sula · Tegucigalpa'}</span>
-          {/* єдиний h1 головної: коротко, звичайним регістром, акцент — одне слово (варіант 2, Edward 24.12.2026) */}
-          <h1>{t('Honduras property,')} <span>{t('verified.')}</span></h1>
-          <p>{t('Every listing links back to the agency that holds it. Every lot comes with a land passport.')}</p>
+        <aside className={`promo${season ? ' promo--season' : ''}`}>
+          {season && <PromoSnow />}
+          {/* зимові свята (lib/season.ts): мінімалістично — лише привітання, заголовок і «сніг» (Edward 24.12.2026) */}
+          {season === 'christmas' ? (
+            <>
+              <span className="promo__eyebrow"><Icon name="star" size={16} />{t('Merry Christmas')}</span>
+              <h1>{t('Home for')} <span>{t('Christmas.')}</span></h1>
+              <p>{t('Verified homes, condos and land across Honduras. Find the one you’ll spend next Christmas in.')}</p>
+            </>
+          ) : season === 'newyear' ? (
+            <>
+              <span className="promo__eyebrow"><Icon name="sparkle" size={16} />{t('Happy New Year {year}', { year: String(newYearOf()) })}</span>
+              <h1>{t('New year,')} <span>{t('new home.')}</span></h1>
+              <p>{t('Verified homes, condos and land across Honduras. Start {year} with keys in your hand.', { year: String(newYearOf()) })}</p>
+            </>
+          ) : (
+            <>
+              <span className="promo__eyebrow"><Icon name="pin" size={16} />{city ? city.name : 'Roatán · San Pedro Sula · Tegucigalpa'}</span>
+              {/* єдиний h1 головної: коротко, звичайним регістром, акцент — одне слово (варіант 2, Edward 24.12.2026) */}
+              <h1>{t('Honduras property,')} <span>{t('verified.')}</span></h1>
+              <p>{t('Every listing links back to the agency that holds it. Every lot comes with a land passport.')}</p>
+            </>
+          )}
           <div className="promo__btns">
             <Link className="btn btn--orange btn--lg" href={lp(catalogLink({ deal: 'sale', island: city?.name }))}>{t('Browse the listings')} <Icon name="arrowRight" size={18} /></Link>
             <Link className="btn btn--lg promo__ghost" href={lp('/land-passport')}>{t('How the land passport works')}</Link>
