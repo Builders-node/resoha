@@ -21,6 +21,7 @@ import AddToCalendar from './AddToCalendar';
 import ClaimListings from './ClaimListings';
 import { formatPhone, intlDigits, telLink, waLink } from '@/lib/phone';
 import PhoneInput from './PhoneInput';
+import { hasContact, siteLabel } from '@/lib/listingContact';
 
 
 /* Фірмові знаки месенджерів — залиті, на відміну від лінійних іконок Icon. */
@@ -214,8 +215,12 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
     else toast(t((await res.json().catch(() => ({}))).error ?? 'Something went wrong'));
   }
 
-  // сайт ЖК без «https://www.» і кінцевого «/» — як підпис кнопки
-  const site = website ? website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+  // додатковий контакт оголошення (0130); сайт ЖК важливіший за сайт обʼєкта
+  const xc = listing.contact ?? {};
+  const siteUrl = website || xc.website || '';
+  // сайт без «https://www.» і кінцевого «/» — як підпис кнопки
+  const site = siteUrl ? siteLabel(siteUrl) : '';
+  const extraPerson = hasContact(xc) && Boolean(xc.phone || xc.email);
   const btnCount = messengers.length + (site ? 1 : 0);
 
   return (
@@ -315,9 +320,36 @@ export default function AgentContact({ agent, agency, listing, listingUrl, isFav
                 </a>
               ))}
               {site && (
-                <a className="cc__btn cc__btn--site" href={website} target="_blank" rel="noopener noreferrer nofollow"
-                  title={t('Project website')}>
+                <a className="cc__btn cc__btn--site" href={siteUrl} target="_blank" rel="noopener noreferrer nofollow"
+                  title={t(website ? 'Project website' : 'Property website')}>
                   <Icon name="globe" size={22} /> <span className="cc__lbl">{site}</span>
+                </a>
+              )}
+            </div>
+          )}
+
+          {extraPerson && (
+            <div className="cc__extra">
+              <span className="cc__extra-cap">{t('Also contact')}</span>
+              {(xc.name || xc.label) && (
+                <div className="cc__extra-who">
+                  {xc.name && <b>{xc.name}</b>}
+                  {xc.label && <span>{xc.label}</span>}
+                </div>
+              )}
+              {xc.phone && (
+                <a className="cc__extra-row" href={telLink(xc.phone)} onClick={() => track('phone')}>
+                  <Icon name="phone" size={16} /> {formatPhone(xc.phone)}
+                </a>
+              )}
+              {xc.phone && waLink(xc.phone) && (
+                <a className="cc__extra-row" href={waLink(xc.phone)} target="_blank" rel="noreferrer" onClick={() => track('whatsapp')}>
+                  <Icon name="chat" size={16} /> WhatsApp
+                </a>
+              )}
+              {xc.email && (
+                <a className="cc__extra-row" href={`mailto:${xc.email}`}>
+                  <Icon name="inbox" size={16} /> {xc.email}
                 </a>
               )}
             </div>

@@ -26,6 +26,7 @@ import { listingCity } from '@/lib/listingSeo';
 import ClaimListings from '@/components/ClaimListings';
 import { claimInfo } from '@/lib/listingClaims';
 import { formatPhone, telLink, waLink } from '@/lib/phone';
+import { siteLabel } from '@/lib/listingContact';
 
 const loadAgency = cache(getAgency);
 
@@ -143,6 +144,11 @@ export default async function AgencyPage({ params, searchParams }: {
             {waLink(agency.whatsapp || agency.phone) && (
               <a href={waLink(agency.whatsapp || agency.phone)} target="_blank" rel="noreferrer">
                 <Icon name="chat" size={16} /> WhatsApp
+              </a>
+            )}
+            {agency.website && (
+              <a href={agency.website} target="_blank" rel="noopener noreferrer nofollow">
+                <Icon name="globe" size={16} /> {siteLabel(agency.website)}
               </a>
             )}
           </div>

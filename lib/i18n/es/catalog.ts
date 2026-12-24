@@ -691,4 +691,16 @@ export const ES_CATALOG: Record<string, string> = {
   'Long-term lease': 'Contrato a largo plazo',
   'From, months': 'Desde, meses',
   'Up to, months': 'Hasta, meses',
+  // 0130: додатковий контакт оголошення і сайт агенції
+  'Extra contact': 'Contacto adicional',
+  'Extra contact: {who}': 'Contacto adicional: {who}',
+  'Optional. Someone else buyers can write to about this property — a property manager, the rental office or the owner — and its own website. Shown in the contact card next to yours.':
+    'Opcional. Otra persona a la que los compradores pueden escribir sobre esta propiedad (administrador, oficina de alquiler o propietario) y su propio sitio web. Se muestra en la tarjeta de contacto junto a la suya.',
+  'Who is it': '¿Quién es?',
+  'Property manager': 'Administrador de la propiedad',
+  'Maria López': 'María López',
+  'Also contact': 'También puede contactar a',
+  'Property website': 'Sitio web de la propiedad',
+  'Same as phone': 'Igual que el teléfono',
+  'Website must be a link like https://youragency.com': 'El sitio web debe ser un enlace como https://suagencia.com',
 };
