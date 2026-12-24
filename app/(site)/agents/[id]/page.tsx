@@ -84,12 +84,23 @@ export default async function AgentPage({ params, searchParams }: {
     forSale < listings.length && forSale > 0 && { label: t('For rent'), value: listings.length - forSale },
     // Райони й «відповідає протягом…» — не тут, а в рядку під іменем: текст у ряду цифр ламав його. Тут лише числа.
   ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
-  // Стаж і «на Hogarli з» — внизу сторінки, а не в шапці (рішення Edward 24.12.2026); рейтинг уже є в «Reviews».
+  // Рейтинг, стаж і «на Hogarli з» — тихим рядком під цифрами, а не в їхньому ряду (рішення Edward 24.12.2026).
+  const yearNow = new Date().getFullYear();
   const more = [
-    agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
+    agent.reviews > 0 && {
+      key: 'rating', href: '#reviews',
+      node: <><Icon name="star" size={16} className="agent-hero__star" /><b>{agent.rating}</b> · {t(agent.reviews === 1 ? '{n} review' : '{n} reviews', { n: agent.reviews })}</>,
+    },
+    agent.experience > 0 && {
+      key: 'exp',
+      node: <><Icon name="briefcase" size={16} />{t(agent.experience === 1 ? '{n} year of experience' : '{n} years of experience', { n: agent.experience })}</>,
+    },
     // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
-    since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
-  ].filter(Boolean) as { label: string; value: React.ReactNode }[];
+    since > 2000 && since < yearNow && {
+      key: 'since',
+      node: <><Icon name="calendar" size={16} />{t('On Hogarli since {year}', { year: since })}</>,
+    },
+  ].filter(Boolean) as { key: string; node: React.ReactNode; href?: string }[];
 
   return (
     <div className="wrap">
@@ -143,6 +154,11 @@ export default async function AgentPage({ params, searchParams }: {
                 </div>
               ))}
             </dl>
+            {more.length > 0 && (
+              <ul className="agent-hero__extra">
+                {more.map((m) => <li key={m.key}>{m.href ? <a href={m.href}>{m.node}</a> : m.node}</li>)}
+              </ul>
+            )}
             {agent.about && <p className="agent-hero__about">{agent.about}</p>}
           </div>
           <aside className="agent-hero__contact">
@@ -177,17 +193,6 @@ export default async function AgentPage({ params, searchParams }: {
 
       <AgentReviews agentId={agent.id} canReview={canReview} signedIn={!!session}
         isSelf={session?.id === agent.id} />
-
-      {more.length > 0 && (
-        <section className="section agent-more">
-          <div className="section__head"><h2>{t('About {name}', { name: agent.name.split(' ')[0] })}</h2></div>
-          <div className="stats agent-more__stats">
-            {more.map((f) => (
-              <div key={f.label} className="stat"><span className="muted small">{f.label}</span><b>{f.value}</b></div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <div className="crumbs crumbs--foot small muted">
         <Link href={lp('/')}>{t('Home')}</Link> ·{' '}
