@@ -46,6 +46,7 @@ export class Booklet {
   /** Стандартні шрифти PDF знають лише WinAnsi: лапки й тире міняємо на близькі, решту — на «?». */
   safe(s: string) {
     const t = s.replace(/[“”«»„]/g, '"').replace(/[‘’‚]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...')
+      .replace(/≈/g, '~').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/→/g, '->')
       .replace(/ | /g, ' ').replace(/[\r\t]/g, ' ');
     let out = '';
     for (const ch of t) out += ch === '\n' || this.chars.has(ch.codePointAt(0)!) ? ch : '?';

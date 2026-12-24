@@ -9,6 +9,7 @@ import BlogCover from '@/components/BlogCover';
 import Blocks from '@/components/Blocks';
 import Crumbs from '@/components/Crumbs';
 import EverySubCard from '@/components/EverySubCard';
+import LeadMagnetForm from '@/components/LeadMagnetForm';
 import Faq from '@/components/Faq';
 import Figure from '@/components/Figure';
 import Icon from '@/components/Icon';
@@ -140,6 +141,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               {i === adAfter(lg.sections.length) && <AdSlot />}
             </Fragment>
           ))}
+
+          {(g.region ?? 'Roatán') === 'Roatán' && <LeadMagnetForm place="guide" />}
 
           {hasFaq && (
             <section id="faq">

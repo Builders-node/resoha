@@ -21,6 +21,7 @@ import PriceHistory from '@/components/PriceHistory';
 import PurchaseCalculator from '@/components/PurchaseCalculator';
 import RentalYieldCalculator from '@/components/RentalYieldCalculator';
 import EverySubCard from '@/components/EverySubCard';
+import LeadMagnetForm from '@/components/LeadMagnetForm';
 import DevelopmentMedia from '@/components/DevelopmentMedia';
 import { RecordView } from '@/components/RecentlyViewed';
 import ViewBeacon from '@/components/ViewBeacon';
@@ -532,6 +533,7 @@ export default async function PropertyPage({ params, searchParams }: {
           )}
 
           {/* жизнь на острове помесячно — EverySub, только для объявлений на Роатане */}
+          {listing.island === 'Roatán' && listing.deal === 'sale' && <LeadMagnetForm place="listing" area={listing.neighborhood} />}
           {listing.island === 'Roatán' && <EverySubCard t={t} lang={lang} from={`listing-${listing.deal}`} />}
 
           {/* Місця поблизости — їх додає ріелтор у формі; точки з координатами є й на карті нижче */}

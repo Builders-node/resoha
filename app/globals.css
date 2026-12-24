@@ -6109,6 +6109,19 @@ li.gs__row{cursor:default;padding:10px 16px}
 .press-sub__head b{font-size:16px;font-weight:600}
 .press-sub__fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center}
 .press-sub__ok{margin-top:20px}
+/* Лід-магніт «Roatán Buyer’s Guide 2027» (LeadMagnetForm, міграція 0129): сіра плашка, іконка в м'якому квадраті, одне поле і чорна кнопка */
+.lmag{display:flex;gap:20px;align-items:flex-start;background:var(--panel);border-radius:var(--radius-xl);padding:24px;margin:32px 0}
+.lmag__ico{flex:0 0 auto;width:44px;height:44px;border-radius:10px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center}
+.lmag__body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.lmag .lmag__body .lmag__t{margin:0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.lmag .lmag__body .lmag__d{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.lmag__form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px;max-width:560px}
+.lmag__form .input{background:var(--bg)}
+.lmag__ok{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+.lmag .lmag__ok .note-ok{margin:0}
+.lmag .lmag__body .lmag__fine{margin:0;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.lmag .lmag__body .note-ok{font-size:13px;line-height:1.5}
+@media (max-width:560px){.lmag{flex-direction:column;gap:12px;padding:20px 16px}.lmag__form{grid-template-columns:minmax(0,1fr)}.lmag__form .input{font-size:16px}.lmag__form .btn{width:100%}}
 @media (max-width:860px){.press-sub__fields{grid-template-columns:minmax(0,1fr)}.press-sub__fields .input{font-size:16px}}
 .track-stats{margin:24px 0 0}
 /* Developer Track Record на сторінці забудовника (0108): один рядок під шапкою */
