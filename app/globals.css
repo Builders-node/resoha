@@ -1431,6 +1431,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 
 .guide-list{display:grid;gap:12px}
 .guide-list--wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* «Related guides» у колонці статті: картки з фото по дві в ряд, на телефоні — одна */
+.guide-list--photos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .guide-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:#fff;transition:all var(--dur) var(--ease)}
 .guide-card:hover{border-color:var(--ink)}
 .guide-card b,.guide-card .guide-card__t{font-size:16px;letter-spacing:-.01em;line-height:1.3}
@@ -1470,7 +1472,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 @media (max-width:560px){
   .hero{padding:28px 20px}
   .rounded{padding-left:16px;padding-right:16px}
-  .guide-list--wide,.steps{grid-template-columns:minmax(0,1fr)}
+  .guide-list--wide,.guide-list--photos,.steps{grid-template-columns:minmax(0,1fr)}
 }
 .rounded .stat{background:#fff}
 .faq + p{margin-top:16px}
@@ -3439,9 +3441,7 @@ html{scroll-behavior:smooth}
 .lp .guide-list--wide .guide-card{min-height:220px;justify-content:space-between}
 /* картки текстів на сторінці автора: фото або намальована обкладинка зверху, як у блозі */
 .lp .guide-list--wide .author-text{justify-content:flex-start}
-.author-text .blog-cover,.author-text__img{aspect-ratio:16/10;border-radius:var(--radius-lg);margin-bottom:8px}
-.author-text__img{display:block;position:relative;overflow:hidden;background:var(--dark)}
-.author-text__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.author-text .blog-cover{aspect-ratio:16/10;border-radius:var(--radius-lg);margin-bottom:8px}
 .author-text .blog-cover__kicker{display:none}
 .lp .fact{border-radius:22px;padding:24px;min-height:200px}
 .lp .facts .fact:nth-child(4n+1){background:var(--p-blue)}
@@ -3656,6 +3656,11 @@ a.biz-topic:hover{outline-color:var(--ink)}
   background:rgba(255,255,255,.75);border-radius:999px;padding:5px 12px}
 
 .blog-cover--thumb{aspect-ratio:auto;height:100%;border-radius:0}
+/* справжнє фото замість намальованої обкладинки: до завантаження темне, як .ov; при наведенні картки — легкий зум */
+.blog-cover--photo{background:var(--dark)}
+.blog-cover--photo::before,.blog-cover--photo::after{content:none}
+.blog-cover--photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.post-card:hover .blog-cover--photo img,.home-blog__card:hover .blog-cover--photo img,.guide-card:hover .blog-cover--photo img{transform:scale(1.05)}
 
 /* блог на головній: картка як у новинах ЛУН — обкладинка зліва, дата й заголовок, шеврон.
    Головна не під .lp, тож пастельні кольори рубрик задаємо тут */
