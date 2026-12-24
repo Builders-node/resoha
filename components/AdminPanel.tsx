@@ -37,6 +37,7 @@ import EmptyState from './EmptyState';
 import PersonDetails from './PersonDetails';
 import AgencyAdmin from './AgencyAdmin';
 import PhoneInput from './PhoneInput';
+import Select from './Select';
 
 export type Tab = 'overview' | 'moderation' | 'verification' | 'analytics' | 'featured' | 'promotions' | 'billing' | 'developments' | 'companies' | 'listings' | 'leads' | 'agencies' | 'accounts' | 'claims' | 'users' | 'reviews' | 'places' | 'settings' | 'status' | 'log' | 'blog';
 type Quality = Record<QualityKey, number>;
@@ -126,6 +127,8 @@ export default function AdminPanel({ session }: { session: Session }) {
   // пошук і фільтри живуть на клієнті: списки й так приходять цілком
   const [q, setQ] = useState('');
   const [state, setState] = useState('all');
+  // Rent / sale у списку оголошень — окремо від вкладок стану, лічильники вкладок рахуються вже з ним
+  const [deal, setDeal] = useState<'' | Listing['deal']>('');
 
   const [ask, setAsk] = useState<Ask | null>(null);
   const [editing, setEditing] = useState<Listing | null>(null);
@@ -157,7 +160,7 @@ export default function AdminPanel({ session }: { session: Session }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- лише раз при вході
   // новий розділ — чистий пошук, інакше «нічого не знайдено» без видимої причини
   useEffect(() => {
-    setQ(''); setState(filterFromUrl);
+    setQ(''); setState(filterFromUrl); setDeal('');
     setEditing(null); setAdding(false); setEditingUser(null); setViewingUser(null); setCreatingAccount(false);
   }, [tab, filterFromUrl]);
 
@@ -199,11 +202,12 @@ export default function AdminPanel({ session }: { session: Session }) {
     st === 'pinned' ? agencyPins.isPinned(agency.id)
       : st === 'verified' ? agency.verified : st === 'unverified' ? !agency.verified : true;
 
-  const filteredListings = useMemo(() => listings.filter((l) => {
+  const dealListings = useMemo(() => (deal ? listings.filter((l) => l.deal === deal) : listings), [listings, deal]);
+  const filteredListings = useMemo(() => dealListings.filter((l) => {
     if (!listingIs(l, state)) return false;
     const o = ownerOf.get(l.agentId);
     return has([l.title, l.neighborhood, l.address, l.sourceName, o?.name, o?.agency], q);
-  }), [listings, state, q, ownerOf, listingIs]);
+  }), [dealListings, state, q, ownerOf, listingIs]);
   const filteredUsers = users.filter((u) => userIs(u, state) && has([u.name, u.email, u.agency], q));
   const filteredLeads = leads.filter((l) => leadIs(l, state) && has([l.name, l.phone, l.email, l.listingTitle, l.agentName], q));
   const filteredAgencies = agencyPins.pinFirst(
@@ -211,7 +215,7 @@ export default function AdminPanel({ session }: { session: Session }) {
 
   /** Пошук + чипи зі лічильниками замість селекта: видно всі стани й скільки в кожному. */
   function toolbar<T>(placeholder: string, list: T[], is: (x: T, st: string) => boolean,
-    options: { v: string; label: string; hideEmpty?: boolean; group?: string }[]) {
+    options: { v: string; label: string; hideEmpty?: boolean; group?: string }[], extra?: React.ReactNode) {
     let lastGroup: string | undefined;
     return (
       <>
@@ -238,6 +242,7 @@ export default function AdminPanel({ session }: { session: Session }) {
             <Icon name="search" size={16} />
             <input className="input" type="search" value={q} placeholder={placeholder} onChange={(e) => setQ(e.target.value)} />
           </div>
+          {extra}
         </div>
       </>
     );
@@ -251,7 +256,7 @@ export default function AdminPanel({ session }: { session: Session }) {
           : 0;
 
   // кожна таблиця — свої сторінки; фільтр, пошук чи інший розділ повертають на першу
-  const resetKey = `${tab}|${state}|${q}`;
+  const resetKey = `${tab}|${state}|${q}|${deal}`;
   const pgListings = usePaged(filteredListings, resetKey);
   const pgLeads = usePaged(filteredLeads, resetKey);
   const pgAgencies = usePaged(filteredAgencies, resetKey);
@@ -449,14 +454,21 @@ export default function AdminPanel({ session }: { session: Session }) {
 
         {tab === 'listings' && (
           <div className="panel adm-panel">
-            {toolbar('Search by title, area, address, realtor or source…', listings, listingIs, [
+            {toolbar('Search by title, area, address, realtor or source…', dealListings, listingIs, [
               { v: 'all', label: 'All' },
               { v: 'live', label: 'Live' },
               { v: 'hidden', label: 'Hidden' },
               { v: 'featured', label: 'Featured' },
               // перевірки якості — окрема група після роздільника
               ...QUALITY_CHECKS.map((c) => ({ v: c.filter as string, label: c.option as string, hideEmpty: true, group: 'quality' })),
-            ])}
+            ], (
+              <Select className="input" value={deal} aria-label="Rent or sale"
+                onChange={(e) => setDeal(e.target.value as typeof deal)}>
+                <option value="">Sale and rent</option>
+                <option value="sale">For sale · {fmtNumber(listings.filter((l) => l.deal === 'sale').length)}</option>
+                <option value="rent">For rent · {fmtNumber(listings.filter((l) => l.deal === 'rent').length)}</option>
+              </Select>
+            ))}
 
             {adding && (
               <AdminModal wide title="Add listing" onClose={() => setAdding(false)}>
