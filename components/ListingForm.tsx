@@ -26,6 +26,7 @@ import Photo from './Photo';
 import { useLp } from './useLp';
 import { planWaitNotice } from './PlanLimit';
 import Select from './Select';
+import { ask } from './Confirm';
 import GooglePreview from './GooglePreview';
 import { listingSnippet } from '@/lib/snippet';
 
@@ -56,10 +57,7 @@ const TYPES: { value: Listing['type']; label: string; icon: string }[] = [
   { value: 'commercial', label: 'Commercial', icon: 'briefcase' },
 ];
 
-/** Одна форма і для створення, і для редагування — щоб поля не розходились. */
-export default function ListingForm({
-  listing, agencyName, agencies, asAdmin, owners, onSaved, onUpdated, onCancel,
-}: {
+type FormProps = {
   listing?: Listing | null;
   agencyName?: string | null;
   /** Агенції людини (перша — відкрита в кабінеті): нове оголошення можна видати під будь-якою з них */
@@ -72,11 +70,31 @@ export default function ListingForm({
   /** Збережено при редагуванні: форма лишається відкритою на списку розділів, батько лише оновлює дані */
   onUpdated?: () => void;
   onCancel?: () => void;
-}) {
+};
+
+/**
+ * Одна форма і для створення, і для редагування — щоб поля не розходились.
+ * Обгортка тримає свіжу версію оголошення: «Cancel» у вікні розділу скидає незбережене,
+ * перемонтовуючи форму з тим, що вже лежить на сервері, а не з даними до першого збереження.
+ */
+export default function ListingForm(props: FormProps) {
+  const [fresh, setFresh] = useState<{ gen: number; listing?: Listing | null }>({ gen: 0 });
+  const listing = fresh.listing ?? props.listing;
+  return (
+    <ListingFormInner key={fresh.gen} {...props} listing={listing}
+      onFresh={(l) => setFresh((f) => ({ ...f, listing: l }))}
+      onDiscard={() => setFresh((f) => ({ ...f, gen: f.gen + 1 }))} />
+  );
+}
+
+function ListingFormInner({
+  listing, agencyName, agencies, asAdmin, owners, onSaved, onUpdated, onCancel, onFresh, onDiscard,
+}: FormProps & { onFresh: (l: Listing) => void; onDiscard: () => void }) {
   const t = useT();
   const lang = useLang();
   const lp = useLp();
   const formRef = useRef<HTMLFormElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(listing ? OVERVIEW : 0);
   // під якою агенцією вийде нове оголошення — видно й обирається тут, а не прихованим «активним» режимом кабінету
   const [under, setUnder] = useState(agencies?.[0]?.id ?? '');
@@ -422,8 +440,9 @@ export default function ListingForm({
   function goTo(next: number) {
     setStep(next);
     setSeen((s) => new Set(s).add(next));
-    // новий крок починається згори форми, а не там, де лишився скрол
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // новий крок починається згори форми, а не там, де лишився скрол; розділ при редагуванні — вікно, у нього свій скрол
+    if (editing) bodyRef.current?.scrollTo({ top: 0 });
+    else formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /** Перше невалідне поле: перемикаємось на його крок і показуємо браузерну підказку */
@@ -491,6 +510,7 @@ export default function ListingForm({
     } else {
       const now = snapshot();
       if (now) baseline.current = sig(now);
+      if (d.listing) onFresh(d.listing);
       // як в Airbnb: зберегли розділ — повертаємось до списку розділів, редактор не закривається.
       // Відправлене на перевірку закриваємо: банер про статус у формі вже застарів
       if (onUpdated && intent !== 'publish') {
@@ -511,7 +531,35 @@ export default function ListingForm({
   // так їхні значення не губляться, якщо ріелтор передумав щодо типу
   const hideIf = (cond: boolean) => (cond ? 'field is-hidden' : 'field');
   const show = (i: number) => (i === step ? undefined : true);
-  const overview = editing && step === OVERVIEW;
+  // при редагуванні розділ відкривається вікном поверх списку розділів (DESIGN.md §13), а не замість нього
+  const sectionOpen = editing && step !== OVERVIEW;
+
+  /** Закрити вікно розділу: незбережені зміни — лише після підтвердження, і тоді форма повертається до збереженого */
+  async function closeSection() {
+    const now = snapshot();
+    const changed = Boolean(now && sig(now) !== baseline.current);
+    if (!changed) { setStep(OVERVIEW); return; }
+    if (!await ask(t('Discard your changes?'), { ok: t('Discard'), danger: true })) return;
+    clearTimeout(localTimer.current); localTimer.current = undefined;
+    clearTimeout(serverTimer.current); serverTimer.current = undefined;
+    clearDraft(storeKey);
+    onDiscard();
+  }
+  const closeRef = useRef(closeSection);
+  useEffect(() => { closeRef.current = closeSection; });
+
+  // вікно розділу: Esc закриває, сторінка під ним не прокручується
+  useEffect(() => {
+    if (!sectionOpen) return;
+    const esc = (e: KeyboardEvent) => {
+      // Esc у відкритому списку чи підтвердженні належить їм
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.modal__box--sm, .sel__pop, .sel-sheet')) closeRef.current();
+    };
+    window.addEventListener('keydown', esc);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = prev; };
+  }, [sectionOpen]);
 
   // підсумки для карток-розділів і превʼю — з живих значень форми
   const num = (k: string) => Number(vals[k]) || 0;
@@ -557,7 +605,7 @@ export default function ListingForm({
   };
 
   return (
-    <div className={`panel lf ${editing ? `lf--edit ${overview ? '' : 'is-sec'}` : ''}`}>
+    <div className={`panel lf ${editing ? 'lf--edit' : ''}`}>
       <div className="lf__head">
         <h3>{t(editing ? 'Edit listing' : 'New listing')}</h3>
         <p className="muted small">
@@ -645,13 +693,13 @@ export default function ListingForm({
           </details>
         )}
 
-        {overview ? (
+        {editing ? (
           /* Картки-розділи, як у редакторі Airbnb: видно, що вже заповнено, клік відкриває розділ */
           <div className="lf__cards">
             {STEPS.map((s, i) => {
               const sum = summary[s.key];
               return (
-                <button key={s.key} type="button" className="lf-card" onClick={() => goTo(i)}>
+                <button key={s.key} type="button" className="lf-card" onClick={() => goTo(i)} aria-haspopup="dialog">
                   <span className="lf-card__ico"><Icon name={s.icon} size={20} /></span>
                   <span className="lf-card__body">
                     <span className="lf-card__title">{t(s.title)}</span>
@@ -665,24 +713,38 @@ export default function ListingForm({
                     ))}
                     {sum.empty && <span className="lf-card__todo"><span className="dot" aria-hidden /> {t('Not filled in yet')}</span>}
                   </span>
-                  <Icon name="chevron" size={18} />
+                  <span className="lf-card__edit">{t(sum.empty ? 'Add' : 'Edit')}</span>
                 </button>
               );
             })}
           </div>
         ) : (
           <div className="lf__intro">
-            {editing
-              ? (
-                <button type="button" className="lf__back" onClick={() => goTo(OVERVIEW)}>
-                  <Icon name="arrowLeft" size={16} /> {t('All sections')}
-                </button>
-              )
-              : <span className="lf__kicker">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</span>}
+            <span className="lf__kicker">{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</span>
             <h4>{t(STEPS[step].title)}</h4>
             <p className="muted small">{t(STEPS[step].hint)}</p>
           </div>
         )}
+
+        {/* Розділи. При редагуванні відкритий розділ — вікно поверх списку: та сама розмітка, лише інші класи,
+            тож поля лишаються в DOM форми і нічого не перемонтовується. Без портала — інакше поля випали б із <form>. */}
+        <div className={sectionOpen ? 'modal is-open adm-modal lf-modal' : 'lf__secs'}
+          onMouseDown={(e) => { if (sectionOpen && e.target === e.currentTarget) closeSection(); }}>
+        <div className={sectionOpen ? 'modal__box adm-modal__box adm-modal__box--wide lf-modal__box' : 'lf__secs-box'}
+          role={sectionOpen ? 'dialog' : undefined} aria-modal={sectionOpen || undefined}
+          aria-label={sectionOpen ? t(STEPS[step].title) : undefined}>
+        {sectionOpen && (
+          <div className="adm-modal__head">
+            <div>
+              <h3>{t(STEPS[step].title)}</h3>
+              <div className="muted small">{t(STEPS[step].hint)}</div>
+            </div>
+            <button type="button" className="modal__close" aria-label={t('Close')} title={t('Close (Esc)')} onClick={closeSection}>
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+        )}
+        <div ref={bodyRef} className={sectionOpen ? 'adm-modal__body' : 'lf__secs-body'}>
 
         {/* 1. Основне */}
         <section data-step={0} hidden={show(0)} className="lf__sec">
@@ -976,8 +1038,25 @@ export default function ListingForm({
           )}
         </section>
 
-        {/* Як оголошення виглядатиме у видачі Google — у списку розділів і на кроці опису */}
-        {(overview || step === last) && (
+        {sectionOpen && (
+          <div className="adm-modal__foot">
+            <button type="button" className="link-under" onClick={closeSection}>{t('Cancel')}</button>
+            <button type="submit" className={`btn ${unpublished ? 'btn--ghost' : 'btn--primary'}`} disabled={saving}>
+              {t(saving ? 'Saving…' : 'Save')}
+            </button>
+            {unpublished && (
+              <button type="submit" name="intent" value="publish" className="btn btn--primary" disabled={saving}>
+                {t(listing?.review === 'rejected' ? 'Send for review' : 'Publish')}
+              </button>
+            )}
+          </div>
+        )}
+        </div>
+        </div>
+        </div>
+
+        {/* Як оголошення виглядатиме у видачі Google — під списком розділів і на кроці опису */}
+        {(editing || step === last) && (
           <div className="lf__group lf__google">
             <div className="lf__group-head"><b>{t('How it looks on Google')}</b>
               <span className="tiny muted">{t('Built from the type, area, price and the start of the description. Updates as you type.')}</span></div>
@@ -991,9 +1070,7 @@ export default function ListingForm({
         {/* Панель дій липне до низу: «Далі» і «Зберегти» завжди під рукою */}
         <div className="lf__bar">
           {editing
-            ? overview
-              ? onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Close')}</button>
-              : <button type="button" className="btn btn--ghost btn--lg" onClick={() => goTo(OVERVIEW)}>{t('Back')}</button>
+            ? onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Close')}</button>
             : step > 0
               ? <button type="button" className="btn btn--ghost btn--lg" onClick={() => goTo(step - 1)}>{t('Back')}</button>
               : onCancel && <button type="button" className="btn btn--ghost btn--lg" onClick={onCancel}>{t('Cancel')}</button>}
@@ -1010,12 +1087,12 @@ export default function ListingForm({
             </button>
           )}
           {/* у списку розділів «Зберегти» зʼявляється, лише коли є що зберігати */}
-          {(editing ? !overview || dirty : step === last) && (
+          {(editing ? dirty : step === last) && (
             <button type="submit" className={`btn btn--lg ${unpublished ? 'btn--ghost' : 'btn--primary'}`} disabled={saving}>
               {t(saving ? 'Saving…' : editing ? 'Save changes' : 'Publish listing')}
             </button>
           )}
-          {unpublished && (
+          {unpublished && !sectionOpen && (
             <button type="submit" name="intent" value="publish" className="btn btn--primary btn--lg" disabled={saving}>
               {t(listing?.review === 'rejected' ? 'Send for review' : 'Publish')}
             </button>
