@@ -1,6 +1,21 @@
 import { NextResponse } from 'next/server';
 import { API_BATCH_MAX, API_RATE_PER_MIN } from '@/lib/publicApi';
+import { DETAIL_FIELDS, IN_UNIT } from '@/lib/details';
 import { SITE_URL } from '@/lib/site';
+
+/** Характеристики (0131): ті самі ключі й значення, що у формі оголошення */
+const details = {
+  type: 'object',
+  description: 'Property features, as in the listing form (Details → Features and “In the apartment”). Send only the fields you know; null clears one. The English label of a value is understood too (“Ocean view” = ocean). The same fields are also accepted at the top level of the listing.',
+  properties: {
+    ...Object.fromEntries(DETAIL_FIELDS.map((f) => [f.key, {
+      type: ['string', 'null'], enum: [...f.options.map(([k]) => k), null],
+      description: `${f.label}${f.rentOnly ? ' (rentals)' : ''}: ${f.options.map(([k, l]) => `${k} = ${l}`).join(', ')}`,
+    }])),
+    inUnit: { type: ['array', 'null'], items: { type: 'string', enum: IN_UNIT.map(([k]) => k) }, description: `In the apartment. Replaces the whole list; [] or null clears it. ${IN_UNIT.map(([k, l]) => `${k} = ${l}`).join(', ')}` },
+    floorsTotal: { type: ['integer', 'null'], minimum: 1, maximum: 200, description: 'Floors in the building, for “3 of 8”.' },
+  },
+};
 
 export const dynamic = 'force-static';
 
@@ -23,6 +38,9 @@ const listing = {
     description: { type: 'string', maxLength: 10000 },
     photos: { type: 'array', items: { type: 'string', format: 'uri' }, maxItems: 50, description: 'Public https links, first one is the cover.' },
     oceanfront: { type: 'boolean' },
+    titled: { type: 'boolean', description: 'Free & clear title. New listings default to true.' },
+    ownerFinancing: { type: 'boolean', description: 'The owner offers financing. Default false.' },
+    details,
     tags: { type: 'array', items: { type: 'string' }, maxItems: 30 },
     sourceUrl: { type: 'string', format: 'uri' },
     development: { type: 'string', description: 'Publish as a unit of an existing project (development): its id, slug or exact name from GET /developments. Also accepted: developmentId, project. Send "" to take a listing out of its project. Units of projects the key manages are matched by externalId even if another realtor of the team created them.' },
