@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import Logo from './Logo';
+import { seasonFor } from '@/lib/season';
 import type { Session } from '@/lib/types';
 import Avatar from './Avatar';
 import AuthLink from './AuthLink';
@@ -65,7 +66,7 @@ export default function Sidebar({ session }: { session: Session | null }) {
     <>
       <aside className="sidebar">
         <Link className="sidebar__logo" href={lp('/')}>
-          <span className="sidebar__mark"><Logo size={38} /></span>
+          <span className="sidebar__mark"><Logo size={38} hat={seasonFor() ? 'light' : undefined} /></span>
           <span className="sidebar__word">Hogarli</span>
         </Link>
 

@@ -9,6 +9,7 @@ import { useLp } from './useLp';
 import { CITY_COOKIE, REGIONS } from '@/lib/regions';
 import { catalogLink } from '@/lib/catalogPaths';
 import Select from './Select';
+import { seasonFor } from '@/lib/season';
 
 const SALE_TILES = [
   { label: 'Condos', type: 'condo', art: 'condo-sale' },
@@ -52,7 +53,7 @@ export default function HomeTiles({ city }: { city: string }) {
   return (
     <div className="tiles-block">
       {/* на телефоні рейки з логотипом немає — знак і назва над вибором міста */}
-      <div className="home-brand" aria-hidden="true"><Logo size={30} /><span>Hogarli</span></div>
+      <div className="home-brand" aria-hidden="true"><Logo size={30} hat={seasonFor() ? 'ink' : undefined} /><span>Hogarli</span></div>
       <Select className="input tiles-city" value={city} onChange={(e) => pick(e.target.value)} aria-label={t('City')}
         disabled={pending} aria-busy={pending}>
         <option value="">{t('All cities')}</option>
