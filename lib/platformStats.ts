@@ -1,4 +1,5 @@
-import { listDevelopers, listDevelopments, queryListings, ALL_LISTINGS } from './db';
+import { listDevelopers, listDevelopments } from './db';
+import { openListings } from './lpLive';
 
 export type PlatformStats = {
   listings: number; developments: number; developers: number; cities: number;
@@ -12,7 +13,7 @@ export type PlatformStats = {
  */
 export async function platformStats(): Promise<PlatformStats | null> {
   try {
-    const [listings, developments, developers] = await Promise.all([queryListings({}, ALL_LISTINGS), listDevelopments(), listDevelopers()]);
+    const [listings, developments, developers] = await Promise.all([openListings(), listDevelopments(), listDevelopers()]);
     if (!listings.length) return null;
     return {
       listings: listings.length,

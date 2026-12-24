@@ -5,7 +5,8 @@ import Link from 'next/link';
 import AgencyRow from '@/components/AgencyRow';
 import Avatar from '@/components/Avatar';
 import Icon from '@/components/Icon';
-import { agencyBoard, agentAgencies, listAgents, queryListings, ALL_LISTINGS } from '@/lib/db';
+import { agencyBoard, agentAgencies, listAgents } from '@/lib/db';
+import { openListings } from '@/lib/lpLive';
 import { nListings } from '@/lib/format';
 import { trackPromo } from '@/lib/promo';
 import { getLang, getLp, getT } from '@/lib/i18n/server';
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Публічний каталог: раніше пункт меню «Agents» вів у кабінет ріелтора зі стіною входу. */
 export default async function AgentsIndexPage() {
   const lp = await getLp();
-  const [agents, board, listings, lang] = await Promise.all([listAgents(), agencyBoard(), queryListings({}, ALL_LISTINGS), getLang()]);
+  const [agents, board, listings, lang] = await Promise.all([listAgents(), agencyBoard(), openListings(), getLang()]);
   const t = makeT(lang);
   await trackPromo('agency', board.map((r) => ({ id: r.agency.id, featured: !!r.agency.featured })), 'impression');
 

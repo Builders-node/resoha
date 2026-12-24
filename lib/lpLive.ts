@@ -1,13 +1,75 @@
 import { cache } from 'react';
-import { queryListings, ALL_LISTINGS } from './db';
-import type { Listing } from './types';
+import { unstable_cache } from 'next/cache';
+import { mapListing, queryListings, ALL_LISTINGS } from './db';
+import { supabaseAnon } from './supabase/anon';
+import type { LandFacts, Listing } from './types';
 import type { LpPhoto } from './landingPhotos';
 
 /**
- * Живые данные для лендингов: все открытые объявления одним запросом на рендер (React cache),
- * медианы и разнообразная подборка фото. Без базы — пустой список, и живые блоки не рисуются.
+ * Снимок открытых объявлений для лендингов, счётчиков и медиан.
+ *
+ * Раньше каждый заход на лендинг тянул из базы все ~3 700 объявлений целиком (≈9 МБ, четыре
+ * запроса подряд) — страница стояла 2 секунды до первого байта. Теперь снимок один на весь сайт:
+ * общий кеш Next на 10 минут, только нужные колонки, первое фото, без описаний. Сам кеш — кортежи
+ * со словарём (см. Packed), чтобы уложиться в лимит записи (2 МБ) с запасом на рост каталога.
+ * Читаем гостевым клиентом без куки — витрина и так одинакова для всех.
  */
-export const openListings = cache(async (): Promise<Listing[]> => queryListings({}, ALL_LISTINGS).catch(() => []));
+const SNAPSHOT_COLS = 'id, deal, type, title, island, neighborhood, price, sqft, photos, tags, '
+  + 'agent_id, agency_id, development_id, status, active, featured, featured_rank, created_at';
+
+/**
+ * Повторяющиеся строки (тип, сделка, город, район, агент, агенция, ЖК) — номерами в общем словаре:
+ * так снимок ~3 700 объявлений весит около 1 МБ, а не 1,4 МБ.
+ */
+type Packed = [
+  id: string, deal: number, type: number, title: string, island: number, neighborhood: number,
+  price: number, sqft: number, photo: string, tags: string[], agentId: number, agencyId: number,
+  developmentId: number, land: LandFacts | null,
+];
+type Snapshot = { dict: (string | null)[]; rows: Packed[] };
+
+function pack(listings: Listing[]): Snapshot {
+  const dict: (string | null)[] = [];
+  const index = new Map<string | null, number>();
+  const ref = (v: string | null | undefined) => {
+    const k = v ?? null;
+    let i = index.get(k);
+    if (i === undefined) { i = dict.length; dict.push(k); index.set(k, i); }
+    return i;
+  };
+  const rows = listings.map((l): Packed => [
+    l.id, ref(l.deal), ref(l.type), l.title, ref(l.island), ref(l.neighborhood ?? ''), l.price, l.sqft ?? 0,
+    l.photos?.[0] ?? '', l.tags ?? [], ref(l.agentId), ref(l.agencyId), ref(l.developmentId),
+    // паспорт участка нужен только участкам (land-passport, LpLive mode="land")
+    l.type === 'land' ? l.land : null,
+  ]);
+  return { dict, rows };
+}
+
+function unpack({ dict, rows }: Snapshot): Listing[] {
+  return rows.map(([id, deal, type, title, island, neighborhood, price, sqft, photo, tags, agentId, agencyId, developmentId, land]) => ({
+    ...mapListing({
+      id, deal: dict[deal], type: dict[type], title, island: dict[island], neighborhood: dict[neighborhood] ?? '',
+      price, sqft, tags, photos: photo ? [photo] : [], agent_id: dict[agentId], agency_id: dict[agencyId],
+      development_id: dict[developmentId], active: true, status: 'available',
+    }),
+    land,
+  }));
+}
+
+const snapshot = unstable_cache(async (): Promise<Snapshot> => {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return { dict: [], rows: [] };
+  return pack(await queryListings({}, ALL_LISTINGS, { client: supabaseAnon(), base: SNAPSHOT_COLS }));
+}, ['lp-open-listings-v2'], { revalidate: 600 });
+
+/** Все открытые объявления (снимок, до 10 минут). Без базы — пустой список, и живые блоки не рисуются. */
+export const openListings = cache(async (): Promise<Listing[]> => {
+  try {
+    return unpack(await snapshot());
+  } catch {
+    return [];
+  }
+});
 
 export const median = (xs: number[]) => {
   const s = xs.filter((x) => x > 0).sort((a, b) => a - b);

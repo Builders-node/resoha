@@ -457,9 +457,14 @@ const PAGE_ROWS = 1000;
 export const ALL_LISTINGS = 20000;
 
 /** max — скільки найбільше: каталогу вистачає 500, сторінці агенції потрібні всі її об'єкти. */
-export async function queryListings(query: ListingQuery = {}, max = 500): Promise<Listing[]> {
+/**
+ * client — свой клиент вместо серверного с куки: публичные снимки для лендингов (lib/lpLive.ts) читают
+ * без сессии, чтобы их можно было держать в общем кеше; base — только нужные колонки, а не весь ряд.
+ */
+export async function queryListings(query: ListingQuery = {}, max = 500, opts: { client?: DB; base?: string } = {}): Promise<Listing[]> {
   const q = await withTerms(query);
-  let sel = applyFilters((await db()).from('listings').select(listingCols(q)), q);
+  const client = opts.client ?? await db();
+  let sel = applyFilters(client.from('listings').select(listingCols(q, opts.base)), q);
   sel = applySort(sel, q.sort, !q.includeInactive);
 
   // PostgREST віддає не більше 1000 рядків за раз — далі гортаємо сторінками
@@ -760,8 +765,8 @@ export async function getDevelopment(slugOrId: string): Promise<Development | nu
 }
 
 /** agentId — свої ЖК у кабінеті (разом із прихованими); без нього — публічний список */
-export async function listDevelopments(opts: { agentId?: string; agencyId?: string; developerId?: string } = {}): Promise<Development[]> {
-  let sel = (await db()).from('developments').select('*');
+export async function listDevelopments(opts: { agentId?: string; agencyId?: string; developerId?: string; client?: DB } = {}): Promise<Development[]> {
+  let sel = (opts.client ?? await db()).from('developments').select('*');
   const own = !opts.developerId && Boolean(opts.agencyId || opts.agentId);
   // публічно відмічені адміном ЖК ідуть першими, як і оголошення (див. applySort)
   if (!own) sel = sel.order('featured', { ascending: false }).order('featured_rank', { ascending: true });
