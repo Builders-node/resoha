@@ -29,6 +29,9 @@ const listing = {
     building: { type: 'string', description: 'Building id or name inside the project. Left out: the project’s only building, if it has one.' },
     unitNo: { type: 'string', maxLength: 20, description: 'Unit number, e.g. 507. Also accepted: unit.' },
     floor: { type: 'integer' },
+    rentTerm: { type: 'string', enum: ['long', 'mid'], description: 'Rentals only: long is a regular lease, mid a mid-term rental by the month.' },
+    minMonths: { type: 'integer', minimum: 1, maximum: 12, description: 'Mid-term: shortest stay in months (default 1).' },
+    maxMonths: { type: 'integer', minimum: 1, maximum: 12, description: 'Mid-term: longest stay in months (default 3).' },
     agent: { type: 'string', description: 'Team keys only: id or email of the realtor the listing belongs to (see GET /agents). Changing it hands the listing to that realtor. Also accepted: agentId, agentEmail.' },
   },
 };

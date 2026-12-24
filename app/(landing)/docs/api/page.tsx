@@ -41,6 +41,7 @@ const FIELDS: [string, string, string][] = [
   ['deal', 'sale | rent', 'Rent is priced per month.'],
   ['type', 'condo | house | land | commercial', 'Common words like apartment, villa or lot are understood too.'],
   ['price', 'number', 'USD. Sale price, or rent per month.'],
+  ['rentTerm · minMonths · maxMonths', 'long | mid · integer · integer', 'Rentals only. mid is a mid-term rental by the month: from minMonths to maxMonths (1–12, default 1–3). long or left out on a new listing is a regular lease.'],
   ['status', 'available | reserved | sold | rented', 'Sold and rented leave the catalogue; available brings the listing back.'],
   ['published', 'boolean', 'false hides the listing; true shows again a listing hidden by the API or a feed.'],
   ['development', 'string', 'Publish the listing as a unit of an existing project: its id, slug or exact name from GET /developments. Send "" to take it out of the project.'],

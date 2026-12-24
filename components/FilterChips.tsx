@@ -45,6 +45,7 @@ export default function FilterChips({ filters: f, onChange, onReset, skip = [], 
   if (f.ready && f.type === 'land') add('ready', t('Ready to build'), { ready: false });
   if (f.titled) add('titled', t('Free & clear title'), { titled: false });
   if (f.ownerFinancing) add('of', t('Owner financing'), { ownerFinancing: false });
+  if (f.midTerm) add('midTerm', t('Mid-term'), { midTerm: false });
   if (f.furnished) add('furnished', t('Furnished'), { furnished: false });
   if (f.pets) add('pets', t('Pets allowed'), { pets: false });
   if (f.parking) add('parking', t('Parking'), { parking: false });

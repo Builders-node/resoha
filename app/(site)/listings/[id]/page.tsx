@@ -39,7 +39,7 @@ import { listingCrumbs, listingExploreLinks, listingMetaTitle, listingSummary } 
 import { categoryLabel, nearbyDistance } from '@/lib/nearby';
 import { fmtKm, kindIcon, kindLabel, nearestByKind, placeName } from '@/lib/mapPlaces';
 import { OPEN_STATUSES, stageLabel, statusLabel } from '@/lib/units';
-import { DETAIL_FIELDS, IN_UNIT, detailLabel, floorLine } from '@/lib/details';
+import { DETAIL_FIELDS, IN_UNIT, detailLabel, floorLine, midTermLine } from '@/lib/details';
 import { photoTour } from '@/lib/rooms';
 import { getLang, getLp } from '@/lib/i18n/server';
 import { makeT, type T } from '@/lib/i18n';
@@ -197,6 +197,7 @@ export default async function PropertyPage({ params, searchParams }: {
   const floorText = floorLine(listing.floor, listing.details.floorsTotal, lang);
   const m2 = listing.sqft > 0 ? sqftToM2(listing.sqft) : 0;
   const facts: Fact[] = isLandType(listing.type) ? [] : ([
+    ['calendar', listing.deal === 'rent' ? midTermLine(listing.details, lang) : ''],
     ['bed', listing.beds > 0 ? t(listing.beds === 1 ? '1 bedroom' : '{n} bedrooms', { n: listing.beds }) : t('Studio')],
     ['bath', listing.baths ? t(listing.baths === 1 ? '1 bathroom' : '{n} bathrooms', { n: listing.baths }) : ''],
     ['area', m2 ? `${fmtNumber(m2)} m² · ${fmtNumber(listing.sqft)} ft²` : ''],

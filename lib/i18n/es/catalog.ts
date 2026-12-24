@@ -681,4 +681,14 @@ export const ES_CATALOG: Record<string, string> = {
   'Other cities': 'Otras ciudades',
   'Related searches': 'Búsquedas relacionadas',
   'Living in {place}: prices, pros and cons': 'Vivir en {place}: precios, ventajas y desventajas',
+  // mid-term rent (lib/details.ts)
+  'Mid-term': 'Mediano plazo',
+  'Mid-term rent': 'Alquiler a mediano plazo',
+  'Mid-term, by the month': 'Mediano plazo, por meses',
+  '{n} month': '{n} mes',
+  '{min}–{max} months': 'de {min} a {max} meses',
+  'Rental term': 'Plazo del alquiler',
+  'Long-term lease': 'Contrato a largo plazo',
+  'From, months': 'Desde, meses',
+  'Up to, months': 'Hasta, meses',
 };

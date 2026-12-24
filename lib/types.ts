@@ -478,6 +478,8 @@ export interface ListingQuery {
   ready?: boolean;
   /** характеристики з details (міграція 0036) */
   furnished?: boolean;
+  /** лише mid-term оренда (details.term = mid) */
+  midTerm?: boolean;
   pets?: boolean;
   parking?: boolean;
   ac?: boolean;

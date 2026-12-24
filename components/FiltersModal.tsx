@@ -283,7 +283,7 @@ export default function FiltersModal({
             <section className="fsec">
               <div className="fsec__head"><span className="fsec__ico"><Icon name="sofa" size={19} /></span><h4>{t('Living')}</h4></div>
               {([
-                ...(draft.deal === 'rent' ? [['furnished', 'Furnished'], ['pets', 'Pets allowed']] as const : []),
+                ...(draft.deal === 'rent' ? [['midTerm', 'Mid-term, by the month'], ['furnished', 'Furnished'], ['pets', 'Pets allowed']] as const : []),
                 ['parking', 'Parking'],
                 ['ac', 'Air conditioning'],
               ] as const).map(([k, label]) => (
