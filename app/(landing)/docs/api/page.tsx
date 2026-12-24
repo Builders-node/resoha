@@ -4,6 +4,7 @@ import Crumbs from '@/components/Crumbs';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { getLp, getT } from '@/lib/i18n/server';
+import { DETAIL_FIELDS, IN_UNIT } from '@/lib/details';
 import { API_BATCH_MAX, API_KEYS_MAX, API_RATE_PER_MIN } from '@/lib/publicApi';
 import { breadcrumbLd, graph } from '@/lib/seo';
 import { localized } from '@/lib/seoMeta';
@@ -28,6 +29,7 @@ const NAV: [string, string][] = [
   ['auth', 'Authentication'],
   ['keys', 'Personal and team keys'],
   ['fields', 'Listing fields'],
+  ['details', 'Property details'],
   ['endpoints', 'Endpoints'],
   ['status', 'Status and publishing'],
   ['webhooks', 'Enquiries webhook'],
@@ -55,6 +57,8 @@ const FIELDS: [string, string, string][] = [
   ['description', 'string', 'Up to 10,000 characters.'],
   ['photos', 'string[]', 'Public https links, up to 50. The first one is the cover.'],
   ['oceanfront · tags · sourceUrl', 'boolean · string[] · string', 'Beachfront flag, up to 30 features, a link to the listing on your site.'],
+  ['titled · ownerFinancing', 'boolean · boolean', 'Free & clear title (new listings default to true) and owner financing (default false).'],
+  ['details', 'object', 'Property features from the listing form: condition, furniture, parking, pool, view and the rest, plus the “In the apartment” list. The values are in the table below.'],
 ];
 
 const ERRORS: [string, string, string][] = [
@@ -96,6 +100,26 @@ const code = {
         "agent": "maria@bayislandsrealty.com"
       }
     ]
+  }'`,
+  details: `curl -X PATCH ${BASE}/listings/WB-204 \\
+  -H "Authorization: Bearer hog_live_…" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "titled": true,
+    "ownerFinancing": false,
+    "details": {
+      "condition": "new",
+      "furnished": "furnished",
+      "parking": "covered",
+      "ac": "split",
+      "water": "municipal_cistern",
+      "power": "generator",
+      "outdoor": "balcony",
+      "pool": "shared",
+      "view": "ocean",
+      "inUnit": ["kitchen", "fridge", "washer", "wifi"],
+      "floorsTotal": 6
+    }
   }'`,
   batchRes: `{
   "results": [
@@ -307,6 +331,37 @@ export default async function ApiDocsPage() {
                     {FIELDS.map(([f, type, note]) => (
                       <tr key={f}><td><code>{f}</code></td><td className="apid-type" data-label={t('Type')}>{type}</td><td data-label={t('Notes')}>{t(note)}</td></tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="details" className="apid-sec">
+              <h2>{t('Property details')}</h2>
+              <p>{t('The features a realtor picks in the listing form go in the details object. Send only what you know: a field you leave out is not changed, and null clears it. The English label works as well as the value, so "Ocean view" is the same as "ocean".')}</p>
+              <Code label={t('Request')}>{code.details}</Code>
+              <div className="apid-table">
+                <table className="table">
+                  <thead><tr><th>{t('Field')}</th><th>{t('Values')}</th></tr></thead>
+                  <tbody>
+                    {DETAIL_FIELDS.map((f) => (
+                      <tr key={f.key}>
+                        <td><code>details.{f.key}</code><div className="small muted">{t(f.label)}{f.rentOnly ? ` · ${t('rentals')}` : ''}</div></td>
+                        <td data-label={t('Values')}>{f.options.map(([k, label], i) => (
+                          <span key={k}>{i ? ' · ' : ''}<code>{k}</code> {t(label)}</span>
+                        ))}</td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <td><code>details.inUnit</code><div className="small muted">{t('In the apartment')}</div></td>
+                      <td data-label={t('Values')}>{t('A list; it replaces the whole list, [] clears it.')} {IN_UNIT.map(([k, label], i) => (
+                        <span key={k}>{i ? ' · ' : ''}<code>{k}</code> {t(label)}</span>
+                      ))}</td>
+                    </tr>
+                    <tr>
+                      <td><code>details.floorsTotal</code><div className="small muted">{t('Floors in the building')}</div></td>
+                      <td data-label={t('Values')}>{t('A whole number from 1 to 200. Shown as “3 of 8” with floor.')}</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>

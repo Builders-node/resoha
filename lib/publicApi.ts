@@ -14,7 +14,10 @@ import {
 } from './listingImport';
 import { notifySecret } from './notify';
 import { SQFT_PER_M2 } from './format';
-import { MID_TERM_LIMIT, MID_TERM_MAX, MID_TERM_MIN, cleanDetails } from './details';
+import {
+  MID_TERM_LIMIT, MID_TERM_MAX, MID_TERM_MIN, apiDetails, changedDetails, cleanDetails, detailsPatchOf,
+  type ListingDetails,
+} from './details';
 import { islandFor } from './regions';
 import { SITE_URL } from './site';
 import { supabaseAnon } from './supabase/anon';
@@ -138,6 +141,8 @@ type Existing = ImportedListing & {
   development?: Ref | null; building?: Ref | null; unitNo?: string; floor?: number | null;
   /** 0127: термін оренди — long або mid (1–12 місяців) */
   rentTerm?: 'long' | 'mid'; minMonths?: number | null; maxMonths?: number | null;
+  /** 0131: характеристики (Features, «In the apartment»), титул і фінансування від власника */
+  details?: ListingDetails | null; titled?: boolean; ownerFinancing?: boolean;
 };
 
 /** Оголошення так, як його бачить API */
@@ -154,6 +159,8 @@ export function publicListing(e: Existing) {
     beds: e.beds, baths: Number(e.baths), sqft: e.sqft, lotAcres: Number(e.lotAcres), year: e.year, hoa: Number(e.hoa),
     neighborhood: e.neighborhood, address: e.address, lat: e.lat, lng: e.lng,
     description: e.text, photos: e.photos ?? [], oceanfront: e.oceanfront, tags: e.tags ?? [], sourceUrl: e.sourceUrl,
+    titled: e.titled ?? true, ownerFinancing: e.ownerFinancing ?? false,
+    details: apiDetails(e.details),
     development: e.development ?? null,
     building: e.building ?? null,
     unitNo: e.unitNo ?? '',
@@ -332,7 +339,12 @@ export function rowFromBody(raw: unknown, line: number, refFromPath?: string) {
   }
   const unitNo = pick('unitNo', 'unit_no', 'unit', 'unitNumber');
   const floor = pick('floor');
-  return { raw: row, status, published: pick('published'), agent, development, building, unitNo, floor, term: termOf(b) };
+  return {
+    raw: row, status, published: pick('published'), agent, development, building, unitNo, floor, term: termOf(b),
+    details: detailsPatchOf(b),
+    titled: pick('titled', 'freeAndClearTitle', 'free_and_clear_title', 'clearTitle', 'clear_title'),
+    ownerFinancing: pick('ownerFinancing', 'owner_financing'),
+  };
 }
 
 export type ItemResult = {
@@ -417,11 +429,24 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     // проєкт / будинок / квартира / поверх
     const unit: Record<string, unknown> = {};
     const cur0 = p.kind === 'new' ? undefined : byId.get(p.id);
-    const { development, building, unitNo, floor, term } = parsed[i];
+    const { development, building, unitNo, floor, term, details, titled, ownerFinancing } = parsed[i];
     if (term === 'error') {
       results.push({ externalId: ref, action: 'error', error: 'rentTerm must be long or mid; minMonths and maxMonths are whole months from 1 to 12' });
       return;
     }
+    if (details && 'error' in details) {
+      results.push({ externalId: ref, action: 'error', error: details.error });
+      return;
+    }
+    if (titled !== undefined && typeof titled !== 'boolean') {
+      results.push({ externalId: ref, action: 'error', error: 'titled must be true or false' });
+      return;
+    }
+    if (ownerFinancing !== undefined && typeof ownerFinancing !== 'boolean') {
+      results.push({ externalId: ref, action: 'error', error: 'ownerFinancing must be true or false' });
+      return;
+    }
+    const patch = details && 'patch' in details ? details.patch : undefined;
     let dev: ApiDevelopment | null = null;
     if (development !== undefined) {
       if (development === '' || development === null) {
@@ -467,6 +492,8 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
       // квартира проєкту без координат і району — беремо їх у проєкту (у базі)
       if (dev && p.row.lat === undefined) { delete cols.lat; delete cols.lng; }
       newRows.push({ external_id: ref, ...cols, ...(status ? { status } : {}), ...(term ? { term: term.value } : {}),
+        ...(patch ? { details: patch } : {}),
+        ...(titled !== undefined ? { titled } : {}), ...(ownerFinancing !== undefined ? { owner_financing: ownerFinancing } : {}),
         ...(agentId ? { agent_id: agentId } : {}), ...unit });
       results.push({ externalId: ref, action: 'created' });
       if (published === false) results[results.length - 1].published = false; // знімемо після створення
@@ -480,6 +507,12 @@ export async function upsertListings(ctx: ApiCtx, items: unknown[], refFromPath?
     const UNIT_NAMES: Record<string, string> = { development_id: 'development', building_id: 'building', unit_no: 'unitNo', floor: 'floor' };
     for (const [col, v] of Object.entries(unit)) { set[col] = v; changed.push(UNIT_NAMES[col]); }
     if (term && !sameTerm(term.value, cur)) { set.term = term.value; changed.push('rentTerm'); }
+    if (patch) {
+      const diff = changedDetails(patch, cur.details);
+      if (Object.keys(diff).length) { set.details = diff; changed.push(...Object.keys(diff).map((k) => `details.${k}`)); }
+    }
+    if (titled !== undefined && titled !== (cur.titled ?? true)) { set.titled = titled; changed.push('titled'); }
+    if (ownerFinancing !== undefined && ownerFinancing !== (cur.ownerFinancing ?? false)) { set.owner_financing = ownerFinancing; changed.push('ownerFinancing'); }
     if (Object.keys(set).length) updates.push({ id: p.id, ref, set });
     if (published === false && cur.active) { off.push(p.id); changed.push('published'); }
     if (published === true && !cur.active && cur.importOff) { on.push(p.id); changed.push('published'); }

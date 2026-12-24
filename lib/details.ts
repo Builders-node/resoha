@@ -153,3 +153,99 @@ export function floorLine(floor: number | null, floorsTotal?: number, lang: Lang
   if (floorsTotal) return translate(lang, '{n}-storey building', { n: floorsTotal });
   return '';
 }
+
+/* ---------- API (міграція 0131): характеристики з PMS — Hestio та інші ---------- */
+
+/** Інші назви полів, які шлють PMS: { furniture: 'furnished' } → furnished */
+const API_ALIASES: Record<string, DetailKey> = {
+  furniture: 'furnished', furnishing: 'furnished',
+  airConditioning: 'ac', air_conditioning: 'ac',
+  backupPower: 'power', backup_power: 'power',
+  outdoorSpace: 'outdoor', outdoor_space: 'outdoor',
+};
+
+const apiNorm = (v: unknown) => String(v ?? '').trim().toLowerCase().replace(/[\s/-]+/g, '_').replace(/[^a-z0-9_]/g, '');
+
+/** Значення поля: ключ («split») або англійський підпис («Split units in every room»), без регістру */
+function apiOption(options: [string, string][], v: unknown): string | null {
+  const s = apiNorm(v);
+  return options.find(([k, label]) => k === s || apiNorm(label) === s)?.[0] ?? null;
+}
+
+export type DetailsPatch = Partial<Record<DetailKey, string | null>> & { inUnit?: string[] | null; floorsTotal?: number | null };
+
+/**
+ * Характеристики з тіла запиту API: обʼєкт `details` або ті самі поля на верхньому рівні.
+ * Повертає латку — лише прислані поля; null прибирає поле. Нічого не прислали — undefined.
+ */
+export function detailsPatchOf(b: Record<string, unknown>): { patch: DetailsPatch } | { error: string } | undefined {
+  const nested = b.details && typeof b.details === 'object' && !Array.isArray(b.details) ? (b.details as Record<string, unknown>) : {};
+  const src: Record<string, unknown> = {};
+  for (const from of [b, nested]) {
+    for (const [k, v] of Object.entries(from)) {
+      const key = API_ALIASES[k] ?? k;
+      if (DETAIL_FIELDS.some((f) => f.key === key)) src[key] = v;
+    }
+    for (const k of ['inUnit', 'in_unit', 'appliances']) if (from[k] !== undefined) src.inUnit = from[k];
+    for (const k of ['floorsTotal', 'floors_total', 'totalFloors']) if (from[k] !== undefined) src.floorsTotal = from[k];
+  }
+  if (!Object.keys(src).length) return undefined;
+
+  const patch: DetailsPatch = {};
+  for (const f of DETAIL_FIELDS) {
+    if (!(f.key in src)) continue;
+    const v = src[f.key];
+    if (v === null || v === '') { patch[f.key] = null; continue; }
+    const key = apiOption(f.options, v);
+    if (!key) return { error: `${f.key} must be one of: ${f.options.map(([k]) => k).join(', ')}` };
+    patch[f.key] = key;
+  }
+  if ('inUnit' in src) {
+    const v = src.inUnit;
+    if (v === null || v === '') patch.inUnit = null;
+    else {
+      const list = Array.isArray(v) ? v : String(v).split(',');
+      const opts = IN_UNIT.map(([k, label]) => [k, label] as [string, string]);
+      const keys: string[] = [];
+      for (const item of list) {
+        if (item === null || String(item).trim() === '') continue;
+        const k = apiOption(opts, item);
+        if (!k) return { error: `inUnit items must be from: ${IN_UNIT.map(([k]) => k).join(', ')}` };
+        if (!keys.includes(k)) keys.push(k);
+      }
+      // порядок — як на сторінці
+      patch.inUnit = keys.length ? IN_UNIT.map(([k]) => k).filter((k) => keys.includes(k)) : null;
+    }
+  }
+  if ('floorsTotal' in src) {
+    const v = src.floorsTotal;
+    if (v === null || v === '') patch.floorsTotal = null;
+    else {
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 1 || n > 200) return { error: 'floorsTotal must be a whole number from 1 to 200' };
+      patch.floorsTotal = n;
+    }
+  }
+  return { patch };
+}
+
+/** Лише ті поля латки, що відрізняються від збереженого (порівняння для «changed») */
+export function changedDetails(patch: DetailsPatch, cur: ListingDetails | null | undefined): DetailsPatch {
+  const out: DetailsPatch = {};
+  const c = (cur ?? {}) as Record<string, unknown>;
+  for (const [k, v] of Object.entries(patch) as [keyof DetailsPatch, unknown][]) {
+    const now = c[k] ?? null;
+    if (JSON.stringify(v ?? null) !== JSON.stringify(Array.isArray(now) && !now.length ? null : now)) (out as Record<string, unknown>)[k] = v;
+  }
+  return out;
+}
+
+/** Характеристики для відповіді API: усі відомі поля, порожні — null */
+export function apiDetails(raw: unknown) {
+  const d = cleanDetails(raw);
+  const out: Record<string, unknown> = {};
+  for (const f of DETAIL_FIELDS) out[f.key] = d[f.key] ?? null;
+  out.inUnit = d.inUnit ?? [];
+  out.floorsTotal = d.floorsTotal ?? null;
+  return out;
+}
