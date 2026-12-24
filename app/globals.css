@@ -5079,6 +5079,17 @@ a.pager__btn{display:inline-grid;place-items:center;color:inherit;text-decoratio
   .agent-hero .agent-hero__facts,.agent-hero .agent-hero__about,.agent-hero__contact{margin-top:10px}
 }
 
+/* ---- Цифри агента: перший у кожному рядку — без риски й відступу (24.12.2026) ----
+   Ряд ширший за колонку на 25px зліва й обрізаний clip-path: риска і відступ першого в рядку ховаються,
+   навіть коли ряд переноситься. */
+@media (min-width:861px){
+  .agent-hero .agent-hero__facts{margin-left:-25px;clip-path:inset(0 0 0 25px);row-gap:16px}
+  .agent-hero .agent-hero__fact,.agent-hero .agent-hero__fact:first-child{border-left:1px solid var(--line-strong);padding:0 24px}
+}
+.agent-hero__areas{min-width:0;max-width:100%}
+.agent-hero__areas-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-hero__areas-n{flex:none;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink-2);font-size:13px;font-weight:500}
+
 /* ---- Агенції ріелтора на профілі: основна в рядку + «+N», повний список — у модалці (15.12.2026) ---- */
 .agent-hero__agencies{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .agent-hero__agencies .agent-hero__agency{display:inline-flex;align-items:center;gap:6px;min-width:0}

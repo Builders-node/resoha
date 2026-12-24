@@ -89,9 +89,7 @@ export default async function AgentPage({ params, searchParams }: {
     },
     replyText && { label: t('Usually replies'), value: <span className="agent-hero__place">{replyText}</span> },
     agent.experience > 0 && { label: t('Years of experience'), value: agent.experience },
-    areas.length > 0 && (areas.length <= 2
-      ? { label: t('Areas'), value: <span className="agent-hero__place">{areas.join(', ')}</span> }
-      : { label: t('Areas'), value: areas.length }),
+    // Райони — не тут, а в рядку під іменем (булавка + назви): довгий текст у ряду цифр ламав його.
     // «з 2026» у 2026 році нічого не каже — показуємо, коли ріелтор тут хоча б з минулого року
     since > 2000 && since < new Date().getFullYear() && { label: t('On Hogarli since'), value: since },
   ].filter(Boolean) as { label: string; value: React.ReactNode; note?: string }[];
@@ -118,6 +116,13 @@ export default async function AgentPage({ params, searchParams }: {
                   meta: `${t(g.isOwner ? 'Owner' : 'Agent')} · ${nListings(g.listings, lang)}`,
                 }))} />
                 : <span><Icon name="user" size={16} />{t('Independent agent')}</span>}
+              {areas.length > 0 && (
+                <span className="agent-hero__areas" title={areas.join(', ')}>
+                  <Icon name="pin" size={16} />
+                  <span className="agent-hero__areas-t">{areas.slice(0, 2).join(', ')}</span>
+                  {areas.length > 2 && <span className="agent-hero__areas-n">+{areas.length - 2}</span>}
+                </span>
+              )}
               {agent.languages.length > 0 && (
                 <span><Icon name="chat" size={16} />{t('Speaks {langs}', { langs: agent.languages.join(', ') })}</span>
               )}
