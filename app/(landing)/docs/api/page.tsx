@@ -54,6 +54,7 @@ const FIELDS: [string, string, string][] = [
   ['address · lat · lng', 'string · number', 'Street address and map position.'],
   ['description', 'string', 'Up to 10,000 characters.'],
   ['photos', 'string[]', 'Public https links, up to 50. The first one is the cover.'],
+  ['details', 'object', 'Features for the Details table: parking, ac, outdoor, pool, view, pets and others (values in OpenAPI), inUnit (kitchen, wifi, washer, tv…) and floorsTotal. Send only the keys you manage: null clears a field, keys left out stay as they are.'],
   ['oceanfront · tags · sourceUrl', 'boolean · string[] · string', 'Beachfront flag, up to 30 features, a link to the listing on your site.'],
 ];
 

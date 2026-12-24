@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { API_BATCH_MAX, API_RATE_PER_MIN } from '@/lib/publicApi';
+import { DETAIL_FIELDS, IN_UNIT } from '@/lib/details';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -32,6 +33,15 @@ const listing = {
     rentTerm: { type: 'string', enum: ['long', 'mid'], description: 'Rentals only: long is a regular lease, mid a mid-term rental by the month.' },
     minMonths: { type: 'integer', minimum: 1, maximum: 12, description: 'Mid-term: shortest stay in months (default 1).' },
     maxMonths: { type: 'integer', minimum: 1, maximum: 12, description: 'Mid-term: longest stay in months (default 3).' },
+    details: {
+      type: 'object',
+      description: 'Features shown in the Details table of the listing page. Send only the keys you manage: a value sets the field, null clears it, keys left out stay as they are on Hogarli. inUnit replaces the whole list.',
+      properties: {
+        ...Object.fromEntries(DETAIL_FIELDS.map((f) => [f.key, { type: ['string', 'null'], enum: [...f.options.map(([k]) => k), null], description: f.label + (f.rentOnly ? ' (rentals only)' : '') }])),
+        inUnit: { type: ['array', 'null'], items: { type: 'string', enum: IN_UNIT.map(([k]) => k) }, description: 'In the apartment: kitchen, Wi-Fi, washing machine…' },
+        floorsTotal: { type: ['integer', 'null'], minimum: 1, maximum: 200, description: 'Floors in the building.' },
+      },
+    },
     agent: { type: 'string', description: 'Team keys only: id or email of the realtor the listing belongs to (see GET /agents). Changing it hands the listing to that realtor. Also accepted: agentId, agentEmail.' },
   },
 };

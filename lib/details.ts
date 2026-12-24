@@ -153,3 +153,68 @@ export function floorLine(floor: number | null, floorsTotal?: number, lang: Lang
   if (floorsTotal) return translate(lang, '{n}-storey building', { n: floorsTotal });
   return '';
 }
+
+/** Ключі details, які можна прислати через API (0131). Термін оренди — окремо, полем rentTerm. */
+export const API_DETAIL_KEYS = [...DETAIL_FIELDS.map((f) => f.key), 'inUnit', 'floorsTotal'] as const;
+
+/** Зміна details з API: значення — записати, null — прибрати; ключі, яких немає, не чіпаємо. */
+export type DetailsPatch = Partial<Record<DetailKey, string | null>> & { inUnit?: string[] | null; floorsTotal?: number | null };
+
+/**
+ * `details` з тіла запиту → зміна (0131). Приймаємо ключі зі списку значень на сторінці (DETAIL_FIELDS),
+ * inUnit — масив ключів з IN_UNIT (ним замінюємо весь список), floorsTotal; null або "" прибирає поле.
+ * Невідоме значення відомого ключа — помилка (текст для інтегратора), невідомий ключ просто пропускаємо.
+ */
+export function detailsPatch(raw: unknown): DetailsPatch | string | undefined {
+  if (raw === undefined) return undefined;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return 'details must be an object';
+  const src = raw as Record<string, unknown>;
+  const out: DetailsPatch = {};
+  const empty = (v: unknown) => v === null || v === '';
+  for (const f of DETAIL_FIELDS) {
+    if (!(f.key in src)) continue;
+    const v = src[f.key];
+    if (empty(v)) { out[f.key] = null; continue; }
+    if (typeof v !== 'string' || !f.options.some(([k]) => k === v)) {
+      return `details.${f.key} must be one of ${f.options.map(([k]) => k).join(', ')}`;
+    }
+    out[f.key] = v;
+  }
+  if ('inUnit' in src) {
+    const v = src.inUnit;
+    if (empty(v)) out.inUnit = null;
+    else if (!Array.isArray(v)) return 'details.inUnit must be an array';
+    else {
+      const bad = v.find((x) => !IN_UNIT.some(([k]) => k === x));
+      if (bad !== undefined) return `Unknown details.inUnit value “${String(bad).slice(0, 40)}” — use ${IN_UNIT.map(([k]) => k).join(', ')}`;
+      const keys = IN_UNIT.map(([k]) => k).filter((k) => v.includes(k));
+      out.inUnit = keys.length ? keys : null;
+    }
+  }
+  if ('floorsTotal' in src) {
+    const v = src.floorsTotal;
+    const n = Math.round(Number(v));
+    if (empty(v)) out.floorsTotal = null;
+    else if (!Number.isFinite(n) || n < 1 || n > 200) return 'details.floorsTotal must be a whole number from 1 to 200';
+    else out.floorsTotal = n;
+  }
+  return out;
+}
+
+/** Чи змінить ця зміна поточні details */
+export function detailsPatchChanges(cur: ListingDetails | null | undefined, patch: DetailsPatch) {
+  const c = (cur ?? {}) as Record<string, unknown>;
+  return Object.entries(patch).some(([k, v]) => {
+    const was = c[k];
+    if (v === null) return was !== undefined && was !== null;
+    if (Array.isArray(v)) return !Array.isArray(was) || was.length !== v.length || v.some((x) => !was.includes(x));
+    return was !== v;
+  });
+}
+
+/** Значення, які API показує в details: без терміну оренди (він — у rentTerm) */
+export function publicDetails(d: ListingDetails | null | undefined) {
+  const out = { ...(d ?? {}) } as Record<string, unknown>;
+  delete out.term; delete out.minMonths; delete out.maxMonths;
+  return out;
+}
