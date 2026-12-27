@@ -136,6 +136,7 @@ export default function MenuHub({ session }: { session: Session | null }) {
           <span className="hub-row__label">{t('Language and currency')}</span>
           <span className="prefs hub__prefs"><LangSwitch /><CurrencySwitch /></span>
         </div>
+        {session && <Row href="/profile#notifications" ico="bell" label={t('Notifications')} />}
         <Row href="/privacy" ico="lock" label={t('Privacy')} />
         <Row href="/terms" ico="deed" label={t('Terms')} />
         {session && (
