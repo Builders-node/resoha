@@ -5,6 +5,7 @@ import { fmtVisit } from '../visits';
 import { leadCode } from '../leadFunnel';
 import { KIND_LABEL, PROMO_PRODUCTS, isPromoProduct, type PromoKind } from '../promoShared';
 import { intlDigits } from '../phone';
+import { unsubWhat } from '../notifyCategories';
 
 /**
  * Тексти сповіщень. Один шаблон дає і лист (HTML + текст), і коротке повідомлення в Telegram.
@@ -47,15 +48,21 @@ function cardHtml(c: Card, cta = 'Open listing') {
     + button(listingUrl(c), cta, 'ghost') + '</div></div>';
 }
 
+/** Що зараз рендеримо — для посилання «Unsubscribe» саме від цього виду листів (0132) */
+let unsubNow: string | null = null;
+
 /** Підвал: чому прийшов лист і як відписатись (для листів, на які людина підписалась) */
 function footer(kind: 'agent' | 'alerts' | 'transactional', unsub?: string | null) {
-  const base = kind === 'agent'
-    ? 'You get this because you list properties on Hogarli. Change notifications in your dashboard → Profile.'
-    : kind === 'alerts'
-      ? 'You get this because you saved a search or a listing on Hogarli.'
-      : 'You get this because you contacted an agent on Hogarli.';
-  const link = unsub && kind !== 'transactional'
-    ? ` <a href="${esc(`${SITE_URL}/unsubscribe?t=${unsub}&what=${kind === 'agent' ? 'leads' : 'alerts'}`)}" style="color:${C.ink3}">Unsubscribe</a>`
+  const what = kind === 'transactional' ? null : unsubNow ?? (kind === 'agent' ? 'leads' : 'alerts');
+  const base = what?.startsWith('admin_')
+    ? 'You get this because you are a Hogarli admin. Choose which admin emails you get in Profile → Notifications.'
+    : kind === 'agent'
+      ? 'You get this because you list properties on Hogarli. Choose which emails you get in Profile → Notifications.'
+      : kind === 'alerts'
+        ? 'You get this because you saved a search or a listing on Hogarli.'
+        : 'You get this because you contacted an agent on Hogarli.';
+  const link = unsub && what
+    ? ` <a href="${esc(`${SITE_URL}/unsubscribe?t=${unsub}&what=${what}`)}" style="color:${C.ink3}">Unsubscribe</a>`
     : '';
   return esc(base) + link;
 }
@@ -86,6 +93,15 @@ function waReply(p: Payload, c?: Card): string {
 const plain = (lines: (string | false | undefined | null)[]) => lines.filter(Boolean).join('\n');
 
 export function render(kind: string, p: Payload, unsub?: string | null): Message | null {
+  unsubNow = unsubWhat(kind, p?.adminCopy === true);
+  try {
+    return renderKind(kind, p, unsub);
+  } finally {
+    unsubNow = null;
+  }
+}
+
+function renderKind(kind: string, p: Payload, unsub?: string | null): Message | null {
   switch (kind) {
     case 'lead_agent': {
       const c = p.listing as Card;
@@ -279,6 +295,18 @@ export function render(kind: string, p: Payload, unsub?: string | null): Message
           + cardHtml(c, 'Open listing') + button(dashboard, 'Open my listings'), footer('agent', unsub)),
         text: plain([subject, body, p.note && `Note: ${p.note}`, listingUrl(c)]),
         telegram: plain([ok ? 'Listing approved' : 'Listing needs changes', c.title, p.note && `Note: ${p.note}`, listingUrl(c)]),
+      };
+    }
+    case 'admin_signup': {
+      const subject = `New realtor on ${SITE_NAME}: ${p.name || p.email || 'no name yet'}`;
+      const url = `${SITE_URL}/admin?tab=users`;
+      const details: [string, unknown][] = [['Name', p.name || 'Not given yet'], ['Email', p.email], ['Phone', p.phone]];
+      return {
+        subject,
+        html: layout(`<p style="${P}">Someone just opened a realtor account. Check who it is and say hello.</p>`
+          + rows(details) + button(url, 'Open in People'), footer('agent', unsub)),
+        text: plain([subject, ...details.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), url]),
+        telegram: plain(['New realtor', p.name, p.email, p.phone, url]),
       };
     }
     case 'verification_request': {

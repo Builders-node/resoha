@@ -146,7 +146,11 @@ export default function Sidebar({ session }: { session: Session | null }) {
                 <Icon name="deed" size={19} /> {t('Admin panel')}
               </Link>
             )}
-            {(isAgent || session.isAdmin || session.isAuthor) && <hr className="me-menu__sep" />}
+            {/* які листи й повідомлення отримувати — блок у профілі (components/NotifySettings.tsx, 0132) */}
+            <Link className="sheet__item" href="/profile#notifications" onClick={() => setMenu(false)}>
+              <Icon name="bell" size={19} /> {t('Notifications')}
+            </Link>
+            <hr className="me-menu__sep" />
             {/* мова й валюта — ті самі перемикачі, що у футері та хабі /menu */}
             <div className="me-menu__pref">
               <Icon name="globe" size={19} /> <span>{t('Language')}</span>
