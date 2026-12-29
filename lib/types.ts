@@ -208,6 +208,17 @@ export interface ListingReport {
 export interface NotifySettings {
   emailLeads: boolean;
   emailAlerts: boolean;
+  /** 0132: окремі перемикачі для кожного виду листа */
+  emailListings: boolean;
+  emailReports: boolean;
+  emailReviews: boolean;
+  emailTips: boolean;
+  /** 0132: що отримує адмін (пошта й Telegram) */
+  adminLeads: boolean;
+  adminModeration: boolean;
+  adminReports: boolean;
+  adminVerification: boolean;
+  adminSignups: boolean;
   telegramLinked: boolean;
   telegramToken: string;
   /** WhatsApp (0111): привʼязаний номер і токен для «START <токен>» */
@@ -547,7 +558,7 @@ export interface HistoryListing extends Omit<StatRow, 'priceThen' | 'priceMonth'
 }
 
 /** Перемикачі сайту з адмінки (міграція 0052). */
-export type SiteSettings = { showPurchaseCosts: boolean; showFinancing: boolean };
+export type SiteSettings = { showPurchaseCosts: boolean; showFinancing: boolean; /** 0132: види сповіщень, вимкнені для всього сайту */ notifyOff: string[] };
 
 /** Воронка заявки (міграція 0053) */
 export type LeadStatus = 'new' | 'contacted' | 'viewing' | 'offer' | 'deal' | 'lost';

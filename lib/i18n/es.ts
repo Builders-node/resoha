@@ -5,6 +5,7 @@ import { ES_LANDING } from './es/landing';
 import { ES_LANDING_FULL } from './es/landingFull';
 import { ES_ABOUT } from './es/about';
 import { ES_LIFECYCLE } from './es/lifecycle';
+import { ES_NOTIFY_SETTINGS } from './es/notifySettings';
 import { ES_BUYER } from './es/buyer';
 import { ES_SEARCH } from './es/search';
 import { ES_EMBED } from './es/embed';
@@ -48,6 +49,7 @@ export const ES: Record<string, string> = {
   ...ES_ABOUT,
   ...ES_B2B,
   ...ES_LIFECYCLE,
+  ...ES_NOTIFY_SETTINGS,
   ...ES_BUYER,
   ...ES_SEARCH,
   ...ES_EMBED,

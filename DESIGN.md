@@ -546,6 +546,17 @@ UPPERCASE не используем, кроме подписей рейки `.si
   Agencies → «Edit agency» → Plan — `.switch-row` «Unlimited publishing» над «No limits»; Billing → «Unlimited publishing and extra slots» — модалка
   с вкладками-сегментом «Unlimited publishing / No limits / Extra slots», в таблице — `.pill--ink` «Unlimited publishing». Всё через `ask()`.
   В кабинете на вкладке Plan — `.pill--ink` «Unlimited publishing» со строкой пояснения, метр объявлений без лимита.
+- **Настройки уведомлений** (миграция 0132, список видов — `lib/notifyCategories.ts`, в базе — `private.notify_category`; просьба Edward 27.12.2026):
+  блок `NotifySettings` в `/profile#notifications` — серая плашка `.panel.notify`: заголовок «Notifications», строка 13 `--ink-2` (куда идут письма и что приходит всегда),
+  справа `.link-under` 13 «Turn all off / Turn all on». Ниже группы с подписью 13/500 `--ink-3` (`.notify-group`) — **Email** · **Admin** (только админам) · **Messengers**;
+  строки каждой группы — одна белая карточка `.notify-list` радиус 16 с `--shadow-soft`, строки `.switch-row.notify-row`: название 15/600, пояснение 13 `--ink-2`, `.switch` справа.
+  Email: Enquiries and visit bookings, Your listings and account, Weekly and monthly reports (три — только риелтору), Saved searches and price drops,
+  Requests to review an agent, Tips and guides from Hogarli. Admin: копии заявок, модерация, скарги, проверка, новые риелторы (лист `admin_signup`) —
+  выключают и почту, и Telegram. Вид, выключенный для всего сайта, — выключенный `.switch` (disabled) и строка «Turned off for everyone by the Hogarli team.».
+  Служебные письма (вход, приглашения, коды, копия своей заявки) не выключаются. Ссылки «Notifications» (иконка `bell`) — в «More» рейки и в группе Settings хаба `/menu`.
+  Ссылка «Unsubscribe» в письме выключает только свой вид (`/unsubscribe?what=listings|reports|reviews|admin_moderation…`), после отписки — «Choose which emails you get».
+  **Admin → Settings → «Emails the site sends»** (`SiteSettingsAdmin`, `#emails`, `site_settings.notify_off`): те же виды плюс «Enquiry receipts and visit reminders to buyers»
+  строками `.switch-row` в двух группах «For buyers and realtors» / «For admins»; выключенное не уходит никому ни на почту, ни в Telegram, ни в WhatsApp; каждое переключение — в журнал.
 - **WhatsApp-уведомления** (миграция 0111, `sendWhatsApp` в `lib/notify`): в «Notifications» (`NotifySettings`) — строка `.notify-row`
   «WhatsApp» для всех ролей, как Telegram: пояснение 12 `--ink-2`, справа `btn--sm --primary` «Connect» (иконка `chat` 16) — открывает
   `wa.me` с готовым «START <токен>»; привязано — `--ghost` «Disconnect». Покупателю идут сохранённые поиски и снижения цен, риелтору ещё и заявки.
@@ -1641,6 +1652,9 @@ Visits — календарь первым, Plan — тарифы застрой
 Восемьдесят седьмой проход 24.12.2026 — у объявления можно указать дополнительный контакт и сайт объекта, у агентства — сайт и WhatsApp (раздел 16).
 
 Восемьдесят восьмой проход 24.12.2026 — шапка риелтора `/agents/<id>`: районы с названиями стояли в ряду цифр, ряд переносился, и второй строкой шла риска с отступом и текст 20px. Теперь районы — в строке под именем (`.agent-hero__areas`: булавка, до двух названий с «…» и пилюля «+N», полный список в `title`), «Usually replies within an hour» — там же с иконкой `clock`; в шапке только Listings · For sale · For rent (на телефоне — три в ряд), а рейтинг (звезда `--orange`, «4.8 · 12 reviews», ссылка на отзывы), стаж и «On Hogarli since 2024» — тихой строкой `.agent-hero__extra` под ними: 15 `--ink-2`, иконки 16 `--ink-3` (на телефоне — столбиком); у первой цифры в каждой строке риски и отступа нет, даже когда ряд переносится.
+
+Восемьдесят девятый проход 27.12.2026 — настройки уведомлений: вместо двух системных чекбоксов «Enquiries» и «Saved searches» — `.switch` на каждый вид письма
+(группы Email · Admin · Messengers), админские уведомления отдельно, «Emails the site sends» в Admin → Settings, ссылка «Notifications» в меню (раздел 10).
 
 Осталось (переводим при следующей правке этих мест):
 

@@ -2101,26 +2101,51 @@ export async function newListingsSince(client: DB, query: ListingQuery, since: s
   return { items, count: count ?? 0 };
 }
 
+/** Колонки 0132 → поля NotifySettings */
+const NOTIFY_COLS: [string, keyof NotifySettings][] = [
+  ['email_listings', 'emailListings'], ['email_reports', 'emailReports'], ['email_reviews', 'emailReviews'], ['email_tips', 'emailTips'],
+  ['admin_leads', 'adminLeads'], ['admin_moderation', 'adminModeration'], ['admin_reports', 'adminReports'],
+  ['admin_verification', 'adminVerification'], ['admin_signups', 'adminSignups'],
+];
+
 export async function getNotifySettings(userId: string): Promise<NotifySettings | null> {
   const client = await db();
+  const base = 'email_leads, email_alerts, telegram_chat_id, telegram_token';
   let { data, error } = await client.from('notify_settings')
-    .select('email_leads, email_alerts, telegram_chat_id, telegram_token, whatsapp_phone, whatsapp_token').eq('user_id', userId).maybeSingle();
-  // до міграції 0111 колонок WhatsApp немає — читаємо без них
+    .select(`${base}, whatsapp_phone, whatsapp_token, ${NOTIFY_COLS.map(([c]) => c).join(', ')}`).eq('user_id', userId).maybeSingle();
+  // до міграції 0132 нових перемикачів немає, до 0111 — WhatsApp: читаємо, що є
   if (error) ({ data, error } = await client.from('notify_settings')
-    .select('email_leads, email_alerts, telegram_chat_id, telegram_token').eq('user_id', userId).maybeSingle() as never);
+    .select(`${base}, whatsapp_phone, whatsapp_token`).eq('user_id', userId).maybeSingle() as never);
+  if (error) ({ data, error } = await client.from('notify_settings')
+    .select(base).eq('user_id', userId).maybeSingle() as never);
   if (error || !data) return null;
   const r = data as Row;
-  return {
+  const out = {
     emailLeads: r.email_leads, emailAlerts: r.email_alerts,
     telegramLinked: r.telegram_chat_id !== null, telegramToken: r.telegram_token,
     whatsappLinked: Boolean(r.whatsapp_phone), whatsappToken: r.whatsapp_token ?? '',
-  };
+  } as NotifySettings;
+  // старі рядки без колонок 0132 — успадковують «заявки» / «добірки», як і в міграції
+  for (const [col, key] of NOTIFY_COLS) {
+    (out as unknown as Record<string, unknown>)[key] = typeof r[col] === 'boolean' ? r[col]
+      : col === 'email_reviews' ? r.email_alerts : col === 'email_tips' ? true : r.email_leads;
+  }
+  return out;
 }
 
-export async function updateNotifySettings(userId: string, patch: { emailLeads?: boolean; emailAlerts?: boolean; unlinkTelegram?: boolean; unlinkWhatsapp?: boolean }) {
+/** Перемикачі, які людина може міняти сама */
+export type NotifyPatch = Partial<Pick<NotifySettings, 'emailLeads' | 'emailAlerts' | 'emailListings' | 'emailReports' | 'emailReviews'
+  | 'emailTips' | 'adminLeads' | 'adminModeration' | 'adminReports' | 'adminVerification' | 'adminSignups'>>
+  & { unlinkTelegram?: boolean; unlinkWhatsapp?: boolean };
+
+export async function updateNotifySettings(userId: string, patch: NotifyPatch) {
   const row: Row = {};
   if (typeof patch.emailLeads === 'boolean') row.email_leads = patch.emailLeads;
   if (typeof patch.emailAlerts === 'boolean') row.email_alerts = patch.emailAlerts;
+  for (const [col, key] of NOTIFY_COLS) {
+    const v = (patch as Record<string, unknown>)[key];
+    if (typeof v === 'boolean') row[col] = v;
+  }
   if (patch.unlinkTelegram) row.telegram_chat_id = null;
   if (patch.unlinkWhatsapp) row.whatsapp_phone = null;
   if (!Object.keys(row).length) return;
@@ -2174,25 +2199,33 @@ export async function adminSetReport(id: string, status: 'open' | 'resolved' | '
 }
 
 /* ---------- налаштування сайту (міграція 0052) ---------- */
-const SITE_DEFAULTS: SiteSettings = { showPurchaseCosts: true, showFinancing: true };
+const SITE_DEFAULTS: SiteSettings = { showPurchaseCosts: true, showFinancing: true, notifyOff: [] };
+const siteRow = (d: Row): SiteSettings => ({
+  showPurchaseCosts: d.show_purchase_costs, showFinancing: d.show_financing,
+  notifyOff: Array.isArray(d.notify_off) ? d.notify_off : [],
+});
 
-/** До міграції 0052 таблиці немає — тоді все ввімкнено, як було. */
+/** До міграції 0052 таблиці немає — тоді все ввімкнено, як було; до 0132 — без notify_off. */
 export async function getSiteSettings(): Promise<SiteSettings> {
-  const { data, error } = await (await db()).from('site_settings')
-    .select('show_purchase_costs, show_financing').eq('id', 1).maybeSingle();
+  const client = await db();
+  let { data, error } = await client.from('site_settings')
+    .select('show_purchase_costs, show_financing, notify_off').eq('id', 1).maybeSingle();
+  if (error) ({ data, error } = await client.from('site_settings')
+    .select('show_purchase_costs, show_financing').eq('id', 1).maybeSingle() as never);
   if (error || !data) return SITE_DEFAULTS;
-  return { showPurchaseCosts: data.show_purchase_costs, showFinancing: data.show_financing };
+  return siteRow(data as Row);
 }
 
 export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<SiteSettings> {
   const row: Row = { updated_at: new Date().toISOString() };
   if (typeof patch.showPurchaseCosts === 'boolean') row.show_purchase_costs = patch.showPurchaseCosts;
   if (typeof patch.showFinancing === 'boolean') row.show_financing = patch.showFinancing;
+  if (Array.isArray(patch.notifyOff)) row.notify_off = patch.notifyOff;
   const { data, error } = await (await db()).from('site_settings').update(row).eq('id', 1)
-    .select('show_purchase_costs, show_financing').maybeSingle();
+    .select(Array.isArray(patch.notifyOff) ? 'show_purchase_costs, show_financing, notify_off' : 'show_purchase_costs, show_financing').maybeSingle();
   if (error) throw error;
   if (!data) throw new Error('Settings are not set up yet');
-  return { showPurchaseCosts: data.show_purchase_costs, showFinancing: data.show_financing };
+  return Array.isArray(patch.notifyOff) ? siteRow(data as Row) : getSiteSettings();
 }
 
 /* ---------- імпорт оголошень і прайс забудовника (міграція 0054) ---------- */
