@@ -7,6 +7,8 @@ import { developmentFeatures } from '@/components/DevelopmentFeatures';
 import { makeT, type Lang } from './i18n';
 import { SITE_NAME, SITE_URL } from './site';
 import type { Agent, Building, Development, Listing } from './types';
+import { formatPhone } from './phone';
+import { hasContact, siteLabel } from './listingContact';
 
 /**
  * PDF-буклети: паспорт ділянки, буклет будь-якого обʼєкта, буклет і прайс ЖК.
@@ -15,9 +17,35 @@ import type { Agent, Building, Development, Listing } from './types';
  */
 
 const contactLine = (agent: Agent | null) => agent
-  ? [agent.name, agent.agency, agent.whatsapp && `WhatsApp ${agent.whatsapp}`, agent.phone && agent.phone !== agent.whatsapp && agent.phone]
+  ? [agent.name, agent.agency, agent.whatsapp && `WhatsApp ${formatPhone(agent.whatsapp)}`,
+    agent.phone && agent.phone !== agent.whatsapp && formatPhone(agent.phone)]
     .filter(Boolean).join('  ·  ')
   : '';
+
+/**
+ * Контакт обʼєкта в PDF — той самий, що в картці зв'язку на сторінці (AgentContact):
+ * імпорт з іншого сайту веде агент джерела (ім'я, офіс, його робочий телефон),
+ * а не власник облікового запису; плюс «Also contact» з розділу Description (міграція 0130).
+ * PDF збирається щоразу з бази, тож змінили контакт — новий PDF уже з ним.
+ */
+export function listingContactLines(listing: Listing, agent: Agent | null, also = 'Also contact') {
+  const lines: string[] = [];
+  const src = listing.sourceAgent && listing.sourceAgent !== agent?.name ? listing.sourceAgent : '';
+  if (src) {
+    const ph = listing.sourceAgentPhone;
+    lines.push([src, listing.sourceOffice || listing.sourceName,
+      ph && `WhatsApp ${formatPhone(ph)}`, listing.sourceAgentEmail].filter(Boolean).join('  ·  '));
+  } else if (agent) {
+    lines.push(contactLine(agent));
+  }
+  const xc = listing.contact;
+  if (hasContact(xc)) {
+    const who = [xc.name, xc.label].filter(Boolean).join(', ');
+    lines.push([`${also}:${who ? ` ${who}` : ''}`, xc.phone && formatPhone(xc.phone), xc.email, xc.website && siteLabel(xc.website)]
+      .filter(Boolean).join('  ·  '));
+  }
+  return lines.filter(Boolean);
+}
 
 /* ---------- паспорт ділянки (як раніше, але через спільний верстальник) ---------- */
 export async function landReport(listing: Listing, agent: Agent | null, peers: Listing[]) {
@@ -70,9 +98,10 @@ export async function landReport(listing: Listing, agent: Agent | null, peers: L
     b.heading('About this lot', 13);
     b.paragraph(listing.text, 10.5, { maxLines: 3 });
   }
-  if (agent) {
+  const contact = listingContactLines(listing, agent);
+  if (contact.length) {
     b.heading('Contact', 13);
-    b.paragraph(contactLine(agent), 10.5, { gap: 4 });
+    for (const line of contact) b.paragraph(line, 10.5, { gap: 4 });
   }
   if (listing.sourceName) b.paragraph(`Facts from ${listing.sourceName}${listing.sourceRef ? ` · ${listing.sourceRef}` : ''}`, 10, { color: MUTED, gap: 2 });
   b.paragraph(`${SITE_URL}/listings/${listing.id}`, 10, { color: ORANGE });
@@ -156,7 +185,7 @@ export async function listingBooklet(listing: Listing, agent: Agent | null, lang
   }
 
   b.heading(t('Contact'));
-  if (agent) b.paragraph(contactLine(agent), 10.5, { gap: 4 });
+  for (const line of listingContactLines(listing, agent, t('Also contact'))) b.paragraph(line, 10.5, { gap: 4 });
   if (listing.sourceName) b.paragraph(`${t('Facts on this page come from')} ${listing.sourceName}${listing.sourceRef ? ` · ${listing.sourceRef}` : ''}`, 10, { color: MUTED, gap: 2 });
   b.paragraph(`${SITE_URL}/listings/${listing.id}`, 10, { color: ORANGE, gap: 2 });
   b.paragraph(t('Listing ID {id}', { id: listing.id }), 8.5, { color: MUTED });
